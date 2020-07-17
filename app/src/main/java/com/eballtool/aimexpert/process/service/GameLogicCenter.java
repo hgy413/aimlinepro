@@ -79,18 +79,22 @@ public class GameLogicCenter implements BaseObservable.BaseObservableCallback {
                     if (mBBallGame != null) {
                         mBBallGame.removeView();
                     }
-                    mBBallGame = null;
-                    mIProccessor.setBallInterface(null);
-                    Intent intent = new Intent(MainApp.getApp(), GameService.class);
-                    intent.setAction(Contant.action_stop);
-                    try {
-                        if (Build.VERSION.SDK_INT >= 26) {
-                            MainApp.getApp().startForegroundService(intent);
-                        } else {
-                            MainApp.getApp().startService(intent);
-                        }
-                    } catch (Exception e) {
-                        MLog.e(TAG, e.toString());
+//                    mBBallGame = null;
+//                    mIProccessor.setBallInterface(null);
+//                    Intent intent = new Intent(MainApp.getApp(), GameService.class);
+//                    intent.setAction(Contant.action_stop);
+//                    try {
+//                        if (Build.VERSION.SDK_INT >= 26) {
+//                            MainApp.getApp().startForegroundService(intent);
+//                        } else {
+//                            MainApp.getApp().startService(intent);
+//                        }
+//                    } catch (Exception e) {
+//                        MLog.e(TAG, e.toString());
+//                    }
+                } else {
+                    if (mBBallGame != null) {
+                        mBBallGame.floatBallShow();
                     }
                 }
             }
