@@ -8,6 +8,7 @@
     <color name="light_gray">#ffa0a0a0</color>
     <color name="main_bg">#20242a</color>
     <color name="light_golden">#fff8ebb6</color>
+    <color name="white">#ffffffff</color>
     <color name="white_transparent_80">#ccffffff</color>
     <color name="color_383a40">#383a40</color>
     <color name="vip_text_color">#703f0b</color>

@@ -23,7 +23,6 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="10dp"
                 android:orientation="vertical">
 
                 <RelativeLayout
@@ -104,7 +103,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/white_rect"
+                    android:background="@drawable/red_rect"
                     android:gravity="center_horizontal"
                     android:orientation="vertical">
 
@@ -118,7 +117,7 @@
                             android:layout_height="32dp"
                             android:layout_margin="16dp"
                             android:scaleType="centerInside"
-                            android:src="@drawable/premium_icon" />
+                            android:src="@drawable/vip_icon" />
 
                         <TextView
                             android:layout_width="wrap_content"

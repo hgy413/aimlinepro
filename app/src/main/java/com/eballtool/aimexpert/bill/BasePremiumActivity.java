@@ -11,6 +11,7 @@ import com.eballtool.aimexpert.activity.BaseActivity;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.ReportUtils;
 import com.eballtool.aimexpert.view.VIPIntroView;
+import com.jaeger.library.StatusBarUtil;
 
 public class BasePremiumActivity extends BaseActivity {
 
@@ -20,6 +21,7 @@ public class BasePremiumActivity extends BaseActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        StatusBarUtil.setTranslucent(this);
         setFullScreenModeSafe();
         setContentView(R.layout.activity_premium);
         Intent intent = getIntent();

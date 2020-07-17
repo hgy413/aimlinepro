@@ -47,7 +47,7 @@ public class FloatingBall extends BaseFloatingView {
     }
 
     public void setMoveEnable(boolean isEnableMove) {
-        isEnableMove = isEnableMove;
+        mIsEnableMove = isEnableMove;
     }
 
     @Override
@@ -63,6 +63,7 @@ public class FloatingBall extends BaseFloatingView {
         mLayoutParams.type = WindowManagerUtils.getType();
         mLayoutParams.format = PixelFormat.RGBA_8888;
         mLayoutParams.gravity = 53;
+        mHeiPixels = CustomUtils.getHeightPixels(getContext());
         String saveLocation = MMKVUtils.getString(Contant.saved_location, "");
         if (!TextUtils.isEmpty(saveLocation) && saveLocation.contains("_")) {
             mLayoutParams.y = (int)(Float.parseFloat(saveLocation.split("_")[1]) * (float) mHeiPixels);

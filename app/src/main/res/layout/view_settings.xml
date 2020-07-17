@@ -8,7 +8,7 @@
         android:layout_width="360dp"
         android:layout_height="234dp"
         android:layout_centerInParent="true"
-        android:background="@drawable/white_round_corner_bg">
+        android:background="@drawable/black_rect">
 
         <ImageView
             android:id="@+id/close"
@@ -16,7 +16,7 @@
             android:layout_height="wrap_content"
             android:layout_alignParentRight="true"
             android:padding="16dp"
-            android:src="@drawable/close_black" />
+            android:src="@drawable/close_white" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -47,7 +47,7 @@
                     android:layout_centerVertical="true"
                     android:layout_marginLeft="12dp"
                     android:text="@string/setting_des"
-                    android:textColor="@color/colorPrimary"
+                    android:textColor="@color/white"
                     android:textSize="12sp" />
             </RelativeLayout>
 
@@ -72,7 +72,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="12dp"
                     android:text="@string/setting_reflection"
-                    android:textColor="@color/colorPrimary"
+                    android:textColor="@color/white"
                     android:textSize="12sp" />
             </RelativeLayout>
 
@@ -90,6 +90,7 @@
                     android:checked="false"
                     android:scaleX="0.7"
                     android:scaleY="0.7"
+                    android:textColor="@color/white"
                     android:text="@string/setting_bold"
                     android:textSize="16sp" />
 
@@ -102,6 +103,7 @@
                     android:checked="true"
                     android:scaleX="0.7"
                     android:scaleY="0.7"
+                    android:textColor="@color/white"
                     android:text="@string/setting_thin"
                     android:textSize="16sp" />
 
@@ -110,7 +112,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="12dp"
                     android:text="@string/setting_guideline"
-                    android:textColor="@color/colorPrimary"
+                    android:textColor="@color/white"
                     android:textSize="12sp" />
             </RelativeLayout>
 
@@ -132,7 +134,7 @@
                 android:layout_marginRight="12dp"
                 android:layout_marginTop="16dp"
                 android:text="@string/setting_tip"
-                android:textColor="#ff808080"
+                android:textColor="@color/white"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -141,7 +143,7 @@
             android:layout_height="wrap_content"
             android:layout_margin="12dp"
             android:text="@string/setting_title"
-            android:textColor="@color/colorPrimary"
+            android:textColor="@color/white"
             android:textSize="16sp"
             android:textStyle="bold" />
     </RelativeLayout>

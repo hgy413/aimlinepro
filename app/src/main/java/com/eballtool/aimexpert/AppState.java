@@ -20,7 +20,7 @@ public class AppState extends BaseObservable {
         mIsScreenshotState = false;
         mIsEnableTraceline = false;
         miUnknow = false;
-        mIsPay = false;
+        mIsPay = true;
         mIsRewardState = false;
         mIsSupportRefect = false;
         miLineStyle = 0;

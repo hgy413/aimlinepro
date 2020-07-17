@@ -11,6 +11,7 @@ import com.eballtool.aimexpert.R;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.MMKVUtils;
 import com.eballtool.aimexpert.utils.ReportUtils;
+import com.jaeger.library.StatusBarUtil;
 
 public class SplashActivity extends BaseActivity {
     private int miTryRemoteLoadCount = 0;
@@ -18,6 +19,7 @@ public class SplashActivity extends BaseActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        StatusBarUtil.setTranslucent(this);
         setContentView(R.layout.activity_splash);
         setFullScreenMode(this);
         if (MMKVUtils.getBoolean(Contant.FIRST_SPLASH, true)) {

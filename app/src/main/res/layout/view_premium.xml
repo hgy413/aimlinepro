@@ -3,25 +3,11 @@
     xmlns:aapt="http://schemas.android.com/aapt"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:max="http://schemas.applovin.com/android/1.0"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg"
     android:orientation="vertical">
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/banner_view"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-
-        <ImageView
-            android:id="@+id/image_view"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:scaleType="centerCrop"
-            android:src="@drawable/banner_landscape"
-            android:visibility="visible"
-            app:layout_constraintDimensionRatio="h,1080:840"
-            app:layout_constraintTop_toTopOf="parent" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <ImageView
         android:id="@+id/close"
@@ -33,6 +19,24 @@
         android:padding="8dp"
         android:src="@drawable/close_white" />
 
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/banner_view"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/close">
+
+        <ImageView
+            android:id="@+id/image_view"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/banner_bottom"
+            android:visibility="visible"
+            app:layout_constraintDimensionRatio="h,1002:420"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:layout_editor_absoluteX="151dp" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
     <RelativeLayout
         android:id="@+id/vip_intro_bottom_view"
         android:layout_width="match_parent"
@@ -40,7 +44,6 @@
         android:layout_below="@+id/banner_view"
         android:layout_alignParentBottom="true"
         android:layout_marginTop="-10dp"
-        android:background="@drawable/grey_round_corner_bg"
         android:orientation="vertical"
         android:paddingBottom="8dp">
 
@@ -62,7 +65,7 @@
                     android:layout_height="32dp"
                     android:layout_margin="16dp"
                     android:scaleType="centerInside"
-                    android:src="@drawable/premium_icon" />
+                    android:src="@drawable/vip_icon" />
 
                 <TextView
                     android:layout_width="wrap_content"
