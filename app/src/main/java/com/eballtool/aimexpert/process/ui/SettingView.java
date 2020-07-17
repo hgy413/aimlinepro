@@ -1,0 +1,211 @@
+package com.eballtool.aimexpert.process.ui;
+
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.PixelFormat;
+import android.os.Bundle;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.CompoundButton;
+import android.widget.FrameLayout;
+import android.widget.RadioButton;
+import android.widget.Switch;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+
+import com.eballtool.aimexpert.MainApp;
+import com.eballtool.aimexpert.R;
+import com.eballtool.aimexpert.bill.HorizontalPremiumActivity;
+import com.eballtool.aimexpert.AppState;
+import com.eballtool.aimexpert.utils.WindowManagerUtils;
+import com.eballtool.aimexpert.utils.Contant;
+import com.eballtool.aimexpert.utils.CustomUtils;
+import com.eballtool.aimexpert.utils.MLog;
+import com.eballtool.aimexpert.utils.MMKVUtils;
+import com.eballtool.aimexpert.utils.ReportUtils;
+
+public class SettingView extends BaseFloatingView implements View.OnClickListener, CompoundButton.OnCheckedChangeListener {
+    private Switch mAimSwitch;
+    private Switch mRefectionSwitch;
+    private TextView mTvTip;
+    private RadioButton mThinBtn;
+    private RadioButton mBoldBtn;
+    private AppState mAppState;
+
+    public SettingView(@NonNull Context context) {
+        super(context);
+        View inflate = FrameLayout.inflate(context, R.layout.view_settings, this);
+        mAimSwitch = inflate.findViewById(R.id.aim_switch);
+        mRefectionSwitch = inflate.findViewById(R.id.refection_switch);
+        mTvTip = findViewById(R.id.tip);
+        mThinBtn = inflate.findViewById(R.id.setting_thin);
+        mBoldBtn = inflate.findViewById(R.id.setting_bold);
+        mAppState = MainApp.getApp().getAppState();
+        inflate.findViewById(R.id.close).setOnClickListener(v -> removeView());
+        if (CustomUtils.isEnableTrackLine()) {
+            mAimSwitch.setChecked(true);
+        }
+        else {
+            mAimSwitch.setChecked(false);
+        }
+        mAimSwitch.setOnCheckedChangeListener(this);
+
+        if (mAppState.mIsSupportRefect) {
+            mRefectionSwitch.setChecked(true);
+        } else {
+            mRefectionSwitch.setChecked(false);
+        }
+        mRefectionSwitch.setOnCheckedChangeListener(this);
+
+        if (mAppState.miLineStyle == 1) {
+            mBoldBtn.setChecked(true);
+            mThinBtn.setChecked(false);
+        } else {
+            mBoldBtn.setChecked(false);
+            mThinBtn.setChecked(true);
+        }
+        mThinBtn.setOnClickListener(this);
+        mBoldBtn.setOnClickListener(this);
+        setTip();
+    }
+
+    public void update() {
+        mAimSwitch.setOnCheckedChangeListener(null);
+        if (CustomUtils.isEnableTrackLine()) {
+            if (!mAimSwitch.isChecked()) {
+                mAimSwitch.setChecked(true);
+            }
+        } else if (mAimSwitch.isChecked()) {
+            mAimSwitch.setChecked(false);
+        }
+
+        mAimSwitch.setOnCheckedChangeListener(this);
+        mRefectionSwitch.setOnCheckedChangeListener(null);
+        if (CustomUtils.isEnableBankShot()) {
+            if (!mRefectionSwitch.isChecked()) {
+                mRefectionSwitch.setChecked(true);
+            }
+        } else if (mRefectionSwitch.isChecked()) {
+            mRefectionSwitch.setChecked(false);
+        }
+
+        mRefectionSwitch.setOnCheckedChangeListener(this);
+        setWidgetGuidelineStyle(CustomUtils.getGuideLineStyle());
+        setTip();
+    }
+
+    @Override
+    public void initLayoutParams() {
+        mLayoutParams = new WindowManager.LayoutParams();
+        mLayoutParams.width = WindowManager.LayoutParams.MATCH_PARENT;
+        mLayoutParams.height = WindowManager.LayoutParams.MATCH_PARENT;
+        mLayoutParams.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+        mLayoutParams.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL;
+        mLayoutParams.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN;
+        // no limit适用于超出屏幕的情况，若添加此flag需要增加边界检测逻辑
+        mLayoutParams.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
+        mLayoutParams.type = WindowManagerUtils.getType();
+        mLayoutParams.format = PixelFormat.RGBA_8888;
+        mLayoutParams.gravity = 17;
+    }
+
+    private void setTip() {
+        if (mAppState.mIsScreenshotState) {
+            mTvTip.setText(R.string.setting_tip);
+            mTvTip.setTextColor(Color.parseColor("#FF808080"));
+        } else {
+            mTvTip.setText(R.string.setting_permission_tip);
+            mTvTip.setTextColor(Color.parseColor("#FFC00000"));
+        }
+    }
+
+    @Override
+    public void onClick(View v) {
+        switch (v.getId()) {
+            case R.id.setting_bold: {
+                if (mThinBtn.isChecked()) {
+                    if (mAppState.mIsPay) {
+                        setWidgetGuidelineStyle("thick");
+                        CustomUtils.setLineStyle("thick");
+                        mAppState.setLineStyle(1);
+                        return; // 返回
+                    }
+                }
+
+                setWidgetGuidelineStyle("thin");
+                removeView();
+                mAppState.setGamePauseState();
+                // 跳转到付款页面
+                HorizontalPremiumActivity.start(MainApp.getApp());
+            }
+            break;
+            case R.id.setting_thin: {
+                if (mBoldBtn.isChecked()) {
+                    setWidgetGuidelineStyle("thin");
+                    CustomUtils.setLineStyle("thin");
+                    mAppState.setLineStyle(0);
+                }
+            }
+            break;
+        }
+    }
+
+    @Override
+    public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+        switch (buttonView.getId()) {
+            case R.id.aim_switch: {
+                MLog.e("setting", "aim open state:" + isChecked);
+                ReportUtils.getInstance().report(Contant.settings_dialog_lengthen_trackline_button_click, null);
+                if (!isChecked) {
+                    MMKVUtils.putBoolean(Contant.lengthen_trackline, false);
+                    ReportUtils.getInstance().report(Contant.settings_dialog_button_click, null);
+                    mAppState.setTraceline(false);
+                } else if (mAppState.mIsPay || mAppState.mIsRewardState) {
+                    MMKVUtils.putBoolean(Contant.lengthen_trackline, true);
+                    Bundle bundle = new Bundle();
+                    bundle.putString("switch", "on");
+                    ReportUtils.getInstance().report(Contant.settings_dialog_lengthen_trackline_status, bundle);
+                    mAppState.setTraceline(true);
+                } else {
+                    mAimSwitch.setOnCheckedChangeListener(null);
+                    mAimSwitch.setChecked(false);
+                    mAimSwitch.setOnCheckedChangeListener(this);
+                    removeView();
+                    mAppState.setGamePauseState();
+                    // 跳转到付款页面
+                    HorizontalPremiumActivity.start(MainApp.getApp());
+                }
+            }
+            break;
+            case R.id.refection_switch: {
+                if (!isChecked) {
+                    MMKVUtils.putBoolean(Contant.bank_shot, false);
+                    mAppState.setRefect(false);
+                } else if (mAppState.mIsPay) {
+                    MMKVUtils.putBoolean(Contant.bank_shot, true);
+                    mAppState.setRefect(true);
+                } else {
+                    mRefectionSwitch.setOnCheckedChangeListener(null);
+                    mRefectionSwitch.setChecked(false);
+                    mRefectionSwitch.setOnCheckedChangeListener(this);
+                    removeView();
+                    mAppState.setGamePauseState();
+                    // 跳转到付款页面
+                    HorizontalPremiumActivity.start(MainApp.getApp());
+                }
+            }
+            break;
+        }
+    }
+
+    public void setWidgetGuidelineStyle(String style) {
+        if (style.equalsIgnoreCase("thick")) {
+            mBoldBtn.setChecked(true);
+            mThinBtn.setChecked(false);
+        } else {
+            mBoldBtn.setChecked(false);
+            mThinBtn.setChecked(true);
+        }
+    }
+}

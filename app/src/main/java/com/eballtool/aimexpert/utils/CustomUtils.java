@@ -1,0 +1,206 @@
+package com.eballtool.aimexpert.utils;
+
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.ResolveInfo;
+import android.net.Uri;
+import android.os.Build;
+import android.util.DisplayMetrics;
+import android.view.Display;
+import android.view.WindowManager;
+
+import com.eballtool.aimexpert.MainApp;
+import com.eballtool.aimexpert.permission.PermissionMIUIUtils;
+
+import java.util.List;
+
+public class CustomUtils {
+
+    public static boolean isPay() {
+        // 先默认改为ture,测试
+         return MMKVUtils.getBoolean(Contant.PAY_STATUS, false);
+    }
+
+    public static boolean isEnableBankShot() {
+        return MMKVUtils.getBoolean(Contant.bank_shot, false);
+    }
+
+    public static boolean isEnableTrackLine() {
+        return MMKVUtils.getBoolean(Contant.lengthen_trackline, false);
+    }
+
+    public static void setLineStyle(String style) {
+        if (style.equalsIgnoreCase("thick")) {
+            MMKVUtils.putString("guideline_style", "thick");
+        } else {
+            MMKVUtils.putString("guideline_style", "thin");
+        }
+    }
+
+    public static String getGuideLineStyle() {
+        return MMKVUtils.getString("guideline_style", "thin");
+    }
+
+    public static int getWidthPixels(Context context) {
+        int ret = -1;
+        if ((Build.BRAND.equalsIgnoreCase("asus"))
+                || (Build.BRAND.equalsIgnoreCase("huawei"))
+                || (Build.BRAND.equalsIgnoreCase("honor"))) {
+            Display display = ((WindowManager) MainApp.getApp().getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay();
+            try {
+                if (Display.class.getDeclaredField("mDisplayInfo") != null) {
+                    Display.class.getDeclaredField("mDisplayInfo").setAccessible(true);
+                    Object displayInfo_obj = Display.class.getDeclaredField("mDisplayInfo").get(display);
+                    ret = Class.forName("android.view.DisplayInfo").getDeclaredField("logicalWidth").getInt(displayInfo_obj);
+                }
+            } catch (Throwable e) {
+                //
+            }
+        }
+
+        if (-1 == ret && ((DeviceUtils.manufacturer.equals("vivo")) && (DeviceUtils.model.contains("v1732a")))) {
+            ret = context.getResources().getDisplayMetrics().widthPixels;
+        }
+
+        if (ret == -1) {
+            try {
+                Display display = ((WindowManager) MainApp.getApp().getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay();
+                DisplayMetrics displayMetrics = new DisplayMetrics();
+                display.getRealMetrics(displayMetrics);
+                return displayMetrics.widthPixels;
+            } catch (Exception e) {
+                return 0;
+            }
+        }
+
+        return ret;
+    }
+
+    public static int getHeightPixels(Context context) {
+        int ret = -1;
+        if ((Build.BRAND.equalsIgnoreCase("asus"))
+                || (Build.BRAND.equalsIgnoreCase("huawei"))
+                || (Build.BRAND.equalsIgnoreCase("honor"))) {
+            Display display = ((WindowManager) MainApp.getApp().getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay();
+            try {
+                if (Display.class.getDeclaredField("mDisplayInfo") != null) {
+                    Display.class.getDeclaredField("mDisplayInfo").setAccessible(true);
+                    Object displayInfo_obj = Display.class.getDeclaredField("mDisplayInfo").get(display);
+                    ret = Class.forName("android.view.DisplayInfo").getDeclaredField("logicalHeight").getInt(displayInfo_obj);
+                }
+            } catch (Throwable e) {
+                //
+            }
+        }
+
+        // 这里好像少了vivo的判断
+
+        if (ret == -1) {
+            try {
+                Display display = ((WindowManager) MainApp.getApp().getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay();
+                DisplayMetrics displayMetrics = new DisplayMetrics();
+                display.getRealMetrics(displayMetrics);
+                return displayMetrics.heightPixels;
+            } catch (Exception e) {
+                return 0;
+            }
+        }
+
+        return ret;
+    }
+
+    public static ResolveInfo getResoveInfo(String pkgName) {
+        PackageInfo pif;
+        try {
+            pif = MainApp.getApp().getPackageManager().getPackageInfo(pkgName, 0);
+        } catch (Throwable t) {
+            pif = null;
+        }
+
+        if (pif == null) {
+            return null;
+        }
+
+        Intent intent = new Intent(Intent.ACTION_MAIN, null);
+        intent.addCategory(Intent.CATEGORY_LAUNCHER);
+        intent.setPackage(pif.packageName);
+        List<ResolveInfo> queryIntentActivities = MainApp.getApp().getPackageManager().queryIntentActivities(intent, 0);
+        if (queryIntentActivities == null || queryIntentActivities.size() == 0) {
+            return null;
+        }
+        return queryIntentActivities.iterator().next();
+    }
+
+    public static double isEMUI() {
+        try {
+            String property = PermissionMIUIUtils.getSystemProperty("ro.build.version.emui");
+            return Double.parseDouble(property.substring(property.indexOf("_") + 1));
+        }
+        catch(NumberFormatException t) {
+            return 4;
+        }
+    }
+
+    public static int dip2px(Context context, float dpValue) {
+        if(context == null) {
+            context = MainApp.getApp();
+        }
+        return (int)(dpValue * context.getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    public static StringBuilder append(String str) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(str);
+        return sb;
+    }
+
+    public static void launchAppMarketAction(Context context, String packageName,
+                                             String marketPkg, String searchGameName) {
+        if (packageName.isEmpty()) {
+            return;
+        }
+
+        // 游戏名对应多包名为跳转应用商店搜索
+        Uri uri = null;
+        if (searchGameName.isEmpty()) {
+            uri = Uri.parse("market://details?id=" + packageName);
+        } else {
+            uri = Uri.parse("market://search?q=" + searchGameName);
+        }
+        Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+
+        try {
+            //默认使用GP打开
+            intent.setPackage("com.android.vending");
+            context.startActivity(intent);
+        } catch (Exception e) {
+            try {
+                //无GP时，让用户选择指定app市场打开
+                intent.setPackage(marketPkg);
+                context.startActivity(intent);
+            } catch (Exception ex) {
+                //无App市场，使用网页打开gp
+                Uri browerUri = null;
+                if (searchGameName.isEmpty()) {
+                    browerUri =
+                            Uri.parse(
+                                    "https://play.google.com/store/apps/details?id=" + packageName);
+                } else {
+                    browerUri = Uri.parse(
+                            "https://play.google.com/store/search?q=" + searchGameName + "&c=apps");
+                }
+
+                Intent browerIntent = new Intent(Intent.ACTION_VIEW, browerUri);
+                browerIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    context.startActivity(browerIntent);
+                } catch (Exception ex2) {
+                    //
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,86 @@
+package com.eballtool.aimexpert;
+
+import androidx.annotation.NonNull;
+
+import com.eballtool.aimexpert.utils.Contant;
+import com.eballtool.aimexpert.utils.MLog;
+import com.eballtool.aimexpert.utils.MMKVUtils;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
+
+import java.util.HashMap;
+import java.util.concurrent.TimeUnit;
+
+public class RemoteConfig {
+    private static final String TAG = "RemoteConfig";
+    private static volatile RemoteConfig instance;
+    private FirebaseRemoteConfig firebaseRemoteConfig;
+
+    RemoteConfig() {
+        firebaseRemoteConfig = FirebaseRemoteConfig.getInstance();
+        setDefault();
+    }
+
+    public static RemoteConfig getInstance() {
+        if (instance == null) {
+            synchronized (RemoteConfig.class) {
+                if (instance == null) {
+                    instance = new RemoteConfig();
+                }
+            }
+        }
+        return instance;
+    }
+
+    public void fetchFromRemote() {
+        firebaseRemoteConfig.activate();
+        long cacheTime = MMKVUtils.getLong(Contant.minimum_fetch_interval_in_seconds, TimeUnit.HOURS.toSeconds(1));
+        if (BuildConfig.DEBUG) {
+            cacheTime = 0;
+        }
+        firebaseRemoteConfig.fetch(cacheTime).addOnCompleteListener(task -> {
+            if (task.isSuccessful()) {
+                MLog.i(TAG, "获取远程firebase参数成功");
+                MainApp.getApp().getAppState().setRemoteLoad(true);
+                firebaseRemoteConfig.activateFetched();
+            } else {
+                MLog.i(TAG, "获取远程firebase参数失败");
+            }
+        });
+    }
+
+    public long getLong(@NonNull String key) {
+        return firebaseRemoteConfig.getLong(key);
+    }
+
+    public String getString(@NonNull String key) {
+        return firebaseRemoteConfig.getString(key);
+    }
+
+    public boolean getBoolean(@NonNull String key) {
+        return firebaseRemoteConfig.getBoolean(key);
+    }
+
+    public long getRewardValidPeriod() {
+        return this.firebaseRemoteConfig.getLong(Contant.reward_valid_period);
+    }
+
+    private void setDefault() {
+        HashMap hashMap = new HashMap();
+        hashMap.put(Contant.reward_valid_period, 900000L); // 900000/60000 = 15分钟
+        hashMap.put(Contant.reward_invalid_remind_duration, 120000L);  // 最后2分钟弹toast提醒
+        hashMap.put(Contant.support_reward_video, true);
+        hashMap.put(Contant.reward_ad_quota, 4);
+        hashMap.put(Contant.reward_ad_id, Contant.admob_reward_id);
+
+        hashMap.put(Contant.premium_button_text, MainApp.getApp().getResources().getString(R.string.premium_button_text));
+        hashMap.put(Contant.premium_description, MainApp.getApp().getResources().getString(R.string.premium_description));
+
+        hashMap.put(Contant.enable_rewarded_user_vote, false);
+        hashMap.put(Contant.ads_engine, Contant.AdMob);
+        hashMap.put(Contant.overlay_guide_transparent, true);
+        hashMap.put(Contant.overlay_guide_black_mask, true);
+        firebaseRemoteConfig.setDefaults(hashMap);
+    }
+}

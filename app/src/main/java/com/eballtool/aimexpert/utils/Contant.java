@@ -1,0 +1,88 @@
+package com.eballtool.aimexpert.utils;
+
+public class Contant {
+
+    // custom
+    public static final String EBALL_PKGNAME = "com.miniclip.eightballpool";
+
+    // service
+    public static final String action_stop = "action_stop";
+    public static final String eballservice_notify = "eballservice_notify";
+
+    // mmkv
+    public static final String FIRST_SPLASH = "first_splash";
+    public static final String PAY_STATUS = "pay_status";
+    public static final String bank_shot = "bank_shot";
+    public static final String lengthen_trackline = "lengthen_trackline";
+    public static final String reward_timestamp = "reward_timestamp";
+    public static final String time_last_bubble = "time_last_bubble";
+    public static final String saved_location = "saved_location";
+    public static final String permission_capture_showed = "permission_capture_showed";
+    public static final String recommend_rating = "recommend_rating";
+    public static final String launch_count = "launch_count";
+
+    // extra
+    public static final String main_page_launch_game = "main_page_launch_game";
+    public static final String main_page_switch = "main_page_switch";
+
+    // remote config
+    public static final String reward_valid_period = "reward_valid_period";
+    public static final String reward_invalid_remind_duration = "reward_invalid_remind_duration";
+    public static final String support_reward_video = "support_reward_video";
+    public static final String reward_ad_quota = "reward_ad_quota";
+    public static final String reward_ad_id = "reward_ad_id";
+
+    public static final String premium_button_text = "premium_button_text";
+    public static final String premium_description = "premium_description";
+
+    public static final String enable_rewarded_user_vote = "enable_rewarded_user_vote";
+    public static final String ads_engine = "ads_engine";
+    public static final String overlay_guide_transparent = "overlay_guide_transparent";
+    public static final String overlay_guide_black_mask = "overlay_guide_black_mask";
+    public static final String minimum_fetch_interval_in_seconds = "minimum_fetch_interval_in_seconds";
+    public static final String is_developer_mode_enabled = "is_developer_mode_enabled";
+
+    // report
+    public static final String app_start = "app_start";
+    public static final String splash_page_show = "splash_page_show";
+    public static final String app_remote_config_fast_loaded = "app_remote_config_fast_loaded";
+    public static final String init_succeed = "init_succeed";
+    public static final String reward_ad_loaded = "reward_ad_loaded";
+    public static final String rewarded_video_view_count = "rewarded_video_view_count";
+    public static final String areward_ad_load_failed = "areward_ad_load_failed";
+    public static final String reward_ad_earned_reward = "reward_ad_earned_reward";
+    public static final String grant_permissions_continue_button_click = "grant_permissions_continue_button_click";
+    public static final String launch_continue_dialog_try_premium = "launch_continue_dialog_try_premium";
+    public static final String reward_reach_limit = "reward_reach_limit";
+    public static final String launch_continue_dialog_view_video = "launch_continue_dialog_view_video";
+    public static final String reward_continue_dialog_show = "reward_continue_dialog_show";
+    public static final String launch_continue_dialog_show = "launch_continue_dialog_show";
+    public static final String reward_ad_not_loaded = "reward_ad_not_loaded";
+    public static final String settings_dialog_lengthen_trackline_button_click = "settings_dialog_lengthen_trackline_button_click";
+    public static final String settings_dialog_button_click = "settings_dialog_button_click";
+    public static final String settings_dialog_lengthen_trackline_status = "settings_dialog_lengthen_trackline_status";
+    public static final String main_page_show_waiting_network_dialog = "main_page_show_waiting_network_dialog";
+    public static final String main_page_network_error = "main_page_network_error";
+    public static final String main_page_launch_error = "main_page_launch_error";
+    public static final String premium_page_close_button_click = "premium_page_close_button_click";
+    public static final String premium_page_show = "premium_page_show";
+    public static final String permission_no_media_projection = "permission_no_media_projection";
+    public static final String permission_screenshot_exception = "permission_screenshot_exception";
+    public static final String floating_ball_click = "floating_ball_click";
+    public static final String settings_dialog_show = "settings_dialog_show";
+    public static final String floating_ball_bubble_close = "floating_ball_bubble_close";
+    public static final String floating_ball_bubble_click = "floating_ball_bubble_click";
+    public static final String floating_ball_show = "floating_ball_show";
+    public static final String location_out_of_time = "location_out_of_time";
+    public static final String location_redetect = "location_redetect";
+    public static final String rating_dialog_star_click = "rating_dialog_star_click";
+    public static final String rating_dialog_gp_button_show = "rating_dialog_gp_button_show";
+    public static final String rating_dialog_feedback_button_show = "rating_dialog_feedback_button_show";
+    public static final String main_page_rate_me_button_show = "main_page_rate_me_button_show";
+
+    // ads
+    public static final String AdMob = "AdMob";
+    public static final String admob_reward_id = "ca-app-pub-2678030319750280/5772777332";
+    // 测试广告id https://developers.google.com/admob/android/test-ads?hl=zh-cn
+    // public static final String admob_reward_id = "ca-app-pub-3940256099942544/5224354917";
+}

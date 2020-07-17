@@ -1,0 +1,90 @@
+package com.eballtool.aimexpert;
+
+import android.os.Handler;
+import android.os.Looper;
+
+import androidx.multidex.MultiDexApplication;
+
+import com.eballtool.aimexpert.ads.AdsEngine;
+import com.eballtool.aimexpert.aexpert.AExpert;
+import com.eballtool.aimexpert.utils.Contant;
+import com.eballtool.aimexpert.utils.MLog;
+import com.eballtool.aimexpert.utils.MMKVUtils;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+
+public class MainApp extends MultiDexApplication {
+    private static volatile MainApp sApp;
+    private volatile AppState mAppState;
+    private Handler mHandler;
+    private AdsEngine mAdsEngine;
+    private FirebaseAuth mAuth;
+    private FirebaseUser mUser;
+    private Long mRewardAdquota = -1L; // 每次重启App后清空
+
+    public static MainApp getApp() {
+        return sApp;
+    }
+
+    public AppState getAppState() {
+        return mAppState;
+    }
+
+    public AdsEngine getAdsEngine() {
+        return mAdsEngine;
+    }
+
+    public Long getRewardAdquota() {
+        return mRewardAdquota;
+    }
+
+    public void addRewardAdquota(Long add) {
+        // todo
+        long iTimeStamp = MMKVUtils.getLong(Contant.reward_timestamp, 0L);
+        if (System.currentTimeMillis() - iTimeStamp > RemoteConfig.getInstance().getRewardValidPeriod() / 3L) {
+            mRewardAdquota += add;
+            MMKVUtils.putLong(Contant.reward_timestamp, System.currentTimeMillis());
+        }
+    }
+
+    public void setAdsEngine(AdsEngine adsEngine) {
+        mAdsEngine = adsEngine;
+    }
+
+    public void post(Runnable runable) {
+        synchronized (this) {
+            if (mHandler == null) {
+                mHandler = new Handler(Looper.getMainLooper());
+            }
+            mHandler.post(runable);
+        }
+    }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        init();
+    }
+
+    private void init() {
+        sApp = this;
+        mAppState = new AppState();
+        mHandler = new Handler(Looper.getMainLooper());
+        MMKVUtils.init(this);
+        RemoteConfig.getInstance().fetchFromRemote();
+        initAuth();
+        AExpert.start(this);
+    }
+
+    private void initAuth() {
+        mAuth = FirebaseAuth.getInstance();
+        mAuth.signInAnonymously().addOnCompleteListener(task -> {
+            if (task.isSuccessful()) {
+                MLog.d("FirebaseAuth", "signInAnonymously:success");
+                mUser = mAuth.getCurrentUser();
+            } else {
+                MLog.w("FirebaseAuth", "signInAnonymously:failure", task.getException());
+            }
+        });
+    }
+}

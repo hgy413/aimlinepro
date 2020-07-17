@@ -1,0 +1,561 @@
+package com.eballtool.aimexpert.activity;
+
+import android.content.ComponentName;
+import android.content.Intent;
+import android.content.pm.ResolveInfo;
+import android.os.Bundle;
+import android.os.Handler;
+import android.text.Html;
+import android.view.Surface;
+import android.view.View;
+import android.widget.TextView;
+
+import androidx.annotation.Nullable;
+
+import com.crowdfire.cfalertdialog.CFAlertDialog;
+import com.eballtool.aimexpert.AppState;
+import com.eballtool.aimexpert.MainApp;
+import com.eballtool.aimexpert.R;
+import com.eballtool.aimexpert.RemoteConfig;
+import com.eballtool.aimexpert.ads.AdsEngine;
+import com.eballtool.aimexpert.ads.AdsListener;
+import com.eballtool.aimexpert.ads.admob.AdMobAdsEngine;
+import com.eballtool.aimexpert.ads.admob.ReportAdsListener;
+import com.eballtool.aimexpert.bill.VerticalPremiumActivity;
+import com.eballtool.aimexpert.permission.PermissionUtils;
+import com.eballtool.aimexpert.permission.PermissionRequestInstance;
+import com.eballtool.aimexpert.process.service.GameService;
+import com.eballtool.aimexpert.utils.DlgCtrlUtils;
+import com.eballtool.aimexpert.utils.DeviceUtils;
+import com.eballtool.aimexpert.utils.Contant;
+import com.eballtool.aimexpert.utils.CustomUtils;
+import com.eballtool.aimexpert.utils.MMKVUtils;
+import com.eballtool.aimexpert.utils.ReportUtils;
+import com.eballtool.aimexpert.view.HighlightRippleButton;
+import com.eballtool.aimexpert.view.SwitchButton;
+import com.kaopiz.kprogresshud.KProgressHUD;
+
+public class MainActivity extends BaseActivity implements View.OnClickListener, SwitchButton.OnCheckedChangeListener, AdsListener {
+
+    private HighlightRippleButton mSubBtn;
+    private TextView mRateBtn;
+    private SwitchButton mSwitchButton;
+    private TextView mPayDesc;
+    private Handler mHandler;
+    private int mAdLoadFailedCount;
+    private long mAdLoadStartTime;
+    private KProgressHUD mNetKPHUGD;
+    private KProgressHUD mRewardKPHUD;
+    private int mIKPHUIDProgress;
+    private boolean mIsTryPremium;
+
+    public MainActivity() {
+        mHandler = new Handler();
+    }
+
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        initAds();
+        initView();
+        reflashUI();
+        tryShowRate();
+        MainApp.getApp().getAppState().setRewardState(false);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (mRewardKPHUD != null && (mRewardKPHUD.isShowing())) {
+            mRewardKPHUD.dismiss();
+            mRewardKPHUD = null;
+        }
+        if (mNetKPHUGD != null && (mNetKPHUGD.isShowing())) {
+            mNetKPHUGD.dismiss();
+            mNetKPHUGD = null;
+        }
+        if (MainApp.getApp().getAdsEngine() != null) {
+            MainApp.getApp().getAdsEngine().mSet.remove(this);
+        }
+        super.onDestroy();
+    }
+
+    @Override
+    protected void onPause() {
+        if (mRewardKPHUD != null) {
+            if ((mRewardKPHUD.isShowing()) && !isFinishing() && !isDestroyed()) {
+                mRewardKPHUD.dismiss();
+            }
+
+            mRewardKPHUD = null;
+        }
+
+        if (mNetKPHUGD != null) {
+            if ((mNetKPHUGD.isShowing()) && !isFinishing() && !isDestroyed()) {
+                mNetKPHUGD.dismiss();
+            }
+
+            mNetKPHUGD = null;
+        }
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        setFullScreenMode(this);
+        reflashUI();
+        RemoteConfig.getInstance().fetchFromRemote(); // 每次onResume尝试从远端更新
+        super.onResume();
+        if (!CustomUtils.isPay()) {
+            // todo
+        }
+
+        if (mIsTryPremium) {
+            mIsTryPremium = false;
+            if (CustomUtils.isPay()) {
+                MainApp.getApp().getAppState().setRefect(CustomUtils.isEnableBankShot());
+                if (CustomUtils.getGuideLineStyle().equalsIgnoreCase("thick")) {
+                    MainApp.getApp().getAppState().setLineStyle(1);
+                } else {
+                    MainApp.getApp().getAppState().setLineStyle(0);
+                }
+
+                startGameInline();
+            }
+        }
+    }
+
+    @Override
+    public void onClick(View v) {
+        switch (v.getId()) {
+            case R.id.rate_us: {
+                DlgCtrlUtils.showRateDlg(this);
+            }
+            break;
+            case R.id.start_game_btn: {
+                boolean isCapture = PermissionUtils.isEnableCapture();
+                boolean isFloat = PermissionUtils.isEnableFloat(this);
+                if (isCapture && isFloat) {
+                    startGame();
+                    return;
+                } else if (!isFloat || !MMKVUtils.getBoolean(Contant.permission_capture_showed, false)) {
+                    if (!MMKVUtils.getBoolean(Contant.permission_capture_showed, false)) {
+                        MMKVUtils.putBoolean(Contant.permission_capture_showed, true);
+                    }
+
+                    View inflate = getLayoutInflater().inflate(R.layout.allow_permissions, null);
+                    TextView tv = inflate.findViewById(R.id.permission_text);
+                    tv.setText(Html.fromHtml(getString(R.string.permission_request)));
+                    CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
+                    builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
+                    builder.setCancelable(false);
+                    builder.setHeaderView(inflate);
+                    builder.addButton(getResources().getString(R.string.ok),
+                            getResources().getColor(R.color.p_button_text_color),
+                            getResources().getColor(R.color.p_button_bg_color),
+                            CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                            CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                            (dialog, which) -> {
+                                dialog.dismiss();
+                                setFullScreenMode(this);
+                                PermissionRequestInstance.getInstance().checkPermiss(new PermissionRequestInstance.PermissionResultCallBack() {
+                                    @Override
+                                    public void onFailed() {
+                                        DlgCtrlUtils.showToast(getString(R.string.permission_failed_tip));
+                                    }
+
+                                    @Override
+                                    public void onOk() {
+                                        startGame();
+                                    }
+                                });
+                            });
+                    ReportUtils.getInstance().report(Contant.grant_permissions_continue_button_click, null);
+                    builder.show();
+                } else {
+                    PermissionRequestInstance.getInstance().checkPermiss(new PermissionRequestInstance.PermissionResultCallBack() {
+                        @Override
+                        public void onFailed() {
+                            DlgCtrlUtils.showToast(getString(R.string.permission_failed_tip));
+                        }
+
+                        @Override
+                        public void onOk() {
+                            startGame();
+                        }
+                    });
+                }
+            }
+            break;
+            default:
+                break;
+        }
+    }
+
+    private void tryShowRate() {
+        if (!MMKVUtils.getBoolean(Contant.recommend_rating, false)) {
+            if (CustomUtils.isPay()
+                    || (RemoteConfig.getInstance().getBoolean(Contant.enable_rewarded_user_vote) && MMKVUtils.getInt(Contant.rewarded_video_view_count, 0) > 2)) {
+                int iLaunchCount = MMKVUtils.getInt(Contant.launch_count, 0);
+                if (iLaunchCount % 2 == 0) {
+                    ReportUtils.getInstance().report(Contant.main_page_rate_me_button_show, null);
+                    DlgCtrlUtils.showRateDlg(this);
+                }
+                MMKVUtils.putInt(Contant.launch_count, iLaunchCount + 1);
+            }
+        }
+    }
+
+    private void initAds() {
+        if (MainApp.getApp().getAdsEngine() == null) {
+            if (RemoteConfig.getInstance().getString(Contant.ads_engine).equalsIgnoreCase(Contant.AdMob)) {
+                MainApp.getApp().setAdsEngine(new AdMobAdsEngine(this));
+            } else {
+                // 后续实现 fb吧
+            }
+
+            AdsEngine adsEngine = MainApp.getApp().getAdsEngine();
+            adsEngine.mSet.add(new ReportAdsListener(adsEngine.getAdsName()));
+            adsEngine.mSet.add(this);
+
+            if (RemoteConfig.getInstance().getBoolean(Contant.support_reward_video)) {
+                adsEngine.initAds();
+            }
+        } else {
+            MainApp.getApp().getAdsEngine().mSet.add(this);
+        }
+    }
+
+    private void initView() {
+        setFullScreenModeSafe();
+        mSubBtn = findViewById(R.id.bottom_tv);
+        mRateBtn = findViewById(R.id.rate_us);
+        mSwitchButton = findViewById(R.id.switch_button);
+        mPayDesc = findViewById(R.id.payment_description);
+        mSubBtn.setOnClickListener(this);
+        mRateBtn.setOnClickListener(this);
+        findViewById(R.id.start_game_btn).setOnClickListener(this);
+        mSwitchButton.setOnCheckedChangeListener(this);
+    }
+
+    private void reflashUI() {
+        if (CustomUtils.isPay()) { // 支付成功
+            mSubBtn.setVisibility(View.GONE);
+            mPayDesc.setVisibility(View.GONE);
+            mSwitchButton.setChecked(true);
+            mSwitchButton.setEnabled(false);
+        } else {
+            mSubBtn.setVisibility(View.VISIBLE);
+            mPayDesc.setVisibility(View.VISIBLE);
+            mSwitchButton.setChecked(false);
+            mSwitchButton.setEnabled(true);
+        }
+        mSubBtn.setText(RemoteConfig.getInstance().getString(Contant.premium_button_text));
+        mPayDesc.setText(RemoteConfig.getInstance().getString(Contant.premium_description));
+    }
+
+    @Override
+    public void onCheckedChanged(SwitchButton view, boolean isChecked) {
+        if (isChecked && !CustomUtils.isPay()) {
+            Intent intent = new Intent(this, VerticalPremiumActivity.class);
+            intent.putExtra("source", Contant.main_page_switch);
+            startActivity(intent);
+        }
+    }
+
+    public void startGame() {
+        AppState appState = MainApp.getApp().getAppState();
+        if (CustomUtils.isPay()) {
+            appState.setRefect(CustomUtils.isEnableBankShot());
+            if (CustomUtils.getGuideLineStyle().equalsIgnoreCase("thick")) {
+                appState.setLineStyle(1);
+            } else {
+                appState.setLineStyle(0);
+            }
+            startGameInline();
+        } else {
+            if (!isFinishing() && !isDestroyed()) {
+                if (MainApp.getApp().getAdsEngine().isInitAds() || !isSupportRewardVideo()) { // todo，暂时不写首次奖励
+                    CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
+                    builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
+                    builder.setTitle(getString(R.string.enable_feature_title));
+                    String strMsg;
+                    if (!isSupportRewardVideo()) {
+                        strMsg = getString(R.string.enable_feature_message);
+                    } else {
+                        if (appState.mIsRewardState) { // 在激励时间内
+                            strMsg = String.format(getString(R.string.ad_rewarded_remind), RemoteConfig.getInstance().getRewardValidPeriod() / 60000L);
+                        } else {
+                            strMsg = getString(R.string.enable_feature_message);
+                        }
+                    }
+                    builder.setMessage(Html.fromHtml(strMsg));
+                    builder.addButton(getResources().getString(R.string.try_premium),
+                            getResources().getColor(R.color.p_button_text_color),
+                            getResources().getColor(R.color.p_button_bg_color),
+                            CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                            CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                            (dialog, which) -> { // try_premium
+                                mIsTryPremium = true;
+                                Intent intent = new Intent(this, VerticalPremiumActivity.class);
+                                intent.putExtra("source", Contant.main_page_launch_game);
+                                startActivity(intent);
+                                ReportUtils.getInstance().report(Contant.launch_continue_dialog_try_premium, null);
+                            });
+
+                    if (isSupportRewardVideo()) {
+                        long rewardAdquota = RemoteConfig.getInstance().getLong(Contant.reward_ad_quota);
+                        if (MainApp.getApp().getRewardAdquota() > rewardAdquota) { // 激励次数超限
+                            builder.addButton(getResources().getString(R.string.ad_watch_a_video),
+                                    getResources().getColor(R.color.s_button_text_color),
+                                    getResources().getColor(R.color.s_button_bg_color),
+                                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                                    (dialog, which) -> { // View ad to get a chance to use
+                                        ReportUtils.getInstance().report(Contant.reward_reach_limit, null);
+                                        DlgCtrlUtils.showToast(getString(R.string.out_of_reward));
+                                    });
+                        } else if (!appState.mIsRewardState) {
+                            builder.addButton(getResources().getString(R.string.ad_watch_a_video),
+                                    getResources().getColor(R.color.s_button_text_color),
+                                    getResources().getColor(R.color.s_button_bg_color),
+                                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                                    (dialog, which) -> { // View ad to get a chance to use
+                                        dialog.dismiss();
+                                        ReportUtils.getInstance().report(Contant.launch_continue_dialog_view_video, null);
+                                        mHandler.postDelayed(new Runnable() { // 跳转到 z函数 jeb识别不出
+                                            @Override
+                                            public void run() { // 看激励广告
+                                                showRewarded();
+                                            }
+                                        }, 200L);
+                                    });
+                        } else { // 这里后续加入首次，这时是继续看激励
+                            builder.addButton(getResources().getString(R.string.btn_continue),
+                                    getResources().getColor(R.color.s_button_text_color),
+                                    getResources().getColor(R.color.s_button_bg_color),
+                                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                                    (dialog, which) -> { // View ad to get a chance to use
+                                        dialog.dismiss();
+                                        ReportUtils.getInstance().report(Contant.reward_continue_dialog_show, null);
+                                        monitorRewardPeriod();
+                                    });
+                        }
+                    }
+
+                    builder.show();
+                    ReportUtils.getInstance().report(Contant.launch_continue_dialog_show, null);
+                } else { // 如果广告没加载
+                    ReportUtils.getInstance().report(Contant.main_page_show_waiting_network_dialog, null);
+                    mNetKPHUGD = new KProgressHUD(this);
+                    mNetKPHUGD.setStyle(KProgressHUD.Style.SPIN_INDETERMINATE)
+                            .setDetailsLabel(getString(R.string.waiting_network))
+                            .setLabel(getString(R.string.wait))
+                            .setCancellable(true)
+                            .setDimAmount(0.5f)
+                            .setAnimationSpeed(2);
+                    if (!mNetKPHUGD.isShowing()) {
+                        mNetKPHUGD.show();
+                    }
+                    mHandler.postDelayed(() -> {
+                        if (mNetKPHUGD != null && mNetKPHUGD.isShowing() && !isFinishing() && !isDestroyed()) {
+                            mNetKPHUGD.dismiss();
+                            DlgCtrlUtils.showToast(getString(R.string.time_invalid));
+                            ReportUtils.getInstance().report(Contant.main_page_network_error, null);
+                        }
+                    }, 30000L);
+                    mHandler.postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            loadingNet();
+                        }
+                    }, 3000L);
+
+                }
+            }
+        }
+    }
+
+    public void startGameInline() {
+        boolean isGameInstall;
+        try {
+            getPackageManager().getPackageInfo(Contant.EBALL_PKGNAME, 0);
+            isGameInstall = true;
+        } catch (Exception unused) {
+            isGameInstall = false;
+        }
+        if (isGameInstall) {
+            ResolveInfo resoveInfo = CustomUtils.getResoveInfo(Contant.EBALL_PKGNAME);
+            if (resoveInfo != null) {
+                String name = resoveInfo.activityInfo.name;
+                Intent intent = new Intent(Intent.ACTION_MAIN);
+                intent.addCategory(Intent.CATEGORY_LAUNCHER);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+                intent.setComponent(new ComponentName(Contant.EBALL_PKGNAME, name));
+                try {
+                    startActivity(intent);
+                } catch (Throwable e) {
+                    Bundle bundle = new Bundle();
+                    bundle.putString("exception", e.getMessage());
+                    ReportUtils.getInstance().report(Contant.main_page_launch_error, bundle);
+                }
+                mHandler.postDelayed(() -> {
+                    // 默认游戏启动后肯定返回 ROTATION_90
+                    int rotation = DeviceUtils.getRotation(MainApp.getApp());
+                    if (rotation == Surface.ROTATION_180 // 手机旋转180度
+                            || rotation == Surface.ROTATION_0 // 手机处于正常状态
+                    ) {
+                        DlgCtrlUtils.showToast(getString(R.string.launch_app_error));
+                        Bundle bundle = new Bundle();
+                        bundle.putString("exception", "incorrect orientation.");
+                        ReportUtils.getInstance().report(Contant.main_page_launch_error, bundle);
+                        return;
+                    }
+                    GameService.reStart(MainActivity.this);
+                    finish();
+                }, 2000L);
+            }
+        } else {
+            // 跳转到安装
+            CustomUtils.launchAppMarketAction(
+                    this,
+                     Contant.EBALL_PKGNAME,
+                    "",
+                    "");
+        }
+    }
+
+    public void showRewarded() {
+        AdsEngine adsEngine = MainApp.getApp().getAdsEngine();
+        if (null != adsEngine && adsEngine.isInitAds() && adsEngine.isInitRewarded()) {
+            adsEngine.showRewardedAd();
+            return;
+        }
+        ReportUtils.getInstance().report(Contant.reward_ad_not_loaded, null);
+        mRewardKPHUD = new KProgressHUD(this);
+        mRewardKPHUD.setStyle(KProgressHUD.Style.ANNULAR_DETERMINATE)
+                .setMaxProgress(100)
+                .setLabel(getString(R.string.wait))
+                .setDetailsLabel(getString(R.string.loading_ad_video))
+                .setCancellable(true)
+                .setDimAmount(0.5f)
+                .setAnimationSpeed(2);
+        mIKPHUIDProgress = 0;
+        mRewardKPHUD.setProgress(mIKPHUIDProgress);
+        if (!mRewardKPHUD.isShowing()) {
+            mRewardKPHUD.show();
+        }
+        mHandler.postDelayed(() -> loadingRewarded(), 1000L);
+    }
+
+    public void loadingNet() {
+        if (mNetKPHUGD != null && (mNetKPHUGD.isShowing()) && !isFinishing() && !isDestroyed()) {
+            if (MainApp.getApp().getAdsEngine().isInitAds()) {
+                mNetKPHUGD.dismiss();
+                startGame();
+                return;
+            }
+
+            new Handler().postDelayed(() -> loadingNet(), 3000L);
+        }
+    }
+
+    public void loadingRewarded() {
+        if (mRewardKPHUD != null && (mRewardKPHUD.isShowing())) {
+            ++mIKPHUIDProgress;
+            mRewardKPHUD.setProgress(mIKPHUIDProgress);
+            if (mIKPHUIDProgress >= 100) {
+                mRewardKPHUD.dismiss();
+                setInRewardState();
+                startGame();
+                return;
+            }
+            mHandler.postDelayed(() -> loadingRewarded(), 1000L);
+        }
+    }
+
+    public boolean isSupportRewardVideo() {
+        return RemoteConfig.getInstance().getBoolean(Contant.support_reward_video);
+    }
+
+    public void setInRewardState() {
+        MainApp.getApp().getAppState().setRewardState(true);
+        MainApp.getApp().addRewardAdquota(1L);
+        MMKVUtils.putBoolean(Contant.lengthen_trackline, true);
+        MMKVUtils.putBoolean(Contant.bank_shot, false);
+    }
+
+    public void monitorRewardPeriod() {
+        long delayMillis = RemoteConfig.getInstance().getRewardValidPeriod()
+                - RemoteConfig.getInstance().getLong(Contant.reward_invalid_remind_duration);
+        mHandler.postDelayed(() ->
+                DlgCtrlUtils.showToast(String.format(getString(R.string.ad_timeout_remind),
+                        RemoteConfig.getInstance().getLong(Contant.reward_invalid_remind_duration) / 60000L)), delayMillis);
+        mHandler.postDelayed(() -> {
+            AppState appState = MainApp.getApp().getAppState();
+            DlgCtrlUtils.showToast(getString(R.string.ad_timeout_notification));
+            appState.setRewardState(false);
+            MMKVUtils.putBoolean(Contant.lengthen_trackline, false);
+            MMKVUtils.putBoolean(Contant.bank_shot, false);
+            CustomUtils.setLineStyle("thin");
+            appState.setTraceline(false);
+            appState.setRefect(false);
+            appState.setLineStyle(0);
+        }, RemoteConfig.getInstance().getRewardValidPeriod());
+
+        // 这里启动游戏了，在前面设置超时
+        MainApp.getApp().getAppState().setRefect(false);
+        MainApp.getApp().getAppState().setLineStyle(0);
+        startGameInline();
+    }
+
+    @Override
+    public void onAdInitComplete() {
+    }
+
+    @Override
+    public void onAdClosed() {
+        if (MainApp.getApp().getAppState().mIsRewardState) {
+            startGame();
+        }
+    }
+
+    @Override
+    public void onAdLoaded() {
+        if (mRewardKPHUD != null) {
+            if (mRewardKPHUD.isShowing() && !isFinishing() && !isDestroyed()) {
+                mRewardKPHUD.dismiss();
+                mHandler.postDelayed(() -> showRewarded(), 200L);
+            }
+            mRewardKPHUD = null;
+        }
+    }
+
+    @Override
+    public void onAdLoadFailed(int errorCode, String errorStr) {
+        if (System.currentTimeMillis() - mAdLoadStartTime > 300000L) {
+            mAdLoadStartTime = System.currentTimeMillis();
+            mAdLoadFailedCount = 0;
+        }
+
+        if (mAdLoadFailedCount < 3) {
+            mHandler.postDelayed(() -> {
+                if (MainApp.getApp().getAdsEngine().isInitAds()) {
+                    MainApp.getApp().getAdsEngine().initRewardedAd();
+                }
+            }, 1000L);
+        }
+        mAdLoadFailedCount++;
+    }
+
+    @Override
+    public void onAdOpened() {
+    }
+
+    @Override
+    public void onAdUserEarnedReward() {
+        setInRewardState();
+    }
+}

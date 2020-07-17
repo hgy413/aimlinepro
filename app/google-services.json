@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "151802867736",
+    "firebase_url": "https://eballaimexpert.firebaseio.com",
+    "project_id": "eballaimexpert",
+    "storage_bucket": "eballaimexpert.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:151802867736:android:92fcb77553f625d919536d",
+        "android_client_info": {
+          "package_name": "com.eballtool.aimexpert"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "151802867736-s4fmnva07krknhpufekmsee2h8if00ql.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBZf126qxCfd0qRT7z9Ri86f0gD1mcnnVc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "151802867736-s4fmnva07krknhpufekmsee2h8if00ql.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

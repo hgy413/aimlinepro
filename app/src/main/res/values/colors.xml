@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorAccent">#d81b60</color>
+    <color name="colorPrimary">#20242a</color>
+    <color name="colorPrimaryDark">#20242a</color>
+    <color name="ic_launcher_background">#000000</color>
+    <color name="common_black_bg">#20242a</color>
+    <color name="light_gray">#ffa0a0a0</color>
+    <color name="main_bg">#20242a</color>
+    <color name="light_golden">#fff8ebb6</color>
+    <color name="white_transparent_80">#ccffffff</color>
+    <color name="color_383a40">#383a40</color>
+    <color name="vip_text_color">#703f0b</color>
+    <color name="benefit_text_shadow_color">#75ffd040</color>
+    <color name="p_button_text_color">#ffffffff</color>
+    <color name="p_button_bg_color">#ffd7361c</color>
+    <color name="s_button_bg_color">#ffd0d0d0</color>
+    <color name="s_button_text_color">#ff404040</color>
+</resources>

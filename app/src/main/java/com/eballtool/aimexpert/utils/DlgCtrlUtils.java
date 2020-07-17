@@ -1,0 +1,154 @@
+package com.eballtool.aimexpert.utils;
+
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.net.Uri;
+import android.util.DisplayMetrics;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AlertDialog;
+
+import com.eballtool.aimexpert.MainApp;
+import com.eballtool.aimexpert.R;
+
+import per.wsj.library.AndRatingBar;
+
+public class DlgCtrlUtils {
+
+    public static void showToast(String text) {
+        showToast(text, 80, 1);
+    }
+
+    public static void showToast(String text, int gravity, int duration) {
+        try {
+            View inflate = LayoutInflater.from(MainApp.getApp()).inflate(R.layout.toast_layout, null);
+            ((TextView) inflate.findViewById(R.id.toast_tv)).setText(text);
+            Toast toast = new Toast(MainApp.getApp());
+            toast.setGravity(gravity, 0, 0);
+            toast.setDuration(duration);
+            toast.setView(inflate);
+            toast.show();
+        } catch (Throwable e) {
+        }
+    }
+
+    public static void showRateDlg(Context context) {
+        MMKVUtils.putBoolean(Contant.recommend_rating, true);
+        ReportUtils.getInstance().report(Contant.rating_dialog_star_click, null);
+        showMiddleDialog(context, R.layout.dialog_ratting, (dialog, view) -> {
+            dialog.setCanceledOnTouchOutside(false);
+            Button commitBtn = view.findViewById(R.id.commit_button);
+            TextView voteTip = view.findViewById(R.id.vote_tip);
+            AndRatingBar rateBar = view.findViewById(R.id.rating_bar);
+            ImageView closeBtn = view.findViewById(R.id.close);
+            commitBtn.setVisibility(View.GONE);
+            voteTip.setVisibility(View.GONE);
+            commitBtn.setOnClickListener(v -> {
+                if (rateBar.getRating() > 3) {
+                    ReportUtils.getInstance().report(Contant.rating_dialog_gp_button_show, null);
+                    DlgCtrlUtils.onRateUs(context);
+                } else {
+                    ReportUtils.getInstance().report(Contant.rating_dialog_feedback_button_show, null);
+                    DlgCtrlUtils.onFeedBack(context);
+                }
+                dialog.dismiss();
+            });
+            closeBtn.setOnClickListener(v -> dialog.dismiss());
+            rateBar.setOnRatingChangeListener((ratingBar, rating) -> {
+                if (rating == 0.0f) {//  一关联就会调用,所以过滤下
+                    return;
+                }
+                rateBar.setEnabled(false);
+                if (rating > 3.0f) {
+                    commitBtn.setVisibility(View.VISIBLE);
+                    commitBtn.setText(context.getString(R.string.rate_on_google_play));
+                    voteTip.setVisibility(View.VISIBLE);
+                    voteTip.setText(context.getString(R.string.good_voting_description));
+                } else {
+                    commitBtn.setVisibility(View.VISIBLE);
+                    commitBtn.setText(context.getString(R.string.feedback));
+                    voteTip.setVisibility(View.VISIBLE);
+                    voteTip.setText(context.getString(R.string.bad_voting_description));
+                }
+            });
+            dialog.setCanceledOnTouchOutside(true);
+        });
+    }
+
+    public interface OnViewCallback {
+        void callback(AlertDialog dialog, View view);
+    }
+
+    private static AlertDialog showMiddleDialog(Context context, int layoutResId,
+                                               OnViewCallback callback) {
+        View view = LayoutInflater.from(context).inflate(layoutResId, null);
+        AlertDialog alertDialog = initMidDialog(context, view);
+        if (callback != null) {
+            callback.callback(alertDialog, view);
+        }
+        alertDialog.show();
+        return alertDialog;
+    }
+
+    private static AlertDialog initMidDialog(Context context, View view) {
+        AlertDialog alertDialog;
+        alertDialog = new AlertDialog.Builder(context).create();
+        Window wnd = alertDialog.getWindow();
+        wnd.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        wnd.setGravity(Gravity.CENTER);
+        wnd.setLayout(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        WindowManager.LayoutParams lp = wnd.getAttributes();
+        lp.dimAmount = 0.8f;
+        wnd.setAttributes(lp);
+        wnd.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        alertDialog.setCanceledOnTouchOutside(true);
+        int defaultPadding = dp2px(16f);
+        alertDialog.setView(view, defaultPadding, defaultPadding, defaultPadding, defaultPadding);
+        return alertDialog;
+    }
+
+    private static int dp2px(Float value) {
+        DisplayMetrics metrics = MainApp.getApp().getResources().getDisplayMetrics();
+        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, metrics);
+    }
+
+    private static void onRateUs(Context context) {
+        String pkgName = context.getPackageName();
+        try {
+            context.startActivity(
+                    new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkgName)));
+        } catch (Exception e) {
+            context.startActivity(new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("https://play.google.com/store/apps/details?id=" + pkgName)));
+        }
+    }
+
+    private static void onFeedBack(Context context) {
+        Intent intent = new Intent(Intent.ACTION_SEND);
+        intent.putExtra(Intent.EXTRA_EMAIL, new String[]{"guoyun654321@gmail.com"});
+        intent.putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.mail_subject));
+        intent.putExtra(Intent.EXTRA_TEXT, "");
+        intent.setType("text/html");
+        intent.setPackage("com.google.android.gm");
+        try {
+            context.startActivity(Intent.createChooser(intent, "Send mail"));
+        } catch (Exception e) {
+            //
+        }
+    }
+}
