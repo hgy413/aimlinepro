@@ -76,10 +76,10 @@
         android:id="@+id/ll_bottom"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:background="@drawable/white_rect"
-        android:orientation="vertical"
         android:layout_marginStart="10dp"
         android:layout_marginEnd="10dp"
+        android:background="@drawable/white_rect"
+        android:orientation="vertical"
         app:layout_constraintBottom_toTopOf="@id/start_game_btn"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -124,11 +124,11 @@
                 app:sb_uncheckcircle_width="0dp" />
         </RelativeLayout>
 
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginLeft="10dp"
+
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -144,7 +144,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="10dp"
                 android:layout_marginRight="16dp"
-                android:text="@string/premium_auto_lengthen"
+                android:text="@string/premium_safe"
                 android:textColor="@color/black"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -169,7 +169,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="10dp"
                 android:layout_marginRight="16dp"
-                android:text="@string/premium_safe"
+                android:text="@string/premium_auto_lengthen"
                 android:textColor="@color/black"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -254,12 +254,11 @@
         android:text="@string/start_game"
         android:textColor="@android:color/white"
         android:textSize="16sp"
-        app:ripple_background="@drawable/blue_bg_round_corner"
-        app:ripple_corner_radius="21dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/ll_bottom"
         app:layout_constraintBottom_toBottomOf="parent"
-        />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/ll_bottom"
+        app:ripple_background="@drawable/blue_bg_round_corner"
+        app:ripple_corner_radius="21dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
