@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">AimExport</string>
+    <string name="app_name">AimExpert</string>
     <string name="splash_primary_text">Aim Export</string>
     <string name="splash_secondary_text">for 8 Ball Pool</string>
     <string name="premium_auto_lengthen">Auto-Lengthen Guideline During Game Play</string>
