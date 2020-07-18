@@ -136,7 +136,7 @@ public class BBallGame implements BBallInterface, BaseObservable.BaseObservableC
     }
 
     public void drawBallsInfoEvent(ACoreBallsInfo bie) {
-        if (!mAppState.mIsPay && !mAppState.mIsRewardState && System.currentTimeMillis() - mLastBubbleTime > 180000L) {
+        if (!mAppState.mIsVip && !mAppState.mIsRewardState && System.currentTimeMillis() - mLastBubbleTime > 180000L) {
             mLastBubbleTime = System.currentTimeMillis();
             if ((mSettingView == null || !mSettingView.isShown())
                     && !mBallIntroView.isShown() && !mAppState.mIsGamePauseState) {

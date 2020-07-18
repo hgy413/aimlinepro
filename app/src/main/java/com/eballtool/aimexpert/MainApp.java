@@ -105,9 +105,8 @@ public class MainApp extends MultiDexApplication {
             }
 
             @Override
-            public void onVipChange(boolean isVip) {
-                // 这里不能调SetVip，会死循环
-
+            public void onVipCheck(boolean isVip) {
+                RBilling.getInstance().setVip(isVip);
             }
         });
     }

@@ -5,7 +5,7 @@ import com.eballtool.aimexpert.process.BaseObservable;
 public class AppState extends BaseObservable {
     public boolean mIsScreenshotState;
     public boolean mIsEnableTraceline;
-    public boolean mIsPay; // 支付成功
+    public boolean mIsVip; // 支付成功
     public boolean mIsRewardState; // 奖励状态
     public volatile boolean mIsGamePauseState;
     public boolean mIsSupportRefect;
@@ -20,7 +20,7 @@ public class AppState extends BaseObservable {
         mIsScreenshotState = false;
         mIsEnableTraceline = false;
         miUnknow = false;
-        mIsPay = false;
+        mIsVip = false;
         mIsRewardState = false;
         mIsSupportRefect = false;
         miLineStyle = 0;

@@ -125,7 +125,7 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
         switch (v.getId()) {
             case R.id.setting_bold: {
                 if (mThinBtn.isChecked()) {
-                    if (mAppState.mIsPay) {
+                    if (mAppState.mIsVip) {
                         setWidgetGuidelineStyle("thick");
                         CustomUtils.setLineStyle("thick");
                         mAppState.setLineStyle(1);
@@ -161,7 +161,7 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
                     MMKVUtils.putBoolean(Contant.lengthen_trackline, false);
                     ReportUtils.getInstance().report(Contant.settings_dialog_button_click, null);
                     mAppState.setTraceline(false);
-                } else if (mAppState.mIsPay || mAppState.mIsRewardState) {
+                } else if (mAppState.mIsVip || mAppState.mIsRewardState) {
                     MMKVUtils.putBoolean(Contant.lengthen_trackline, true);
                     Bundle bundle = new Bundle();
                     bundle.putString("switch", "on");
@@ -182,7 +182,7 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
                 if (!isChecked) {
                     MMKVUtils.putBoolean(Contant.bank_shot, false);
                     mAppState.setRefect(false);
-                } else if (mAppState.mIsPay) {
+                } else if (mAppState.mIsVip) {
                     MMKVUtils.putBoolean(Contant.bank_shot, true);
                     mAppState.setRefect(true);
                 } else {

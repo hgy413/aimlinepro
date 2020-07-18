@@ -42,7 +42,7 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
 
     public interface IBillingListener {
         void onPurchaseSuccessed(Purchase purchase);
-        void onVipChange(boolean isVip); // 这里不允许调用setVip，会死循环
+        void onVipCheck(boolean isVip);
     }
 
     public static RBilling getInstance() {
@@ -65,14 +65,13 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
     public void setVip(boolean isVip) {
         MLog.d(TAG, "setVip: " + isVip);
         MMKVUtils.putBoolean(Contant.PAY_STATUS, isVip);
-        if (null != billingListener) {
-            billingListener.onVipChange(isVip);
-        }
     }
 
     public boolean checkVip() { // 初始化时检测
         boolean isVip = checkSkuIsPurchased(RemoteConfig.getInstance().getSubsList().get(0), BillingClient.SkuType.SUBS);
-        setVip(isVip);
+        if (null != billingListener) {
+            billingListener.onVipCheck(isVip);
+        }
         return isVip;
     }
 
