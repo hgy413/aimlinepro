@@ -7,6 +7,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.widget.ImageView;
 import android.widget.RemoteViews;
 
 import androidx.core.app.NotificationCompat;
@@ -37,15 +38,10 @@ public class NotificationUtils {
         // 最后一个参数可以为PendingIntent.FLAG_CANCEL_CURRENT 或者 PendingIntent.FLAG_UPDATE_CURRENT
         PendingIntent
                 pendingIntent = PendingIntent.getActivity(MainApp.getApp().getApplicationContext(), 0, nfIntent, PendingIntent.FLAG_CANCEL_CURRENT);
-        RemoteViews remoteViews = new RemoteViews(MainApp.getApp().getPackageName(), R.layout.notification_custom);
-        remoteViews.setTextViewText(R.id.tv_title, title);
-        remoteViews.setTextViewText(R.id.tv_content, text);
-        remoteViews.setImageViewResource(R.id.iv_close, R.drawable.close_white);
 
         Intent closeIntent = new Intent(MainApp.getApp(), GameService.class);
         closeIntent.setAction(Contant.action_stop);
         PendingIntent pendingCloseIntent = PendingIntent.getService(MainApp.getApp().getApplicationContext(), 0, closeIntent, PendingIntent.FLAG_CANCEL_CURRENT);
-        remoteViews.setOnClickPendingIntent(R.id.iv_close, pendingCloseIntent);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             if (!mIsCreateChannel) {
@@ -53,25 +49,33 @@ public class NotificationUtils {
                 getNotificationManager().createNotificationChannel(
                         new NotificationChannel(Contant.eballservice_notify, "service_notify_name", NotificationManager.IMPORTANCE_LOW));
             }
-            return new Notification.Builder(MainApp.getApp(), Contant.eballservice_notify)
+            Notification notification = new Notification.Builder(MainApp.getApp(), Contant.eballservice_notify)
                     .setOnlyAlertOnce(true)
                     .setColor(0x242424)
                     .setContentIntent(pendingIntent)
-                    .setContent(remoteViews)
+                    .setContentTitle(title)
+                    .setContentText(text)
                     .setSmallIcon(R.mipmap.ic_launcher)
                     .setStyle(new Notification.DecoratedCustomViewStyle())
                     .setAutoCancel(true)
+                    .addAction(R.drawable.close_white, MainApp.getApp().getResources().getString(R.string.setting_exit_float), pendingCloseIntent)
                     .build();
+
+            return notification;
         }
 
-        return new NotificationCompat.Builder(MainApp.getApp())
+        Notification notification = new NotificationCompat.Builder(MainApp.getApp())
                 .setOnlyAlertOnce(true)
                 .setColor(0x242424)
-                .setContent(remoteViews)
+                .setContentTitle(title)
+                .setContentText(text)
                 .setContentIntent(pendingIntent)
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setAutoCancel(true)
+                .addAction(R.drawable.close_white, MainApp.getApp().getResources().getString(R.string.setting_exit_float), pendingCloseIntent)
                 .setPriority(PRIORITY_LOW)
                 .build();
+
+        return notification;
     }
 }

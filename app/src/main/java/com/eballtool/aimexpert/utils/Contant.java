@@ -7,7 +7,7 @@ public class Contant {
 
     // service
     public static final String action_stop = "action_stop";
-    public static final String eballservice_notify = "eballservice_notify";
+    public static final String eballservice_notify = "eballservice_custom_notify";
 
     // mmkv
     public static final String FIRST_SPLASH = "first_splash";

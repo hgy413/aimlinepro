@@ -43,6 +43,7 @@
     <string name="premium_only">Premium Features</string>
     <string name="setting_tip">Accuracy Tip: When you do a long-range bank shot or kick shot, please hit cue ball with max force to prevent from follow-ball-effect.</string>
     <string name="setting_title">Aiming Expert</string>
+    <string name="setting_exit_float">Exit the floating ball</string>
     <string name="ok">OK</string>
     <string name="setting_permission_tip">Cannot get Screen Capture permission. Please make sure you are not running video recording app.</string>
     <string name="enable_feature_title">Continue</string>
