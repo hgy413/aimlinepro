@@ -62,6 +62,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         super.onCreate(savedInstanceState);
         StatusBarUtil.setTranslucent(this);
         setContentView(R.layout.activity_main);
+        MainApp.getApp().mMainActivity = this;
         initAds();
         initView();
         reflashUI();
@@ -247,7 +248,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         mSwitchButton.setOnCheckedChangeListener(this);
     }
 
-    private void reflashUI() {
+    public void reflashUI() {
         if (CustomUtils.isPay()) { // 支付成功
             mSubBtn.setVisibility(View.GONE);
             mPayDesc.setVisibility(View.GONE);

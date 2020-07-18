@@ -6,10 +6,12 @@ import android.os.Looper;
 import androidx.multidex.MultiDexApplication;
 
 import com.android.billingclient.api.Purchase;
+import com.eballtool.aimexpert.activity.MainActivity;
 import com.eballtool.aimexpert.ads.AdsEngine;
 import com.eballtool.aimexpert.aexpert.AExpert;
 import com.eballtool.aimexpert.bill.RBilling;
 import com.eballtool.aimexpert.utils.Contant;
+import com.eballtool.aimexpert.utils.CustomUtils;
 import com.eballtool.aimexpert.utils.DlgCtrlUtils;
 import com.eballtool.aimexpert.utils.MLog;
 import com.eballtool.aimexpert.utils.MMKVUtils;
@@ -24,6 +26,7 @@ public class MainApp extends MultiDexApplication {
     private FirebaseAuth mAuth;
     private FirebaseUser mUser;
     private Long mRewardAdquota = -1L; // 每次重启App后清空
+    public MainActivity mMainActivity;
 
     public static MainApp getApp() {
         return sApp;
@@ -101,13 +104,27 @@ public class MainApp extends MultiDexApplication {
                 DlgCtrlUtils.showToast("购买回调：" + skuName);
                 if (purchase.getSku().equals(RemoteConfig.getInstance().getSubsList().get(0))) {
                     RBilling.getInstance().setVip(true);
+                    setVipState();
                 }
             }
 
             @Override
             public void onVipCheck(boolean isVip) {
                 RBilling.getInstance().setVip(isVip);
+                if (isVip) {
+                    setVipState();
+                }
             }
         });
+    }
+
+    private void setVipState() {
+        MMKVUtils.putBoolean(Contant.lengthen_trackline, true);
+        MMKVUtils.putBoolean(Contant.bank_shot, true);
+        mAppState.mIsVip = true;
+        CustomUtils.setLineStyle("thick");
+        if (mMainActivity != null && !mMainActivity.isFinishing() && mMainActivity.isDestroyed()) {
+            mMainActivity.reflashUI();
+        }
     }
 }
