@@ -621,7 +621,7 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
 
     private void setLineWidth(String lineType) {
         if (lineType.equalsIgnoreCase("thick")) {
-            mLinePaint.setStrokeWidth(getResources().getDisplayMetrics().density * 1f);
+            mLinePaint.setStrokeWidth(getResources().getDisplayMetrics().density * 2f);
             return;
         }
 
