@@ -90,6 +90,7 @@
                     android:checked="false"
                     android:scaleX="0.7"
                     android:scaleY="0.7"
+                    android:button="@drawable/rb_item"
                     android:textColor="@color/white"
                     android:text="@string/setting_bold"
                     android:textSize="16sp" />
@@ -103,6 +104,7 @@
                     android:checked="true"
                     android:scaleX="0.7"
                     android:scaleY="0.7"
+                    android:button="@drawable/rb_item"
                     android:textColor="@color/white"
                     android:text="@string/setting_thin"
                     android:textSize="16sp" />
