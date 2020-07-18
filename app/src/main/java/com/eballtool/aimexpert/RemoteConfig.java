@@ -5,11 +5,11 @@ import androidx.annotation.NonNull;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.MLog;
 import com.eballtool.aimexpert.utils.MMKVUtils;
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.Task;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 public class RemoteConfig {
@@ -66,6 +66,10 @@ public class RemoteConfig {
         return this.firebaseRemoteConfig.getLong(Contant.reward_valid_period);
     }
 
+    public List<String> getSubsList() {
+        return Arrays.asList(firebaseRemoteConfig.getString(Contant.premium_subs_id));
+    }
+
     private void setDefault() {
         HashMap hashMap = new HashMap();
         hashMap.put(Contant.reward_valid_period, 900000L); // 900000/60000 = 15分钟
@@ -76,6 +80,8 @@ public class RemoteConfig {
 
         hashMap.put(Contant.premium_button_text, MainApp.getApp().getResources().getString(R.string.premium_button_text));
         hashMap.put(Contant.premium_description, MainApp.getApp().getResources().getString(R.string.premium_description));
+        //hashMap.put(Contant.premium_subs_id, Contant.aimexpert_year);
+        hashMap.put(Contant.premium_subs_id, Contant.aimexpert_month);
 
         hashMap.put(Contant.enable_rewarded_user_vote, false);
         hashMap.put(Contant.ads_engine, Contant.AdMob);

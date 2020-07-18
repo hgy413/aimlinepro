@@ -5,9 +5,12 @@ import android.os.Looper;
 
 import androidx.multidex.MultiDexApplication;
 
+import com.android.billingclient.api.Purchase;
 import com.eballtool.aimexpert.ads.AdsEngine;
 import com.eballtool.aimexpert.aexpert.AExpert;
+import com.eballtool.aimexpert.bill.RBilling;
 import com.eballtool.aimexpert.utils.Contant;
+import com.eballtool.aimexpert.utils.DlgCtrlUtils;
 import com.eballtool.aimexpert.utils.MLog;
 import com.eballtool.aimexpert.utils.MMKVUtils;
 import com.google.firebase.auth.FirebaseAuth;
@@ -71,8 +74,8 @@ public class MainApp extends MultiDexApplication {
         mAppState = new AppState();
         mHandler = new Handler(Looper.getMainLooper());
         MMKVUtils.init(this);
-        RemoteConfig.getInstance().fetchFromRemote();
         initAuth();
+        InitBilling();
         AExpert.start(this);
     }
 
@@ -84,6 +87,27 @@ public class MainApp extends MultiDexApplication {
                 mUser = mAuth.getCurrentUser();
             } else {
                 MLog.w("FirebaseAuth", "signInAnonymously:failure", task.getException());
+            }
+        });
+    }
+
+    private void InitBilling() {
+        RBilling RBill = RBilling.getInstance();
+        RBill.startDataSourceConnections();
+        RBill.setBillingListener(new RBilling.IBillingListener() {
+            @Override
+            public void onPurchaseSuccessed(Purchase purchase) {
+                String skuName = purchase.getSku();
+                DlgCtrlUtils.showToast("购买回调：" + skuName);
+                if (purchase.getSku().equals(RemoteConfig.getInstance().getSubsList().get(0))) {
+                    RBilling.getInstance().setVip(true);
+                }
+            }
+
+            @Override
+            public void onVipChange(boolean isVip) {
+                // 这里不能调SetVip，会死循环
+
             }
         });
     }

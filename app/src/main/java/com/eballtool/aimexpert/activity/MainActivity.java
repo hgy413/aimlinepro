@@ -6,12 +6,14 @@ import android.content.pm.ResolveInfo;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.Html;
+import android.text.TextUtils;
 import android.view.Surface;
 import android.view.View;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
+import com.android.billingclient.api.BillingClient;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.eballtool.aimexpert.AppState;
 import com.eballtool.aimexpert.MainApp;
@@ -21,6 +23,7 @@ import com.eballtool.aimexpert.ads.AdsEngine;
 import com.eballtool.aimexpert.ads.AdsListener;
 import com.eballtool.aimexpert.ads.admob.AdMobAdsEngine;
 import com.eballtool.aimexpert.ads.admob.ReportAdsListener;
+import com.eballtool.aimexpert.bill.RBilling;
 import com.eballtool.aimexpert.bill.VerticalPremiumActivity;
 import com.eballtool.aimexpert.permission.PermissionUtils;
 import com.eballtool.aimexpert.permission.PermissionRequestInstance;
@@ -132,6 +135,10 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         switch (v.getId()) {
             case R.id.rate_us: {
                 DlgCtrlUtils.showRateDlg(this);
+            }
+            break;
+            case R.id.bottom_tv: {
+                RBilling.getInstance().payVip(this);
             }
             break;
             case R.id.start_game_btn: {

@@ -20,7 +20,7 @@ public class CustomUtils {
 
     public static boolean isPay() {
         // 先默认改为ture,测试
-         return MMKVUtils.getBoolean(Contant.PAY_STATUS, true);
+         return MMKVUtils.getBoolean(Contant.PAY_STATUS, false);
     }
 
     public static boolean isEnableBankShot() {

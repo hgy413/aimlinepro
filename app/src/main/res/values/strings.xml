@@ -58,5 +58,6 @@
     <string name="ad_timeout_remind">The reward time of Lengthen Guideline will expire in %d minutes</string>
     <string name="ad_timeout_notification">The reward time of Lengthen Guideline has expired, please restart Aiming Expert</string>
     <string name="waiting_network">Connecting to server</string>
+    <string name="waiting_gp_network">Connecting to GP server</string>
     <string name="time_invalid">There was a problem connecting to the server. Please try again.</string>
 </resources>

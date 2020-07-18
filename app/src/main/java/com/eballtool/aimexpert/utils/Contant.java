@@ -34,6 +34,9 @@ public class Contant {
 
     public static final String premium_button_text = "premium_button_text";
     public static final String premium_description = "premium_description";
+    public static final String premium_subs_id = "premium_subs_id";
+    public static final String aimexpert_year = "aimexpert_year";
+    public static final String aimexpert_month = "aimexpert_month";
 
     public static final String enable_rewarded_user_vote = "enable_rewarded_user_vote";
     public static final String ads_engine = "ads_engine";
@@ -79,6 +82,9 @@ public class Contant {
     public static final String rating_dialog_gp_button_show = "rating_dialog_gp_button_show";
     public static final String rating_dialog_feedback_button_show = "rating_dialog_feedback_button_show";
     public static final String main_page_rate_me_button_show = "main_page_rate_me_button_show";
+
+    public static final String bill_subid_isempty = "bill_subid_isempty";
+    public static final String bill_subid_noexist = "bill_subid_noexist";
 
     // ads
     public static final String AdMob = "AdMob";
