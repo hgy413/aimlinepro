@@ -1,297 +1,265 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
-    android:background="@drawable/bg">
+    android:background="@drawable/bg"
+    android:fitsSystemWindows="true">
 
-    <ScrollView
+    <LinearLayout
+        android:id="@+id/ll_top"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_above="@+id/payment_description"
-        android:overScrollMode="never"
-        android:scrollbars="none">
+        android:layout_height="230dp"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toTopOf="@+id/ll_bottom"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="16dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginRight="8dp">
+
+            <TextView
+                android:id="@+id/title_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/title_text"
+                android:textColor="@color/white_transparent_80"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:clickable="true"
+                android:gravity="bottom"
+                android:text="@string/sub_title_text"
+                android:textColor="@color/white_transparent_80"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/rate_us"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignBaseline="@+id/title_text"
+                android:layout_alignParentRight="true"
+                android:layout_marginRight="8dp"
+                android:padding="4dp"
+                android:text="@string/rate_us"
+                android:textColor="@color/white_transparent_80"
+                android:textSize="16sp" />
+        </RelativeLayout>
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="20dp"
+            android:src="@drawable/logo_8ballpool" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:text="@string/text_8_ball_pool"
+            android:textColor="@android:color/white"
+            android:textSize="18sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/ll_bottom"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:background="@drawable/white_rect"
+        android:orientation="vertical"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"
+        app:layout_constraintBottom_toTopOf="@id/start_game_btn"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/ll_top">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <ImageView
+                android:id="@+id/ic_logo"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_margin="16dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/vip_icon" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_toRightOf="@+id/ic_logo"
+                android:text="@string/premium_feature"
+                android:textColor="@color/black"
+                android:textSize="16sp" />
+
+            <com.eballtool.aimexpert.view.SwitchButton
+                android:id="@+id/switch_button"
+                android:layout_width="48dp"
+                android:layout_height="24dp"
+                android:layout_alignParentRight="true"
+                android:layout_marginTop="22dp"
+                android:layout_marginRight="14dp"
+                app:sb_background="#ff27282b"
+                app:sb_border_width="0dp"
+                app:sb_button_color="#eeeeee"
+                app:sb_checked="false"
+                app:sb_checked_color="#33da33"
+                app:sb_checkline_width="0dp"
+                app:sb_show_indicator="false"
+                app:sb_uncheck_color="#ff27282b"
+                app:sb_uncheckcircle_width="0dp" />
+        </RelativeLayout>
+
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg"
-            android:orientation="vertical">
+            android:layout_marginLeft="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
+            <ImageView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="13dp"
+                android:layout_marginRight="19dp"
+                android:src="@drawable/dot" />
 
-            <LinearLayout
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="16dp"
-                    android:layout_marginTop="16dp"
-                    android:layout_marginRight="8dp">
-
-                    <TextView
-                        android:id="@+id/title_text"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/title_text"
-                        android:textColor="@color/white_transparent_80"
-                        android:textSize="20sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="28dp"
-                        android:clickable="true"
-                        android:gravity="bottom"
-                        android:text="@string/sub_title_text"
-                        android:textColor="@color/white_transparent_80"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/rate_us"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignBaseline="@+id/title_text"
-                        android:layout_alignParentRight="true"
-                        android:layout_marginRight="8dp"
-                        android:padding="4dp"
-                        android:text="@string/rate_us"
-                        android:textColor="@color/white_transparent_80"
-                        android:textSize="16sp" />
-                </RelativeLayout>
-
-                <ImageView
-                    android:layout_width="96dp"
-                    android:layout_height="96dp"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="40dp"
-                    android:src="@drawable/logo_8ballpool" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginBottom="0dp"
-                    android:text="@string/text_8_ball_pool"
-                    android:textColor="@android:color/white"
-                    android:textSize="18sp" />
-
-                <com.eballtool.aimexpert.view.HighlightRippleButton
-                    android:id="@+id/start_game_btn"
-                    android:layout_width="match_parent"
-                    android:layout_height="42dp"
-                    android:layout_marginLeft="16dp"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginRight="16dp"
-                    android:layout_marginBottom="24dp"
-                    android:text="@string/start_game"
-                    android:textColor="@android:color/white"
-                    android:textSize="16sp"
-                    app:ripple_background="@drawable/blue_bg_round_corner"
-                    app:ripple_corner_radius="21dp" />
-            </LinearLayout>
-
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/red_rect"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical">
-
-                    <RelativeLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
-
-                        <ImageView
-                            android:id="@+id/ic_logo"
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
-                            android:layout_margin="16dp"
-                            android:scaleType="centerInside"
-                            android:src="@drawable/vip_icon" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_centerVertical="true"
-                            android:layout_toRightOf="@+id/ic_logo"
-                            android:text="@string/premium_feature"
-                            android:textColor="@android:color/white"
-                            android:textSize="16sp" />
-
-                        <com.eballtool.aimexpert.view.SwitchButton
-                            android:id="@+id/switch_button"
-                            android:layout_width="48dp"
-                            android:layout_height="24dp"
-                            android:layout_alignParentRight="true"
-                            android:layout_marginTop="22dp"
-                            android:layout_marginRight="14dp"
-                            app:sb_background="#ff27282b"
-                            app:sb_border_width="0dp"
-                            app:sb_button_color="#eeeeee"
-                            app:sb_checked="false"
-                            app:sb_checked_color="#33da33"
-                            app:sb_checkline_width="0dp"
-                            app:sb_show_indicator="false"
-                            app:sb_uncheck_color="#ff27282b"
-                            app:sb_uncheckcircle_width="0dp" />
-                    </RelativeLayout>
-
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginLeft="10dp"
-                        android:layout_marginTop="0dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginLeft="13dp"
-                            android:layout_marginRight="19dp"
-                            android:src="@drawable/dot" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginLeft="10dp"
-                            android:layout_marginRight="16dp"
-                            android:text="@string/premium_auto_lengthen"
-                            android:textColor="@color/light_golden"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginLeft="10dp"
-                        android:layout_marginTop="12dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginLeft="13dp"
-                            android:layout_marginRight="19dp"
-                            android:src="@drawable/dot" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginLeft="10dp"
-                            android:layout_marginRight="16dp"
-                            android:text="@string/premium_safe"
-                            android:textColor="@color/light_golden"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginLeft="10dp"
-                        android:layout_marginTop="12dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginLeft="13dp"
-                            android:layout_marginRight="19dp"
-                            android:src="@drawable/dot" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginLeft="10dp"
-                            android:layout_marginRight="16dp"
-                            android:text="@string/premium_bank_shot"
-                            android:textColor="@color/light_golden"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginLeft="10dp"
-                        android:layout_marginTop="12dp"
-                        android:layout_marginBottom="16dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginLeft="13dp"
-                            android:layout_marginRight="19dp"
-                            android:src="@drawable/dot" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginLeft="10dp"
-                            android:layout_marginRight="16dp"
-                            android:text="@string/premium_quality_service"
-                            android:textColor="@color/light_golden"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <androidx.constraintlayout.widget.ConstraintLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
-
-                        <com.makeramen.roundedimageview.RoundedImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="0dp"
-                            android:layout_marginLeft="16dp"
-                            android:layout_marginRight="16dp"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/banner_bottom"
-                            app:layout_constraintDimensionRatio="h,1002:420"
-                            app:layout_constraintTop_toTopOf="parent" />
-                    </androidx.constraintlayout.widget.ConstraintLayout>
-                </LinearLayout>
-            </FrameLayout>
-
+                android:layout_marginLeft="10dp"
+                android:layout_marginRight="16dp"
+                android:text="@string/premium_auto_lengthen"
+                android:textColor="@color/black"
+                android:textSize="12sp" />
         </LinearLayout>
-    </ScrollView>
 
-    <TextView
-        android:id="@+id/payment_description"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:layout_marginLeft="16dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginRight="16dp"
-        android:layout_marginBottom="48dp"
-        android:paddingBottom="6dp"
-        android:text="@string/premium_description"
-        android:textAlignment="center"
-        android:textColor="@color/light_gray"
-        android:textSize="11sp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="13dp"
+                android:layout_marginRight="19dp"
+                android:src="@drawable/dot" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="10dp"
+                android:layout_marginRight="16dp"
+                android:text="@string/premium_safe"
+                android:textColor="@color/black"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="13dp"
+                android:layout_marginRight="19dp"
+                android:src="@drawable/dot" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="10dp"
+                android:layout_marginRight="16dp"
+                android:text="@string/premium_bank_shot"
+                android:textColor="@color/black"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <com.makeramen.roundedimageview.RoundedImageView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginLeft="16dp"
+                android:layout_marginRight="16dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/banner_bottom"
+                app:layout_constraintDimensionRatio="h,1002:420"
+                app:layout_constraintTop_toTopOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <TextView
+            android:id="@+id/payment_description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="16dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginRight="16dp"
+            android:layout_marginBottom="10dp"
+            android:paddingBottom="6dp"
+            android:text="@string/premium_description"
+            android:textAlignment="center"
+            android:textColor="@color/black"
+            android:textSize="11sp" />
+
+        <com.eballtool.aimexpert.view.HighlightRippleButton
+            android:id="@+id/bottom_tv"
+            android:layout_width="242dp"
+            android:layout_height="50dp"
+            android:layout_gravity="center_horizontal"
+            android:gravity="center"
+            android:text="@string/premium_button_text"
+            android:textColor="@color/vip_text_color"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:ripple_background="@drawable/try_premium_button_bg"
+            app:ripple_corner_radius="25dp" />
+    </LinearLayout>
 
     <com.eballtool.aimexpert.view.HighlightRippleButton
-        android:id="@+id/bottom_tv"
+        android:id="@+id/start_game_btn"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_alignParentBottom="true"
-        android:gravity="center"
-        android:text="@string/premium_button_text"
-        android:textColor="@color/vip_text_color"
+        android:layout_height="42dp"
+        android:layout_marginLeft="16dp"
+        android:layout_marginTop="20dp"
+        android:layout_marginRight="16dp"
+        android:layout_marginBottom="20dp"
+        android:text="@string/start_game"
+        android:textColor="@android:color/white"
         android:textSize="16sp"
-        android:textStyle="bold"
-        app:ripple_background="@drawable/mainpage_try_permium_button_bg" />
-</RelativeLayout>
+        app:ripple_background="@drawable/blue_bg_round_corner"
+        app:ripple_corner_radius="21dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/ll_bottom"
+        app:layout_constraintBottom_toBottomOf="parent"
+        />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
