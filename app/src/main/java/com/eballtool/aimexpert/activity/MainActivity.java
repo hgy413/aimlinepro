@@ -43,6 +43,7 @@ import com.kaopiz.kprogresshud.KProgressHUD;
 public class MainActivity extends BaseActivity implements View.OnClickListener, SwitchButton.OnCheckedChangeListener, AdsListener {
 
     private HighlightRippleButton mSubBtn;
+    private HighlightRippleButton mStartGameBtn;
     private TextView mRateBtn;
     private SwitchButton mSwitchButton;
     private TextView mPayDesc;
@@ -281,9 +282,10 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         mRateBtn = findViewById(R.id.rate_us);
         mSwitchButton = findViewById(R.id.switch_button);
         mPayDesc = findViewById(R.id.payment_description);
+        mStartGameBtn = findViewById(R.id.start_game_btn);
         mSubBtn.setOnClickListener(this);
         mRateBtn.setOnClickListener(this);
-        findViewById(R.id.start_game_btn).setOnClickListener(this);
+        mStartGameBtn.setOnClickListener(this);
         mSwitchButton.setOnCheckedChangeListener(this);
     }
 
@@ -301,6 +303,12 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         }
         mSubBtn.setText(RemoteConfig.getInstance().getString(Contant.premium_button_text));
         mPayDesc.setText(RemoteConfig.getInstance().getString(Contant.premium_description));
+        boolean isGameInstall = CustomUtils.isAppInstalled(this, Contant.EBALL_PKGNAME);
+        if (isGameInstall) {
+            mStartGameBtn.setText(getString(R.string.start_game));
+        } else {
+            mStartGameBtn.setText(getString(R.string.install_game));
+        }
     }
 
     @Override
