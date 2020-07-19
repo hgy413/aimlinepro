@@ -69,6 +69,14 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         reflashUI();
         tryShowRate();
         MainApp.getApp().getAppState().setRewardState(false);
+
+        if (MMKVUtils.getBoolean(Contant.first_show_video, true)) {
+            MMKVUtils.putBoolean(Contant.first_show_video, false);
+
+            Intent intent = new Intent(this, VerticalPremiumActivity.class);
+            intent.putExtra("source", Contant.first_show_video);
+            startActivity(intent);
+        }
     }
 
     @Override
@@ -140,29 +148,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             }
             break;
             case R.id.bottom_tv: {
-                RBilling.getInstance().payVip(this, new RBilling.IBillingListener() {
-                    @Override
-                    public void onPurchaseSuccessed(Purchase purchase) {
-                        String skuName = purchase.getSku();
-                        if (BuildConfig.DEBUG) {
-                            DlgCtrlUtils.showToast("购买回调：" + skuName);
-                        }
-                        if (purchase.getSku().equals(RemoteConfig.getInstance().getSubsList().get(0))) {
-                            RBilling.getInstance().setVip(true);
-                            Bundle bundle = new Bundle();
-                            bundle.putString("source", Contant.bill_from_main_page_bottom_button);
-                            ReportUtils.getInstance().report(Contant.bill_subscribe_succeed, bundle);
-                            MainApp.getApp().setVipState(true);
-                            reflashUI();
-                        }
-                    }
-
-                    @Override
-                    public void onVipCheck(boolean isVip) {
-                        MainApp.getApp().setVipState(isVip);
-                        reflashUI();
-                    }
-                });
+                payVip();
             }
             break;
             case R.id.start_game_btn: {
@@ -227,6 +213,32 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             default:
                 break;
         }
+    }
+
+    private void payVip() {
+        RBilling.getInstance().payVip(this, new RBilling.IBillingListener() {
+            @Override
+            public void onPurchaseSuccessed(Purchase purchase) {
+                String skuName = purchase.getSku();
+                if (BuildConfig.DEBUG) {
+                    DlgCtrlUtils.showToast("购买回调：" + skuName);
+                }
+                if (purchase.getSku().equals(RemoteConfig.getInstance().getSubsList().get(0))) {
+                    RBilling.getInstance().setVip(true);
+                    Bundle bundle = new Bundle();
+                    bundle.putString("source", Contant.bill_from_main_page_bottom_button);
+                    ReportUtils.getInstance().report(Contant.bill_subscribe_succeed, bundle);
+                    MainApp.getApp().setVipState(true);
+                    reflashUI();
+                }
+            }
+
+            @Override
+            public void onVipCheck(boolean isVip) {
+                MainApp.getApp().setVipState(isVip);
+                reflashUI();
+            }
+        });
     }
 
     private void tryShowRate() {

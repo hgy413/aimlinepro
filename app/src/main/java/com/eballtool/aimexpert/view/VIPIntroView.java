@@ -10,14 +10,21 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.R;
 import com.eballtool.aimexpert.RemoteConfig;
 import com.eballtool.aimexpert.utils.Contant;
+
+import java.io.File;
+import java.io.IOException;
+
+import cn.jzvd.JzvdStd;
 
 public class VIPIntroView extends FrameLayout {
     private HighlightRippleButton mSubBtn;
     private TextView mPayDesc;
     private VIPCallback mListener;
+    private JzvdStd mStd;
 
     public interface VIPCallback {
         void onPayViClick();
@@ -42,6 +49,16 @@ public class VIPIntroView extends FrameLayout {
     private void init() {
         View inflate = LayoutInflater.from(getContext()).inflate(R.layout.view_premium, null);
         addView(inflate);
+
+        mStd = findViewById(R.id.video_player);
+        if (mStd != null) {
+            File file = new File(MainApp.getApp().getFilesDir(), "demo.mp4");
+            mStd.setUp(file.getAbsolutePath(), "");
+            mStd.posterImageView.setImageResource(R.drawable.video_cover);
+            mStd.fullscreenButton.setVisibility(View.INVISIBLE);
+            mStd.startVideo();
+        }
+
         mPayDesc = findViewById(R.id.payment_description);
         mPayDesc.setText(RemoteConfig.getInstance().getString(Contant.premium_description));
         mSubBtn = inflate.findViewById(R.id.try_btn);

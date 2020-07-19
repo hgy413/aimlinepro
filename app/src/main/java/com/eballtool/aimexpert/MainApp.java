@@ -13,10 +13,13 @@ import com.eballtool.aimexpert.bill.RBilling;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.CustomUtils;
 import com.eballtool.aimexpert.utils.DlgCtrlUtils;
+import com.eballtool.aimexpert.utils.FileUtils;
 import com.eballtool.aimexpert.utils.MLog;
 import com.eballtool.aimexpert.utils.MMKVUtils;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+
+import java.io.File;
 
 public class MainApp extends MultiDexApplication {
     private static volatile MainApp sApp;
@@ -92,6 +95,11 @@ public class MainApp extends MultiDexApplication {
         initAuth();
         InitBilling();
         AExpert.start(this);
+
+        File file = new File(this.getFilesDir(), "demo.mp4");
+        if (!file.exists()) {
+            FileUtils.copyAssetToFile(this, "demo.mp4", file);
+        }
     }
 
     private void initAuth() {

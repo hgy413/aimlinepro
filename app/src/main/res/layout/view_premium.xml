@@ -25,16 +25,28 @@
         android:layout_height="wrap_content"
         android:layout_below="@+id/close">
 
-        <ImageView
-            android:id="@+id/image_view"
+<!--        <ImageView-->
+<!--            android:id="@+id/image_view"-->
+<!--            android:layout_width="match_parent"-->
+<!--            android:layout_height="0dp"-->
+<!--            android:scaleType="centerCrop"-->
+<!--            android:src="@drawable/banner_bottom"-->
+<!--            android:visibility="visible"-->
+<!--            app:layout_constraintDimensionRatio="h,1002:420"-->
+<!--            app:layout_constraintTop_toTopOf="parent"-->
+<!--            tools:layout_editor_absoluteX="151dp" />-->
+
+        <cn.jzvd.JzvdStd
+            android:id="@+id/video_player"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:scaleType="centerCrop"
-            android:src="@drawable/banner_bottom"
-            android:visibility="visible"
-            app:layout_constraintDimensionRatio="h,1002:420"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:layout_editor_absoluteX="151dp" />
+            android:layout_height="200dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="parent"
+            app:layout_constraintBottom_toTopOf="parent"
+            />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <RelativeLayout
