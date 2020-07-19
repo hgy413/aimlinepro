@@ -18,17 +18,17 @@ public class Security {
     private static final String KEY_FACTORY_ALGORITHM = "RSA";
     private static final String SIGNATURE_ALGORITHM = "SHA1withRSA";
 
-//    public static final String BASE_64_ENCODED_PUBLIC_KEY =
-//        "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlHlNQtHdkr4PqgrlgI1NGM9" +
-//                "AJzND4c9qKJ/1BmEO73v1oBW8lRHmlsFdI5C24IMieNWy38A6oEW5Nx3LLhk" +
-//                "H5gNBbAHqOUPXZ7iI+bWqdAf81dAqi4EeOyx6jlaDmZWEOhjm1FQ7RPJq3njl" +
-//                "5ki2zXh4VpuuqCyQ+8EL+5+/gkJ55JO4gyHTDDbc/bS5hDkjpWvIMR52Iid2gi" +
-//                "2jfPlq5i65PUT5bIFT6+ZrG2M2aamrfXk//AT3JqAF/OQL2GbAjjLYJEEkJbeR3l" +
-//                "q59Bb/1GxeU/Pv3tBNnq80tql+EzfaYw+q5Okla+a/2Bch9DwNW+isDWX1m8bgGah" +
-//                "tH2RWpQIDAQAB";
+    public static final String BASE_64_ENCODED_PUBLIC_KEY =
+        "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlHlNQtHdkr4PqgrlgI1NGM9" +
+                "AJzND4c9qKJ/1BmEO73v1oBW8lRHmlsFdI5C24IMieNWy38A6oEW5Nx3LLhk" +
+                "H5gNBbAHqOUPXZ7iI+bWqdAf81dAqi4EeOyx6jlaDmZWEOhjm1FQ7RPJq3njl" +
+                "5ki2zXh4VpuuqCyQ+8EL+5+/gkJ55JO4gyHTDDbc/bS5hDkjpWvIMR52Iid2gi" +
+                "2jfPlq5i65PUT5bIFT6+ZrG2M2aamrfXk//AT3JqAF/OQL2GbAjjLYJEEkJbeR3l" +
+                "q59Bb/1GxeU/Pv3tBNnq80tql+EzfaYw+q5Okla+a/2Bch9DwNW+isDWX1m8bgGah" +
+                "tH2RWpQIDAQAB";
 
     // 测试使用的key
-    public static final String BASE_64_ENCODED_PUBLIC_KEY =
+    public static final String BASE_64_ENCODED_PUBLIC_KEY_TEST =
             "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAl2rXS9V45MqlBInLTdfk4Pq" +
                     "wDtO64MAbLOir3ab00c9lz5ns8IoDmdGEo8nl9zfNvrfEUi1Lu/CBbEpBP3yw" +
                     "z1l8pojl6kQfalbpz5DHhco8Qjy2/uEJ4CvzVPevVw7yPYkaGE2UcB9JblQu" +
