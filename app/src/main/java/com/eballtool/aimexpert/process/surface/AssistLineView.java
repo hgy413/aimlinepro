@@ -12,11 +12,13 @@ import android.view.SurfaceView;
 import android.view.WindowManager;
 
 import com.eballtool.aimexpert.MainApp;
+import com.eballtool.aimexpert.RemoteConfig;
 import com.eballtool.aimexpert.process.AnthorResult;
 import com.eballtool.aimexpert.AppState;
 import com.eballtool.aimexpert.process.BaseObservable;
 import com.eballtool.aimexpert.process.ScreenLocationManager;
 import com.eballtool.aimexpert.process.ui.MyWindowManager;
+import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.CustomUtils;
 import com.eballtool.aimexpert.utils.WindowManagerUtils;
 import com.eballtool.aimexpert.aexpert.mycore.ACoreBallsInfo;
@@ -621,7 +623,7 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
 
     private void setLineWidth(String lineType) {
         if (lineType.equalsIgnoreCase("thick")) {
-            mLinePaint.setStrokeWidth(getResources().getDisplayMetrics().density * 2f);
+            mLinePaint.setStrokeWidth(getResources().getDisplayMetrics().density * (float) RemoteConfig.getInstance().getLong(Contant.line_width));
             return;
         }
 

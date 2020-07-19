@@ -60,4 +60,8 @@
     <string name="waiting_network">Connecting to server</string>
     <string name="waiting_gp_network">Connecting to GP server</string>
     <string name="time_invalid">There was a problem connecting to the server. Please try again.</string>
+    <string name="app_not_found">Cannot find 8 Ball Pool. Please install it from Google Play firstly.</string>
+    <string name="download">DOWNLOAD</string>
+    <string name="cancel">CANCEL</string>
+    <string name="lulubox_tip">Lulubox will cause the 8-ball account running externally to be ban, please uninstall it</string>
 </resources>

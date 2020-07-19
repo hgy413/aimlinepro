@@ -45,6 +45,8 @@ public class Contant {
     public static final String overlay_guide_black_mask = "overlay_guide_black_mask";
     public static final String minimum_fetch_interval_in_seconds = "minimum_fetch_interval_in_seconds";
 
+    public static final String line_width = "line_width";
+
     // report
     public static final String app_start = "app_start";
     public static final String splash_page_show = "splash_page_show";

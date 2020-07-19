@@ -80,8 +80,10 @@ public class RemoteConfig {
 
         hashMap.put(Contant.premium_button_text, MainApp.getApp().getResources().getString(R.string.premium_button_text));
         hashMap.put(Contant.premium_description, MainApp.getApp().getResources().getString(R.string.premium_description));
-        //hashMap.put(Contant.premium_subs_id, Contant.aimexpert_year);
-        hashMap.put(Contant.premium_subs_id, Contant.aimexpert_month);
+        hashMap.put(Contant.premium_subs_id, Contant.aimexpert_year);
+        //hashMap.put(Contant.premium_subs_id, Contant.aimexpert_month);
+
+        hashMap.put(Contant.line_width, 2);
 
         hashMap.put(Contant.enable_rewarded_user_vote, false);
         hashMap.put(Contant.ads_engine, Contant.AdMob);
