@@ -73,10 +73,11 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
 
         if (MMKVUtils.getBoolean(Contant.first_show_video, true)) {
             MMKVUtils.putBoolean(Contant.first_show_video, false);
-
-            Intent intent = new Intent(this, VerticalPremiumActivity.class);
-            intent.putExtra("source", Contant.first_show_video);
-            startActivity(intent);
+            if (!CustomUtils.isPay()) {
+                Intent intent = new Intent(this, VerticalPremiumActivity.class);
+                intent.putExtra("source", Contant.first_show_video);
+                startActivity(intent);
+            }
         }
     }
 
