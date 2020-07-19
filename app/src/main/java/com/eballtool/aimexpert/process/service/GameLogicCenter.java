@@ -100,13 +100,13 @@ public class GameLogicCenter implements BaseObservable.BaseObservableCallback {
             }
         } else if (iType == 1) { // game_state
             if (value.equals("pause")) {
-                if (mBBallGame != null) {
-                    mBBallGame.removeView();
-                }
+//                if (mBBallGame != null) {
+//                    mBBallGame.removeView();
+//                }
             } else if (value.equals("resume")) {
-                if (mBBallGame != null) {
-                    mBBallGame.floatBallShow();
-                }
+//                if (mBBallGame != null) {
+//                    mBBallGame.floatBallShow();
+//                }
             }
         }
     }
