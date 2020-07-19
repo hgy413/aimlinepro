@@ -2,6 +2,9 @@ package com.eballtool.aimexpert.bill;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.view.Window;
+import android.view.WindowManager;
 
 import androidx.annotation.Nullable;
 
@@ -16,7 +19,7 @@ import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.DlgCtrlUtils;
 import com.eballtool.aimexpert.utils.ReportUtils;
 import com.eballtool.aimexpert.view.VIPIntroView;
-import com.jaeger.library.StatusBarUtil;
+import com.gw.swipeback.SwipeBackLayout;
 
 public class BasePremiumActivity extends BaseActivity {
 
@@ -26,9 +29,24 @@ public class BasePremiumActivity extends BaseActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        StatusBarUtil.setTranslucent(this);
-        setFullScreenModeSafe();
+        overridePendingTransition(R.anim.slide_bottom_in, R.anim.slide_bottom_out);
         setContentView(R.layout.activity_premium);
+
+        int heightPixels = getResources()
+                .getDisplayMetrics().heightPixels;
+
+        Window win = this.getWindow();
+        WindowManager.LayoutParams lp = win.getAttributes();
+        lp.width = WindowManager.LayoutParams.MATCH_PARENT;
+        lp.height = (int) (heightPixels * 0.9);
+        lp.gravity = Gravity.BOTTOM;
+        win.setAttributes(lp);
+
+        SwipeBackLayout swipeBackLayout = new SwipeBackLayout(this);
+        swipeBackLayout.attachToActivity(this);
+        swipeBackLayout.setDirectionMode(SwipeBackLayout.FROM_TOP);
+        swipeBackLayout.setMaskAlpha(0);
+
         Intent intent = getIntent();
         if (intent != null) {
             setSource(intent.getStringExtra("source"));

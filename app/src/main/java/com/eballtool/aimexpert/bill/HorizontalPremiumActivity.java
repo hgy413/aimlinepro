@@ -8,6 +8,7 @@ import androidx.annotation.Nullable;
 
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.ReportUtils;
+import com.jaeger.library.StatusBarUtil;
 
 public class HorizontalPremiumActivity extends BasePremiumActivity {
     public static void start(Context context) {
@@ -20,7 +21,6 @@ public class HorizontalPremiumActivity extends BasePremiumActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setFullScreenMode(this);
         Bundle bundle = new Bundle();
         bundle.putString("source", getSource());
         ReportUtils.getInstance().report(Contant.premium_page_show, bundle);

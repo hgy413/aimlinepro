@@ -46,8 +46,8 @@
         <activity
             android:name=".bill.VerticalPremiumActivity"
             android:screenOrientation="portrait"
-            android:theme="@style/AppTheme.CommonActivity" />
-        <activity android:theme="@style/TranslucentNoAnimation.FullScreen" android:name=".bill.HorizontalPremiumActivity" android:screenOrientation="landscape"/>
+            android:theme="@style/MyDialogStyleBottom" />
+        <activity android:theme="@style/MyDialogStyleBottom" android:name=".bill.HorizontalPremiumActivity" android:screenOrientation="landscape"/>
         <activity android:theme="@style/TranslucentNoAnimation" android:name=".permission.RequestCaptureActivity"/>
         <activity android:theme="@style/TranslucentNoAnimation" android:name=".permission.RequestOverlayActivity"/>
         <activity android:theme="@style/TranslucentNoAnimation" android:name=".permission.OverlayGuideActivity"/>
