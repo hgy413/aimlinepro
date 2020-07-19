@@ -6,6 +6,9 @@ import android.os.Bundle;
 
 import androidx.annotation.Nullable;
 
+import com.eballtool.aimexpert.utils.Contant;
+import com.eballtool.aimexpert.utils.ReportUtils;
+
 public class HorizontalPremiumActivity extends BasePremiumActivity {
     public static void start(Context context) {
         Intent intent = new Intent(context, HorizontalPremiumActivity.class);
@@ -19,6 +22,7 @@ public class HorizontalPremiumActivity extends BasePremiumActivity {
         super.onCreate(savedInstanceState);
         setFullScreenMode(this);
         Bundle bundle = new Bundle();
-        // todo
+        bundle.putString("source", getSource());
+        ReportUtils.getInstance().report(Contant.premium_page_show, bundle);
     }
 }

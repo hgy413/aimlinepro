@@ -15,12 +15,13 @@ import com.eballtool.aimexpert.RemoteConfig;
 import com.eballtool.aimexpert.utils.Contant;
 
 public class VIPIntroView extends FrameLayout {
-
     private HighlightRippleButton mSubBtn;
     private TextView mPayDesc;
     private VIPCallback mListener;
 
     public interface VIPCallback {
+        void onPayViClick();
+
         void onCloseClick();
     }
 
@@ -46,8 +47,14 @@ public class VIPIntroView extends FrameLayout {
         mSubBtn = inflate.findViewById(R.id.try_btn);
         mSubBtn.setText(RemoteConfig.getInstance().getString(Contant.premium_button_text));
         mSubBtn.setOnClickListener(v -> {
-
+            if (mListener != null) {
+                mListener.onPayViClick();
+            }
         });
-        inflate.findViewById(R.id.close).setOnClickListener(v -> mListener.onCloseClick());
+        inflate.findViewById(R.id.close).setOnClickListener(v -> {
+            if (mListener != null) {
+                mListener.onCloseClick();
+            }
+        });
     }
 }

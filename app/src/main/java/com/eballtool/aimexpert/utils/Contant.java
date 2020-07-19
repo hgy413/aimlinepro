@@ -83,8 +83,12 @@ public class Contant {
     public static final String rating_dialog_feedback_button_show = "rating_dialog_feedback_button_show";
     public static final String main_page_rate_me_button_show = "main_page_rate_me_button_show";
 
+    public static final String bill_subscribe_succeed= "bill_subscribe_succeed";
+    public static final String bill_from_main_page_bottom_button = "bill_from_main_page_bottom_button";
     public static final String bill_subid_isempty = "bill_subid_isempty";
     public static final String bill_subid_noexist = "bill_subid_noexist";
+
+
 
     // ads
     public static final String AdMob = "AdMob";

@@ -57,6 +57,18 @@ public class MainApp extends MultiDexApplication {
         mAdsEngine = adsEngine;
     }
 
+    public void setVipState(boolean isVip) {
+        RBilling.getInstance().setVip(isVip);
+        MMKVUtils.putBoolean(Contant.lengthen_trackline, isVip);
+        MMKVUtils.putBoolean(Contant.bank_shot, isVip);
+        mAppState.mIsVip = isVip;
+        if (isVip) {
+            CustomUtils.setLineStyle("thick");
+        } else {
+            CustomUtils.setLineStyle("thin");
+        }
+    }
+
     public void post(Runnable runable) {
         synchronized (this) {
             if (mHandler == null) {
@@ -101,30 +113,18 @@ public class MainApp extends MultiDexApplication {
             @Override
             public void onPurchaseSuccessed(Purchase purchase) {
                 String skuName = purchase.getSku();
-                DlgCtrlUtils.showToast("购买回调：" + skuName);
+                if (BuildConfig.DEBUG) {
+                    DlgCtrlUtils.showToast("购买回调：" + skuName);
+                }
                 if (purchase.getSku().equals(RemoteConfig.getInstance().getSubsList().get(0))) {
-                    RBilling.getInstance().setVip(true);
-                    setVipState();
+                    setVipState(true);
                 }
             }
 
             @Override
             public void onVipCheck(boolean isVip) {
-                RBilling.getInstance().setVip(isVip);
-                if (isVip) {
-                    setVipState();
-                }
+                setVipState(isVip);
             }
         });
-    }
-
-    private void setVipState() {
-        MMKVUtils.putBoolean(Contant.lengthen_trackline, true);
-        MMKVUtils.putBoolean(Contant.bank_shot, true);
-        mAppState.mIsVip = true;
-        CustomUtils.setLineStyle("thick");
-        if (mMainActivity != null && !mMainActivity.isFinishing() && mMainActivity.isDestroyed()) {
-            mMainActivity.reflashUI();
-        }
     }
 }

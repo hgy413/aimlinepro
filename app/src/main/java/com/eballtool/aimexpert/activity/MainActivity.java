@@ -6,7 +6,6 @@ import android.content.pm.ResolveInfo;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.Html;
-import android.text.TextUtils;
 import android.view.Surface;
 import android.view.View;
 import android.widget.TextView;
@@ -14,8 +13,10 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 
 import com.android.billingclient.api.BillingClient;
+import com.android.billingclient.api.Purchase;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.eballtool.aimexpert.AppState;
+import com.eballtool.aimexpert.BuildConfig;
 import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.R;
 import com.eballtool.aimexpert.RemoteConfig;
@@ -139,7 +140,29 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             }
             break;
             case R.id.bottom_tv: {
-                RBilling.getInstance().payVip(this);
+                RBilling.getInstance().payVip(this, new RBilling.IBillingListener() {
+                    @Override
+                    public void onPurchaseSuccessed(Purchase purchase) {
+                        String skuName = purchase.getSku();
+                        if (BuildConfig.DEBUG) {
+                            DlgCtrlUtils.showToast("购买回调：" + skuName);
+                        }
+                        if (purchase.getSku().equals(RemoteConfig.getInstance().getSubsList().get(0))) {
+                            RBilling.getInstance().setVip(true);
+                            Bundle bundle = new Bundle();
+                            bundle.putString("source", Contant.bill_from_main_page_bottom_button);
+                            ReportUtils.getInstance().report(Contant.bill_subscribe_succeed, bundle);
+                            MainApp.getApp().setVipState(true);
+                            reflashUI();
+                        }
+                    }
+
+                    @Override
+                    public void onVipCheck(boolean isVip) {
+                        MainApp.getApp().setVipState(isVip);
+                        reflashUI();
+                    }
+                });
             }
             break;
             case R.id.start_game_btn: {

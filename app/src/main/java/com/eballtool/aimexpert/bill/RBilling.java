@@ -75,7 +75,8 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
         return isVip;
     }
 
-    public void payVip(Activity activity) {
+    public void payVip(Activity activity, IBillingListener listener) {
+         billingListener = listener;
         if (!mSubsSkuDetails.isEmpty()) {
             payVipInner(activity);
             return;

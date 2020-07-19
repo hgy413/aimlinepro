@@ -5,10 +5,15 @@ import android.os.Bundle;
 
 import androidx.annotation.Nullable;
 
+import com.android.billingclient.api.Purchase;
+import com.eballtool.aimexpert.AppState;
+import com.eballtool.aimexpert.BuildConfig;
 import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.R;
+import com.eballtool.aimexpert.RemoteConfig;
 import com.eballtool.aimexpert.activity.BaseActivity;
 import com.eballtool.aimexpert.utils.Contant;
+import com.eballtool.aimexpert.utils.DlgCtrlUtils;
 import com.eballtool.aimexpert.utils.ReportUtils;
 import com.eballtool.aimexpert.view.VIPIntroView;
 import com.jaeger.library.StatusBarUtil;
@@ -30,12 +35,61 @@ public class BasePremiumActivity extends BaseActivity {
         }
 
         mVipIntroView = findViewById(R.id.vip_parent_view);
-        mVipIntroView.setListener(() -> {
-            // 让floatingball出现
-            ReportUtils.getInstance().report(Contant.premium_page_close_button_click, null);
-            MainApp.getApp().getAppState().setGameResumeState();
-            finish();
-            overridePendingTransition(0, 0);
+        mVipIntroView.setListener(new VIPIntroView.VIPCallback() {
+            @Override
+            public void onPayViClick() {
+                RBilling.getInstance().payVip(BasePremiumActivity.this, new RBilling.IBillingListener() {
+                    @Override
+                    public void onPurchaseSuccessed(Purchase purchase) {
+                        String skuName = purchase.getSku();
+                        if (BuildConfig.DEBUG) {
+                            DlgCtrlUtils.showToast("购买回调：" + skuName);
+                        }
+                        if (purchase.getSku().equals(RemoteConfig.getInstance().getSubsList().get(0))) {
+                            RBilling.getInstance().setVip(true);
+                            Bundle bundle = new Bundle();
+                            bundle.putString("source", mSource);
+                            ReportUtils.getInstance().report(Contant.bill_subscribe_succeed, bundle);
+                            MainApp.getApp().setVipState(true);
+                            AppState appState = MainApp.getApp().getAppState();
+                            appState.setTraceline(true);
+                            appState.setRefect(true);
+                            appState.setLineStyle(1);
+                            appState.setGameResumeState();
+                        }
+                        finish();
+                        overridePendingTransition(0, 0);
+                    }
+
+                    @Override
+                    public void onVipCheck(boolean isVip) {
+                        MainApp.getApp().setVipState(isVip);
+                        AppState appState = MainApp.getApp().getAppState();
+                        if (isVip) {
+                            appState.setTraceline(true);
+                            appState.setRefect(true);
+                            appState.setLineStyle(1);
+                            appState.setGameResumeState();
+                            finish();
+                            overridePendingTransition(0, 0);
+                        } else {
+                            appState.setTraceline(false);
+                            appState.setRefect(false);
+                            appState.setLineStyle(0);
+                            appState.setGamePauseState();
+                        }
+                    }
+                });
+            }
+
+            @Override
+            public void onCloseClick() {
+                // 让floatingball出现
+                ReportUtils.getInstance().report(Contant.premium_page_close_button_click, null);
+                MainApp.getApp().getAppState().setGameResumeState();
+                finish();
+                overridePendingTransition(0, 0);
+            }
         });
     }
 
@@ -51,5 +105,9 @@ public class BasePremiumActivity extends BaseActivity {
         } else {
             mSource = source;
         }
+    }
+
+    public String getSource() {
+        return mSource == null ? "" : mSource;
     }
 }
