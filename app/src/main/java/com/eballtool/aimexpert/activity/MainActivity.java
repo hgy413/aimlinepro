@@ -1,5 +1,6 @@
 package com.eballtool.aimexpert.activity;
 
+import android.app.AlertDialog;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.ResolveInfo;
@@ -12,7 +13,6 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
-import com.android.billingclient.api.BillingClient;
 import com.android.billingclient.api.Purchase;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.eballtool.aimexpert.AppState;
@@ -166,6 +166,10 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             }
             break;
             case R.id.start_game_btn: {
+                if (!checkGameEnv()) {
+                    return;
+                }
+
                 boolean isCapture = PermissionUtils.isEnableCapture();
                 boolean isFloat = PermissionUtils.isEnableFloat(this);
                 if (isCapture && isFloat) {
@@ -412,14 +416,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     }
 
     public void startGameInline() {
-        boolean isGameInstall;
-        try {
-            getPackageManager().getPackageInfo(Contant.EBALL_PKGNAME, 0);
-            isGameInstall = true;
-        } catch (Exception unused) {
-            isGameInstall = false;
-        }
-        if (isGameInstall) {
+        if (checkGameEnv()) {
             ResolveInfo resoveInfo = CustomUtils.getResoveInfo(Contant.EBALL_PKGNAME);
             if (resoveInfo != null) {
                 String name = resoveInfo.activityInfo.name;
@@ -451,13 +448,36 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                 }, 2000L);
             }
         } else {
-            // 跳转到安装
-            CustomUtils.launchAppMarketAction(
-                    this,
-                     Contant.EBALL_PKGNAME,
-                    "",
-                    "");
+
         }
+    }
+
+    public boolean checkGameEnv() {
+        boolean isGameInstall = CustomUtils.isAppInstalled(this, Contant.EBALL_PKGNAME);
+        if (!isGameInstall) {
+           AlertDialog alertDialog = new AlertDialog.Builder(this)
+                    .setMessage(getString(R.string.app_not_found))
+                    .setPositiveButton(getString(R.string.download), (dialog, which) -> {
+                        // 跳转到安装
+                        CustomUtils.launchAppMarketAction(
+                                MainActivity.this,
+                                Contant.EBALL_PKGNAME,
+                                "",
+                                "");
+                    })
+                    .setNegativeButton(getString(R.string.cancel), null)
+                    .create();
+            alertDialog.show();
+            return false;
+        }
+        if (isGameInstall) {
+            boolean isLuluInstall = CustomUtils.isAppInstalled(this, Contant.LULU_PKGNAME);
+            if (isLuluInstall) {
+                DlgCtrlUtils.showToast(getString(R.string.lulubox_tip));
+                return false;
+            }
+        }
+        return true;
     }
 
     public void showRewarded() {

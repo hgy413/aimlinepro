@@ -22,8 +22,8 @@ public class SplashActivity extends BaseActivity {
         StatusBarUtil.setTranslucent(this);
         setContentView(R.layout.activity_splash);
         setFullScreenMode(this);
-        if (MMKVUtils.getBoolean(Contant.FIRST_SPLASH, true)) {
-            MMKVUtils.putBoolean(Contant.FIRST_SPLASH, false);
+        if (MMKVUtils.getBoolean(Contant.first_splash, true)) {
+            MMKVUtils.putBoolean(Contant.first_splash, false);
             checkRemoteLoad(); // 首次尝试8次拉取远端配置
         } else {
             new Handler().postDelayed(() -> {

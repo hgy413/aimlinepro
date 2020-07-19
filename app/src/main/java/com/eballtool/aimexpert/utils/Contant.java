@@ -4,14 +4,15 @@ public class Contant {
 
     // custom
     public static final String EBALL_PKGNAME = "com.miniclip.eightballpool";
+    public static final String LULU_PKGNAME = "com.lulu.lulubox";
 
     // service
     public static final String action_stop = "action_stop";
     public static final String eballservice_notify = "eballservice_custom_notify";
 
     // mmkv
-    public static final String FIRST_SPLASH = "first_splash";
-    public static final String PAY_STATUS = "pay_status";
+    public static final String first_splash = "first_splash";
+    public static final String pay_status = "pay_status";
     public static final String bank_shot = "bank_shot";
     public static final String lengthen_trackline = "lengthen_trackline";
     public static final String reward_timestamp = "reward_timestamp";
@@ -43,7 +44,6 @@ public class Contant {
     public static final String overlay_guide_transparent = "overlay_guide_transparent";
     public static final String overlay_guide_black_mask = "overlay_guide_black_mask";
     public static final String minimum_fetch_interval_in_seconds = "minimum_fetch_interval_in_seconds";
-    public static final String is_developer_mode_enabled = "is_developer_mode_enabled";
 
     // report
     public static final String app_start = "app_start";
@@ -87,8 +87,6 @@ public class Contant {
     public static final String bill_from_main_page_bottom_button = "bill_from_main_page_bottom_button";
     public static final String bill_subid_isempty = "bill_subid_isempty";
     public static final String bill_subid_noexist = "bill_subid_noexist";
-
-
 
     // ads
     public static final String AdMob = "AdMob";

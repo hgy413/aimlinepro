@@ -4,6 +4,7 @@ package com.eballtool.aimexpert.utils;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Build;
@@ -20,7 +21,7 @@ public class CustomUtils {
 
     public static boolean isPay() {
         // 先默认改为ture,测试
-         return MMKVUtils.getBoolean(Contant.PAY_STATUS, false);
+         return MMKVUtils.getBoolean(Contant.pay_status, false);
     }
 
     public static boolean isEnableBankShot() {
@@ -109,6 +110,21 @@ public class CustomUtils {
         }
 
         return ret;
+    }
+
+    public static boolean isAppInstalled(Context context, String packageName) {
+        return findAppInstalled(context, packageName) != null;
+    }
+
+    public static PackageInfo findAppInstalled(Context context, String packageName) {
+        PackageManager pm = context.getPackageManager();
+        PackageInfo pkgInfo = null;
+        try {
+            pkgInfo = pm.getPackageInfo(packageName, 0);
+        } catch (Throwable e) {
+            return null;
+        }
+        return pkgInfo;
     }
 
     public static ResolveInfo getResoveInfo(String pkgName) {

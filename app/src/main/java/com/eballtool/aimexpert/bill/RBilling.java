@@ -57,14 +57,14 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
     }
 
     public static boolean isVip() {
-        boolean isVip = MMKVUtils.getBoolean(Contant.PAY_STATUS, false);
+        boolean isVip = MMKVUtils.getBoolean(Contant.pay_status, false);
         MLog.d(TAG, "isVip: " + isVip);
         return isVip;
     }
 
     public void setVip(boolean isVip) {
         MLog.d(TAG, "setVip: " + isVip);
-        MMKVUtils.putBoolean(Contant.PAY_STATUS, isVip);
+        MMKVUtils.putBoolean(Contant.pay_status, isVip);
     }
 
     public boolean checkVip() { // 初始化时检测
