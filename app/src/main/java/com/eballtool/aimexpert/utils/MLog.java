@@ -2,9 +2,11 @@ package com.eballtool.aimexpert.utils;
 
 import android.util.Log;
 
+import com.eballtool.aimexpert.BuildConfig;
+
 public class MLog {
 
-    private static final boolean OPEN_LOG = true;
+    private static final boolean OPEN_LOG = BuildConfig.DEBUG;
 
     private static final String TAG = "AimExpert";
 
