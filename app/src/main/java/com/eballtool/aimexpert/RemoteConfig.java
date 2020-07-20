@@ -2,15 +2,20 @@ package com.eballtool.aimexpert;
 
 import androidx.annotation.NonNull;
 
+import com.eballtool.aimexpert.bill.RBilling;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.MLog;
 import com.eballtool.aimexpert.utils.MMKVUtils;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+
+import static com.eballtool.aimexpert.utils.Contant.premium_subs_checkidlist;
 
 public class RemoteConfig {
     private static final String TAG = "RemoteConfig";
@@ -33,20 +38,21 @@ public class RemoteConfig {
         return instance;
     }
 
-    public void fetchFromRemote() {
+    public void fetchFromRemote() { // 只调用一次
         firebaseRemoteConfig.activate();
         long cacheTime = MMKVUtils.getLong(Contant.minimum_fetch_interval_in_seconds, TimeUnit.HOURS.toSeconds(1));
         if (BuildConfig.DEBUG) {
             cacheTime = 0;
         }
         firebaseRemoteConfig.fetch(cacheTime).addOnCompleteListener(task -> {
+            MainApp.getApp().getAppState().setRemoteLoad(true); // 无论成功或失败，只要远端返回即可
             if (task.isSuccessful()) {
                 MLog.i(TAG, "获取远程firebase参数成功");
-                MainApp.getApp().getAppState().setRemoteLoad(true);
                 firebaseRemoteConfig.activateFetched();
             } else {
                 MLog.i(TAG, "获取远程firebase参数失败");
             }
+            MainApp.getApp().InitBilling();
         });
     }
 
@@ -66,8 +72,13 @@ public class RemoteConfig {
         return this.firebaseRemoteConfig.getLong(Contant.reward_valid_period);
     }
 
-    public List<String> getSubsList() {
-        return Arrays.asList(firebaseRemoteConfig.getString(Contant.premium_subs_id));
+    public List<String> getCheckSubsList() {
+        String strSubsList = firebaseRemoteConfig.getString(premium_subs_checkidlist);
+        return Arrays.asList(strSubsList.split("/"));
+    }
+
+    public String getSubsName() {
+        return firebaseRemoteConfig.getString(Contant.premium_subs_id);
     }
 
     private void setDefault() {
@@ -81,6 +92,7 @@ public class RemoteConfig {
         hashMap.put(Contant.premium_button_text, MainApp.getApp().getResources().getString(R.string.premium_button_text));
         hashMap.put(Contant.premium_description, MainApp.getApp().getResources().getString(R.string.premium_description));
         hashMap.put(Contant.premium_subs_id, Contant.aimexpert_year);
+        hashMap.put(premium_subs_checkidlist, Contant.aimexpert_checkidlist);
         //hashMap.put(Contant.premium_subs_id, Contant.aimexpert_month);
 
         hashMap.put(Contant.line_width, 2);

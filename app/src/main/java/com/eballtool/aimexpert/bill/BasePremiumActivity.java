@@ -63,7 +63,7 @@ public class BasePremiumActivity extends BaseActivity {
                         if (BuildConfig.DEBUG) {
                             DlgCtrlUtils.showToast("购买回调：" + skuName);
                         }
-                        if (purchase.getSku().equals(RemoteConfig.getInstance().getSubsList().get(0))) {
+                        if (RemoteConfig.getInstance().getCheckSubsList().contains(purchase.getSku())) {
                             RBilling.getInstance().setVip(true);
                             Bundle bundle = new Bundle();
                             bundle.putString("source", mSource);

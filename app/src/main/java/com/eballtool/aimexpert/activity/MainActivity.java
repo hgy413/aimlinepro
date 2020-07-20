@@ -54,6 +54,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     private KProgressHUD mRewardKPHUD;
     private int mIKPHUIDProgress;
     private boolean mIsTryPremium;
+    private static final int REQUEST_TRYPAY_CODE = 1003;
 
     public MainActivity() {
         mHandler = new Handler();
@@ -76,7 +77,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             if (!CustomUtils.isPay()) {
                 Intent intent = new Intent(this, VerticalPremiumActivity.class);
                 intent.putExtra("source", Contant.first_show_video);
-                startActivity(intent);
+                startActivityForResult(intent, REQUEST_TRYPAY_CODE);
             }
         }
     }
@@ -121,7 +122,6 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     protected void onResume() {
         setFullScreenMode(this);
         reflashUI();
-        RemoteConfig.getInstance().fetchFromRemote(); // 每次onResume尝试从远端更新
         super.onResume();
         if (!CustomUtils.isPay()) {
             // todo
@@ -139,6 +139,14 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
 
                 startGameInline();
             }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_TRYPAY_CODE) {
+            reflashUI();
         }
     }
 
@@ -225,7 +233,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                 if (BuildConfig.DEBUG) {
                     DlgCtrlUtils.showToast("购买回调：" + skuName);
                 }
-                if (purchase.getSku().equals(RemoteConfig.getInstance().getSubsList().get(0))) {
+                if (RemoteConfig.getInstance().getCheckSubsList().contains(purchase.getSku())) {
                     RBilling.getInstance().setVip(true);
                     Bundle bundle = new Bundle();
                     bundle.putString("source", Contant.bill_from_main_page_bottom_button);

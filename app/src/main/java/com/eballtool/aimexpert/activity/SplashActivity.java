@@ -22,13 +22,9 @@ public class SplashActivity extends BaseActivity {
         StatusBarUtil.setTranslucent(this);
         setContentView(R.layout.activity_splash);
         setFullScreenMode(this);
+        checkRemoteLoad(); // 尝试8次等待远端配置拉取成功
         if (MMKVUtils.getBoolean(Contant.first_splash, true)) {
             MMKVUtils.putBoolean(Contant.first_splash, false);
-            checkRemoteLoad(); // 首次尝试8次拉取远端配置
-        } else {
-            new Handler().postDelayed(() -> {
-                startMain();
-            }, 2000);
         }
         ReportUtils.getInstance().report(Contant.app_start,  null);
         ReportUtils.getInstance().report(Contant.splash_page_show,  null);
@@ -44,12 +40,7 @@ public class SplashActivity extends BaseActivity {
         }
 
         miTryRemoteLoadCount++;
-        new Handler().postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                checkRemoteLoad();
-            }
-        }, 1000L);
+        new Handler().postDelayed(() -> checkRemoteLoad(), 1000L);
     }
 
     private void startMain() {

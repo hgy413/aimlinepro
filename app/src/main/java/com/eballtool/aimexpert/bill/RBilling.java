@@ -39,9 +39,12 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
     private ConditionVariable mCondition = new ConditionVariable();
     private BillingClient playStoreBillingClient;
     private IBillingListener billingListener = null;
+    private String subsName;
+    private List<String> checkSubsList;
 
     public interface IBillingListener {
         void onPurchaseSuccessed(Purchase purchase);
+
         void onVipCheck(boolean isVip);
     }
 
@@ -68,7 +71,8 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
     }
 
     public boolean checkVip() { // 初始化时检测
-        boolean isVip = checkSkuIsPurchased(RemoteConfig.getInstance().getSubsList().get(0), BillingClient.SkuType.SUBS);
+        checkSubsList = RemoteConfig.getInstance().getCheckSubsList();
+        boolean isVip = checkSkuIsPurchased(checkSubsList, BillingClient.SkuType.SUBS);
         if (null != billingListener) {
             billingListener.onVipCheck(isVip);
         }
@@ -76,7 +80,11 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
     }
 
     public void payVip(Activity activity, IBillingListener listener) {
-         billingListener = listener;
+        billingListener = listener;
+        if (!isBillingReady()) {
+            MainApp.getApp().InitBilling();
+        }
+
         if (!mSubsSkuDetails.isEmpty()) {
             payVipInner(activity);
             return;
@@ -124,6 +132,10 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
         this.billingListener = listener;
     }
 
+    public boolean isBillingReady() {
+        return playStoreBillingClient != null && playStoreBillingClient.isReady();
+    }
+
     public void startDataSourceConnections() {
         MLog.d(TAG, "startDataSourceConnections");
         instantiateAndConnectToPlayBillingService();
@@ -136,8 +148,8 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
 
     private void instantiateAndConnectToPlayBillingService() {
         playStoreBillingClient = BillingClient.newBuilder(MainApp.getApp().getApplicationContext())
-            .enablePendingPurchases() // required or app will crash
-            .setListener(this).build();
+                .enablePendingPurchases() // required or app will crash
+                .setListener(this).build();
         connectToPlayBillingService();
     }
 
@@ -156,7 +168,8 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
             case BillingClient.BillingResponseCode.OK: {
                 MLog.d(TAG, "onBillingSetupFinished successfully");
                 checkVip();
-                querySkuDetailsAsync(BillingClient.SkuType.SUBS, RemoteConfig.getInstance().getSubsList());
+                subsName = RemoteConfig.getInstance().getSubsName();
+                querySkuDetailsAsync(BillingClient.SkuType.SUBS, Arrays.asList(subsName));
                 queryPurchasesAsync();
             }
             break;
@@ -174,7 +187,7 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
     private void queryPurchasesAsync() {
         MLog.d(TAG, "queryPurchasesAsync called");
         Purchase.PurchasesResult result =
-            playStoreBillingClient.queryPurchases(BillingClient.SkuType.INAPP);
+                playStoreBillingClient.queryPurchases(BillingClient.SkuType.INAPP);
         Set<Purchase> purchasesResult = new HashSet();
         if (null != purchasesResult) {
             purchasesResult.addAll(result.getPurchasesList());
@@ -226,8 +239,8 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
         MLog.d(TAG, "handleConsumablePurchasesAsync called");
         for (final Purchase purchase : consumables) {
             ConsumeParams
-                params =
-                ConsumeParams.newBuilder().setPurchaseToken(purchase.getPurchaseToken()).build();
+                    params =
+                    ConsumeParams.newBuilder().setPurchaseToken(purchase.getPurchaseToken()).build();
             playStoreBillingClient.consumeAsync(params, (billingResult, purchaseToken) -> {
                 if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
                 } else {
@@ -239,7 +252,7 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
 
     private boolean isSubscriptionSupported() {
         BillingResult billingResult =
-            playStoreBillingClient.isFeatureSupported(BillingClient.FeatureType.SUBSCRIPTIONS);
+                playStoreBillingClient.isFeatureSupported(BillingClient.FeatureType.SUBSCRIPTIONS);
         boolean succeeded = false;
         switch (billingResult.getResponseCode()) {
             case BillingClient.BillingResponseCode.SERVICE_DISCONNECTED: {
@@ -259,22 +272,22 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
     private void acknowledgeNonConsumablePurchasesAsync(List<Purchase> nonConsumables) {
         for (final Purchase purchase : nonConsumables) {
             AcknowledgePurchaseParams params =
-                AcknowledgePurchaseParams.newBuilder().setPurchaseToken(purchase
-                    .getPurchaseToken()).build();
+                    AcknowledgePurchaseParams.newBuilder().setPurchaseToken(purchase
+                            .getPurchaseToken()).build();
             playStoreBillingClient
-                .acknowledgePurchase(params, billingResult -> {
-                    if (billingResult.getResponseCode() ==
-                        BillingClient.BillingResponseCode.OK) {
-                        // 这里确认成功了
-                        MLog.e(TAG, "购买了商品:" + purchase.getSku());
-                    }
-                });
+                    .acknowledgePurchase(params, billingResult -> {
+                        if (billingResult.getResponseCode() ==
+                                BillingClient.BillingResponseCode.OK) {
+                            // 这里确认成功了
+                            MLog.e(TAG, "购买了商品:" + purchase.getSku());
+                        }
+                    });
         }
     }
 
     private void querySkuDetailsAsync(final String skuType, List skuList) {
         SkuDetailsParams params =
-            SkuDetailsParams.newBuilder().setSkusList(skuList).setType(skuType).build();
+                SkuDetailsParams.newBuilder().setSkusList(skuList).setType(skuType).build();
         MLog.d(TAG, "querySkuDetailsAsync for " + skuType);
         playStoreBillingClient.querySkuDetailsAsync(params, new SkuDetailsResponseListener() {
             @Override
@@ -298,7 +311,7 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
         });
     }
 
-    public boolean checkSkuIsPurchased(String skuName, String skuType) {
+    public boolean checkSkuIsPurchased(List<String> checkSubsList, String skuType) {
         if (playStoreBillingClient.isReady()) {
             Purchase.PurchasesResult result = null;
             if (skuType.equals(BillingClient.SkuType.INAPP)) {
@@ -307,11 +320,11 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
                 result = playStoreBillingClient.queryPurchases(BillingClient.SkuType.SUBS);
             }
             if (result != null &&
-                result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                    result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
                 List<Purchase> list = result.getPurchasesList();
                 for (Purchase purchase : list) {
-                    if (purchase.getSku().equals(skuName)) {
-                        return true;
+                    if (checkSubsList.contains(purchase.getSku())) {
+                        return true;// 只要有一个商品订阅成功了，就是成功了
                     }
                 }
             }
@@ -322,12 +335,12 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
     public void launchBillingFlow(Activity activity, SkuDetails skuDetails) {
         try {
             BillingFlowParams purchaseParams =
-                BillingFlowParams.newBuilder().setSkuDetails(skuDetails).build();
+                    BillingFlowParams.newBuilder().setSkuDetails(skuDetails).build();
             BillingResult result =
-                playStoreBillingClient.launchBillingFlow(activity, purchaseParams);
+                    playStoreBillingClient.launchBillingFlow(activity, purchaseParams);
             if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) {
                 if (result.getResponseCode() ==
-                    BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+                        BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
                     DlgCtrlUtils.showToast("Please Wait a moment and try again later!!");
                 } else {
                     DlgCtrlUtils.showToast(result.getDebugMessage());
@@ -351,10 +364,10 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
             Set<Purchase> set = new HashSet(purchases);
             processPurchases(set);
         } else if (billingResult.getResponseCode() ==
-            BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+                BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
             queryPurchasesAsync();
         } else if (billingResult.getResponseCode() ==
-            BillingClient.BillingResponseCode.SERVICE_DISCONNECTED) {
+                BillingClient.BillingResponseCode.SERVICE_DISCONNECTED) {
             connectToPlayBillingService();
         } else {
         }

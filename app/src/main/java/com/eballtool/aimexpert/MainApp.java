@@ -102,9 +102,8 @@ public class MainApp extends MultiDexApplication {
         mHandler = new Handler(Looper.getMainLooper());
         MMKVUtils.init(this);
         initAuth();
-        InitBilling();
+        RemoteConfig.getInstance().fetchFromRemote();
         AExpert.start(this);
-
         File file = new File(this.getFilesDir(), "demo.mp4");
         if (!file.exists()) {
             FileUtils.copyAssetToFile(this, "demo.mp4", file);
@@ -123,8 +122,11 @@ public class MainApp extends MultiDexApplication {
         });
     }
 
-    private void InitBilling() {
+    public synchronized void InitBilling() {
         RBilling RBill = RBilling.getInstance();
+        if (RBill.isBillingReady()) {
+            RBill.getInstance().endDataSourceConnections(); // 先断开，再次连接
+        }
         RBill.startDataSourceConnections();
         RBill.setBillingListener(new RBilling.IBillingListener() {
             @Override
@@ -133,7 +135,7 @@ public class MainApp extends MultiDexApplication {
                 if (BuildConfig.DEBUG) {
                     DlgCtrlUtils.showToast("购买回调：" + skuName);
                 }
-                if (purchase.getSku().equals(RemoteConfig.getInstance().getSubsList().get(0))) {
+                if (RemoteConfig.getInstance().getCheckSubsList().contains(purchase.getSku())) {
                     setVipState(true);
                 }
             }

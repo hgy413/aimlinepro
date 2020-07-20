@@ -36,6 +36,8 @@ public class Contant {
     public static final String premium_button_text = "premium_button_text";
     public static final String premium_description = "premium_description";
     public static final String premium_subs_id = "premium_subs_id";
+    public static final String premium_subs_checkidlist = "premium_subs_checkidlist";
+    public static final String aimexpert_checkidlist = "aimexpert_year/aimexpert_month";
     public static final String aimexpert_year = "aimexpert_year";
     public static final String aimexpert_month = "aimexpert_month";
 
