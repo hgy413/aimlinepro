@@ -42,17 +42,24 @@
                 android:textColor="@color/white_transparent_80"
                 android:textSize="12sp" />
 
-            <TextView
+            <ImageView
                 android:id="@+id/rate_us"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignBaseline="@+id/title_text"
-                android:layout_alignParentRight="true"
-                android:layout_marginRight="8dp"
-                android:padding="4dp"
-                android:text="@string/rate_us"
-                android:textColor="@color/white_transparent_80"
-                android:textSize="16sp" />
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_alignBaseline="@+id/home_setting_iv"
+                android:layout_toStartOf="@+id/home_setting_iv"
+                android:layout_marginEnd="10dp"
+                android:src="@drawable/rate_us"
+                />
+
+            <ImageView
+                android:id="@+id/home_setting_iv"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:src="@drawable/setting_btn_drawable"
+                android:layout_alignParentEnd="true"
+                android:layout_marginEnd="10dp"
+                />
         </RelativeLayout>
 
         <ImageView

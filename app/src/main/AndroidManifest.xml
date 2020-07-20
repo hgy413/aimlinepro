@@ -21,14 +21,17 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
+
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-2678030319750280~8578355332"/>
+            android:value="ca-app-pub-2678030319750280~8578355332" />
+
         <service
             android:name=".process.service.GameService"
             android:enabled="true"
             android:exported="true"
-            android:foregroundServiceType="mediaProjection"/>
+            android:foregroundServiceType="mediaProjection" />
+
         <activity
             android:name=".activity.SplashActivity"
             android:screenOrientation="portrait"
@@ -44,14 +47,29 @@
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.CommonActivity" />
         <activity
+            android:name=".activity.SettingActivity"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppTheme.CommonActivity"></activity>
+        <activity
             android:name=".bill.VerticalPremiumActivity"
             android:screenOrientation="portrait"
             android:theme="@style/MyDialogStyleBottom" />
-        <activity android:theme="@style/MyDialogStyleBottom" android:name=".bill.HorizontalPremiumActivity" android:screenOrientation="landscape"/>
-        <activity android:theme="@style/TranslucentNoAnimation" android:name=".permission.RequestCaptureActivity"/>
-        <activity android:theme="@style/TranslucentNoAnimation" android:name=".permission.RequestOverlayActivity"/>
-        <activity android:theme="@style/TranslucentNoAnimation" android:name=".permission.OverlayGuideActivity"/>
-        <activity android:theme="@style/TranslucentNoAnimation" android:name=".permission.OverlayAnimationActivity"/>
+        <activity
+            android:name=".bill.HorizontalPremiumActivity"
+            android:screenOrientation="landscape"
+            android:theme="@style/MyDialogStyleBottom" />
+        <activity
+            android:name=".permission.RequestCaptureActivity"
+            android:theme="@style/TranslucentNoAnimation" />
+        <activity
+            android:name=".permission.RequestOverlayActivity"
+            android:theme="@style/TranslucentNoAnimation" />
+        <activity
+            android:name=".permission.OverlayGuideActivity"
+            android:theme="@style/TranslucentNoAnimation" />
+        <activity
+            android:name=".permission.OverlayAnimationActivity"
+            android:theme="@style/TranslucentNoAnimation" />
     </application>
 
 </manifest>

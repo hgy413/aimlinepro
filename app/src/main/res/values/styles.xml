@@ -58,4 +58,10 @@
         <item name="android:backgroundDimEnabled">true</item>
         <item name="android:windowFullscreen">true</item>
     </style>
+
+    <declare-styleable name="RoundCornerImageView">
+        <attr name="border_width" format="dimension"/>
+        <attr name="border_radius" format="dimension"/>
+        <attr name="border_color" format="color"/>
+    </declare-styleable>
 </resources>

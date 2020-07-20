@@ -64,5 +64,6 @@
     <string name="app_not_found">Cannot find 8 Ball Pool. Please install it from Google Play firstly.</string>
     <string name="download">DOWNLOAD</string>
     <string name="cancel">CANCEL</string>
+    <string name="title_activity_settings">Setting</string>
     <string name="lulubox_tip">Lulubox will cause the 8-ball account running externally to be ban, please uninstall it</string>
 </resources>

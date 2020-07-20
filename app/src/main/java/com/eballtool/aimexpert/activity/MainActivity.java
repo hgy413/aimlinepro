@@ -9,6 +9,7 @@ import android.os.Handler;
 import android.text.Html;
 import android.view.Surface;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -44,9 +45,10 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
 
     private HighlightRippleButton mSubBtn;
     private HighlightRippleButton mStartGameBtn;
-    private TextView mRateBtn;
+    private ImageView mRateBtn;
     private SwitchButton mSwitchButton;
     private TextView mPayDesc;
+    private ImageView mSettingBtn;
     private Handler mHandler;
     private int mAdLoadFailedCount;
     private long mAdLoadStartTime;
@@ -153,6 +155,10 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     @Override
     public void onClick(View v) {
         switch (v.getId()) {
+            case R.id.home_setting_iv: {
+                SettingActivity.start(this);
+            }
+            break;
             case R.id.rate_us: {
                 DlgCtrlUtils.showRateDlg(this);
             }
@@ -292,10 +298,12 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         mSwitchButton = findViewById(R.id.switch_button);
         mPayDesc = findViewById(R.id.payment_description);
         mStartGameBtn = findViewById(R.id.start_game_btn);
+        mSettingBtn = findViewById(R.id.home_setting_iv);
         mSubBtn.setOnClickListener(this);
         mRateBtn.setOnClickListener(this);
         mStartGameBtn.setOnClickListener(this);
         mSwitchButton.setOnCheckedChangeListener(this);
+        mSettingBtn.setOnClickListener(this);
     }
 
     public void reflashUI() {
