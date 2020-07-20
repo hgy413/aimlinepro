@@ -5,6 +5,7 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 
+import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.RemoteConfig;
 import com.eballtool.aimexpert.ads.AdsEngine;
 import com.eballtool.aimexpert.ads.AdsListener;
@@ -18,11 +19,24 @@ import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
+
+/**
+ * 激励广告逻辑
+ * 1.app进入开始初始化admob，初始化成功后尝试拉取激励广告
+ * 2.激励广告拉取, 设置AtomicBoolean标志位true
+ *    2.1. 激励广告拉取成功后设置AtomicBoolean标志位true
+ *    2.2. 激励广告拉取失败，延次一秒继续尝试拉取，最多重试三次
+ * 3.激励广告播放后，再次回归2
+ * 4.MainAcitivity请求播放激励广告
+ *     3.1. 激励广告正常播放完，给予奖励
+ *     3.2. 激励广告一直未初始化成功，转圈等100秒，给予奖励
+ */
 public class AdMobAdsEngine extends AdsEngine {
 
     private AtomicBoolean mIsInitAds;
     private AtomicBoolean mIsInitRewarded;
     private RewardedAd mRewardedAd;
+    private int miTryCount;
 
     public AdMobAdsEngine(Context context) {
         super(context);
@@ -55,26 +69,8 @@ public class AdMobAdsEngine extends AdsEngine {
 
     @Override
     public void initRewardedAd() {
-        if (isInitAds()) {
-            mRewardedAd = new RewardedAd(mContext, RemoteConfig.getInstance().getString(Contant.reward_ad_id));
-            mRewardedAd.loadAd(new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
-                @Override
-                public void onRewardedAdFailedToLoad(int errorCode) {
-                    mIsInitRewarded.set(false);
-                    for (AdsListener listener : mSet) {
-                        listener.onAdLoadFailed(errorCode, "");
-                    }
-                }
-
-
-                @Override
-                public void onRewardedAdLoaded() {
-                    mIsInitRewarded.set(true);
-                    for (AdsListener listener : mSet) {
-                        listener.onAdLoaded();
-                    }
-                }
-            });
+        if (isInitAds()) { // https://developers.google.cn/admob/android/rewarded-ads
+            createAndLoadRewardedAd();
         }
     }
 
@@ -91,6 +87,7 @@ public class AdMobAdsEngine extends AdsEngine {
                 for (AdsListener listener : mSet) {
                     listener.onAdClosed();
                 }
+                createAndLoadRewardedAd();
             }
 
             @Override
@@ -104,6 +101,33 @@ public class AdMobAdsEngine extends AdsEngine {
             public void onUserEarnedReward(@NonNull RewardItem rewardItem) {
                 for (AdsListener listener : mSet) {
                     listener.onAdUserEarnedReward();
+                }
+            }
+        });
+    }
+
+    private void createAndLoadRewardedAd() {
+        mIsInitRewarded.set(false);
+        mRewardedAd = new RewardedAd(mContext, RemoteConfig.getInstance().getString(Contant.reward_ad_id));
+        mRewardedAd.loadAd(new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
+            @Override
+            public void onRewardedAdFailedToLoad(int errorCode) {
+                mIsInitRewarded.set(false);
+                for (AdsListener listener : mSet) {
+                    listener.onAdLoadFailed(errorCode, "");
+                }
+                miTryCount ++;
+                if (miTryCount <= 3) {
+                    MainApp.getApp().postDelayed(() -> createAndLoadRewardedAd(), 1000L);
+                }
+            }
+
+            @Override
+            public void onRewardedAdLoaded() {
+                mIsInitRewarded.set(true);
+                miTryCount = 0;
+                for (AdsListener listener : mSet) {
+                    listener.onAdLoaded();
                 }
             }
         });

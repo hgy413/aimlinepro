@@ -81,6 +81,15 @@ public class MainApp extends MultiDexApplication {
         }
     }
 
+    public void postDelayed(Runnable runable, long delayMillis) {
+        synchronized (this) {
+            if (mHandler == null) {
+                mHandler = new Handler(Looper.getMainLooper());
+            }
+            mHandler.postDelayed(runable, delayMillis);
+        }
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
