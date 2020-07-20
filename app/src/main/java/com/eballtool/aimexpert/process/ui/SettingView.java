@@ -16,8 +16,9 @@ import androidx.annotation.NonNull;
 
 import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.R;
-import com.eballtool.aimexpert.bill.HorizontalPremiumActivity;
 import com.eballtool.aimexpert.AppState;
+import com.eballtool.aimexpert.bill.HorizontalPremiumActivity;
+import com.eballtool.aimexpert.utils.DlgCtrlUtils;
 import com.eballtool.aimexpert.utils.WindowManagerUtils;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.CustomUtils;
@@ -137,7 +138,7 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
                 removeView();
                 mAppState.setGamePauseState();
                 // 跳转到付款页面
-                HorizontalPremiumActivity.start(MainApp.getApp());
+                goPay();
             }
             break;
             case R.id.setting_thin: {
@@ -174,7 +175,7 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
                     removeView();
                     mAppState.setGamePauseState();
                     // 跳转到付款页面
-                    HorizontalPremiumActivity.start(MainApp.getApp());
+                    goPay();
                 }
             }
             break;
@@ -192,11 +193,16 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
                     removeView();
                     mAppState.setGamePauseState();
                     // 跳转到付款页面
-                    HorizontalPremiumActivity.start(MainApp.getApp());
+                    goPay();
                 }
             }
             break;
         }
+    }
+
+    private void goPay() {
+        DlgCtrlUtils.showToast("Need to be a vip!!");
+        HorizontalPremiumActivity.start(this.getContext());
     }
 
     public void setWidgetGuidelineStyle(String style) {
