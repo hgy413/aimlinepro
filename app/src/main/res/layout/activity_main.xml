@@ -212,7 +212,7 @@
                 android:layout_marginRight="16dp"
                 android:scaleType="centerCrop"
                 android:src="@drawable/banner_bottom"
-                app:layout_constraintDimensionRatio="h,1002:420"
+                app:layout_constraintDimensionRatio="h,1002:460"
                 app:layout_constraintTop_toTopOf="parent" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
