@@ -52,11 +52,9 @@
             android:theme="@style/AppTheme.CommonActivity"></activity>
         <activity
             android:name=".bill.VerticalPremiumActivity"
-            android:screenOrientation="portrait"
             android:theme="@style/MyDialogStyleBottom" />
         <activity
             android:name=".bill.HorizontalPremiumActivity"
-            android:screenOrientation="landscape"
             android:theme="@style/MyDialogStyleBottom" />
         <activity
             android:name=".permission.RequestCaptureActivity"
