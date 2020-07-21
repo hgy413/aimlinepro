@@ -15,7 +15,11 @@ public class HorizontalPremiumActivity extends BasePremiumActivity {
         Intent intent = new Intent(context, HorizontalPremiumActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
         intent.putExtra("source", "in_game");
-        context.startActivity(intent);
+        try {
+            context.startActivity(intent);
+        } catch (Throwable ignore) {
+            //
+        }
     }
 
     @Override
