@@ -1,6 +1,7 @@
 package com.eballtool.aimexpert.bill;
 
 import android.app.Activity;
+import android.os.Bundle;
 import android.os.ConditionVariable;
 
 import com.android.billingclient.api.AcknowledgePurchaseParams;
@@ -21,6 +22,7 @@ import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.DlgCtrlUtils;
 import com.eballtool.aimexpert.utils.MLog;
 import com.eballtool.aimexpert.utils.MMKVUtils;
+import com.eballtool.aimexpert.utils.ReportUtils;
 import com.kaopiz.kprogresshud.KProgressHUD;
 
 import java.lang.ref.WeakReference;
@@ -186,17 +188,26 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
 
     private void queryPurchasesAsync() {
         MLog.d(TAG, "queryPurchasesAsync called");
-        Purchase.PurchasesResult result =
-                playStoreBillingClient.queryPurchases(BillingClient.SkuType.INAPP);
-        Set<Purchase> purchasesResult = new HashSet();
-        if (null != purchasesResult) {
-            purchasesResult.addAll(result.getPurchasesList());
+        try { // 增加try catch保护
+            Purchase.PurchasesResult result =
+                    playStoreBillingClient.queryPurchases(BillingClient.SkuType.INAPP);
+            if (null != result && result.getPurchasesList() != null) {
+                Set<Purchase> purchasesResult = new HashSet();
+                if (null != purchasesResult) {
+                    purchasesResult.addAll(result.getPurchasesList());
+                }
+                if (isSubscriptionSupported()) {
+                    result = playStoreBillingClient.queryPurchases(BillingClient.SkuType.SUBS);
+                    purchasesResult.addAll(result.getPurchasesList());
+                }
+                processPurchases(purchasesResult);
+            }
+        } catch (Exception e) {
+            MLog.e(TAG, e.toString());
+            Bundle bundle = new Bundle();
+            bundle.putString("exception", e.getMessage());
+            ReportUtils.getInstance().report(Contant.bill_query_failed, bundle);
         }
-        if (isSubscriptionSupported()) {
-            result = playStoreBillingClient.queryPurchases(BillingClient.SkuType.SUBS);
-            purchasesResult.addAll(result.getPurchasesList());
-        }
-        processPurchases(purchasesResult);
     }
 
     private void processPurchases(final Set<Purchase> purchasesResult) {

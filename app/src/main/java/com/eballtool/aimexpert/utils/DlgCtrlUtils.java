@@ -45,46 +45,50 @@ public class DlgCtrlUtils {
     }
 
     public static void showRateDlg(Context context) {
-        MMKVUtils.putBoolean(Contant.recommend_rating, true);
-        ReportUtils.getInstance().report(Contant.rating_dialog_star_click, null);
-        showMiddleDialog(context, R.layout.dialog_ratting, (dialog, view) -> {
-            dialog.setCanceledOnTouchOutside(false);
-            Button commitBtn = view.findViewById(R.id.commit_button);
-            TextView voteTip = view.findViewById(R.id.vote_tip);
-            AndRatingBar rateBar = view.findViewById(R.id.rating_bar);
-            ImageView closeBtn = view.findViewById(R.id.close);
-            commitBtn.setVisibility(View.GONE);
-            voteTip.setVisibility(View.GONE);
-            commitBtn.setOnClickListener(v -> {
-                if (rateBar.getRating() > 3) {
-                    ReportUtils.getInstance().report(Contant.rating_dialog_gp_button_show, null);
-                    DlgCtrlUtils.onRateUs(context);
-                } else {
-                    ReportUtils.getInstance().report(Contant.rating_dialog_feedback_button_show, null);
-                    DlgCtrlUtils.onFeedBack(context);
-                }
-                dialog.dismiss();
+        try {
+            MMKVUtils.putBoolean(Contant.recommend_rating, true);
+            ReportUtils.getInstance().report(Contant.rating_dialog_star_click, null);
+            showMiddleDialog(context, R.layout.dialog_ratting, (dialog, view) -> {
+                dialog.setCanceledOnTouchOutside(false);
+                Button commitBtn = view.findViewById(R.id.commit_button);
+                TextView voteTip = view.findViewById(R.id.vote_tip);
+                AndRatingBar rateBar = view.findViewById(R.id.rating_bar);
+                ImageView closeBtn = view.findViewById(R.id.close);
+                commitBtn.setVisibility(View.GONE);
+                voteTip.setVisibility(View.GONE);
+                commitBtn.setOnClickListener(v -> {
+                    if (rateBar.getRating() > 3) {
+                        ReportUtils.getInstance().report(Contant.rating_dialog_gp_button_show, null);
+                        DlgCtrlUtils.onRateUs(context);
+                    } else {
+                        ReportUtils.getInstance().report(Contant.rating_dialog_feedback_button_show, null);
+                        DlgCtrlUtils.onFeedBack(context);
+                    }
+                    dialog.dismiss();
+                });
+                closeBtn.setOnClickListener(v -> dialog.dismiss());
+                rateBar.setOnRatingChangeListener((ratingBar, rating) -> {
+                    if (rating == 0.0f) {//  一关联就会调用,所以过滤下
+                        return;
+                    }
+                    rateBar.setEnabled(false);
+                    if (rating > 3.0f) {
+                        commitBtn.setVisibility(View.VISIBLE);
+                        commitBtn.setText(context.getString(R.string.rate_on_google_play));
+                        voteTip.setVisibility(View.VISIBLE);
+                        voteTip.setText(context.getString(R.string.good_voting_description));
+                    } else {
+                        commitBtn.setVisibility(View.VISIBLE);
+                        commitBtn.setText(context.getString(R.string.feedback));
+                        voteTip.setVisibility(View.VISIBLE);
+                        voteTip.setText(context.getString(R.string.bad_voting_description));
+                    }
+                });
+                dialog.setCanceledOnTouchOutside(true);
             });
-            closeBtn.setOnClickListener(v -> dialog.dismiss());
-            rateBar.setOnRatingChangeListener((ratingBar, rating) -> {
-                if (rating == 0.0f) {//  一关联就会调用,所以过滤下
-                    return;
-                }
-                rateBar.setEnabled(false);
-                if (rating > 3.0f) {
-                    commitBtn.setVisibility(View.VISIBLE);
-                    commitBtn.setText(context.getString(R.string.rate_on_google_play));
-                    voteTip.setVisibility(View.VISIBLE);
-                    voteTip.setText(context.getString(R.string.good_voting_description));
-                } else {
-                    commitBtn.setVisibility(View.VISIBLE);
-                    commitBtn.setText(context.getString(R.string.feedback));
-                    voteTip.setVisibility(View.VISIBLE);
-                    voteTip.setText(context.getString(R.string.bad_voting_description));
-                }
-            });
-            dialog.setCanceledOnTouchOutside(true);
-        });
+        } catch (Exception e) {
+            //
+        }
     }
 
     public interface OnViewCallback {

@@ -262,7 +262,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             if (CustomUtils.isPay()
                     || (RemoteConfig.getInstance().getBoolean(Contant.enable_rewarded_user_vote) && MMKVUtils.getInt(Contant.rewarded_video_view_count, 0) > 2)) {
                 int iLaunchCount = MMKVUtils.getInt(Contant.launch_count, 0);
-                if (iLaunchCount % 2 == 0) {
+                if (iLaunchCount % 4 == 0) {
                     ReportUtils.getInstance().report(Contant.main_page_rate_me_button_show, null);
                     DlgCtrlUtils.showRateDlg(this);
                 }
