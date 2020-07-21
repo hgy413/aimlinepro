@@ -42,16 +42,15 @@
         android:textSize="20sp"
         android:textStyle="bold" />
 
-    <per.wsj.library.AndRatingBar
+    <RatingBar
         android:id="@+id/rating_bar"
         android:layout_width="wrap_content"
-        android:layout_height="38dp"
+        android:layout_height="42dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="32dp"
         android:layout_marginBottom="32dp"
         android:numStars="5"
-        app:scaleFactor="1.5"
-        app:starColor="#ff0000"/>
+        android:stepSize="0.5"/>
 
     <TextView
         android:id="@+id/vote_tip"

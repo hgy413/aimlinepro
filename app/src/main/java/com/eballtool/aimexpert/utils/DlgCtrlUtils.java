@@ -15,6 +15,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.RatingBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -22,8 +23,6 @@ import androidx.appcompat.app.AlertDialog;
 
 import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.R;
-
-import per.wsj.library.AndRatingBar;
 
 public class DlgCtrlUtils {
 
@@ -52,10 +51,28 @@ public class DlgCtrlUtils {
                 dialog.setCanceledOnTouchOutside(false);
                 Button commitBtn = view.findViewById(R.id.commit_button);
                 TextView voteTip = view.findViewById(R.id.vote_tip);
-                AndRatingBar rateBar = view.findViewById(R.id.rating_bar);
+                RatingBar rateBar = view.findViewById(R.id.rating_bar);
                 ImageView closeBtn = view.findViewById(R.id.close);
                 commitBtn.setVisibility(View.GONE);
                 voteTip.setVisibility(View.GONE);
+                rateBar.setOnRatingBarChangeListener(new RatingBar.OnRatingBarChangeListener() {
+                    @Override
+                    public void onRatingChanged(RatingBar ratingBar, float rating, boolean fromUser) {
+                        rateBar.setEnabled(false);
+                        if (rating > 3.0f) {
+                            commitBtn.setVisibility(View.VISIBLE);
+                            commitBtn.setText(context.getString(R.string.rate_on_google_play));
+                            voteTip.setVisibility(View.VISIBLE);
+                            voteTip.setText(context.getString(R.string.good_voting_description));
+                        } else {
+                            commitBtn.setVisibility(View.VISIBLE);
+                            commitBtn.setText(context.getString(R.string.feedback));
+                            voteTip.setVisibility(View.VISIBLE);
+                            voteTip.setText(context.getString(R.string.bad_voting_description));
+                        }
+                    }
+                });
+
                 commitBtn.setOnClickListener(v -> {
                     if (rateBar.getRating() > 3) {
                         ReportUtils.getInstance().report(Contant.rating_dialog_gp_button_show, null);
@@ -67,23 +84,6 @@ public class DlgCtrlUtils {
                     dialog.dismiss();
                 });
                 closeBtn.setOnClickListener(v -> dialog.dismiss());
-                rateBar.setOnRatingChangeListener((ratingBar, rating) -> {
-                    if (rating == 0.0f) {//  一关联就会调用,所以过滤下
-                        return;
-                    }
-                    rateBar.setEnabled(false);
-                    if (rating > 3.0f) {
-                        commitBtn.setVisibility(View.VISIBLE);
-                        commitBtn.setText(context.getString(R.string.rate_on_google_play));
-                        voteTip.setVisibility(View.VISIBLE);
-                        voteTip.setText(context.getString(R.string.good_voting_description));
-                    } else {
-                        commitBtn.setVisibility(View.VISIBLE);
-                        commitBtn.setText(context.getString(R.string.feedback));
-                        voteTip.setVisibility(View.VISIBLE);
-                        voteTip.setText(context.getString(R.string.bad_voting_description));
-                    }
-                });
                 dialog.setCanceledOnTouchOutside(true);
             });
         } catch (Exception e) {
