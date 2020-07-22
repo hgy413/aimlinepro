@@ -18,6 +18,8 @@ import com.eballtool.aimexpert.utils.MLog;
 import com.eballtool.aimexpert.utils.MMKVUtils;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.umeng.analytics.MobclickAgent;
+import com.umeng.commonsdk.UMConfigure;
 
 import java.io.File;
 
@@ -108,6 +110,10 @@ public class MainApp extends MultiDexApplication {
         if (!file.exists()) {
             FileUtils.copyAssetToFile(this, "demo.mp4", file);
         }
+
+        UMConfigure
+                .init(this, "5f17c609c3bf3749c2b4d36a", "Umeng", UMConfigure.DEVICE_TYPE_PHONE, "");
+        MobclickAgent.setPageCollectionMode(MobclickAgent.PageMode.AUTO);
     }
 
     private void initAuth() {

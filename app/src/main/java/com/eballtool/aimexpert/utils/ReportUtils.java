@@ -6,6 +6,12 @@ import android.text.TextUtils;
 
 import com.eballtool.aimexpert.MainApp;
 import com.google.firebase.analytics.FirebaseAnalytics;
+import com.umeng.analytics.MobclickAgent;
+
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Set;
 
 public class ReportUtils {
     private static volatile ReportUtils instance;
@@ -32,6 +38,21 @@ public class ReportUtils {
         if (value == null) {
             value = new Bundle();
         }
+        try {
+            Map<String, String> map = bundleToMap(value);
+            MobclickAgent.onEvent(MainApp.getApp(), key, map);
+        } catch (Throwable ignore) {
+            //
+        }
         mFirebaseAnalytics.logEvent(key, value);
+    }
+
+    private Map<String, String> bundleToMap(Bundle bundle) {
+        Map<String, String> map = new HashMap<>();
+        Set<String> ks = bundle.keySet();
+        for (String key : ks) {
+            map.put(key, bundle.getString(key));
+        }
+        return map;
     }
 }
