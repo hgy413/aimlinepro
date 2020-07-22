@@ -168,6 +168,7 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
     public void onBillingSetupFinished(BillingResult billingResult) {
         switch (billingResult.getResponseCode()) {
             case BillingClient.BillingResponseCode.OK: {
+                ReportUtils.getInstance().report(Contant.bill_setup_succeed, null);
                 MLog.d(TAG, "onBillingSetupFinished successfully");
                 checkVip();
                 subsName = RemoteConfig.getInstance().getSubsName();
@@ -176,6 +177,9 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
             }
             break;
             case BillingClient.BillingResponseCode.BILLING_UNAVAILABLE: {
+                Bundle bundle = new Bundle();
+                bundle.putString("exception", billingResult.getDebugMessage());
+                ReportUtils.getInstance().report(Contant.bill_setup_failed, bundle);
                 MLog.d(TAG, billingResult.getDebugMessage());
             }
             break;
@@ -220,6 +224,11 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
                     if (null != billingListener) {
                         billingListener.onPurchaseSuccessed(purchase);
                     }
+                } else {
+                    Bundle bundle = new Bundle();
+                    bundle.putString("sku", purchase.getSku());
+                    bundle.putString("pkgname", MainApp.getApp().getPackageName());
+                    ReportUtils.getInstance().report(Contant.bill_purchase_invalid, bundle);
                 }
             } else if (purchase.getPurchaseState() == Purchase.PurchaseState.PENDING) {
                 // 未完成的购买
@@ -323,7 +332,7 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
     }
 
     public boolean checkSkuIsPurchased(List<String> checkSubsList, String skuType) {
-        if (playStoreBillingClient.isReady()) {
+        if (playStoreBillingClient.isReady() && !checkSubsList.isEmpty() && !skuType.isEmpty()) {
             Purchase.PurchasesResult result = null;
             if (skuType.equals(BillingClient.SkuType.INAPP)) {
                 result = playStoreBillingClient.queryPurchases(BillingClient.SkuType.INAPP);
@@ -336,6 +345,11 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
                 for (Purchase purchase : list) {
                     if (checkSubsList.contains(purchase.getSku())) {
                         return true;// 只要有一个商品订阅成功了，就是成功了
+                    } else { // else这种可能性暂时不存在，因为商品订阅了就是vip，为防意外，先收集一下
+                        Bundle bundle = new Bundle();
+                        bundle.putString("checklist", checkSubsList.toString());
+                        bundle.putString("sku", purchase.getSku());
+                        ReportUtils.getInstance().report(Contant.bill_checkpurchase_invalid, bundle);
                     }
                 }
             }
