@@ -11,6 +11,7 @@ import com.eballtool.aimexpert.utils.ReportUtils;
 public class ReportAdsListener implements AdsListener {
 
     private String mAdsName;
+    private int iReportAdLoadFailedNum = 0;
 
     public ReportAdsListener(String adsName) {
         mAdsName = adsName;
@@ -36,11 +37,14 @@ public class ReportAdsListener implements AdsListener {
 
     @Override
     public void onAdLoadFailed(int errorCode, String errorStr) {
-        Bundle bundle = new Bundle();
-        bundle.putString("source", mAdsName);
-        bundle.putInt("code", errorCode);
-        bundle.putString("message", errorStr);
-        ReportUtils.getInstance().report(Contant.rareward_ad_load_failed, bundle);
+        if (iReportAdLoadFailedNum <= 2) {
+            iReportAdLoadFailedNum ++;
+            Bundle bundle = new Bundle();
+            bundle.putString("source", mAdsName);
+            bundle.putInt("code", errorCode);
+            bundle.putString("message", errorStr);
+            ReportUtils.getInstance().report(Contant.rareward_ad_load_failed, bundle);
+        }
     }
 
     @Override
