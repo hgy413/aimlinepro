@@ -87,7 +87,7 @@ public class AdMobAdsEngine extends AdsEngine {
                 for (AdsListener listener : mSet) {
                     listener.onAdClosed();
                 }
-                createAndLoadRewardedAd();
+                createAndLoadRewardedAd(); // 参考 https://developers.google.cn/admob/android/rewarded-ads
             }
 
             @Override

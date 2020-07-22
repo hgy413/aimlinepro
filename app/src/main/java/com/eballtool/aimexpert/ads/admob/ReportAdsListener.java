@@ -40,7 +40,7 @@ public class ReportAdsListener implements AdsListener {
         bundle.putString("source", mAdsName);
         bundle.putInt("code", errorCode);
         bundle.putString("message", errorStr);
-        ReportUtils.getInstance().report(Contant.areward_ad_load_failed, bundle);
+        ReportUtils.getInstance().report(Contant.rareward_ad_load_failed, bundle);
     }
 
     @Override

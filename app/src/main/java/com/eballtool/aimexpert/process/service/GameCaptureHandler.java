@@ -48,6 +48,7 @@ public class GameCaptureHandler extends Handler {
     private int rotation;
     public Bitmap bitmap;
     public Object object = new Object();
+    private boolean isReportMediaProjectionFailed = false; // 发现7个用户报了3.9万次！
 
     public interface CaptureCallback {
         void handleBitmap(Bitmap bitmap, int widthGap);
@@ -115,10 +116,13 @@ public class GameCaptureHandler extends Handler {
                     }
                 }
             } catch (Exception e) {
-                MLog.e(TAG, e.getMessage());
-                Bundle bundle = new Bundle();
-                bundle.putString("exception", e.getMessage());
-                ReportUtils.getInstance().report(Contant.permission_screenshot_exception, bundle);
+                if (isReportMediaProjectionFailed == false) {
+                    isReportMediaProjectionFailed = true;
+                    MLog.e(TAG, e.getMessage());
+                    Bundle bundle = new Bundle();
+                    bundle.putString("exception", e.getMessage());
+                    ReportUtils.getInstance().report(Contant.permission_screenshot_exception, bundle);
+                }
             }
         }
     }

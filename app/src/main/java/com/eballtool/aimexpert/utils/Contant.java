@@ -56,7 +56,7 @@ public class Contant {
     public static final String init_succeed = "init_succeed";
     public static final String reward_ad_loaded = "reward_ad_loaded";
     public static final String rewarded_video_view_count = "rewarded_video_view_count";
-    public static final String areward_ad_load_failed = "areward_ad_load_failed";
+    public static final String rareward_ad_load_failed = "rareward_ad_load_failed";
     public static final String reward_ad_earned_reward = "reward_ad_earned_reward";
     public static final String grant_permissions_continue_button_click = "grant_permissions_continue_button_click";
     public static final String launch_continue_dialog_try_premium = "launch_continue_dialog_try_premium";
