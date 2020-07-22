@@ -88,6 +88,7 @@ public class RemoteConfig {
         hashMap.put(Contant.support_reward_video, true);
         hashMap.put(Contant.reward_ad_quota, 4);
         hashMap.put(Contant.reward_ad_id, Contant.admob_reward_id);
+        hashMap.put(Contant.reward_ad_second_id, Contant.admob_reward_second_id);
 
         hashMap.put(Contant.premium_button_text, MainApp.getApp().getResources().getString(R.string.premium_button_text));
         hashMap.put(Contant.premium_description, MainApp.getApp().getResources().getString(R.string.premium_description));

@@ -32,6 +32,7 @@ public class Contant {
     public static final String support_reward_video = "support_reward_video";
     public static final String reward_ad_quota = "reward_ad_quota";
     public static final String reward_ad_id = "reward_ad_id";
+    public static final String reward_ad_second_id = "reward_ad_second_id";
 
     public static final String premium_button_text = "premium_button_text";
     public static final String premium_description = "premium_description";
@@ -100,6 +101,7 @@ public class Contant {
     // ads
     public static final String AdMob = "AdMob";
     public static final String admob_reward_id = "ca-app-pub-2678030319750280/5772777332";
+    public static final String admob_reward_second_id = "ca-app-pub-2678030319750280/3279395807";
     // 测试广告id https://developers.google.com/admob/android/test-ads?hl=zh-cn
     // public static final String admob_reward_id = "ca-app-pub-3940256099942544/5224354917";
 

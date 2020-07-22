@@ -34,14 +34,23 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class AdMobAdsEngine extends AdsEngine {
 
     private AtomicBoolean mIsInitAds;
+
+    // https://github.com/googleads/googleads-mobile-android-mediation google 官方多激励
     private AtomicBoolean mIsInitRewarded;
+    private AtomicBoolean mIsSecondInitRewarded;
+
     private RewardedAd mRewardedAd;
-    private int miTryCount;
+    private RewardedAd mSecondRewardedAd;
+
+    // 尝试试错次数
+    private int miTryCount = 0;
+    private int miTrySecondCount = 0;
 
     public AdMobAdsEngine(Context context) {
         super(context);
         mIsInitAds = new AtomicBoolean(false);
         mIsInitRewarded = new AtomicBoolean(false);
+        mIsSecondInitRewarded = new AtomicBoolean(false);
     }
 
     @Override
@@ -71,39 +80,66 @@ public class AdMobAdsEngine extends AdsEngine {
     public void initRewardedAd() {
         if (isInitAds()) { // https://developers.google.cn/admob/android/rewarded-ads
             createAndLoadRewardedAd();
+            createAndLoadSecondRewardedAd();
         }
     }
 
     @Override
     public boolean isInitRewarded() {
-        return mIsInitRewarded.get();
+        return mIsInitRewarded.get() || mIsSecondInitRewarded.get();
     }
 
     @Override
     public void showRewardedAd() {
-        mRewardedAd.show((Activity) mContext, new RewardedAdCallback() {
-            @Override
-            public void onRewardedAdClosed() {
-                for (AdsListener listener : mSet) {
-                    listener.onAdClosed();
+        if (mRewardedAd.isLoaded()) {
+            mRewardedAd.show((Activity) mContext, new RewardedAdCallback() {
+                @Override
+                public void onRewardedAdClosed() {
+                    for (AdsListener listener : mSet) {
+                        listener.onAdClosed();
+                    }
+                    createAndLoadRewardedAd(); // 参考 https://developers.google.cn/admob/android/rewarded-ads
                 }
-                createAndLoadRewardedAd(); // 参考 https://developers.google.cn/admob/android/rewarded-ads
-            }
 
-            @Override
-            public void onRewardedAdOpened() {
-                for (AdsListener listener : mSet) {
-                    listener.onAdOpened();
+                @Override
+                public void onRewardedAdOpened() {
+                    for (AdsListener listener : mSet) {
+                        listener.onAdOpened();
+                    }
                 }
-            }
 
-            @Override
-            public void onUserEarnedReward(@NonNull RewardItem rewardItem) {
-                for (AdsListener listener : mSet) {
-                    listener.onAdUserEarnedReward();
+                @Override
+                public void onUserEarnedReward(@NonNull RewardItem rewardItem) {
+                    for (AdsListener listener : mSet) {
+                        listener.onAdUserEarnedReward();
+                    }
                 }
-            }
-        });
+            });
+        } else if (mSecondRewardedAd.isLoaded()) { // 第一个未加载就尝试显示第二个
+            mSecondRewardedAd.show((Activity) mContext, new RewardedAdCallback() {
+                @Override
+                public void onRewardedAdClosed() {
+                    for (AdsListener listener : mSet) {
+                        listener.onAdClosed();
+                    }
+                    createAndLoadSecondRewardedAd(); // 参考 https://developers.google.cn/admob/android/rewarded-ads
+                }
+
+                @Override
+                public void onRewardedAdOpened() {
+                    for (AdsListener listener : mSet) {
+                        listener.onAdOpened();
+                    }
+                }
+
+                @Override
+                public void onUserEarnedReward(@NonNull RewardItem rewardItem) {
+                    for (AdsListener listener : mSet) {
+                        listener.onAdUserEarnedReward();
+                    }
+                }
+            });
+        }
     }
 
     private void createAndLoadRewardedAd() {
@@ -126,6 +162,33 @@ public class AdMobAdsEngine extends AdsEngine {
             public void onRewardedAdLoaded() {
                 mIsInitRewarded.set(true);
                 miTryCount = 0;
+                for (AdsListener listener : mSet) {
+                    listener.onAdLoaded();
+                }
+            }
+        });
+    }
+
+    private void createAndLoadSecondRewardedAd() {
+        mIsSecondInitRewarded.set(false);
+        mSecondRewardedAd = new RewardedAd(mContext, RemoteConfig.getInstance().getString(Contant.reward_ad_second_id));
+        mSecondRewardedAd.loadAd(new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
+            @Override
+            public void onRewardedAdFailedToLoad(int errorCode) {
+                mIsSecondInitRewarded.set(false);
+                for (AdsListener listener : mSet) {
+                    listener.onAdLoadFailed(errorCode, "");
+                }
+                miTrySecondCount ++;
+                if (miTrySecondCount <= 3) {
+                    MainApp.getApp().postDelayed(() -> createAndLoadSecondRewardedAd(), 1000L);
+                }
+            }
+
+            @Override
+            public void onRewardedAdLoaded() {
+                mIsSecondInitRewarded.set(true);
+                miTrySecondCount = 0;
                 for (AdsListener listener : mSet) {
                     listener.onAdLoaded();
                 }
