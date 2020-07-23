@@ -27,6 +27,7 @@ public class Contant {
     public static final String main_page_switch = "main_page_switch";
 
     // remote config
+    public static final String reward_btn_text = "reward_btn_text";
     public static final String reward_valid_period = "reward_valid_period";
     public static final String reward_invalid_remind_duration = "reward_invalid_remind_duration";
     public static final String support_reward_video = "support_reward_video";
@@ -49,6 +50,10 @@ public class Contant {
     public static final String minimum_fetch_interval_in_seconds = "minimum_fetch_interval_in_seconds";
 
     public static final String line_width = "line_width";
+
+    public static final String tip_title = "tip_title";
+    public static final String tip_content = "tip_content";
+    public static final String tip_delayTime = "tip_content";
 
     // report
     public static final String app_start = "app_start";

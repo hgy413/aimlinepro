@@ -83,6 +83,9 @@ public class RemoteConfig {
 
     private void setDefault() {
         HashMap hashMap = new HashMap();
+
+
+        hashMap.put(Contant.reward_btn_text, MainApp.getApp().getString(R.string.ad_watch_a_video));
         hashMap.put(Contant.reward_valid_period, 900000L); // 900000/60000 = 15分钟
         hashMap.put(Contant.reward_invalid_remind_duration, 120000L);  // 最后2分钟弹toast提醒
         hashMap.put(Contant.support_reward_video, true);

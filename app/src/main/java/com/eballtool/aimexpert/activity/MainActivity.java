@@ -380,7 +380,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                     if (isSupportRewardVideo()) {
                         long rewardAdquota = RemoteConfig.getInstance().getLong(Contant.reward_ad_quota);
                         if (MainApp.getApp().getRewardAdquota() > rewardAdquota) { // 激励次数超限
-                            builder.addButton(getResources().getString(R.string.ad_watch_a_video),
+                            builder.addButton(RemoteConfig.getInstance().getString(Contant.reward_btn_text),
                                     getResources().getColor(R.color.s_button_text_color),
                                     getResources().getColor(R.color.s_button_bg_color),
                                     CFAlertDialog.CFAlertActionStyle.POSITIVE,
@@ -390,7 +390,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                                         DlgCtrlUtils.showToast(getString(R.string.out_of_reward));
                                     });
                         } else if (!appState.mIsRewardState) {
-                            builder.addButton(getResources().getString(R.string.ad_watch_a_video),
+                            builder.addButton(RemoteConfig.getInstance().getString(Contant.reward_btn_text),
                                     getResources().getColor(R.color.s_button_text_color),
                                     getResources().getColor(R.color.s_button_bg_color),
                                     CFAlertDialog.CFAlertActionStyle.POSITIVE,
