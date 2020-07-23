@@ -106,13 +106,17 @@ public class RemoteConfig {
         hashMap.put(Contant.reward_ad_id, Contant.admob_reward_id);
         hashMap.put(Contant.reward_ad_second_id, Contant.admob_reward_second_id);
 
-        hashMap.put(Contant.premium_button_text, MainApp.getApp().getResources().getString(R.string.premium_button_text));
-        hashMap.put(Contant.premium_description, MainApp.getApp().getResources().getString(R.string.premium_description));
+        hashMap.put(Contant.premium_button_text, MainApp.getApp().getString(R.string.premium_button_text));
+        hashMap.put(Contant.premium_description, MainApp.getApp().getString(R.string.premium_description));
         hashMap.put(Contant.premium_subs_id, Contant.aimexpert_year);
-        hashMap.put(premium_subs_checkidlist, Contant.aimexpert_checkidlist);
+        hashMap.put(Contant.premium_subs_checkidlist, Contant.aimexpert_checkidlist);
         //hashMap.put(Contant.premium_subs_id, Contant.aimexpert_month);
 
         hashMap.put(Contant.line_width, 2);
+
+        hashMap.put(Contant.lulu_ischeck, true);
+        hashMap.put(Contant.lulu_checknum, 3L);
+        hashMap.put(Contant.lulu_tiptext,  MainApp.getApp().getString(R.string.lulubox_tip));
 
         hashMap.put(Contant.enable_rewarded_user_vote, false);
         hashMap.put(Contant.ads_engine, Contant.AdMob);

@@ -13,6 +13,7 @@ import android.view.Display;
 import android.view.WindowManager;
 
 import com.eballtool.aimexpert.MainApp;
+import com.eballtool.aimexpert.RemoteConfig;
 import com.eballtool.aimexpert.permission.PermissionMIUIUtils;
 
 import java.util.List;
@@ -110,6 +111,22 @@ public class CustomUtils {
         }
 
         return ret;
+    }
+
+    public static boolean checkLuluBox() { // 默认在用户启动AimExpert的次数超过3次时提示lulu
+        if (RemoteConfig.getInstance().getBoolean(Contant.lulu_ischeck)) {
+            boolean isLuluInstall = CustomUtils.isAppInstalled(MainApp.getApp(), Contant.LULU_PKGNAME);
+            if (isLuluInstall) {
+                Long iAppLaunchCount = MMKVUtils.getLong(Contant.app_launch_count, 0L);
+                if (RemoteConfig.getInstance().getLong(Contant.lulu_checknum) <= iAppLaunchCount) {
+                    DlgCtrlUtils.showToast(RemoteConfig.getInstance().getString(Contant.lulu_tiptext));
+                    return true; // 阻止游戏启动
+                } else {
+                    return false;
+                }
+            }
+        }
+        return false; //
     }
 
     public static boolean isAppInstalled(Context context, String packageName) {

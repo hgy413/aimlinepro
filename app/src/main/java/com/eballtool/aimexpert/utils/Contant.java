@@ -20,7 +20,8 @@ public class Contant {
     public static final String saved_location = "saved_location";
     public static final String permission_capture_showed = "permission_capture_showed";
     public static final String recommend_rating = "recommend_rating";
-    public static final String launch_count = "launch_count";
+    public static final String recommend_rating_launch_count = "recommend_rating_launch_count";
+    public static final String app_launch_count = "app_launch_count";
 
     // extra
     public static final String main_page_launch_game = "main_page_launch_game";
@@ -51,9 +52,15 @@ public class Contant {
 
     public static final String line_width = "line_width";
 
+    public static final String lulu_ischeck = "lulu_ischeck";   // 是否检测lulu
+    public static final String lulu_checknum = "lulu_checknum"; // 检测到lulu后多少次提示
+    public static final String lulu_tiptext = "lulu_tiptext";   // 检测到lulu后弹toast提示文本
+
     public static final String tip_title = "tip_title";
     public static final String tip_content = "tip_content";
     public static final String tip_delayTime = "tip_content";
+
+
 
     // report
     public static final String app_start = "app_start";

@@ -104,6 +104,8 @@ public class MainApp extends MultiDexApplication {
         mAppState = new AppState();
         mHandler = new Handler(Looper.getMainLooper());
         MMKVUtils.init(this);
+        Long iAppLaunchCount = MMKVUtils.getLong(Contant.app_launch_count, 0L);
+        MMKVUtils.putLong(Contant.app_launch_count, iAppLaunchCount + 1);
         initAuth();
         RemoteConfig.getInstance().fetchFromRemote();
         AExpert.start(this);

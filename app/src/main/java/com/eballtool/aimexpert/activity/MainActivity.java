@@ -261,12 +261,12 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         if (!MMKVUtils.getBoolean(Contant.recommend_rating, false)) {
             if (CustomUtils.isPay()
                     || (RemoteConfig.getInstance().getBoolean(Contant.enable_rewarded_user_vote) && MMKVUtils.getInt(Contant.rewarded_video_view_count, 0) > 2)) {
-                int iLaunchCount = MMKVUtils.getInt(Contant.launch_count, 0);
+                int iLaunchCount = MMKVUtils.getInt(Contant.recommend_rating_launch_count, 0);
                 if (iLaunchCount % 4 == 0) {
                     ReportUtils.getInstance().report(Contant.main_page_rate_me_button_show, null);
                     DlgCtrlUtils.showRateDlg(this);
                 }
-                MMKVUtils.putInt(Contant.launch_count, iLaunchCount + 1);
+                MMKVUtils.putInt(Contant.recommend_rating_launch_count, iLaunchCount + 1);
             }
         }
     }
@@ -453,6 +453,9 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     }
 
     public void startGameInline() {
+        if (CustomUtils.checkLuluBox()) {
+            return;
+        }
         if (checkGameEnv()) {
             ResolveInfo resoveInfo = CustomUtils.getResoveInfo(Contant.EBALL_PKGNAME);
             if (resoveInfo != null) {
@@ -506,13 +509,6 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                     .create();
             alertDialog.show();
             return false;
-        }
-        if (isGameInstall) {
-            boolean isLuluInstall = CustomUtils.isAppInstalled(this, Contant.LULU_PKGNAME);
-            if (isLuluInstall) {
-                DlgCtrlUtils.showToast(getString(R.string.lulubox_tip));
-                return false;
-            }
         }
         return true;
     }
