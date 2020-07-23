@@ -15,6 +15,7 @@ import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.MLog;
 
 public class GameLogicCenter implements BaseObservable.BaseObservableCallback {
+    private boolean isInit = false;
 
     private static final String TAG = "GameLogicCenter";
     private static GameLogicCenter instance;
@@ -39,10 +40,15 @@ public class GameLogicCenter implements BaseObservable.BaseObservableCallback {
     }
 
     public void init() {
+        if (isInit) {
+            return;
+        }
         mIProccessor = new BBallProccessor();
         mBBallGame = new BBallGame();
         mIProccessor.setBallInterface(mBBallGame);
         mBBallGame.floatBallShow();
+
+        isInit = true;
     }
 
     public void handleBitmap(Bitmap bitmap, int widthGap) {

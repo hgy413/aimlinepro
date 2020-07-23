@@ -16,6 +16,8 @@ import com.eballtool.aimexpert.aexpert.mycore.ACoreBlackFrame;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class BBallGame implements BBallInterface, BaseObservable.BaseObservableCallback {
+    private static volatile BBallGame sInstance = null;
+
     public ACoreBlackFrame mBlackFrameEvent;
     private boolean mIsRewardState;
     private FloatingBall mFloatingBall;
@@ -25,6 +27,17 @@ public class BBallGame implements BBallInterface, BaseObservable.BaseObservableC
     private SettingView mSettingView;
     private long mLastBubbleTime;
     private AppState mAppState;
+
+    public static BBallGame getInstance() {
+        if (sInstance == null) {
+            synchronized (BBallGame.class) {
+                if (sInstance == null) {
+                    sInstance = new BBallGame();
+                }
+            }
+        }
+        return sInstance;
+    }
 
     public BBallGame() {
         mIsRewardState = false;
