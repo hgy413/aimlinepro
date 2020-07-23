@@ -58,9 +58,7 @@ public class Contant {
 
     public static final String tip_title = "tip_title";
     public static final String tip_content = "tip_content";
-    public static final String tip_delayTime = "tip_content";
-
-
+    public static final String tip_btn_text = "tip_btn_text";
 
     // report
     public static final String app_start = "app_start";

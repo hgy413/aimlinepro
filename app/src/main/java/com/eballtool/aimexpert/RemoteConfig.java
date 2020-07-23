@@ -125,6 +125,11 @@ public class RemoteConfig {
         hashMap.put(Contant.ads_engine, Contant.AdMob);
         hashMap.put(Contant.overlay_guide_transparent, true);
         hashMap.put(Contant.overlay_guide_black_mask, true);
+
+        hashMap.put(Contant.tip_title, MainApp.getApp().getString(R.string.tip_title));
+        hashMap.put(Contant.tip_content, MainApp.getApp().getString(R.string.tip_content));
+        hashMap.put(Contant.tip_btn_text, MainApp.getApp().getString(R.string.tip_btn_text));
+
         firebaseRemoteConfig.setDefaults(hashMap);
     }
 }

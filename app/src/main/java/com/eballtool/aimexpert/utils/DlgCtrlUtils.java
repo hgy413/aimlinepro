@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
+import android.text.Html;
+import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -21,13 +23,46 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 
+import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.R;
+import com.eballtool.aimexpert.RemoteConfig;
+import com.eballtool.aimexpert.activity.MainActivity;
 
 public class DlgCtrlUtils {
 
     public static void showToast(String text) {
         showToast(text, 80, 1);
+    }
+
+    public static void tryShowTip(MainActivity activity) {
+        String strText = MMKVUtils.getString(Contant.tip_content, "");
+        String strRemoteTitle = RemoteConfig.getInstance().getString(Contant.tip_title);
+        String strRemoteText = RemoteConfig.getInstance().getString(Contant.tip_content);
+        String strRemoteBtnText = RemoteConfig.getInstance().getString(Contant.tip_btn_text);
+        if (!TextUtils.isEmpty(strRemoteText) && !TextUtils.isEmpty(strRemoteTitle) && !TextUtils.isEmpty(strRemoteBtnText)) {
+            if (!strText.equals(strRemoteText)) {
+                MainApp.getApp().postDelayed(() -> {
+                    if (!activity.isFinishing() && !activity.isDestroyed() && activity.mIsFront) {
+                        MMKVUtils.putString(Contant.tip_content, strRemoteText);
+                        CFAlertDialog.Builder builder = new CFAlertDialog.Builder(activity);
+                        builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
+                        builder.setTitle(strRemoteTitle);
+                        builder.setMessage(Html.fromHtml(strRemoteText));
+                        builder.addButton(
+                                strRemoteBtnText,
+                                MainApp.getApp().getResources().getColor(R.color.p_button_text_color),
+                                MainApp.getApp().getResources().getColor(R.color.p_button_bg_color),
+                                CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                                CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                                (dialog, which) -> { // try_premium
+                                    dialog.dismiss();
+                                });
+                        builder.show();
+                    }
+                }, 1000L);
+            }
+        }
     }
 
     public static void showToast(String text, int gravity, int duration) {

@@ -56,6 +56,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     private KProgressHUD mRewardKPHUD;
     private int mIKPHUIDProgress;
     private boolean mIsTryPremium;
+    public boolean mIsFront = false;
     private static final int REQUEST_TRYPAY_CODE = 1003;
 
     public MainActivity() {
@@ -72,6 +73,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         initView();
         reflashUI();
         tryShowRate();
+        DlgCtrlUtils.tryShowTip(this);
         MainApp.getApp().getAppState().setRewardState(false);
 
         if (MMKVUtils.getBoolean(Contant.first_show_video, true)) {
@@ -102,6 +104,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
 
     @Override
     protected void onPause() {
+        mIsFront = false;
         if (mRewardKPHUD != null) {
             if ((mRewardKPHUD.isShowing()) && !isFinishing() && !isDestroyed()) {
                 mRewardKPHUD.dismiss();
@@ -122,6 +125,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
 
     @Override
     protected void onResume() {
+        mIsFront = true;
         setFullScreenMode(this);
         reflashUI();
         super.onResume();
