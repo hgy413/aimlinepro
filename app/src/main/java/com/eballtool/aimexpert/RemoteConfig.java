@@ -2,13 +2,11 @@ package com.eballtool.aimexpert;
 
 import androidx.annotation.NonNull;
 
-import com.eballtool.aimexpert.bill.RBilling;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.MLog;
 import com.eballtool.aimexpert.utils.MMKVUtils;
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.Task;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -24,6 +22,14 @@ public class RemoteConfig {
 
     RemoteConfig() {
         firebaseRemoteConfig = FirebaseRemoteConfig.getInstance();
+        long cacheTime = MMKVUtils.getLong(Contant.minimum_fetch_interval_in_seconds, TimeUnit.HOURS.toSeconds(1));
+        if (BuildConfig.DEBUG) {
+            cacheTime = 0;
+        }
+        FirebaseRemoteConfigSettings configSettings = new FirebaseRemoteConfigSettings.Builder()
+                .setMinimumFetchIntervalInSeconds(cacheTime)
+                .build();
+        firebaseRemoteConfig.setConfigSettingsAsync(configSettings);
         setDefault();
     }
 
@@ -39,16 +45,11 @@ public class RemoteConfig {
     }
 
     public void fetchFromRemote() { // 只调用一次
-        firebaseRemoteConfig.activate();
-        long cacheTime = MMKVUtils.getLong(Contant.minimum_fetch_interval_in_seconds, TimeUnit.HOURS.toSeconds(1));
-        if (BuildConfig.DEBUG) {
-            cacheTime = 0;
-        }
-        firebaseRemoteConfig.fetch(cacheTime).addOnCompleteListener(task -> {
+        firebaseRemoteConfig.fetchAndActivate().addOnCompleteListener(task -> {
             MainApp.getApp().getAppState().setRemoteLoad(true); // 无论成功或失败，只要远端返回即可
             if (task.isSuccessful()) {
                 MLog.i(TAG, "获取远程firebase参数成功");
-                firebaseRemoteConfig.activateFetched();
+                MMKVUtils.putLong(Contant.minimum_fetch_interval_in_seconds, getLong(Contant.minimum_fetch_interval_in_seconds));
             } else {
                 MLog.i(TAG, "获取远程firebase参数失败");
             }
@@ -97,6 +98,8 @@ public class RemoteConfig {
 
     private void setDefault() {
         HashMap hashMap = new HashMap();
+
+        hashMap.put(Contant.minimum_fetch_interval_in_seconds, 3600L); // 拉取配置的时间
 
         hashMap.put(Contant.reward_btn_text, MainApp.getApp().getString(R.string.ad_watch_a_video));
         hashMap.put(Contant.reward_valid_period, 900000L); // 900000/60000 = 15分钟
