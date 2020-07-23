@@ -557,8 +557,10 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         if (mRewardKPHUD != null && (mRewardKPHUD.isShowing())) {
             ++mIKPHUIDProgress;
             mRewardKPHUD.setProgress(mIKPHUIDProgress);
-            if (mIKPHUIDProgress >= 100) {
+            long process = RemoteConfig.getInstance().getLong(Contant.reward_no_ad_progress);
+            if (mIKPHUIDProgress >= process) {
                 mRewardKPHUD.dismiss();
+                ReportUtils.getInstance().report(Contant.rareward_no_ad_timeout,null);
                 setInRewardState();
                 startGame();
                 return;
