@@ -144,7 +144,7 @@ public class AdMobAdsEngine extends AdsEngine {
 
     private void createAndLoadRewardedAd() {
         mIsInitRewarded.set(false);
-        mRewardedAd = new RewardedAd(mContext, RemoteConfig.getInstance().getString(Contant.reward_ad_id));
+        mRewardedAd = new RewardedAd(mContext, RemoteConfig.getInstance().getRewardId());
         mRewardedAd.loadAd(new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
             @Override
             public void onRewardedAdFailedToLoad(int errorCode) {
@@ -171,7 +171,7 @@ public class AdMobAdsEngine extends AdsEngine {
 
     private void createAndLoadSecondRewardedAd() {
         mIsSecondInitRewarded.set(false);
-        mSecondRewardedAd = new RewardedAd(mContext, RemoteConfig.getInstance().getString(Contant.reward_ad_second_id));
+        mSecondRewardedAd = new RewardedAd(mContext, RemoteConfig.getInstance().getSecondRewardId());
         mSecondRewardedAd.loadAd(new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
             @Override
             public void onRewardedAdFailedToLoad(int errorCode) {

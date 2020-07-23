@@ -81,9 +81,22 @@ public class RemoteConfig {
         return firebaseRemoteConfig.getString(Contant.premium_subs_id);
     }
 
+    public String getRewardId() {
+        if (BuildConfig.DEBUG) {
+            return Contant.admob_test_reward_id;
+        }
+        return firebaseRemoteConfig.getString(Contant.reward_ad_id);
+    }
+
+    public String getSecondRewardId() {
+        if (BuildConfig.DEBUG) {
+            return Contant.admob_test_reward_id;
+        }
+        return firebaseRemoteConfig.getString(Contant.reward_ad_second_id);
+    }
+
     private void setDefault() {
         HashMap hashMap = new HashMap();
-
 
         hashMap.put(Contant.reward_btn_text, MainApp.getApp().getString(R.string.ad_watch_a_video));
         hashMap.put(Contant.reward_valid_period, 900000L); // 900000/60000 = 15分钟
