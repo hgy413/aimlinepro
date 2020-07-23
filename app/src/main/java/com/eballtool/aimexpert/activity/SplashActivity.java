@@ -33,7 +33,9 @@ public class SplashActivity extends BaseActivity {
     public void checkRemoteLoad() {
         if (miTryRemoteLoadCount >= 8 || MainApp.getApp().getAppState().mIsRemoteLoad) {
             if (MainApp.getApp().getAppState().mIsRemoteLoad) {
-                ReportUtils.getInstance().report(Contant.app_remote_config_fast_loaded,  null);
+                Bundle bundle = new Bundle();
+                bundle.putInt("count", miTryRemoteLoadCount);
+                ReportUtils.getInstance().report(Contant.app_remote_config_fast_loaded,  bundle);
             }
             startMain();
             return;
