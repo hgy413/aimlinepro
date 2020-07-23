@@ -51,6 +51,7 @@ public class DlgCtrlUtils {
                 MainApp.getApp().postDelayed(() -> {
                     if (!activity.isFinishing() && !activity.isDestroyed() && activity.mIsFront) {
                         MMKVUtils.putString(Contant.tip_content, strRemoteText);
+                        ReportUtils.getInstance().report(Contant.tip_show, null);
                         CFAlertDialog.Builder builder = new CFAlertDialog.Builder(activity);
                         builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
                         builder.setTitle(strRemoteTitle);

@@ -17,13 +17,12 @@ android {
         }
     }
 
-    def verCode = Integer.parseInt(new Date().format("yyyyMMdd"))
     defaultConfig {
         applicationId "com.eballtool.aimexpert"
         minSdkVersion 21
         targetSdkVersion 29
-        versionCode 106
-        versionName "1.0.6"
+        versionCode 107
+        versionName "1.0.7"
         ndk {
             abiFilters "arm64-v8a","armeabi-v7a"
         }
