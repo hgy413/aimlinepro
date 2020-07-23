@@ -108,6 +108,7 @@ public class RemoteConfig {
         hashMap.put(Contant.reward_ad_quota, 4);
         hashMap.put(Contant.reward_ad_id, Contant.admob_reward_id);
         hashMap.put(Contant.reward_ad_second_id, Contant.admob_reward_second_id);
+        hashMap.put(Contant.reward_no_ad_progress, 30);
 
         hashMap.put(Contant.premium_button_text, MainApp.getApp().getString(R.string.premium_button_text));
         hashMap.put(Contant.premium_description, MainApp.getApp().getString(R.string.premium_description));
@@ -131,6 +132,7 @@ public class RemoteConfig {
         hashMap.put(Contant.tip_btn_text, MainApp.getApp().getString(R.string.tip_btn_text));
         hashMap.put(Contant.tip_min_vcode, 0);
         hashMap.put(Contant.tip_max_vcode, 0xffffff);
+
 
         firebaseRemoteConfig.setDefaults(hashMap);
     }

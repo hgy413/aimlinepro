@@ -101,7 +101,7 @@ public class DlgCtrlUtils {
                     @Override
                     public void onRatingChanged(RatingBar ratingBar, float rating, boolean fromUser) {
                         rateBar.setEnabled(false);
-                        if (rating > 3.0f) {
+                        if (rating > 3.5f) {
                             commitBtn.setVisibility(View.VISIBLE);
                             commitBtn.setText(context.getString(R.string.rate_on_google_play));
                             voteTip.setVisibility(View.VISIBLE);

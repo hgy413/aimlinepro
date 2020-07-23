@@ -525,8 +525,9 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         }
         ReportUtils.getInstance().report(Contant.reward_ad_not_loaded, null);
         mRewardKPHUD = new KProgressHUD(this);
+        long process = RemoteConfig.getInstance().getLong(Contant.reward_no_ad_progress);
         mRewardKPHUD.setStyle(KProgressHUD.Style.ANNULAR_DETERMINATE)
-                .setMaxProgress(100)
+                .setMaxProgress(new Long(process).intValue())
                 .setLabel(getString(R.string.wait))
                 .setDetailsLabel(getString(R.string.loading_ad_video))
                 .setCancellable(true)

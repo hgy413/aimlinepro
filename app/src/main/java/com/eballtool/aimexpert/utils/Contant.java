@@ -35,6 +35,7 @@ public class Contant {
     public static final String reward_ad_quota = "reward_ad_quota";
     public static final String reward_ad_id = "reward_ad_id";
     public static final String reward_ad_second_id = "reward_ad_second_id";
+    public static final String reward_no_ad_progress = "reward_no_ad_progress"; // 默认为30，也就是30s
 
     public static final String premium_button_text = "premium_button_text";
     public static final String premium_description = "premium_description";
