@@ -40,6 +40,12 @@ public class DlgCtrlUtils {
         String strRemoteTitle = RemoteConfig.getInstance().getString(Contant.tip_title);
         String strRemoteText = RemoteConfig.getInstance().getString(Contant.tip_content);
         String strRemoteBtnText = RemoteConfig.getInstance().getString(Contant.tip_btn_text);
+        long minVerCode = RemoteConfig.getInstance().getLong(Contant.tip_min_vcode);
+        long maxVerCode = RemoteConfig.getInstance().getLong(Contant.tip_max_vcode);
+        long curVerCode = CustomUtils.getVerCode();
+        if (curVerCode < minVerCode || curVerCode > maxVerCode) {
+            return;
+        }
         if (!TextUtils.isEmpty(strRemoteText) && !TextUtils.isEmpty(strRemoteTitle) && !TextUtils.isEmpty(strRemoteBtnText)) {
             if (!strText.equals(strRemoteText)) {
                 MainApp.getApp().postDelayed(() -> {
@@ -131,7 +137,7 @@ public class DlgCtrlUtils {
     }
 
     private static AlertDialog showMiddleDialog(Context context, int layoutResId,
-                                               OnViewCallback callback) {
+                                                OnViewCallback callback) {
         View view = LayoutInflater.from(context).inflate(layoutResId, null);
         AlertDialog alertDialog = initMidDialog(context, view);
         if (callback != null) {

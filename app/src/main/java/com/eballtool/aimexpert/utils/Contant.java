@@ -56,9 +56,12 @@ public class Contant {
     public static final String lulu_checknum = "lulu_checknum"; // 检测到lulu后多少次提示
     public static final String lulu_tiptext = "lulu_tiptext";   // 检测到lulu后弹toast提示文本
 
-    public static final String tip_title = "tip_title";
-    public static final String tip_content = "tip_content";
-    public static final String tip_btn_text = "tip_btn_text";
+    public static final String tip_title = "tip_title";         // 标题
+    public static final String tip_content = "tip_content";     // 内容， html格式
+    public static final String tip_btn_text = "tip_btn_text";   // 按钮文本
+
+    public static final String tip_min_vcode = "tip_min_vcode"; // 最小版本限制
+    public static final String tip_max_vcode = "tip_max_vcode"; // 最大版本限制
 
     // report
     public static final String app_start = "app_start";

@@ -129,6 +129,8 @@ public class RemoteConfig {
         hashMap.put(Contant.tip_title, MainApp.getApp().getString(R.string.tip_title));
         hashMap.put(Contant.tip_content, MainApp.getApp().getString(R.string.tip_content));
         hashMap.put(Contant.tip_btn_text, MainApp.getApp().getString(R.string.tip_btn_text));
+        hashMap.put(Contant.tip_min_vcode, 0);
+        hashMap.put(Contant.tip_max_vcode, 0xffffff);
 
         firebaseRemoteConfig.setDefaults(hashMap);
     }

@@ -129,6 +129,17 @@ public class CustomUtils {
         return false; //
     }
 
+    public static int getVerCode() {
+        PackageManager pm = MainApp.getApp().getPackageManager();
+        try {
+            PackageInfo info = pm.getPackageInfo(MainApp.getApp().getPackageName(), 0);
+            return info.versionCode;
+        } catch (PackageManager.NameNotFoundException e) {
+            MLog.e("", e.toString());
+        }
+        return -1;
+    }
+
     public static boolean isAppInstalled(Context context, String packageName) {
         return findAppInstalled(context, packageName) != null;
     }
