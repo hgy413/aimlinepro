@@ -34,7 +34,7 @@
     <string name="overlay_guide_subtitle">Please turn on the switch above</string>
     <string name="overlay_permit_string_general">Allow display over other apps</string>
     <string name="overlay_guide_title">Allow Appear on Top permission</string>
-    <string name="permission_failed_tip">Please allow Screen Captur and Appear on Top Permissions to enable AI Image Recognition and guideline shown.</string>
+    <string name="permission_failed_tip">Please allow Screen Capture and Appear on Top Permissions to enable AI Image Recognition and guideline shown.</string>
     <string name="ball_intro">Do you want to turn on Auto-Lengthen Guideline?</string>
     <string name="setting_reflection">Cushion Shot Guideline</string>
     <string name="setting_des">Auto-Lengthen Guideline</string>
