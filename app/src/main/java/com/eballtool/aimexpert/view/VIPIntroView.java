@@ -52,11 +52,15 @@ public class VIPIntroView extends FrameLayout {
 
         mStd = findViewById(R.id.video_player);
         if (mStd != null) {
-            File file = new File(MainApp.getApp().getFilesDir(), "demo.mp4");
-            mStd.setUp(file.getAbsolutePath(), "");
-            mStd.posterImageView.setImageResource(R.drawable.video_cover);
-            mStd.fullscreenButton.setVisibility(View.INVISIBLE);
-            mStd.startVideo();
+            try {
+                File file = new File(MainApp.getApp().getFilesDir(), "demo.mp4");
+                mStd.setUp(file.getAbsolutePath(), "");
+                mStd.posterImageView.setImageResource(R.drawable.video_cover);
+                mStd.fullscreenButton.setVisibility(View.INVISIBLE);
+                mStd.startVideo();
+            } catch (Exception e) {
+                //
+            }
         }
 
         mPayDesc = findViewById(R.id.payment_description);

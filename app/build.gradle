@@ -107,7 +107,7 @@ dependencies {
     implementation project(":libSwipeBack")
 
     // video player
-    implementation 'cn.jzvd:jiaozivideoplayer:7.2.3'
+    implementation 'cn.jzvd:jiaozivideoplayer:7.4.2'
 
     // glide
     //implementation "com.github.bumptech.glide:glide:${glide_version}"

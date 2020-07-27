@@ -72,8 +72,9 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         initAds();
         initView();
         reflashUI();
-        tryShowRate();
-        DlgCtrlUtils.tryShowTip(this);
+        if (!tryShowRate()) { // 不要同时出现tip弹框和rate弹框
+            DlgCtrlUtils.tryShowTip(this);
+        }
         MainApp.getApp().getAppState().setRewardState(false);
 
         if (MMKVUtils.getBoolean(Contant.first_show_video, true)) {
@@ -261,7 +262,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         });
     }
 
-    private void tryShowRate() {
+    private boolean tryShowRate() {
         if (!MMKVUtils.getBoolean(Contant.recommend_rating, false)) {
             if (CustomUtils.isPay()
                     || (RemoteConfig.getInstance().getBoolean(Contant.enable_rewarded_user_vote) && MMKVUtils.getInt(Contant.rewarded_video_view_count, 0) > 2)) {
@@ -269,10 +270,12 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                 if (iLaunchCount % 4 == 0) {
                     ReportUtils.getInstance().report(Contant.main_page_rate_me_button_show, null);
                     DlgCtrlUtils.showRateDlg(this);
+                    return true;
                 }
                 MMKVUtils.putInt(Contant.recommend_rating_launch_count, iLaunchCount + 1);
             }
         }
+        return false;
     }
 
     private void initAds() {
