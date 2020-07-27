@@ -7,6 +7,7 @@ import android.content.pm.ResolveInfo;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.Html;
+import android.text.TextUtils;
 import android.view.Surface;
 import android.view.View;
 import android.widget.ImageView;
@@ -34,10 +35,12 @@ import com.eballtool.aimexpert.utils.DlgCtrlUtils;
 import com.eballtool.aimexpert.utils.DeviceUtils;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.CustomUtils;
+import com.eballtool.aimexpert.utils.MLog;
 import com.eballtool.aimexpert.utils.MMKVUtils;
 import com.eballtool.aimexpert.utils.ReportUtils;
 import com.eballtool.aimexpert.view.HighlightRippleButton;
 import com.eballtool.aimexpert.view.SwitchButton;
+import com.google.firebase.iid.FirebaseInstanceId;
 import com.jaeger.library.StatusBarUtil;
 import com.kaopiz.kprogresshud.KProgressHUD;
 
@@ -75,6 +78,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         if (!tryShowRate()) { // 不要同时出现tip弹框和rate弹框
             DlgCtrlUtils.tryShowTip(this);
         }
+        fcm();
         MainApp.getApp().getAppState().setRewardState(false);
 
         if (MMKVUtils.getBoolean(Contant.first_show_video, true)) {
@@ -233,6 +237,24 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             break;
             default:
                 break;
+        }
+    }
+
+    private void fcm() {
+        if (BuildConfig.DEBUG) { // 用于自测fcm时拿到token
+            FirebaseInstanceId.getInstance().getInstanceId()
+                    .addOnCompleteListener(task -> {
+                        if (!task.isSuccessful()) {
+                            MLog.e("", "getInstanceId failed", task.getException());
+                            return;
+                        }
+
+                        // Get new Instance ID token
+                        String token = task.getResult().getToken();
+                        if (!TextUtils.isEmpty(token)) {
+                            MLog.e("", "token:" + token);
+                        }
+                    });
         }
     }
 
