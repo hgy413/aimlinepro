@@ -17,7 +17,6 @@ import com.eballtool.aimexpert.utils.Contant;
 
 import java.io.File;
 
-import cn.jzvd.Jzvd;
 import cn.jzvd.JzvdStd;
 
 public class VIPIntroView extends FrameLayout {
@@ -47,9 +46,7 @@ public class VIPIntroView extends FrameLayout {
     }
 
     public void onPause() {
-        if (mStd != null) { // https://github.com/Jzvd/JZVideo
-            Jzvd.releaseAllVideos();
-        }
+
     }
 
     private void init() {
