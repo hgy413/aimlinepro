@@ -3,6 +3,7 @@ package com.eballtool.aimexpert.process.ui;
 import android.content.Context;
 import android.graphics.PixelFormat;
 import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.view.MotionEvent;
 import android.view.ViewConfiguration;
@@ -110,12 +111,14 @@ public class FloatingBall extends BaseFloatingView {
     }
 
     public void setFloatballDrawable() {
-        if (!MainApp.getApp().getAppState().mIsScreenshotState) {
-            mImgFloatball.setImageResource(R.drawable.floatingball_warning);
-        } else if (CustomUtils.isEnableTrackLine()) {
-            mImgFloatball.setImageResource(R.drawable.floating_ball_on);
-        } else {
-            mImgFloatball.setImageResource(R.drawable.floatingball_off);
-        }
+        MainApp.getApp().post(() -> {
+            if (!MainApp.getApp().getAppState().mIsScreenshotState) {
+                mImgFloatball.setImageResource(R.drawable.floatingball_warning);
+            } else if (CustomUtils.isEnableTrackLine()) {
+                mImgFloatball.setImageResource(R.drawable.floating_ball_on);
+            } else {
+                mImgFloatball.setImageResource(R.drawable.floatingball_off);
+            }
+        });
     }
 }
