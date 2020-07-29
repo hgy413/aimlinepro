@@ -12,6 +12,8 @@ import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.ReportUtils;
 import com.gw.swipeback.SwipeBackLayout;
 
+import cn.jzvd.JzvdStd;
+
 public class VerticalPremiumActivity extends BasePremiumActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -20,5 +22,19 @@ public class VerticalPremiumActivity extends BasePremiumActivity {
         Bundle bundle = new Bundle();
         bundle.putString("source", getSource());
         ReportUtils.getInstance().report(Contant.premium_page_show, bundle);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (JzvdStd.backPress()) {
+            return;
+        }
+        super.onBackPressed();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        JzvdStd.releaseAllVideos();
     }
 }
