@@ -117,6 +117,14 @@ public class BasePremiumActivity extends BaseActivity {
         MainApp.getApp().getAppState().setGameResumeState();
     }
 
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (mVipIntroView != null) {
+            mVipIntroView.onPause();
+        }
+    }
+
     public void setSource(String source) {
         if (source == null) {
             mSource = "unknown";

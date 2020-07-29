@@ -16,8 +16,8 @@ import com.eballtool.aimexpert.RemoteConfig;
 import com.eballtool.aimexpert.utils.Contant;
 
 import java.io.File;
-import java.io.IOException;
 
+import cn.jzvd.Jzvd;
 import cn.jzvd.JzvdStd;
 
 public class VIPIntroView extends FrameLayout {
@@ -44,6 +44,12 @@ public class VIPIntroView extends FrameLayout {
 
     public void setListener(VIPCallback listener) {
         this.mListener = listener;
+    }
+
+    public void onPause() {
+        if (mStd != null) { // https://github.com/Jzvd/JZVideo
+            Jzvd.releaseAllVideos();
+        }
     }
 
     private void init() {
