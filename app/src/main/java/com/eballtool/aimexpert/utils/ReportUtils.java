@@ -39,8 +39,12 @@ public class ReportUtils {
             value = new Bundle();
         }
         try {
-            Map<String, String> map = bundleToMap(value);
-            MobclickAgent.onEvent(MainApp.getApp(), key, map);
+            if (value.isEmpty()) {
+                MobclickAgent.onEvent(MainApp.getApp(), key);
+            } else {
+                Map<String, String> map = bundleToMap(value);
+                MobclickAgent.onEvent(MainApp.getApp(), key, map);
+            }
         } catch (Throwable ignore) {
             //
         }

@@ -118,6 +118,9 @@ public class MainApp extends MultiDexApplication {
 
         UMConfigure
                 .init(this, "5f17c609c3bf3749c2b4d36a", "Umeng", UMConfigure.DEVICE_TYPE_PHONE, "");
+        if (BuildConfig.DEBUG) {
+            UMConfigure.setLogEnabled(true);
+        }
         MobclickAgent.setPageCollectionMode(MobclickAgent.PageMode.AUTO);
     }
 
