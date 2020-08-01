@@ -193,17 +193,21 @@ class RBilling implements PurchasesUpdatedListener, BillingClientStateListener, 
     private void queryPurchasesAsync() {
         MLog.d(TAG, "queryPurchasesAsync called");
         try { // 增加try catch保护
+            Set<Purchase> purchasesResult = new HashSet();
             Purchase.PurchasesResult result =
                     playStoreBillingClient.queryPurchases(BillingClient.SkuType.INAPP);
-            if (null != result && result.getPurchasesList() != null) {
-                Set<Purchase> purchasesResult = new HashSet();
-                if (null != purchasesResult) {
+            if (null != result && result.getPurchasesList() != null && !result.getPurchasesList().isEmpty()) {
+                purchasesResult.addAll(result.getPurchasesList());
+            }
+
+            if (isSubscriptionSupported()) {
+                result = playStoreBillingClient.queryPurchases(BillingClient.SkuType.SUBS);
+                if (null != result && result.getPurchasesList() != null && !result.getPurchasesList().isEmpty()) {
                     purchasesResult.addAll(result.getPurchasesList());
                 }
-                if (isSubscriptionSupported()) {
-                    result = playStoreBillingClient.queryPurchases(BillingClient.SkuType.SUBS);
-                    purchasesResult.addAll(result.getPurchasesList());
-                }
+            }
+
+            if (!purchasesResult.isEmpty()) {
                 processPurchases(purchasesResult);
             }
         } catch (Exception e) {
