@@ -8,6 +8,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Build;
+import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.view.Display;
 import android.view.WindowManager;
@@ -151,9 +152,16 @@ public class CustomUtils {
     }
 
     public static PackageInfo findAppInstalled(Context context, String packageName) {
-        PackageManager pm = context.getPackageManager();
-        PackageInfo pkgInfo = null;
+        Context cxt = context;
+        if (context == null) {
+            cxt = MainApp.getApp();
+        }
+        if (TextUtils.isEmpty(packageName)) {
+            return null;
+        }
+        PackageInfo pkgInfo;
         try {
+            PackageManager pm = cxt.getPackageManager();
             pkgInfo = pm.getPackageInfo(packageName, 0);
         } catch (Throwable e) {
             return null;
