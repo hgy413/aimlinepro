@@ -118,7 +118,7 @@ public class BasePremiumActivity extends BaseActivity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        if (!R2Billing.getInstance().handleActivityResult(requestCode, resultCode, data)) {
+        if (!RBillHelper.getBill().handleActivityResult(requestCode, resultCode, data)) {
             super.onActivityResult(requestCode, resultCode, data);
         }
     }
