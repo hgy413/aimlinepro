@@ -97,9 +97,9 @@ public class GameCaptureHandler extends Handler {
 
     public void initMediaProjection() {
         synchronized (object) {
-            MLog.e(TAG, "refresh media projection.");
             try {
                 if (!isInitMediaProjection && System.currentTimeMillis() - mInitTime > 30000L) {
+                    MLog.e(TAG, "refresh media projection.");
                     MediaProjectionManager mediaProjectionManager =
                             (MediaProjectionManager) MainApp.getApp().getSystemService(Context.MEDIA_PROJECTION_SERVICE);
                     mMediaProjection = mediaProjectionManager.getMediaProjection(-1, CaptureHolder.INSTANCE.captureIntent);
