@@ -5,10 +5,11 @@ import android.os.Looper;
 
 import androidx.multidex.MultiDexApplication;
 
-import com.android.billingclient.api.Purchase;
 import com.eballtool.aimexpert.activity.MainActivity;
 import com.eballtool.aimexpert.ads.AdsEngine;
 import com.eballtool.aimexpert.aexpert.AExpert;
+import com.eballtool.aimexpert.bill.IBillingListener;
+import com.eballtool.aimexpert.bill.R2Billing;
 import com.eballtool.aimexpert.bill.RBilling;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.CustomUtils;
@@ -142,14 +143,14 @@ public class MainApp extends MultiDexApplication {
             RBill.getInstance().endDataSourceConnections(); // 先断开，再次连接
         }
         RBill.startDataSourceConnections();
-        RBill.setBillingListener(new RBilling.IBillingListener() {
+        RBill.setBillingListener(new IBillingListener() {
             @Override
-            public void onPurchaseSuccessed(Purchase purchase) {
-                String skuName = purchase.getSku();
+            public void onPurchaseSuccessed(String productId) {
+                String skuName = productId;
                 if (BuildConfig.DEBUG) {
                     DlgCtrlUtils.showToast("购买回调：" + skuName);
                 }
-                if (RemoteConfig.getInstance().getCheckSubsList().contains(purchase.getSku())) {
+                if (RemoteConfig.getInstance().getCheckSubsList().contains(productId)) {
                     setVipState(true);
                 }
             }
@@ -159,5 +160,10 @@ public class MainApp extends MultiDexApplication {
                 setVipState(isVip);
             }
         });
+
+        // r2
+        R2Billing R2Bill = R2Billing.getInstance();
+        R2Bill.initR2Billing();
+
     }
 }

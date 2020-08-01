@@ -26,6 +26,8 @@ import com.eballtool.aimexpert.ads.AdsEngine;
 import com.eballtool.aimexpert.ads.AdsListener;
 import com.eballtool.aimexpert.ads.admob.AdMobAdsEngine;
 import com.eballtool.aimexpert.ads.admob.ReportAdsListener;
+import com.eballtool.aimexpert.bill.IBillingListener;
+import com.eballtool.aimexpert.bill.R2Billing;
 import com.eballtool.aimexpert.bill.RBilling;
 import com.eballtool.aimexpert.bill.VerticalPremiumActivity;
 import com.eballtool.aimexpert.permission.PermissionUtils;
@@ -155,7 +157,9 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
+        if (!R2Billing.getInstance().handleActivityResult(requestCode, resultCode, data)) {
+            super.onActivityResult(requestCode, resultCode, data);
+        }
         if (requestCode == REQUEST_TRYPAY_CODE) {
             reflashUI();
         }
@@ -259,14 +263,13 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     }
 
     private void payVip() {
-        RBilling.getInstance().payVip(this, new RBilling.IBillingListener() {
+        RBilling.getInstance().payVip(this, new IBillingListener() {
             @Override
-            public void onPurchaseSuccessed(Purchase purchase) {
-                String skuName = purchase.getSku();
+            public void onPurchaseSuccessed(String productId) {
                 if (BuildConfig.DEBUG) {
-                    DlgCtrlUtils.showToast("购买回调：" + skuName);
+                    DlgCtrlUtils.showToast("购买回调：" + productId);
                 }
-                if (RemoteConfig.getInstance().getCheckSubsList().contains(purchase.getSku())) {
+                if (RemoteConfig.getInstance().getCheckSubsList().contains(productId)) {
                     RBilling.getInstance().setVip(true);
                     Bundle bundle = new Bundle();
                     bundle.putString("source", Contant.bill_from_main_page_bottom_button);

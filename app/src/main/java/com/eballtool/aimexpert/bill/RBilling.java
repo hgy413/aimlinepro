@@ -44,12 +44,6 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
     private String subsName;
     private List<String> checkSubsList;
 
-    public interface IBillingListener {
-        void onPurchaseSuccessed(Purchase purchase);
-
-        void onVipCheck(boolean isVip);
-    }
-
     public static RBilling getInstance() {
         if (INSTANCE == null) {
             synchronized (RBilling.class) {
@@ -222,7 +216,7 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
                 if (isSignatureValid(purchase)) {
                     validPurchases.add(purchase);
                     if (null != billingListener) {
-                        billingListener.onPurchaseSuccessed(purchase);
+                        billingListener.onPurchaseSuccessed(purchase.getSku());
                     }
                 } else {
                     Bundle bundle = new Bundle();

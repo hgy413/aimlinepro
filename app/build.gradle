@@ -21,8 +21,8 @@ android {
         applicationId "com.eballtool.aimexpert"
         minSdkVersion 21
         targetSdkVersion 29
-        versionCode 109
-        versionName "1.0.9"
+        versionCode 110
+        versionName "1.1.0"
         ndk {
             abiFilters "arm64-v8a","armeabi-v7a"
         }
@@ -100,7 +100,7 @@ dependencies {
     implementation 'com.google.firebase:firebase-auth:19.3.2'
     implementation 'com.google.firebase:firebase-database:19.3.1'
     implementation 'com.google.android.gms:play-services-ads:19.2.0'
-    implementation 'com.android.billingclient:billing:3.0.0'
+
 
     implementation 'com.jaeger.statusbarutil:library:1.5.1'
 
@@ -109,8 +109,9 @@ dependencies {
     // video player
     implementation 'cn.jzvd:jiaozivideoplayer:7.4.2'
 
-    // glide
-    //implementation "com.github.bumptech.glide:glide:${glide_version}"
+    // 支付
+    implementation 'com.anjlab.android.iab.v3:library:1.1.0'
+    //implementation 'com.android.billingclient:billing:3.0.0'
 
     // umeng
     implementation "com.umeng.umsdk:common:2.1.0"

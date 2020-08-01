@@ -56,14 +56,13 @@ public class BasePremiumActivity extends BaseActivity {
         mVipIntroView.setListener(new VIPIntroView.VIPCallback() {
             @Override
             public void onPayViClick() {
-                RBilling.getInstance().payVip(BasePremiumActivity.this, new RBilling.IBillingListener() {
+                RBilling.getInstance().payVip(BasePremiumActivity.this, new IBillingListener() {
                     @Override
-                    public void onPurchaseSuccessed(Purchase purchase) {
-                        String skuName = purchase.getSku();
+                    public void onPurchaseSuccessed(String productId) {
                         if (BuildConfig.DEBUG) {
-                            DlgCtrlUtils.showToast("购买回调：" + skuName);
+                            DlgCtrlUtils.showToast("购买回调：" + productId);
                         }
-                        if (RemoteConfig.getInstance().getCheckSubsList().contains(purchase.getSku())) {
+                        if (RemoteConfig.getInstance().getCheckSubsList().contains(productId)) {
                             RBilling.getInstance().setVip(true);
                             Bundle bundle = new Bundle();
                             bundle.putString("source", mSource);
@@ -115,6 +114,13 @@ public class BasePremiumActivity extends BaseActivity {
     public void onBackPressed() {
         super.onBackPressed();
         MainApp.getApp().getAppState().setGameResumeState();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        if (!R2Billing.getInstance().handleActivityResult(requestCode, resultCode, data)) {
+            super.onActivityResult(requestCode, resultCode, data);
+        }
     }
 
     @Override
