@@ -56,7 +56,7 @@ public class BasePremiumActivity extends BaseActivity {
         mVipIntroView.setListener(new VIPIntroView.VIPCallback() {
             @Override
             public void onPayViClick() {
-                RBilling.getInstance().payVip(BasePremiumActivity.this, new IBillingListener() {
+                RBillHelper.getBill().payVip(BasePremiumActivity.this, new RBillHelper.IBillingListener() {
                     @Override
                     public void onPurchaseSuccessed(String productId) {
                         if (BuildConfig.DEBUG) {

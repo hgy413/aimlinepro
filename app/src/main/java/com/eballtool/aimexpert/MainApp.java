@@ -8,8 +8,7 @@ import androidx.multidex.MultiDexApplication;
 import com.eballtool.aimexpert.activity.MainActivity;
 import com.eballtool.aimexpert.ads.AdsEngine;
 import com.eballtool.aimexpert.aexpert.AExpert;
-import com.eballtool.aimexpert.bill.IBilling;
-import com.eballtool.aimexpert.bill.IBillingListener;
+import com.eballtool.aimexpert.bill.RBillHelper;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.CustomUtils;
 import com.eballtool.aimexpert.utils.DlgCtrlUtils;
@@ -137,9 +136,9 @@ public class MainApp extends MultiDexApplication {
     }
 
     public synchronized void InitBilling() {
-        IBilling billing = CustomUtils.getBill();
+        RBillHelper.IBilling billing = RBillHelper.getBill();
         billing.initBill();
-        billing.setBillingListener(new IBillingListener() {
+        billing.setBillingListener(new RBillHelper.IBillingListener() {
             @Override
             public void onPurchaseSuccessed(String productId) {
                 String skuName = productId;

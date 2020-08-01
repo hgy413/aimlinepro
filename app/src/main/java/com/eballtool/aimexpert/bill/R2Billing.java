@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.ConditionVariable;
 
-import com.android.billingclient.api.Purchase;
 import com.anjlab.android.iab.v3.BillingProcessor;
 import com.anjlab.android.iab.v3.TransactionDetails;
 import com.eballtool.aimexpert.BuildConfig;
@@ -18,7 +17,7 @@ import java.lang.ref.WeakReference;
 import java.util.List;
 
 // v3支付 https://github.com/anjlab/android-inapp-billing-v3
-public class R2Billing implements IBilling {
+class R2Billing implements RBillHelper.IBilling {
     private static final String TAG = "R2Billing";
 
     private static R2Billing INSTANCE = null;
@@ -32,7 +31,7 @@ public class R2Billing implements IBilling {
                     "tH2RWpQIDAQAB";
     private BillingProcessor bp;
     private boolean readyToPurchase = false;
-    private IBillingListener billingListener = null;
+    private RBillHelper.IBillingListener billingListener = null;
     private ConditionVariable mCondition = new ConditionVariable();
 
     public static R2Billing getInstance() {
@@ -104,12 +103,12 @@ public class R2Billing implements IBilling {
     }
 
     @Override
-    public void setBillingListener(IBillingListener listener) {
+    public void setBillingListener(RBillHelper.IBillingListener listener) {
         this.billingListener = listener;
     }
 
     @Override
-    public void payVip(Activity activity, IBillingListener listener) {
+    public void payVip(Activity activity, RBillHelper.IBillingListener listener) {
         billingListener = listener;
         if (!BillingProcessor.isIabServiceAvailable(activity)) {
             DlgCtrlUtils.showToast("Google payment environment is not ready");
@@ -151,6 +150,14 @@ public class R2Billing implements IBilling {
         }).start();
     }
 
+    @Override
+    public boolean handleActivityResult(int requestCode, int resultCode, Intent data) {
+        if (bp != null && bp.isInitialized()) {
+            return bp.handleActivityResult(requestCode, resultCode, data);
+        }
+        return false;
+    }
+
     public boolean checkVip() { // 强制检测
         try {
             bp.loadOwnedPurchasesFromGoogle();
@@ -180,12 +187,5 @@ public class R2Billing implements IBilling {
 
     private void payVipInner(Activity activity) {
         bp.subscribe(activity, RemoteConfig.getInstance().getSubsName());
-    }
-
-    public boolean handleActivityResult(int requestCode, int resultCode, Intent data) {
-        if (bp != null && bp.isInitialized()) {
-            return bp.handleActivityResult(requestCode, resultCode, data);
-        }
-        return false;
     }
 }

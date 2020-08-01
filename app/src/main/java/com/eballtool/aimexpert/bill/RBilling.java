@@ -1,6 +1,7 @@
 package com.eballtool.aimexpert.bill;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.ConditionVariable;
 
@@ -33,14 +34,14 @@ import java.util.List;
 import java.util.Set;
 
 
-public class RBilling implements PurchasesUpdatedListener, BillingClientStateListener, IBilling {
+class RBilling implements PurchasesUpdatedListener, BillingClientStateListener, RBillHelper.IBilling {
     private static final String TAG = "RBilling";
     private static RBilling INSTANCE = null;
     private List<SkuDetails> mSkuDetails = new ArrayList<>();
     private List<SkuDetails> mSubsSkuDetails = new ArrayList<>();
     private ConditionVariable mCondition = new ConditionVariable();
     private BillingClient playStoreBillingClient;
-    private IBillingListener billingListener = null;
+    private RBillHelper.IBillingListener billingListener = null;
     private String subsName;
     private List<String> checkSubsList;
 
@@ -65,12 +66,12 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
     }
 
     @Override
-    public void setBillingListener(IBillingListener listener) {
+    public void setBillingListener(RBillHelper.IBillingListener listener) {
         this.billingListener = listener;
     }
 
     @Override
-    public void payVip(Activity activity, IBillingListener listener) {
+    public void payVip(Activity activity, RBillHelper.IBillingListener listener) {
         billingListener = listener;
         if (!isBillingReady()) {
             MainApp.getApp().InitBilling();
@@ -110,6 +111,11 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
         }).start();
     }
 
+    @Override
+    public boolean handleActivityResult(int requestCode, int resultCode, Intent data) {
+        return false;
+    }
+
     public boolean checkVip() { // 初始化时检测
         checkSubsList = RemoteConfig.getInstance().getCheckSubsList();
         boolean isVip = checkSkuIsPurchased(checkSubsList, BillingClient.SkuType.SUBS);
@@ -127,8 +133,6 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
             DlgCtrlUtils.showToast("Google payment environment is not ready");
         }
     }
-
-
 
     public boolean isBillingReady() {
         return playStoreBillingClient != null && playStoreBillingClient.isReady();
