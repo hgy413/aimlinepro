@@ -270,7 +270,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                     DlgCtrlUtils.showToast("购买回调：" + productId);
                 }
                 if (RemoteConfig.getInstance().getCheckSubsList().contains(productId)) {
-                    RBilling.getInstance().setVip(true);
+                    CustomUtils.setPay(true);
                     Bundle bundle = new Bundle();
                     bundle.putString("source", Contant.bill_from_main_page_bottom_button);
                     ReportUtils.getInstance().report(Contant.bill_subscribe_succeed, bundle);

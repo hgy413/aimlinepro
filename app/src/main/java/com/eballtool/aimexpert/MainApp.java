@@ -8,9 +8,8 @@ import androidx.multidex.MultiDexApplication;
 import com.eballtool.aimexpert.activity.MainActivity;
 import com.eballtool.aimexpert.ads.AdsEngine;
 import com.eballtool.aimexpert.aexpert.AExpert;
+import com.eballtool.aimexpert.bill.IBilling;
 import com.eballtool.aimexpert.bill.IBillingListener;
-import com.eballtool.aimexpert.bill.R2Billing;
-import com.eballtool.aimexpert.bill.RBilling;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.CustomUtils;
 import com.eballtool.aimexpert.utils.DlgCtrlUtils;
@@ -65,7 +64,7 @@ public class MainApp extends MultiDexApplication {
     }
 
     public void setVipState(boolean isVip) {
-        RBilling.getInstance().setVip(isVip);
+        CustomUtils.setPay(isVip);
         MMKVUtils.putBoolean(Contant.lengthen_trackline, isVip);
         MMKVUtils.putBoolean(Contant.bank_shot, isVip);
         mAppState.mIsVip = isVip;
@@ -138,12 +137,9 @@ public class MainApp extends MultiDexApplication {
     }
 
     public synchronized void InitBilling() {
-        RBilling RBill = RBilling.getInstance();
-        if (RBill.isBillingReady()) {
-            RBill.getInstance().endDataSourceConnections(); // 先断开，再次连接
-        }
-        RBill.startDataSourceConnections();
-        RBill.setBillingListener(new IBillingListener() {
+        IBilling billing = CustomUtils.getBill();
+        billing.initBill();
+        billing.setBillingListener(new IBillingListener() {
             @Override
             public void onPurchaseSuccessed(String productId) {
                 String skuName = productId;
@@ -160,10 +156,5 @@ public class MainApp extends MultiDexApplication {
                 setVipState(isVip);
             }
         });
-
-        // r2
-        R2Billing R2Bill = R2Billing.getInstance();
-        R2Bill.initR2Billing();
-
     }
 }

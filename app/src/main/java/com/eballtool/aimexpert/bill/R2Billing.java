@@ -18,7 +18,7 @@ import java.lang.ref.WeakReference;
 import java.util.List;
 
 // v3支付 https://github.com/anjlab/android-inapp-billing-v3
-public class R2Billing {
+public class R2Billing implements IBilling {
     private static final String TAG = "R2Billing";
 
     private static R2Billing INSTANCE = null;
@@ -46,7 +46,8 @@ public class R2Billing {
         return INSTANCE;
     }
 
-    public void initR2Billing() {
+    @Override
+    public void initBill() {
         if (bp == null) {
             bp = new BillingProcessor(MainApp.getApp(), LICENSE_KEY, null, new BillingProcessor.IBillingHandler() {
                 @Override
@@ -102,33 +103,12 @@ public class R2Billing {
         }
     }
 
-    public boolean checkVip() { // 强制检测
-        try {
-            bp.loadOwnedPurchasesFromGoogle();
-            List<String> checkSubsList = RemoteConfig.getInstance().getCheckSubsList();
-            for (String subName: checkSubsList) {
-                if (bp.isSubscribed(subName)) {
-                    if (BuildConfig.DEBUG) {
-                        DlgCtrlUtils.showToast("R2 checkVip true");
-                    }
-                    if (null != billingListener) {
-                        billingListener.onVipCheck(true);
-                    }
-                    return true;
-                }
-            }
-        } catch (Exception e) {
-            if (null != billingListener) {
-                billingListener.onVipCheck(false);
-            }
-            return false;
-        }
-        if (null != billingListener) {
-            billingListener.onVipCheck(false);
-        }
-        return false;
+    @Override
+    public void setBillingListener(IBillingListener listener) {
+        this.billingListener = listener;
     }
 
+    @Override
     public void payVip(Activity activity, IBillingListener listener) {
         billingListener = listener;
         if (!BillingProcessor.isIabServiceAvailable(activity)) {
@@ -169,6 +149,33 @@ public class R2Billing {
                 });
             }
         }).start();
+    }
+
+    public boolean checkVip() { // 强制检测
+        try {
+            bp.loadOwnedPurchasesFromGoogle();
+            List<String> checkSubsList = RemoteConfig.getInstance().getCheckSubsList();
+            for (String subName: checkSubsList) {
+                if (bp.isSubscribed(subName)) {
+                    if (BuildConfig.DEBUG) {
+                        DlgCtrlUtils.showToast("R2 checkVip true");
+                    }
+                    if (null != billingListener) {
+                        billingListener.onVipCheck(true);
+                    }
+                    return true;
+                }
+            }
+        } catch (Exception e) {
+            if (null != billingListener) {
+                billingListener.onVipCheck(false);
+            }
+            return false;
+        }
+        if (null != billingListener) {
+            billingListener.onVipCheck(false);
+        }
+        return false;
     }
 
     private void payVipInner(Activity activity) {

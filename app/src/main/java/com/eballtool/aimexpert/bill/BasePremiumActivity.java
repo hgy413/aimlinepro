@@ -8,7 +8,6 @@ import android.view.WindowManager;
 
 import androidx.annotation.Nullable;
 
-import com.android.billingclient.api.Purchase;
 import com.eballtool.aimexpert.AppState;
 import com.eballtool.aimexpert.BuildConfig;
 import com.eballtool.aimexpert.MainApp;
@@ -16,6 +15,7 @@ import com.eballtool.aimexpert.R;
 import com.eballtool.aimexpert.RemoteConfig;
 import com.eballtool.aimexpert.activity.BaseActivity;
 import com.eballtool.aimexpert.utils.Contant;
+import com.eballtool.aimexpert.utils.CustomUtils;
 import com.eballtool.aimexpert.utils.DlgCtrlUtils;
 import com.eballtool.aimexpert.utils.ReportUtils;
 import com.eballtool.aimexpert.view.VIPIntroView;
@@ -63,7 +63,7 @@ public class BasePremiumActivity extends BaseActivity {
                             DlgCtrlUtils.showToast("购买回调：" + productId);
                         }
                         if (RemoteConfig.getInstance().getCheckSubsList().contains(productId)) {
-                            RBilling.getInstance().setVip(true);
+                            CustomUtils.setPay(true);
                             Bundle bundle = new Bundle();
                             bundle.putString("source", mSource);
                             ReportUtils.getInstance().report(Contant.bill_subscribe_succeed, bundle);

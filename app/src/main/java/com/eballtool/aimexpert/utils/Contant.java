@@ -44,6 +44,7 @@ public class Contant {
     public static final String aimexpert_checkidlist = "aimexpert_year/aimexpert_month";
     public static final String aimexpert_year = "aimexpert_year";
     public static final String aimexpert_month = "aimexpert_month";
+    public static final String premium_pay_type = "premium_pay_type";
 
     public static final String enable_rewarded_user_vote = "enable_rewarded_user_vote";
     public static final String ads_engine = "ads_engine";

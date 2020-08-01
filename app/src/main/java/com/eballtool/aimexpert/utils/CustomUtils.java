@@ -12,17 +12,35 @@ import android.util.DisplayMetrics;
 import android.view.Display;
 import android.view.WindowManager;
 
+import com.eballtool.aimexpert.BuildConfig;
 import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.RemoteConfig;
+import com.eballtool.aimexpert.bill.IBilling;
+import com.eballtool.aimexpert.bill.R2Billing;
+import com.eballtool.aimexpert.bill.RBilling;
 import com.eballtool.aimexpert.permission.PermissionMIUIUtils;
 
 import java.util.List;
 
 public class CustomUtils {
 
+    public static IBilling getBill() {
+        if (RemoteConfig.getInstance().getLong(Contant.premium_pay_type) == 0) {
+            return RBilling.getInstance();
+        } else {
+            return R2Billing.getInstance();
+        }
+    }
+
     public static boolean isPay() {
-        // 先默认改为ture,测试
-         return MMKVUtils.getBoolean(Contant.pay_status, false);
+        return MMKVUtils.getBoolean(Contant.pay_status, false);
+    }
+
+    public static void setPay(boolean isPay) {
+        if (BuildConfig.DEBUG) {
+            DlgCtrlUtils.showToast("setPay:" + isPay);
+        }
+        MMKVUtils.putBoolean(Contant.pay_status, isPay);
     }
 
     public static boolean isEnableBankShot() {

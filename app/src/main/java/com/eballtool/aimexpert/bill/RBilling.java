@@ -33,7 +33,7 @@ import java.util.List;
 import java.util.Set;
 
 
-public class RBilling implements PurchasesUpdatedListener, BillingClientStateListener {
+public class RBilling implements PurchasesUpdatedListener, BillingClientStateListener, IBilling {
     private static final String TAG = "RBilling";
     private static RBilling INSTANCE = null;
     private List<SkuDetails> mSkuDetails = new ArrayList<>();
@@ -55,26 +55,21 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
         return INSTANCE;
     }
 
-    public static boolean isVip() {
-        boolean isVip = MMKVUtils.getBoolean(Contant.pay_status, false);
-        MLog.d(TAG, "isVip: " + isVip);
-        return isVip;
-    }
-
-    public void setVip(boolean isVip) {
-        MLog.d(TAG, "setVip: " + isVip);
-        MMKVUtils.putBoolean(Contant.pay_status, isVip);
-    }
-
-    public boolean checkVip() { // 初始化时检测
-        checkSubsList = RemoteConfig.getInstance().getCheckSubsList();
-        boolean isVip = checkSkuIsPurchased(checkSubsList, BillingClient.SkuType.SUBS);
-        if (null != billingListener) {
-            billingListener.onVipCheck(isVip);
+    @Override
+    public void initBill() {
+        RBilling RBill = RBilling.getInstance();
+        if (RBill.isBillingReady()) {
+            RBill.getInstance().endDataSourceConnections(); // 先断开，再次连接
         }
-        return isVip;
+        RBill.startDataSourceConnections();
     }
 
+    @Override
+    public void setBillingListener(IBillingListener listener) {
+        this.billingListener = listener;
+    }
+
+    @Override
     public void payVip(Activity activity, IBillingListener listener) {
         billingListener = listener;
         if (!isBillingReady()) {
@@ -115,6 +110,15 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
         }).start();
     }
 
+    public boolean checkVip() { // 初始化时检测
+        checkSubsList = RemoteConfig.getInstance().getCheckSubsList();
+        boolean isVip = checkSkuIsPurchased(checkSubsList, BillingClient.SkuType.SUBS);
+        if (null != billingListener) {
+            billingListener.onVipCheck(isVip);
+        }
+        return isVip;
+    }
+
     private void payVipInner(Activity activity) {
         if (!mSubsSkuDetails.isEmpty()) {
             launchBillingFlow(activity, mSubsSkuDetails.get(0));
@@ -124,9 +128,7 @@ public class RBilling implements PurchasesUpdatedListener, BillingClientStateLis
         }
     }
 
-    public void setBillingListener(IBillingListener listener) {
-        this.billingListener = listener;
-    }
+
 
     public boolean isBillingReady() {
         return playStoreBillingClient != null && playStoreBillingClient.isReady();
