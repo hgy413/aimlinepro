@@ -2,6 +2,7 @@ package com.eballtool.aimexpert.bill;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.os.Bundle;
 import android.os.ConditionVariable;
 
 import com.anjlab.android.iab.v3.BillingProcessor;
@@ -10,7 +11,9 @@ import com.eballtool.aimexpert.BuildConfig;
 import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.R;
 import com.eballtool.aimexpert.RemoteConfig;
+import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.DlgCtrlUtils;
+import com.eballtool.aimexpert.utils.ReportUtils;
 import com.kaopiz.kprogresshud.KProgressHUD;
 
 import java.lang.ref.WeakReference;
@@ -87,12 +90,17 @@ class R2Billing implements RBillHelper.IBilling {
                     if (BuildConfig.DEBUG) {
                         DlgCtrlUtils.showToast("R2 onBillingError: " + errorCode);
                     }
+                    Bundle bundle = new Bundle();
+                    bundle.putInt("errorCode", errorCode);
+                    bundle.putString("exception", error.getMessage());
+                    ReportUtils.getInstance().report(Contant.bill2_setup_failed, bundle);
                 }
 
                 @Override
                 public void onBillingInitialized() {
                     readyToPurchase = true;
                     mCondition.open();
+                    ReportUtils.getInstance().report(Contant.bill2_setup_succeed, null);
                     if (BuildConfig.DEBUG) {
                         DlgCtrlUtils.showToast("R2 onBillingInitialized");
                     }
