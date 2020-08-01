@@ -10,7 +10,10 @@ import com.eballtool.aimexpert.aexpert.mycore.ACoreBlackFrame;
 @Keep
 public class AExpert {
     static {
-        System.loadLibrary("aexpert");
+        try {
+            System.loadLibrary("aexpert");
+        } catch (Exception e) {
+        }
     }
 
     public static ACoreBlackFrame getBlackFrame(String str) {

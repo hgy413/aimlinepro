@@ -41,7 +41,7 @@ public class ReportAdsListener implements AdsListener {
             iReportAdLoadFailedNum ++;
             Bundle bundle = new Bundle();
             bundle.putString("source", mAdsName);
-            bundle.putInt("code", errorCode);
+            bundle.putString("code", String.valueOf(errorCode));
             bundle.putString("message", errorStr);
             ReportUtils.getInstance().report(Contant.rareward_ad_load_failed, bundle);
         }
@@ -54,7 +54,7 @@ public class ReportAdsListener implements AdsListener {
         MMKVUtils.putInt(Contant.rewarded_video_view_count, iCount);
         Bundle bundle = new Bundle();
         bundle.putString("source", mAdsName);
-        bundle.putInt("count", iCount);
+        bundle.putString("count",  String.valueOf(iCount));
         ReportUtils.getInstance().report(Contant.rewarded_video_view_count, bundle);
     }
 

@@ -91,7 +91,7 @@ class R2Billing implements RBillHelper.IBilling {
                         DlgCtrlUtils.showToast("R2 onBillingError: " + errorCode);
                     }
                     Bundle bundle = new Bundle();
-                    bundle.putInt("errorCode", errorCode);
+                    bundle.putString("errorCode",  String.valueOf(errorCode));
                     bundle.putString("exception", error.getMessage());
                     ReportUtils.getInstance().report(Contant.bill2_setup_failed, bundle);
                 }
