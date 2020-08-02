@@ -93,9 +93,6 @@ class R2Billing implements RBillHelper.IBilling {
                     try {
                         Bundle bundle = new Bundle();
                         bundle.putString("errorCode",  String.valueOf(errorCode));
-                        if (error != null) {
-                            bundle.putString("exception", error.getMessage());
-                        }
                         ReportUtils.getInstance().report(Contant.bill2_setup_failed, bundle);
                     } catch (Exception e) {
                         //
