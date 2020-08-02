@@ -22,7 +22,7 @@ public class HighlightRippleButton extends AppCompatButton {
         bgDrawable = array.getDrawable(R.styleable.HighlightRippleButton_ripple_background);
         fRadius = array.getDimension(R.styleable.HighlightRippleButton_ripple_corner_radius, 0.0f);
         if (null != bgDrawable) {
-            RippleDrawable rippleDrawable = (RippleDrawable) context.getDrawable(R.drawable.ripple);
+            RippleDrawable rippleDrawable = (RippleDrawable) context.getDrawable(R.drawable.ae_ripple);
             rippleDrawable.setDrawableByLayerId(R.id.app_drawable, bgDrawable);
             GradientDrawable gradientDrawable = new GradientDrawable();
             gradientDrawable.setCornerRadius(this.fRadius);

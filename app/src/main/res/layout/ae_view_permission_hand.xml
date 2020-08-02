@@ -20,6 +20,6 @@
             android:layout_height="48dp"
             android:layout_alignParentRight="true"
             android:layout_marginRight="12dp"
-            android:src="@drawable/finger" />
+            android:src="@drawable/ae_finger" />
     </RelativeLayout>
 </FrameLayout>

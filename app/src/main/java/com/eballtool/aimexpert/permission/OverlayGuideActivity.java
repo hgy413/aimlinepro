@@ -35,7 +35,7 @@ public class OverlayGuideActivity extends BaseActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_overlay_guide_samsung);
+        setContentView(R.layout.ae_activity_overlay_guide_samsung);
 
         WindowManager.LayoutParams layoutParams = getWindow().getAttributes();
         layoutParams.width = getResources().getDisplayMetrics().widthPixels;

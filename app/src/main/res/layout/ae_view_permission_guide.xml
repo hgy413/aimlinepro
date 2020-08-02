@@ -14,7 +14,7 @@
         android:layout_marginTop="24dp"
         android:layout_marginRight="8dp"
         android:layout_marginBottom="64dp"
-        android:background="@drawable/permission_anim_view_item_bg">
+        android:background="@drawable/ae_permission_anim_view_item_bg">
 
         <TextView
             android:id="@+id/overlay_permit_string"
@@ -38,7 +38,7 @@
             android:layout_marginTop="12dp"
             android:layout_marginRight="24dp"
             android:layout_marginBottom="12dp"
-            android:src="@drawable/toggle_off" />
+            android:src="@drawable/ae_toggle_off" />
     </RelativeLayout>
 
     <RelativeLayout
@@ -54,7 +54,7 @@
             android:layout_height="64dp"
             android:layout_alignParentRight="true"
             android:layout_marginRight="8dp"
-            android:src="@drawable/finger" />
+            android:src="@drawable/ae_finger" />
 
         <TextView
             android:id="@+id/permission_anim_title"

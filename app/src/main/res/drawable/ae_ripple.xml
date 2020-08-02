@@ -9,5 +9,5 @@
     </item>
     <item
         android:id="@+id/app_drawable"
-        android:drawable="@drawable/blue_bg_round_corner" />
+        android:drawable="@drawable/ae_blue_bg_round_corner" />
 </ripple>

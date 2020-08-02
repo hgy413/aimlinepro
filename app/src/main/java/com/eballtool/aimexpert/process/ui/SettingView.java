@@ -36,7 +36,7 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
 
     public SettingView(@NonNull Context context) {
         super(context);
-        View inflate = FrameLayout.inflate(context, R.layout.view_settings, this);
+        View inflate = FrameLayout.inflate(context, R.layout.ae_view_settings, this);
         mAimSwitch = inflate.findViewById(R.id.aim_switch);
         mRefectionSwitch = inflate.findViewById(R.id.refection_switch);
         mTvTip = findViewById(R.id.tip);
@@ -156,7 +156,7 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
     public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
         switch (buttonView.getId()) {
             case R.id.aim_switch: {
-                MLog.e("setting", "aim open state:" + isChecked);
+                MLog.e("ae_setting", "aim open state:" + isChecked);
                 ReportUtils.getInstance().report(Contant.settings_dialog_lengthen_trackline_button_click, null);
                 if (!isChecked) {
                     MMKVUtils.putBoolean(Contant.lengthen_trackline, false);

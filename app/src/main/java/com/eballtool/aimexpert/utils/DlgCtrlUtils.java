@@ -74,7 +74,7 @@ public class DlgCtrlUtils {
 
     public static void showToast(String text, int gravity, int duration) {
         try {
-            View inflate = LayoutInflater.from(MainApp.getApp()).inflate(R.layout.toast_layout, null);
+            View inflate = LayoutInflater.from(MainApp.getApp()).inflate(R.layout.ae_toast_layout, null);
             ((TextView) inflate.findViewById(R.id.toast_tv)).setText(text);
             Toast toast = new Toast(MainApp.getApp());
             toast.setGravity(gravity, 0, 0);
@@ -89,7 +89,7 @@ public class DlgCtrlUtils {
         try {
             MMKVUtils.putBoolean(Contant.recommend_rating, true);
             ReportUtils.getInstance().report(Contant.rating_dialog_star_click, null);
-            showMiddleDialog(context, R.layout.dialog_ratting, (dialog, view) -> {
+            showMiddleDialog(context, R.layout.ae_dialog_ratting, (dialog, view) -> {
                 dialog.setCanceledOnTouchOutside(false);
                 Button commitBtn = view.findViewById(R.id.commit_button);
                 TextView voteTip = view.findViewById(R.id.vote_tip);

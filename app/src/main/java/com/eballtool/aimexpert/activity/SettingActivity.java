@@ -23,7 +23,7 @@ public class SettingActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         StatusBarUtil.setTranslucent(this);
-        setContentView(R.layout.activity_setting);
+        setContentView(R.layout.ae_activity_setting);
 
         TextView textView = findViewById(R.id.tv_version);
         textView.setText(CustomUtils.getVersionName(this));

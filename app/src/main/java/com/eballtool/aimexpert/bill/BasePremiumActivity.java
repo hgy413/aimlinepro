@@ -29,8 +29,8 @@ public class BasePremiumActivity extends BaseActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        overridePendingTransition(R.anim.slide_bottom_in, R.anim.slide_bottom_out);
-        setContentView(R.layout.activity_premium);
+        overridePendingTransition(R.anim.ae_slide_bottom_in, R.anim.ae_slide_bottom_out);
+        setContentView(R.layout.ae_activity_premium);
 
         int heightPixels = getResources()
                 .getDisplayMetrics().heightPixels;

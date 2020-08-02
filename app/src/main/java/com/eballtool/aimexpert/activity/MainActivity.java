@@ -15,7 +15,6 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
-import com.android.billingclient.api.Purchase;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.eballtool.aimexpert.AppState;
 import com.eballtool.aimexpert.BuildConfig;
@@ -70,7 +69,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         StatusBarUtil.setTranslucent(this);
-        setContentView(R.layout.activity_main);
+        setContentView(R.layout.ae_activity_main);
         MainApp.getApp().mMainActivity = this;
         initAds();
         initView();
@@ -193,7 +192,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                         MMKVUtils.putBoolean(Contant.permission_capture_showed, true);
                     }
 
-                    View inflate = getLayoutInflater().inflate(R.layout.allow_permissions, null);
+                    View inflate = getLayoutInflater().inflate(R.layout.ae_allow_permissions, null);
                     TextView tv = inflate.findViewById(R.id.permission_text);
                     tv.setText(Html.fromHtml(getString(R.string.permission_request)));
                     CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);

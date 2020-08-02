@@ -33,7 +33,7 @@
                 android:layout_width="128dp"
                 android:layout_height="36dp"
                 android:background="@android:color/transparent"
-                android:src="@drawable/screen_capture" />
+                android:src="@drawable/ae_screen_capture" />
 
             <TextView
                 android:layout_width="128dp"
@@ -56,7 +56,7 @@
                 android:layout_height="36dp"
                 android:background="@android:color/transparent"
                 android:padding="2dp"
-                android:src="@drawable/appear_on_top" />
+                android:src="@drawable/ae_appear_on_top" />
 
             <TextView
                 android:layout_width="128dp"

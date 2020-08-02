@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg"
+    android:background="@drawable/ae_bg"
     android:fitsSystemWindows="true">
 
     <LinearLayout
@@ -49,14 +49,14 @@
                 android:layout_alignBaseline="@+id/home_setting_iv"
                 android:layout_toStartOf="@+id/home_setting_iv"
                 android:layout_marginEnd="20dp"
-                android:src="@drawable/rate_us"
+                android:src="@drawable/ae_rate_us"
                 />
 
             <ImageView
                 android:id="@+id/home_setting_iv"
                 android:layout_width="26dp"
                 android:layout_height="26dp"
-                android:src="@drawable/setting_btn_drawable"
+                android:src="@drawable/ae_setting_btn_drawable"
                 android:layout_alignParentEnd="true"
                 android:layout_marginEnd="10dp"
                 />
@@ -67,7 +67,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="10dp"
-            android:src="@drawable/logo_8ballpool" />
+            android:src="@drawable/ae_logo_8ballpool" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -86,7 +86,7 @@
         android:layout_marginStart="10dp"
         android:layout_marginEnd="10dp"
         android:layout_marginBottom="20dp"
-        android:background="@drawable/white_rect"
+        android:background="@drawable/ae_white_rect"
         android:orientation="vertical"
         app:layout_constraintBottom_toTopOf="@id/start_game_btn"
         app:layout_constraintEnd_toEndOf="parent"
@@ -103,7 +103,7 @@
                 android:layout_height="32dp"
                 android:layout_margin="16dp"
                 android:scaleType="centerInside"
-                android:src="@drawable/vip_icon" />
+                android:src="@drawable/ae_vip_icon" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -157,7 +157,7 @@
             android:textSize="16sp"
             android:textStyle="bold"
             android:layout_marginBottom="10dp"
-            app:ripple_background="@drawable/try_premium_button_bg"
+            app:ripple_background="@drawable/ae_try_premium_button_bg"
             app:ripple_corner_radius="25dp" />
 
         <LinearLayout
@@ -173,7 +173,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="13dp"
                 android:layout_marginRight="19dp"
-                android:src="@drawable/dot" />
+                android:src="@drawable/ae_dot" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -198,7 +198,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="13dp"
                 android:layout_marginRight="19dp"
-                android:src="@drawable/dot" />
+                android:src="@drawable/ae_dot" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -224,7 +224,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="13dp"
                 android:layout_marginRight="19dp"
-                android:src="@drawable/dot" />
+                android:src="@drawable/ae_dot" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -246,7 +246,7 @@
                 android:layout_marginLeft="16dp"
                 android:layout_marginRight="16dp"
                 android:scaleType="centerCrop"
-                android:src="@drawable/banner_bottom"
+                android:src="@drawable/ae_banner_bottom"
                 app:layout_constraintDimensionRatio="h,1002:460"
                 app:layout_constraintTop_toTopOf="parent" />
         </androidx.constraintlayout.widget.ConstraintLayout>
@@ -267,6 +267,6 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:ripple_background="@drawable/blue_bg_round_corner" />
+        app:ripple_background="@drawable/ae_blue_bg_round_corner" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

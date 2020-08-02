@@ -3,7 +3,6 @@ package com.eballtool.aimexpert.process.ui;
 import android.content.Context;
 import android.graphics.PixelFormat;
 import android.os.Handler;
-import android.os.Looper;
 import android.text.TextUtils;
 import android.view.MotionEvent;
 import android.view.ViewConfiguration;
@@ -37,7 +36,7 @@ public class FloatingBall extends BaseFloatingView {
     public FloatingBall(@NonNull Context context) {
         super(context);
         mIsEnableMove = true;
-        mImgFloatball = FrameLayout.inflate(context, R.layout.view_floating_ball, this).findViewById(R.id.floating_ball_iv);
+        mImgFloatball = FrameLayout.inflate(context, R.layout.ae_view_floating_ball, this).findViewById(R.id.floating_ball_iv);
         mTouchSlop = (float) ViewConfiguration.get(getContext()).getScaledTouchSlop();
         mHeiPixels = CustomUtils.getHeightPixels(getContext());
         setFloatballDrawable();
@@ -113,11 +112,11 @@ public class FloatingBall extends BaseFloatingView {
     public void setFloatballDrawable() {
         MainApp.getApp().post(() -> {
             if (!MainApp.getApp().getAppState().mIsScreenshotState) {
-                mImgFloatball.setImageResource(R.drawable.floatingball_warning);
+                mImgFloatball.setImageResource(R.drawable.ae_floatingball_warning);
             } else if (CustomUtils.isEnableTrackLine()) {
-                mImgFloatball.setImageResource(R.drawable.floating_ball_on);
+                mImgFloatball.setImageResource(R.drawable.ae_floating_ball_on);
             } else {
-                mImgFloatball.setImageResource(R.drawable.floatingball_off);
+                mImgFloatball.setImageResource(R.drawable.ae_floatingball_off);
             }
         });
     }
