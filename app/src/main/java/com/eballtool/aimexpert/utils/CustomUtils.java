@@ -15,6 +15,7 @@ import android.view.WindowManager;
 
 import com.eballtool.aimexpert.BuildConfig;
 import com.eballtool.aimexpert.MainApp;
+import com.eballtool.aimexpert.R;
 import com.eballtool.aimexpert.RemoteConfig;
 import com.eballtool.aimexpert.permission.PermissionMIUIUtils;
 
@@ -269,5 +270,19 @@ public class CustomUtils {
             e.printStackTrace();
         }
         return "";
+    }
+
+    public static void onShare(Context context) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_SEND);
+            intent.setType("text/plain");
+            intent.putExtra(Intent.EXTRA_SUBJECT,
+                    context.getResources().getString(R.string.app_name));
+            intent.putExtra(Intent.EXTRA_TEXT, "\nLet me recommend you this application\n\n" +
+                    "https://play.google.com/store/apps/details?id=" + context.getPackageName() + "\n\n");
+            context.startActivity(Intent.createChooser(intent, context.getString(R.string.share)));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }

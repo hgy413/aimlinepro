@@ -48,6 +48,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     private HighlightRippleButton mSubBtn;
     private HighlightRippleButton mStartGameBtn;
     private ImageView mRateBtn;
+    private ImageView mShareBtn;
     private SwitchButton mSwitchButton;
     private TextView mPayDesc;
     private ImageView mSettingBtn;
@@ -171,6 +172,10 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             break;
             case R.id.rate_us: {
                 DlgCtrlUtils.showRateDlg(this);
+            }
+            break;
+            case R.id.share_us: {
+                CustomUtils.onShare(this);
             }
             break;
             case R.id.bottom_tv: {
@@ -324,12 +329,14 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         setFullScreenModeSafe();
         mSubBtn = findViewById(R.id.bottom_tv);
         mRateBtn = findViewById(R.id.rate_us);
+        mShareBtn = findViewById(R.id.share_us);
         mSwitchButton = findViewById(R.id.switch_button);
         mPayDesc = findViewById(R.id.payment_description);
         mStartGameBtn = findViewById(R.id.start_game_btn);
         mSettingBtn = findViewById(R.id.home_setting_iv);
         mSubBtn.setOnClickListener(this);
         mRateBtn.setOnClickListener(this);
+        mShareBtn.setOnClickListener(this);
         mStartGameBtn.setOnClickListener(this);
         mSwitchButton.setOnCheckedChangeListener(this);
         mSettingBtn.setOnClickListener(this);

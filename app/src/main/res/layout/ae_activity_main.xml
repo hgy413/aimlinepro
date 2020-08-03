@@ -43,6 +43,16 @@
                 android:textSize="12sp" />
 
             <ImageView
+                android:id="@+id/share_us"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_alignBaseline="@+id/home_setting_iv"
+                android:layout_toStartOf="@+id/rate_us"
+                android:layout_marginEnd="20dp"
+                android:src="@drawable/ae_share"
+                />
+
+            <ImageView
                 android:id="@+id/rate_us"
                 android:layout_width="26dp"
                 android:layout_height="26dp"

@@ -69,4 +69,5 @@
     <string name="tip_title">Newest Announcement</string>
     <string name="tip_content">Wish all the best wishes for you.</string>
     <string name="tip_btn_text">OK</string>
+    <string name="share">Share</string>
 </resources>
