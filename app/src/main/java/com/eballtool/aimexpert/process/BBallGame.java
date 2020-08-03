@@ -133,7 +133,9 @@ public class BBallGame implements BBallInterface, BaseObservable.BaseObservableC
                 }
                 mFloatingBall.setFloatballDrawable();
                 if (mSettingView != null) {
-                    mSettingView.update();
+                    MainApp.getApp().post(() -> {
+                        mSettingView.update();
+                    });
                 }
             } else {
                 if(mAssistLineView != null && (mAssistLineView.isShown())) {
@@ -142,7 +144,9 @@ public class BBallGame implements BBallInterface, BaseObservable.BaseObservableC
 
                 mFloatingBall.setFloatballDrawable();
                 if (mSettingView != null) {
-                    mSettingView.update();
+                    MainApp.getApp().post(() -> {
+                        mSettingView.update();
+                    });
                 }
             }
         }
