@@ -137,7 +137,6 @@ public class MainApp extends MultiDexApplication {
 
     public synchronized void InitBilling() {
         RBillHelper.IBilling billing = RBillHelper.getBill();
-        billing.initBill();
         billing.setBillingListener(new RBillHelper.IBillingListener() {
             @Override
             public void onPurchaseSuccessed(String productId) {
@@ -155,5 +154,6 @@ public class MainApp extends MultiDexApplication {
                 setVipState(isVip);
             }
         });
+        billing.initBill();
     }
 }
