@@ -101,6 +101,17 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
         }
 
         mRefectionSwitch.setOnCheckedChangeListener(this);
+
+        mThreeLinesSwitch.setOnCheckedChangeListener(null);
+        if (CustomUtils.isEnableThreeLines()) {
+            if (!mThreeLinesSwitch.isChecked()) {
+                mThreeLinesSwitch.setChecked(true);
+            }
+        } else if (mThreeLinesSwitch.isChecked()) {
+            mThreeLinesSwitch.setChecked(false);
+        }
+        mThreeLinesSwitch.setOnCheckedChangeListener(this);
+
         setWidgetGuidelineStyle(CustomUtils.getGuideLineStyle());
         setTip();
     }

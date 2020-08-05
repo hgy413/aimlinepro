@@ -130,6 +130,7 @@ public class BBallGame implements BBallInterface, BaseObservable.BaseObservableC
                 if (mAssistLineView != null) {
                     mAssistLineView.addView();
                     mAssistLineView.startSufaceDraw(null, null);
+                    mAssistLineView.setDraw3lines(mAppState.mIsSupportThreeLines);
                 }
                 mFloatingBall.setFloatballDrawable();
                 if (mSettingView != null) {
@@ -138,8 +139,11 @@ public class BBallGame implements BBallInterface, BaseObservable.BaseObservableC
                     });
                 }
             } else {
-                if(mAssistLineView != null && (mAssistLineView.isShown())) {
-                    mAssistLineView.removeView();
+                if(mAssistLineView != null) {
+                    if (mAssistLineView.isShown()) {
+                        mAssistLineView.removeView();
+                    }
+                    mAssistLineView.setDraw3lines(mAppState.mIsSupportThreeLines);
                 }
 
                 mFloatingBall.setFloatballDrawable();

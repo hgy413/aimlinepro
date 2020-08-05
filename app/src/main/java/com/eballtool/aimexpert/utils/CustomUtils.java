@@ -37,6 +37,10 @@ public class CustomUtils {
         return MMKVUtils.getBoolean(Contant.bank_shot, false);
     }
 
+    public static boolean isEnableThreeLines() {
+        return MMKVUtils.getBoolean(Contant.three_lines, false);
+    }
+
     public static boolean isEnableTrackLine() {
         return MMKVUtils.getBoolean(Contant.lengthen_trackline, false);
     }
