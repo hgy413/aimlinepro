@@ -423,7 +423,7 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
                     return;
                 }
             }
-        } else {
+        } else {//---------------------------------------------------------------
             Canvas v15_1 = v0;
             double v0_3 = v14;
             if (v2 >= 90f && v2 < 180f) {
