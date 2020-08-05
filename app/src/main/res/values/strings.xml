@@ -43,7 +43,8 @@
     <string name="setting_thin">THIN</string>
     <string name="setting_guideline">Guideline Style</string>
     <string name="premium_only">Premium Features</string>
-    <string name="setting_tip">Accuracy Tip: When you do a long-range bank shot or kick shot, please hit cue ball with max force to prevent from follow-ball-effect.</string>
+    <string name="beta_only">Beta Features</string>
+    <string name="setting_tip">Accuracy Tip: When you do a &lt;font color=#496afc&gt;long-range bank shot&lt;/font&gt; or  &lt;font color=#496afc>kick shot&lt;/font&gt;, please hit cue ball with &lt;b>max force&lt;/b&gt; to prevent from follow-ball-effect.<br/></string>
     <string name="setting_title">Aiming Expert</string>
     <string name="setting_exit_float">Exit the floating ball</string>
     <string name="ok">OK</string>

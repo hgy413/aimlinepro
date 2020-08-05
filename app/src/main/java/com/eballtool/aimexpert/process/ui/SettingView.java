@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.os.Bundle;
+import android.text.Html;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.CompoundButton;
@@ -133,7 +134,7 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
 
     private void setTip() {
         if (mAppState.mIsScreenshotState) {
-            mTvTip.setText(R.string.setting_tip);
+            mTvTip.setText(Html.fromHtml(MainApp.getApp().getString(R.string.setting_tip)));
             mTvTip.setTextColor(Color.parseColor("#FF808080"));
         } else {
             mTvTip.setText(R.string.setting_permission_tip);
