@@ -14,6 +14,7 @@ public class Contant {
     public static final String first_splash = "first_splash";
     public static final String pay_status = "pay_status";
     public static final String bank_shot = "bank_shot";
+    public static final String three_lines = "three_lines";
     public static final String lengthen_trackline = "lengthen_trackline";
     public static final String reward_timestamp = "reward_timestamp";
     public static final String time_last_bubble = "time_last_bubble";

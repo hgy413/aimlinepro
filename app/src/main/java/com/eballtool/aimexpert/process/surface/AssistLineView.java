@@ -52,6 +52,8 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
     public int iUnknown8;
     public int iUnknown9;
 
+    public boolean mIsDraw3;
+
     public AssistLineView(Context context) {
         super(context);
         mAppState = MainApp.getApp().getAppState();
@@ -73,6 +75,9 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
             setLineWidth("thick");
         } else {
             setLineWidth("thin");
+        }
+        if (mAppState.mIsSupportThreeLines) {
+            setDraw3lines(true);
         }
         mLinePaint2 = new Paint();
         mLinePaint2.setAntiAlias(true);
@@ -172,26 +177,39 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
 
     private void drawCompaLine(Canvas canvas, Location location, float lineLen, float angle) {
         double anglePI = ((double) angle) * Math.PI / 180.0D;
-        float sinLen = (float) (Math.abs(Math.sin(anglePI)) * lineLen);
-        float cosLen = (float) (Math.abs(Math.cos(anglePI)) * lineLen);
-        float extendLen = 200.0f;
+        float sinLen;
+        float cosLen;
+        float cosLen_w;
+        float sinLen_w;
+
+        if (lineLen > 0.0f) {
+            sinLen = (float) (Math.abs(Math.sin(anglePI)) * lineLen);
+            cosLen = (float) (Math.abs(Math.cos(anglePI)) * lineLen);
+            sinLen_w = sinLen * 200.0f;
+            cosLen_w = 200.0f * cosLen;
+        } else {
+            sinLen_w = ((float) (Math.abs(Math.sin(anglePI)) * 50.0d)) * 200.0f;
+            cosLen_w = 200.0f * ((float) (Math.abs(Math.cos(anglePI)) * 50.0d));
+            sinLen = 0.0f;
+            cosLen = 0.0f;
+        }
+
         if (angle >= 0f && angle < 90f) {
-            drawLine(canvas, ((float) location.x) + cosLen, ((float) location.y) + sinLen, cosLen * extendLen + ((float) location.x), extendLen * sinLen + ((float) location.y), mLinePaint);
-            return;
-        }
-
-        if (angle >= 90f && angle < 180f) {
-            drawLine(canvas, ((float) location.x) - cosLen, ((float) location.y) + sinLen, ((float) location.x) - cosLen * extendLen, extendLen * sinLen + ((float) location.y), mLinePaint);
-            return;
-        }
-
-        if (angle >= 180f && angle < 270f) {
-            drawLine(canvas, ((float) location.x) - cosLen, ((float) location.y) - sinLen, ((float) location.x) - cosLen * extendLen, ((float) location.y) - extendLen * sinLen, mLinePaint);
-            return;
-        }
-
-        if (angle >= 270f && angle < 360f) {
-            drawLine(canvas, ((float) location.x) + cosLen, ((float) location.y) - sinLen, cosLen * extendLen + ((float) location.x), ((float) location.y) - extendLen * sinLen, mLinePaint);
+            float x = (float) location.x;
+            float y = (float) location.y;
+            drawLine(canvas, cosLen + x, y + sinLen, x + cosLen_w, y + sinLen_w, mLinePaint);
+        } else if (angle >= 90.0f && angle < 180.0f) {
+            float x = (float) location.x;
+            float y = (float) location.y;
+            drawLine(canvas, x - cosLen, y + sinLen, x - cosLen_w, y + sinLen_w, mLinePaint);
+        } else if (angle >= 180.0f && angle < 270.0f) {
+            float x = (float) location.x;
+            float y = (float) location.y;
+            drawLine(canvas, x - cosLen, y - sinLen, x - cosLen_w, y - sinLen_w, mLinePaint);
+        } else if (angle >= 270.0f && angle < 360.0f) {
+            float x = (float) location.x;
+            float y = (float) location.y;
+            drawLine(canvas, cosLen + x, y - sinLen, x + cosLen_w, y - sinLen_w, mLinePaint);
         }
     }
 
@@ -628,6 +646,14 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
         }
 
         mLinePaint.setStrokeWidth(1f);
+    }
+
+    public void setDraw3lines(boolean isDraw3) {
+        if (isDraw3) {
+            mIsDraw3 = true;
+        } else {
+            mIsDraw3 = false;
+        }
     }
 
     public void startSufaceDraw(ACoreBallsInfo ballsInfoEvent, ACoreBlackFrame blackFrameEvent) {

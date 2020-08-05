@@ -29,6 +29,7 @@ import com.eballtool.aimexpert.utils.ReportUtils;
 public class SettingView extends BaseFloatingView implements View.OnClickListener, CompoundButton.OnCheckedChangeListener {
     private Switch mAimSwitch;
     private Switch mRefectionSwitch;
+    public Switch mThreeLinesSwitch;
     private TextView mTvTip;
     private RadioButton mThinBtn;
     private RadioButton mBoldBtn;
@@ -39,6 +40,7 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
         View inflate = FrameLayout.inflate(context, R.layout.ae_view_settings, this);
         mAimSwitch = inflate.findViewById(R.id.aim_switch);
         mRefectionSwitch = inflate.findViewById(R.id.refection_switch);
+        mThreeLinesSwitch = inflate.findViewById(R.id.three_lines_switch);
         mTvTip = findViewById(R.id.tip);
         mThinBtn = inflate.findViewById(R.id.setting_thin);
         mBoldBtn = inflate.findViewById(R.id.setting_bold);
@@ -58,6 +60,13 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
             mRefectionSwitch.setChecked(false);
         }
         mRefectionSwitch.setOnCheckedChangeListener(this);
+
+        if (mAppState.mIsSupportThreeLines) {
+            mThreeLinesSwitch.setChecked(true);
+        } else {
+            mThreeLinesSwitch.setChecked(false);
+        }
+        mThreeLinesSwitch.setOnCheckedChangeListener(this);
 
         if (mAppState.miLineStyle == 1) {
             mBoldBtn.setChecked(true);
@@ -190,6 +199,24 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
                     mRefectionSwitch.setOnCheckedChangeListener(null);
                     mRefectionSwitch.setChecked(false);
                     mRefectionSwitch.setOnCheckedChangeListener(this);
+                    removeView();
+                    mAppState.setGamePauseState();
+                    // 跳转到付款页面
+                    goPay();
+                }
+            }
+            break;
+            case R.id.three_lines_switch: {
+                if (!isChecked) {
+                    MMKVUtils.putBoolean(Contant.three_lines, false);
+                    mAppState.setThreadLines(false);
+                } else if (mAppState.mIsVip) {
+                    MMKVUtils.putBoolean(Contant.three_lines, true);
+                    mAppState.setThreadLines(true);
+                } else {
+                    mThreeLinesSwitch.setOnCheckedChangeListener(null);
+                    mThreeLinesSwitch.setChecked(false);
+                    mThreeLinesSwitch.setOnCheckedChangeListener(this);
                     removeView();
                     mAppState.setGamePauseState();
                     // 跳转到付款页面

@@ -9,6 +9,7 @@ public class AppState extends BaseObservable {
     public boolean mIsRewardState; // 奖励状态
     public volatile boolean mIsGamePauseState;
     public boolean mIsSupportRefect;
+    public boolean mIsSupportThreeLines;
     public int miLineStyle; // 0为thin 1为bold
     public volatile int miRotation;
     public boolean miUnknow;
@@ -76,6 +77,14 @@ public class AppState extends BaseObservable {
     public void setRefect(boolean isEnable) {
         if (mIsSupportRefect != isEnable) {
             mIsSupportRefect = isEnable;
+            setCanRun();
+            runCallback("assistLineOpenState", Boolean.valueOf(isEnable));
+        }
+    }
+
+    public void setThreadLines(boolean isEnable) {
+        if (mIsSupportThreeLines != isEnable) {
+            mIsSupportThreeLines = isEnable;
             setCanRun();
             runCallback("assistLineOpenState", Boolean.valueOf(isEnable));
         }
