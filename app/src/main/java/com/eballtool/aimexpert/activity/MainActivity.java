@@ -142,6 +142,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             mIsTryPremium = false;
             if (CustomUtils.isPay()) {
                 MainApp.getApp().getAppState().setRefect(CustomUtils.isEnableBankShot());
+                MainApp.getApp().getAppState().setThreadLines(CustomUtils.isEnableThreeLines());
                 if (CustomUtils.getGuideLineStyle().equalsIgnoreCase("thick")) {
                     MainApp.getApp().getAppState().setLineStyle(1);
                 } else {
@@ -377,6 +378,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         AppState appState = MainApp.getApp().getAppState();
         if (CustomUtils.isPay()) {
             appState.setRefect(CustomUtils.isEnableBankShot());
+            appState.setThreadLines(CustomUtils.isEnableThreeLines());
             if (CustomUtils.getGuideLineStyle().equalsIgnoreCase("thick")) {
                 appState.setLineStyle(1);
             } else {
@@ -384,6 +386,8 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             }
             startGameInline();
         } else {
+            MMKVUtils.putBoolean(Contant.three_lines, false);
+            appState.setThreadLines(false);
             if (!isFinishing() && !isDestroyed()) {
                 if (MainApp.getApp().getAdsEngine().isInitAds() || !isSupportRewardVideo()) { // todo，暂时不写首次奖励
                     CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
@@ -632,6 +636,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
 
         // 这里启动游戏了，在前面设置超时
         MainApp.getApp().getAppState().setRefect(false);
+        MainApp.getApp().getAppState().setThreadLines(false);
         MainApp.getApp().getAppState().setLineStyle(0);
         startGameInline();
     }
