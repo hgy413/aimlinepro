@@ -134,6 +134,9 @@ public class RemoteConfig {
         hashMap.put(Contant.tip_min_vcode, 0);
         hashMap.put(Contant.tip_max_vcode, 0xffffff);
 
+        // 在没有开启3line时，切换到以前旧版的画两线的代码逻辑，防止出现意外
+        hashMap.put(Contant.switch_old_2line, true);
+
 
         firebaseRemoteConfig.setDefaults(hashMap);
     }
