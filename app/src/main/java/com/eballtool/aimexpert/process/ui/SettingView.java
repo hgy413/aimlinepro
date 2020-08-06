@@ -64,7 +64,7 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
         mRefectionSwitch.setOnCheckedChangeListener(this);
 
         if (!RemoteConfig.getInstance().isSupport3Line()) {
-            mThreeLinesSwitch.setVisibility(GONE);
+            inflate.findViewById(R.id.rl_three_lines).setVisibility(GONE);
             mThreeLinesSwitch.setChecked(false);
             mAppState.mIsSupportThreeLines = false;
             MMKVUtils.putBoolean(Contant.three_lines, false);
