@@ -96,6 +96,10 @@ public class RemoteConfig {
         return firebaseRemoteConfig.getString(Contant.reward_ad_second_id);
     }
 
+    public boolean isSupport3Line() {
+        return firebaseRemoteConfig.getBoolean(Contant.switch_new_3line);
+    }
+
     private void setDefault() {
         HashMap hashMap = new HashMap();
 
@@ -134,9 +138,8 @@ public class RemoteConfig {
         hashMap.put(Contant.tip_min_vcode, 0);
         hashMap.put(Contant.tip_max_vcode, 0xffffff);
 
-        // 在没有开启3line时，切换到以前旧版的画两线的代码逻辑，防止出现意外
-        hashMap.put(Contant.switch_old_2line, true);
-
+        // 是否开启新三线绘制逻辑，默认不开启
+        hashMap.put(Contant.switch_new_3line, false);
 
         firebaseRemoteConfig.setDefaults(hashMap);
     }

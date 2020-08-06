@@ -378,11 +378,15 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         AppState appState = MainApp.getApp().getAppState();
         if (CustomUtils.isPay()) {
             appState.setRefect(CustomUtils.isEnableBankShot());
-            appState.setThreadLines(CustomUtils.isEnableThreeLines());
+            appState.mIsSupportThreeLines = CustomUtils.isEnableThreeLines();
             if (CustomUtils.getGuideLineStyle().equalsIgnoreCase("thick")) {
                 appState.setLineStyle(1);
             } else {
                 appState.setLineStyle(0);
+            }
+            if (!RemoteConfig.getInstance().isSupport3Line()) { // 远程隐藏3line
+                appState.mIsSupportThreeLines = false;
+                MMKVUtils.putBoolean(Contant.three_lines, false);
             }
             startGameInline();
         } else {

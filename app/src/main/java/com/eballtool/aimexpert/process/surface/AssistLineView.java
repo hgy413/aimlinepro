@@ -145,13 +145,6 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
         return "AssistLineView";
     }
 
-    public boolean useOld2LineFun() {
-        if (mIsDraw3) {
-            return false;
-        }
-        return RemoteConfig.getInstance().getBoolean(Contant.switch_old_2line);
-    }
-
     public void drawGuideLine_old2line(Canvas canvas) {
         if (!mAppState.mIsDrawGuideLine) {
             mAppState.mIsDrawGuideLine = true;
@@ -1337,11 +1330,11 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
                 Canvas canvas = mSurfaceHolder.lockCanvas();
                 if (canvas != null) {
                     canvas.drawColor(0, PorterDuff.Mode.CLEAR);
-                    if (useOld2LineFun()) {
-                        MLog.e("", "useOld2LineFun");
+                    if (!RemoteConfig.getInstance().isSupport3Line()) {
+                        MLog.e("", "useOld2Line");
                         drawGuideLine_old2line(canvas);
                     } else {
-                        MLog.e("", "useNew3LineFun");
+                        MLog.e("", "useNew3Line");
                         drawGuideLine(canvas);
                     }
                     mSurfaceHolder.unlockCanvasAndPost(canvas);

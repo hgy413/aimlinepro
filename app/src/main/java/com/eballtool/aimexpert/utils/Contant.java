@@ -66,7 +66,7 @@ public class Contant {
     public static final String tip_min_vcode = "tip_min_vcode"; // 最小版本限制
     public static final String tip_max_vcode = "tip_max_vcode"; // 最大版本限制
 
-    public static final String switch_old_2line = "switch_old_2line"; // 在没有开启3line时，切换到以前旧版的画两线的代码逻辑，防止出现意外
+    public static final String switch_new_3line = "switch_new_3line"; // 开启新3线逻辑
 
     // report
     public static final String app_start = "app_start";

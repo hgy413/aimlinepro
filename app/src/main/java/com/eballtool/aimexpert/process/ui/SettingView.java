@@ -18,6 +18,7 @@ import androidx.annotation.NonNull;
 import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.R;
 import com.eballtool.aimexpert.AppState;
+import com.eballtool.aimexpert.RemoteConfig;
 import com.eballtool.aimexpert.bill.HorizontalPremiumActivity;
 import com.eballtool.aimexpert.utils.DlgCtrlUtils;
 import com.eballtool.aimexpert.utils.WindowManagerUtils;
@@ -62,11 +63,20 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
         }
         mRefectionSwitch.setOnCheckedChangeListener(this);
 
-        if (mAppState.mIsSupportThreeLines) {
-            mThreeLinesSwitch.setChecked(true);
-        } else {
+        if (!RemoteConfig.getInstance().isSupport3Line()) {
+            mThreeLinesSwitch.setVisibility(GONE);
             mThreeLinesSwitch.setChecked(false);
+            mAppState.mIsSupportThreeLines = false;
+            MMKVUtils.putBoolean(Contant.three_lines, false);
+        } else {
+            mThreeLinesSwitch.setVisibility(VISIBLE);
+            if (mAppState.mIsSupportThreeLines) {
+                mThreeLinesSwitch.setChecked(true);
+            } else {
+                mThreeLinesSwitch.setChecked(false);
+            }
         }
+
         mThreeLinesSwitch.setOnCheckedChangeListener(this);
 
         if (mAppState.miLineStyle == 1) {
