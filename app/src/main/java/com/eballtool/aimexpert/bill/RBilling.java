@@ -19,10 +19,10 @@ import com.android.billingclient.api.SkuDetailsResponseListener;
 import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.R;
 import com.eballtool.aimexpert.RemoteConfig;
+import com.eballtool.aimexpert.activity.MainActivity;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.DlgCtrlUtils;
 import com.eballtool.aimexpert.utils.MLog;
-import com.eballtool.aimexpert.utils.MMKVUtils;
 import com.eballtool.aimexpert.utils.ReportUtils;
 import com.kaopiz.kprogresshud.KProgressHUD;
 
@@ -44,6 +44,7 @@ class RBilling implements PurchasesUpdatedListener, BillingClientStateListener, 
     private RBillHelper.IBillingListener billingListener = null;
     private String subsName;
     private List<String> checkSubsList;
+    private boolean isFromMain = true;
 
     public static RBilling getInstance() {
         if (INSTANCE == null) {
@@ -73,6 +74,7 @@ class RBilling implements PurchasesUpdatedListener, BillingClientStateListener, 
     @Override
     public void payVip(Activity activity, RBillHelper.IBillingListener listener) {
         billingListener = listener;
+        isFromMain = (activity instanceof MainActivity);
         if (!isBillingReady()) {
             MainApp.getApp().InitBilling();
         }
@@ -171,7 +173,7 @@ class RBilling implements PurchasesUpdatedListener, BillingClientStateListener, 
                 ReportUtils.getInstance().report(Contant.bill_setup_succeed, null);
                 MLog.d(TAG, "onBillingSetupFinished successfully");
                 checkVip();
-                subsName = RemoteConfig.getInstance().getSubsName();
+                subsName = RemoteConfig.getInstance().getSubsName(isFromMain);
                 querySkuDetailsAsync(BillingClient.SkuType.SUBS, Arrays.asList(subsName));
                 queryPurchasesAsync();
             }

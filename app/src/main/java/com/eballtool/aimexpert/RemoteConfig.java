@@ -78,8 +78,12 @@ public class RemoteConfig {
         return Arrays.asList(strSubsList.split("/"));
     }
 
-    public String getSubsName() {
-        return firebaseRemoteConfig.getString(Contant.premium_subs_id);
+    public String getSubsName(boolean isFromMain) {
+        if (isFromMain) {
+            return firebaseRemoteConfig.getString(Contant.premium_subs_id);
+        } else {
+            return firebaseRemoteConfig.getString(Contant.premium_game_subs_id);
+        }
     }
 
     public String getRewardId() {
@@ -115,8 +119,11 @@ public class RemoteConfig {
         hashMap.put(Contant.reward_no_ad_progress, 30);
 
         hashMap.put(Contant.premium_button_text, MainApp.getApp().getString(R.string.premium_button_text));
+        hashMap.put(Contant.premium_game_button_text, MainApp.getApp().getString(R.string.premium_game_button_text));
         hashMap.put(Contant.premium_description, MainApp.getApp().getString(R.string.premium_description));
+        hashMap.put(Contant.premium_game_description, MainApp.getApp().getString(R.string.premium_game_description));
         hashMap.put(Contant.premium_subs_id, Contant.aimexpert_year);
+        hashMap.put(Contant.premium_game_subs_id, Contant.aimexpert_month);
         hashMap.put(Contant.premium_subs_checkidlist, Contant.aimexpert_checkidlist);
         //hashMap.put(Contant.premium_subs_id, Contant.aimexpert_month);
         hashMap.put(Contant.premium_pay_type, 0); // 0为RBilling 1为R2Billing

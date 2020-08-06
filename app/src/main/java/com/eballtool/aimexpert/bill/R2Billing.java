@@ -11,6 +11,7 @@ import com.eballtool.aimexpert.BuildConfig;
 import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.R;
 import com.eballtool.aimexpert.RemoteConfig;
+import com.eballtool.aimexpert.activity.MainActivity;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.DlgCtrlUtils;
 import com.eballtool.aimexpert.utils.ReportUtils;
@@ -34,6 +35,7 @@ class R2Billing implements RBillHelper.IBilling {
                     "tH2RWpQIDAQAB";
     private BillingProcessor bp;
     private boolean readyToPurchase = false;
+    private boolean isFromMain = true;
     private RBillHelper.IBillingListener billingListener = null;
     private ConditionVariable mCondition = new ConditionVariable();
 
@@ -121,6 +123,7 @@ class R2Billing implements RBillHelper.IBilling {
     @Override
     public void payVip(Activity activity, RBillHelper.IBillingListener listener) {
         billingListener = listener;
+        isFromMain = (activity instanceof MainActivity);
         if (!BillingProcessor.isIabServiceAvailable(activity)) {
             DlgCtrlUtils.showToast("Google payment environment is not ready");
         }
@@ -197,6 +200,6 @@ class R2Billing implements RBillHelper.IBilling {
     }
 
     private void payVipInner(Activity activity) {
-        bp.subscribe(activity, RemoteConfig.getInstance().getSubsName());
+        bp.subscribe(activity, RemoteConfig.getInstance().getSubsName(isFromMain));
     }
 }

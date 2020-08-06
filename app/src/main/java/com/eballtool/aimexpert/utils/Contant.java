@@ -38,11 +38,14 @@ public class Contant {
     public static final String reward_ad_second_id = "reward_ad_second_id";
     public static final String reward_no_ad_progress = "reward_no_ad_progress"; // 默认为30，也就是30s
 
-    public static final String premium_button_text = "premium_button_text";
-    public static final String premium_description = "premium_description";
-    public static final String premium_subs_id = "premium_subs_id";
+    public static final String premium_button_text = "premium_button_text";     // main界面的付费按钮文本
+    public static final String premium_game_button_text = "premium_game_button_text"; // 弹出或游戏中界面的付费按钮文本
+    public static final String premium_description = "premium_description";    // main界面的付费文本描述
+    public static final String premium_game_description = "premium_game_description";    // 弹出或游戏中界面的付费文本描述
+    public static final String premium_subs_id = "premium_subs_id";              // main界面的订阅商品id
+    public static final String premium_game_subs_id = "premium_game_subs_id";    //  弹出或游戏中界面的订阅商品id
     public static final String premium_subs_checkidlist = "premium_subs_checkidlist";
-    public static final String aimexpert_checkidlist = "aimexpert_year/aimexpert_month";
+    public static final String aimexpert_checkidlist = "aimexpert_year/aimexpert_month/aimexpert_week";
     public static final String aimexpert_year = "aimexpert_year";
     public static final String aimexpert_month = "aimexpert_month";
     public static final String premium_pay_type = "premium_pay_type";

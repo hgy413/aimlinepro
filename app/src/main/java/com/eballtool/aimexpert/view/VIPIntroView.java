@@ -68,9 +68,9 @@ public class VIPIntroView extends FrameLayout {
         }
 
         mPayDesc = findViewById(R.id.payment_description);
-        mPayDesc.setText(Html.fromHtml(RemoteConfig.getInstance().getString(Contant.premium_description)));
+        mPayDesc.setText(Html.fromHtml(RemoteConfig.getInstance().getString(Contant.premium_game_description)));
         mSubBtn = inflate.findViewById(R.id.try_btn);
-        mSubBtn.setText(Html.fromHtml(RemoteConfig.getInstance().getString(Contant.premium_button_text)));
+        mSubBtn.setText(Html.fromHtml(RemoteConfig.getInstance().getString(Contant.premium_game_button_text)));
         mSubBtn.setOnClickListener(v -> {
             if (mListener != null) {
                 mListener.onPayViClick();
