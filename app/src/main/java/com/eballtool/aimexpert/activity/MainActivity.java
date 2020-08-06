@@ -355,8 +355,8 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             mSwitchButton.setChecked(false);
             mSwitchButton.setEnabled(true);
         }
-        mSubBtn.setText(RemoteConfig.getInstance().getString(Contant.premium_button_text));
-        mPayDesc.setText(RemoteConfig.getInstance().getString(Contant.premium_description));
+        mSubBtn.setText(Html.fromHtml(RemoteConfig.getInstance().getString(Contant.premium_button_text)));
+        mPayDesc.setText(Html.fromHtml(RemoteConfig.getInstance().getString(Contant.premium_description)));
         boolean isGameInstall = CustomUtils.isAppInstalled(this, Contant.EBALL_PKGNAME);
         if (isGameInstall) {
             mStartGameBtn.setText(getString(R.string.start_game));
