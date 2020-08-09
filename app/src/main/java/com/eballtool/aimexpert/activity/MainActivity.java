@@ -190,8 +190,10 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
 
                 boolean isCapture = PermissionUtils.isEnableCapture();
                 boolean isFloat = PermissionUtils.isEnableFloat(this);
-                if (isCapture && isFloat) {
+                if (isFloat) {
                     ReportUtils.getInstance().report(Contant.permission_float_ok, null);
+                }
+                if (isCapture && isFloat) {
                     startGame();
                     return;
                 } else if (!isFloat || !MMKVUtils.getBoolean(Contant.permission_capture_showed, false)) {
@@ -229,7 +231,6 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                     ReportUtils.getInstance().report(Contant.grant_permissions_continue_button_click, null);
                     builder.show();
                 } else {
-                    ReportUtils.getInstance().report(Contant.permission_float_start, null);
                     PermissionRequestInstance.getInstance().checkPermiss(new PermissionRequestInstance.PermissionResultCallBack() {
                         @Override
                         public void onFailed() {

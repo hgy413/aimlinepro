@@ -112,8 +112,9 @@ public class Contant {
     public static final String tip_show = "tip_show";
     public static final String eball_no_install = "eball_no_innstall";
     public static final String permission_float_start = "permission_float_start";
-    public static final String permission_float_start_1 = "permission_float_start_1";
     public static final String permission_float_ok = "permission_float_ok";
+    public static final String permission_screen_start = "permission_screen_start";
+    public static final String permission_screen_ok = "permission_screen_ok";
 
     public static final String bill_setup_succeed= "bill_setup_succeed";
     public static final String bill2_setup_succeed= "bill2_setup_succeed";

@@ -47,7 +47,7 @@ public class GameCaptureHandler extends Handler {
     private ImageReader mImgReader;
     private int rotation;
     public Bitmap bitmap;
-    public Object object = new Object();
+    public final Object object = new Object();
     private boolean isReportMediaProjectionFailed = false; // 发现7个用户报了3.9万次！
 
     public interface CaptureCallback {
@@ -116,7 +116,7 @@ public class GameCaptureHandler extends Handler {
                     }
                 }
             } catch (Exception e) {
-                if (isReportMediaProjectionFailed == false) {
+                if (!isReportMediaProjectionFailed) {
                     isReportMediaProjectionFailed = true;
                     MLog.e(TAG, e.getMessage());
                     Bundle bundle = new Bundle();
@@ -176,14 +176,14 @@ public class GameCaptureHandler extends Handler {
         if (msg.what == CAPTURE_MSG_START) {
             try {
                 rotation = DeviceUtils.getRotation(MainApp.getApp());
-            } catch (Exception e) {
+            } catch (Exception ignored) {
             }
             mAppState.setRotation(rotation);
             Image image = null;
             if (mImgReader != null) {
                 try {
                     image = mImgReader.acquireLatestImage();
-                } catch (Exception e) {
+                } catch (Exception ignored) {
                 }
                 if (image == null || !isInitMediaProjection) {
                     initMediaProjection();
@@ -199,7 +199,7 @@ public class GameCaptureHandler extends Handler {
                 try {
                     mMediaProjection.stop();
                     mMediaProjection = null;
-                } catch (Exception e) {
+                } catch (Exception ignored) {
                 }
             }
         }

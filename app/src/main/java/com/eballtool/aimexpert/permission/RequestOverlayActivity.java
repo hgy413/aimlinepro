@@ -34,7 +34,7 @@ public class RequestOverlayActivity extends BaseActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        ReportUtils.getInstance().report(Contant.permission_float_start_1, null);
+        ReportUtils.getInstance().report(Contant.permission_float_start, null);
         int iMIUIVersion = -1;
         if (PermissionMIUIUtils.isMIUI()) {
             // https://smarxpan.github.io/2017/04/13/MIUI%E8%B7%B3%E8%BD%AC%E8%87%B3%E6%9D%83%E9%99%90%E8%AE%BE%E7%BD%AE%E9%A1%B5%E9%9D%A2/

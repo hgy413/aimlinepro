@@ -9,6 +9,8 @@ import androidx.annotation.Nullable;
 
 import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.activity.BaseActivity;
+import com.eballtool.aimexpert.utils.Contant;
+import com.eballtool.aimexpert.utils.ReportUtils;
 
 public class RequestCaptureActivity extends BaseActivity {
 
@@ -25,6 +27,7 @@ public class RequestCaptureActivity extends BaseActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        ReportUtils.getInstance().report(Contant.permission_screen_start, null);
         mediaProjectionManager = (MediaProjectionManager) MainApp.getApp().getSystemService(Context.MEDIA_PROJECTION_SERVICE);
         try {
             startActivityForResult(mediaProjectionManager.createScreenCaptureIntent(), REQUEST_MEDIA_PROJECTION);
@@ -38,6 +41,7 @@ public class RequestCaptureActivity extends BaseActivity {
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (REQUEST_MEDIA_PROJECTION == requestCode && resultCode == RESULT_OK && null != data) {
+            ReportUtils.getInstance().report(Contant.permission_screen_ok, null);
             CaptureHolder.INSTANCE.captureIntent = data;
             PermissionRequestInstance.getInstance().checkPermiss();
         } else {
