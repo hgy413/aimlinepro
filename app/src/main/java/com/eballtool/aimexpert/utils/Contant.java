@@ -23,6 +23,7 @@ public class Contant {
     public static final String recommend_rating = "recommend_rating";
     public static final String recommend_rating_launch_count = "recommend_rating_launch_count";
     public static final String app_launch_count = "app_launch_count";
+    public static final String already_request_float = "already_request_float";
 
     // extra
     public static final String main_page_launch_game = "main_page_launch_game";
@@ -115,6 +116,7 @@ public class Contant {
     public static final String permission_float_ok = "permission_float_ok";
     public static final String permission_screen_start = "permission_screen_start";
     public static final String permission_screen_ok = "permission_screen_ok";
+    public static final String devices_info = "devices_info";
 
     public static final String bill_setup_succeed= "bill_setup_succeed";
     public static final String bill2_setup_succeed= "bill2_setup_succeed";

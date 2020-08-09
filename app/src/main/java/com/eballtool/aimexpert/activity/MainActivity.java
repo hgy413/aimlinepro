@@ -4,6 +4,7 @@ import android.app.AlertDialog;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.ResolveInfo;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.Html;
@@ -37,8 +38,10 @@ import com.eballtool.aimexpert.utils.CustomUtils;
 import com.eballtool.aimexpert.utils.MLog;
 import com.eballtool.aimexpert.utils.MMKVUtils;
 import com.eballtool.aimexpert.utils.ReportUtils;
+import com.eballtool.aimexpert.utils.VersionUtils;
 import com.eballtool.aimexpert.view.HighlightRippleButton;
 import com.eballtool.aimexpert.view.SwitchButton;
+import com.google.firebase.crashlytics.internal.common.CommonUtils;
 import com.google.firebase.iid.FirebaseInstanceId;
 import com.jaeger.library.StatusBarUtil;
 import com.kaopiz.kprogresshud.KProgressHUD;
@@ -192,6 +195,16 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                 boolean isFloat = PermissionUtils.isEnableFloat(this);
                 if (isFloat) {
                     ReportUtils.getInstance().report(Contant.permission_float_ok, null);
+                } else {
+                    boolean alreadyRequest = MMKVUtils.getBoolean(Contant.already_request_float, false);
+                    if (alreadyRequest) {
+                        Bundle bundle = new Bundle();
+                        bundle.putString("model", Build.MODEL);
+                        bundle.putString("brand", Build.BRAND);
+                        bundle.putString("apiVer", String.valueOf(Build.VERSION.SDK_INT));
+                        bundle.putString("verCode", String.valueOf(VersionUtils.getVersionCode(MainActivity.this)));
+                        ReportUtils.getInstance().report(Contant.devices_info, bundle);
+                    }
                 }
                 if (isCapture && isFloat) {
                     startGame();

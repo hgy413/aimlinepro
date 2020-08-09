@@ -18,6 +18,7 @@ import com.eballtool.aimexpert.activity.BaseActivity;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.CustomUtils;
 import com.eballtool.aimexpert.utils.DeviceUtils;
+import com.eballtool.aimexpert.utils.MMKVUtils;
 import com.eballtool.aimexpert.utils.ReportUtils;
 
 public class RequestOverlayActivity extends BaseActivity {
@@ -35,6 +36,7 @@ public class RequestOverlayActivity extends BaseActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         ReportUtils.getInstance().report(Contant.permission_float_start, null);
+        MMKVUtils.putBoolean(Contant.already_request_float, true);
         int iMIUIVersion = -1;
         if (PermissionMIUIUtils.isMIUI()) {
             // https://smarxpan.github.io/2017/04/13/MIUI%E8%B7%B3%E8%BD%AC%E8%87%B3%E6%9D%83%E9%99%90%E8%AE%BE%E7%BD%AE%E9%A1%B5%E9%9D%A2/
