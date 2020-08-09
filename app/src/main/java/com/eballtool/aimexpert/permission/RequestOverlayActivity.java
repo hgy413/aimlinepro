@@ -110,6 +110,16 @@ public class RequestOverlayActivity extends BaseActivity {
                     PermissionUtils.jumpToPermissionSettings(this, REQUESTOVERLAY_CODE);
                 }
             }
+        } else if (DeviceUtils.isOppo()) {
+            try {
+                Intent intent = new Intent();
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ComponentName comp = new ComponentName("com.coloros.safecenter", "com.coloros.safecenter.sysfloatwindow.FloatWindowListActivity");
+                intent.setComponent(comp);
+                startActivityForResult(intent, REQUESTOVERLAY_CODE);
+            } catch(Exception e){
+                //
+            }
         } else {
             PermissionUtils.jumpToPermissionSettings(this, REQUESTOVERLAY_CODE);
         }

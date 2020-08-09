@@ -29,6 +29,10 @@ public class DeviceUtils {
         return DeviceUtils.manufacturer.contains("samsung");
     }
 
+    public static boolean isOppo() {
+        return Build.MANUFACTURER.contains("OPPO") || Build.MANUFACTURER.contains("oppo");
+    }
+
     public static boolean isViVO() {
         if (upper_manufacturer != null) { // 开始不初始化
             return upper_manufacturer.equals("VIVO");
