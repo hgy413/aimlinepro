@@ -191,6 +191,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                 boolean isCapture = PermissionUtils.isEnableCapture();
                 boolean isFloat = PermissionUtils.isEnableFloat(this);
                 if (isCapture && isFloat) {
+                    ReportUtils.getInstance().report(Contant.permission_float_ok, null);
                     startGame();
                     return;
                 } else if (!isFloat || !MMKVUtils.getBoolean(Contant.permission_capture_showed, false)) {
@@ -228,6 +229,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                     ReportUtils.getInstance().report(Contant.grant_permissions_continue_button_click, null);
                     builder.show();
                 } else {
+                    ReportUtils.getInstance().report(Contant.permission_float_start, null);
                     PermissionRequestInstance.getInstance().checkPermiss(new PermissionRequestInstance.PermissionResultCallBack() {
                         @Override
                         public void onFailed() {
@@ -539,7 +541,8 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     public boolean checkGameEnv() {
         boolean isGameInstall = CustomUtils.isAppInstalled(this, Contant.EBALL_PKGNAME);
         if (!isGameInstall) {
-           AlertDialog alertDialog = new AlertDialog.Builder(this)
+            ReportUtils.getInstance().report(Contant.eball_no_install, null);
+            AlertDialog alertDialog = new AlertDialog.Builder(this)
                     .setMessage(getString(R.string.app_not_found))
                     .setPositiveButton(getString(R.string.download), (dialog, which) -> {
                         // 跳转到安装
@@ -600,7 +603,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             long process = RemoteConfig.getInstance().getLong(Contant.reward_no_ad_progress);
             if (mIKPHUIDProgress >= process) {
                 mRewardKPHUD.dismiss();
-                ReportUtils.getInstance().report(Contant.rareward_no_ad_timeout,null);
+                ReportUtils.getInstance().report(Contant.rareward_no_ad_timeout, null);
                 setInRewardState();
                 startGame();
                 return;

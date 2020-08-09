@@ -110,6 +110,10 @@ public class Contant {
     public static final String rating_dialog_feedback_button_show = "rating_dialog_feedback_button_show";
     public static final String main_page_rate_me_button_show = "main_page_rate_me_button_show";
     public static final String tip_show = "tip_show";
+    public static final String eball_no_install = "eball_no_innstall";
+    public static final String permission_float_start = "permission_float_start";
+    public static final String permission_float_start_1 = "permission_float_start_1";
+    public static final String permission_float_ok = "permission_float_ok";
 
     public static final String bill_setup_succeed= "bill_setup_succeed";
     public static final String bill2_setup_succeed= "bill2_setup_succeed";
