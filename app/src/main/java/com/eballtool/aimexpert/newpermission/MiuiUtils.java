@@ -29,22 +29,22 @@ public class MiuiUtils {
         try {
             int iMIUIVersion = getMiuiVersion();
             if (iMIUIVersion == 5) {
-                applyPermission5(context);
+                goToMiuiPermissionActivity_V5(context);
             } else if (iMIUIVersion == 6) {
-                applyPermission6(context);
+                goToMiuiPermissionActivity_V6(context);
             } else if (iMIUIVersion == 7) {
-                applyPermission7(context);
+                goToMiuiPermissionActivity_V7(context);
             } else if (iMIUIVersion == 8) {
-                applyPermissionOther(context);
+                goToMiuiPermissionActivity_V8(context);
             } else {
-                applyPermissionOther(context);
+                goToMiuiPermissionActivity_V8(context);
             }
         } catch (Exception e) {
             //
         }
     }
 
-    private static void applyPermission5(Context context) {
+    private static void goToMiuiPermissionActivity_V5(Context context) {
         String packageName = context.getPackageName();
         Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
         intent.setData(Uri.fromParts("package", packageName, (String) null));
@@ -54,7 +54,7 @@ public class MiuiUtils {
         }
     }
 
-    private static void applyPermission6(Context context) {
+    private static void goToMiuiPermissionActivity_V6(Context context) {
         Intent intent = new Intent("miui.intent.action.APP_PERM_EDITOR");
         intent.setClassName("com.miui.securitycenter",
                 "com.miui.permcenter.permissions.AppPermissionsEditorActivity");
@@ -65,7 +65,7 @@ public class MiuiUtils {
         }
     }
 
-    private static void applyPermission7(Context context) {
+    private static void goToMiuiPermissionActivity_V7(Context context) {
         Intent intent = new Intent("miui.intent.action.APP_PERM_EDITOR");
         intent.setClassName("com.miui.securitycenter",
                 "com.miui.permcenter.permissions.AppPermissionsEditorActivity");
@@ -76,22 +76,23 @@ public class MiuiUtils {
         }
     }
 
-    private static void applyPermissionOther(Context context) {
+    private static void goToMiuiPermissionActivity_V8(Context context) {
         Intent intent = new Intent("miui.intent.action.APP_PERM_EDITOR");
-        intent.setClassName("com.miui.securitycenter",
-                "com.miui.permcenter.permissions.PermissionsEditorActivity");
+        intent.setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity");
         intent.putExtra("extra_pkgname", context.getPackageName());
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+
         if (isIntentAvailable(intent, context)) {
             context.startActivity(intent);
-            return;
-        }
-        Intent intent2 = new Intent("miui.intent.action.APP_PERM_EDITOR");
-        intent2.setPackage("com.miui.securitycenter");
-        intent2.putExtra("extra_pkgname", context.getPackageName());
-        intent2.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        if (isIntentAvailable(intent2, context)) {
-            context.startActivity(intent2);
+        } else {
+            intent = new Intent("miui.intent.action.APP_PERM_EDITOR");
+            intent.setPackage("com.miui.securitycenter");
+            intent.putExtra("extra_pkgname", context.getPackageName());
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+
+            if (isIntentAvailable(intent, context)) {
+                context.startActivity(intent);
+            }
         }
     }
 
