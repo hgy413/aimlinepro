@@ -1,6 +1,7 @@
 package com.eballtool.aimexpert.newpermission;
 
 import android.annotation.TargetApi;
+import android.app.Activity;
 import android.app.AppOpsManager;
 import android.content.Context;
 import android.content.Intent;
@@ -23,18 +24,18 @@ public class Qh360Utils {
         return true;
     }
 
-    public static void applyPermission(Context context) {
+    public static void applyPermission(Activity activity, int requestCode) {
         try {
             Intent intent = new Intent();
             intent.setClassName("com.android.settings", "com.android.settings.Settings$OverlaySettingsActivity");
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            if (isIntentAvailable(intent, context)) {
-                context.startActivity(intent);
+            if (isIntentAvailable(intent, activity)) {
+                activity.startActivityForResult(intent, requestCode);
                 return;
             }
             intent.setClassName("com.qihoo360.mobilesafe", "com.qihoo360.mobilesafe.ui.index.AppEnterActivity");
-            if (isIntentAvailable(intent, context)) {
-                context.startActivity(intent);
+            if (isIntentAvailable(intent, activity)) {
+                activity.startActivityForResult(intent, requestCode);
             }
         } catch (Exception e) {
             //

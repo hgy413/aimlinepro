@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.text.Html;
 import android.text.TextUtils;
+
 import android.view.Surface;
 import android.view.View;
 import android.widget.ImageView;

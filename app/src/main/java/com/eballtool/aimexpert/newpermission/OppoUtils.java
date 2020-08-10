@@ -1,6 +1,7 @@
 package com.eballtool.aimexpert.newpermission;
 
 import android.annotation.TargetApi;
+import android.app.Activity;
 import android.app.AppOpsManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -23,12 +24,12 @@ public class OppoUtils {
         return true;
     }
 
-    public static void applyPermission(Context context) {
+    public static void applyPermission(Activity activity, int requestCode) {
         try {
             Intent intent = new Intent();
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             intent.setComponent(new ComponentName("com.coloros.safecenter", "com.coloros.safecenter.sysfloatwindow.FloatWindowListActivity"));
-            context.startActivity(intent);
+            activity.startActivityForResult(intent, requestCode);
         } catch (Exception e) {
             //
         }

@@ -46,6 +46,13 @@ public class RomUtils {
         return Build.MANUFACTURER.contains("OPPO") || Build.MANUFACTURER.contains("oppo");
     }
 
+    public static boolean checkIsVivoRom() {
+        if (!TextUtils.isEmpty(getSystemProperty("ro.vivo.os.version"))){
+            return true;
+        }
+        return Build.MANUFACTURER.toUpperCase().equals("VIVO");
+    }
+
     public static String getSystemProperty(String propName) {
         BufferedReader input = null;
         String line = null;

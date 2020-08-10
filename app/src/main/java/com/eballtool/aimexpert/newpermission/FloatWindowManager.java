@@ -1,5 +1,6 @@
 package com.eballtool.aimexpert.newpermission;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -25,6 +26,9 @@ public class FloatWindowManager {
     }
 
     public boolean checkFloatWindowPermission(Context context) {
+        if (RomUtils.checkIsVivoRom()) {
+            return VivoUtils.checkFloatWindowPermission(context);
+        }
         if (Build.VERSION.SDK_INT < 23) {
             if (RomUtils.checkIsMiuiRom()) {
                 return MiuiUtils.checkFloatWindowPermission(context);
@@ -41,19 +45,23 @@ public class FloatWindowManager {
         return commonROMPermissionCheck(context);
     }
 
-    public void applyPermission(Context context) {
+    public void applyPermission(Activity activity, int requestCode) {
+        if (RomUtils.checkIsVivoRom()) {
+            VivoUtils.applyPermission(activity, requestCode);
+            return;
+        }
         if (Build.VERSION.SDK_INT >= 23) {
-            commonROMPermissionApply(context);
+            commonROMPermissionApply(activity, requestCode);
         } else if (RomUtils.checkIsMiuiRom()) {
-            MiuiUtils.applyPermission(context);
+            MiuiUtils.applyPermission(activity, requestCode);
         } else if (RomUtils.checkIsMeizuRom()) {
-            MeizuUtils.applyPermission(context);
+            MeizuUtils.applyPermission(activity, requestCode);
         } else if (RomUtils.checkIsHuaweiRom()) {
-            HuaweiUtils.applyPermission(context);
+            HuaweiUtils.applyPermission(activity);
         } else if (RomUtils.checkIs360Rom()) {
-            Qh360Utils.applyPermission(context);
+            Qh360Utils.applyPermission(activity, requestCode);
         } else if (RomUtils.checkIsOppoRom()) {
-            OppoUtils.applyPermission(context);
+            OppoUtils.applyPermission(activity, requestCode);
         }
     }
 
@@ -75,26 +83,26 @@ public class FloatWindowManager {
         }
     }
 
-    private void commonROMPermissionApply(Context context) {
+    private void commonROMPermissionApply(Activity activity, int requestCode) {
         if (RomUtils.checkIsMeizuRom()) {
-            MeizuUtils.applyPermission(context);
+            MeizuUtils.applyPermission(activity, requestCode);
         } else if (Build.VERSION.SDK_INT >= 23) {
             try {
-                commonROMPermissionApplyInternal(context);
+                commonROMPermissionApplyInternal(activity, requestCode);
             } catch (Exception unused) {
             }
         }
     }
 
-    public static void commonROMPermissionApplyInternal(Context context) {
+    public static void commonROMPermissionApplyInternal(Activity activity, int requestCode) {
         try {
             Class clazz = Settings.class;
             Field field = clazz.getDeclaredField("ACTION_MANAGE_OVERLAY_PERMISSION");
 
             Intent intent = new Intent(field.get(null).toString());
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            intent.setData(Uri.parse("package:" + context.getPackageName()));
-            context.startActivity(intent);
+            intent.setData(Uri.parse("package:" + activity.getPackageName()));
+            activity.startActivityForResult(intent, requestCode);
         } catch (Exception e) {
             //
         }

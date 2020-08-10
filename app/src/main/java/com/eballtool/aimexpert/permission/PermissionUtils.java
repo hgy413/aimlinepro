@@ -11,6 +11,7 @@ import android.os.Build;
 import android.provider.Settings;
 import android.text.TextUtils;
 
+import com.eballtool.aimexpert.newpermission.FloatWindowManager;
 import com.eballtool.aimexpert.utils.DeviceUtils;
 
 import java.lang.reflect.Method;
@@ -21,35 +22,36 @@ public class PermissionUtils {
     }
 
     public static boolean isEnableFloat(Context context) {
-
-        if (Build.MANUFACTURER.toUpperCase().contains("HUAWEI")) {
-            return getFloatPermissionStatusNormal(context);
-        }
-
-        if ((DeviceUtils.isViVO()) && Build.VERSION.SDK_INT >= 23) {
-            return 0 == getFloatPermissionStatusVivo(context);
-        }
-
-        String property;
-        boolean isMenuRom = true;
-        if (!DeviceUtils.display.contains("miui") && !DeviceUtils.display.contains("mione")) {
-            try {
-                property = (String) Class.forName("android.os.SystemProperties")
-                        .getMethod("get", String.class)
-                        .invoke(null, "ro.miui.ui.version.name");
-            } catch (Throwable e) {
-                property = null;
-            }
-            isMenuRom = TextUtils.isEmpty(property) ? false : true;
-        }
-
-        if (!isMenuRom && !DeviceUtils.manufacturer.equals("oppo")) {
-            if (Build.VERSION.SDK_INT >= 23) {
-                return Settings.canDrawOverlays(context);
-            }
-            return getFloatPermissionStatusNormal(context);
-        }
-        return getFloatPermissionStatusNormal(context);
+        return FloatWindowManager.getInstance().checkFloatWindowPermission(context);
+//
+//        if (Build.MANUFACTURER.toUpperCase().contains("HUAWEI")) {
+//            return getFloatPermissionStatusNormal(context);
+//        }
+//
+//        if ((DeviceUtils.isViVO()) && Build.VERSION.SDK_INT >= 23) {
+//            return 0 == getFloatPermissionStatusVivo(context);
+//        }
+//
+//        String property;
+//        boolean isMenuRom = true;
+//        if (!DeviceUtils.display.contains("miui") && !DeviceUtils.display.contains("mione")) {
+//            try {
+//                property = (String) Class.forName("android.os.SystemProperties")
+//                        .getMethod("get", String.class)
+//                        .invoke(null, "ro.miui.ui.version.name");
+//            } catch (Throwable e) {
+//                property = null;
+//            }
+//            isMenuRom = TextUtils.isEmpty(property) ? false : true;
+//        }
+//
+//        if (!isMenuRom && !DeviceUtils.manufacturer.equals("oppo")) {
+//            if (Build.VERSION.SDK_INT >= 23) {
+//                return Settings.canDrawOverlays(context);
+//            }
+//            return getFloatPermissionStatusNormal(context);
+//        }
+//        return getFloatPermissionStatusNormal(context);
     }
 
     public static boolean jumpToPermissionSettings(Activity act, int requestCode) {

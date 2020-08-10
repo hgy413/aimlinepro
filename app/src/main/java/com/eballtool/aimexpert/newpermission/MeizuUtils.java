@@ -1,12 +1,12 @@
 package com.eballtool.aimexpert.newpermission;
 
 import android.annotation.TargetApi;
+import android.app.Activity;
 import android.app.AppOpsManager;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Binder;
 import android.os.Build;
-import android.util.Log;
 
 import com.eballtool.aimexpert.utils.MLog;
 
@@ -23,12 +23,12 @@ public class MeizuUtils {
         return true;
     }
 
-    public static void applyPermission(Context context){
+    public static void applyPermission(Activity activity, int requestCode){
         try {
             Intent intent = new Intent("com.meizu.safe.security.SHOW_APPSEC");
             intent.setClassName("com.meizu.safe", "com.meizu.safe.security.AppSecActivity");
-            intent.putExtra("packageName", context.getPackageName());
-            context.startActivity(intent);
+            intent.putExtra("packageName", activity.getPackageName());
+            activity.startActivityForResult(intent, requestCode);
         } catch (Throwable e) {
             //
         }
