@@ -98,9 +98,7 @@ public class FloatWindowManager {
         try {
             Class clazz = Settings.class;
             Field field = clazz.getDeclaredField("ACTION_MANAGE_OVERLAY_PERMISSION");
-
             Intent intent = new Intent(field.get(null).toString());
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             intent.setData(Uri.parse("package:" + activity.getPackageName()));
             activity.startActivityForResult(intent, requestCode);
         } catch (Exception e) {

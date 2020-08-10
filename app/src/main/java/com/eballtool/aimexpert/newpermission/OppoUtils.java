@@ -27,7 +27,6 @@ public class OppoUtils {
     public static void applyPermission(Activity activity, int requestCode) {
         try {
             Intent intent = new Intent();
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             intent.setComponent(new ComponentName("com.coloros.safecenter", "com.coloros.safecenter.sysfloatwindow.FloatWindowListActivity"));
             activity.startActivityForResult(intent, requestCode);
         } catch (Exception e) {

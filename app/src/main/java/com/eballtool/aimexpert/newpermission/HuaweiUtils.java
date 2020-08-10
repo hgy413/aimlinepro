@@ -29,7 +29,6 @@ public class HuaweiUtils {
     public static void applyPermission(Context context) {
         try {
             Intent intent = new Intent();
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             intent.setComponent(new ComponentName("com.huawei.systemmanager", "com.huawei.systemmanager.addviewmonitor.AddViewMonitorActivity"));
             if (RomUtils.getEmuiVersion() == 3.1d) {
                 context.startActivity(intent);
@@ -39,13 +38,11 @@ public class HuaweiUtils {
             context.startActivity(intent);
         } catch (SecurityException e) {
             Intent intent = new Intent();
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             intent.setComponent(new ComponentName("com.huawei.systemmanager", "com.huawei.permissionmanager.ui.MainActivity"));
             context.startActivity(intent);
             MLog.e(TAG, Log.getStackTraceString(e));
         } catch (ActivityNotFoundException e) {
             Intent intent = new Intent();
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             intent.setComponent(new ComponentName("com.Android.settings", "com.android.settings.permission.TabItem"));
             context.startActivity(intent);
             MLog.e(TAG, Log.getStackTraceString(e));

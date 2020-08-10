@@ -28,7 +28,6 @@ public class Qh360Utils {
         try {
             Intent intent = new Intent();
             intent.setClassName("com.android.settings", "com.android.settings.Settings$OverlaySettingsActivity");
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             if (isIntentAvailable(intent, activity)) {
                 activity.startActivityForResult(intent, requestCode);
                 return;

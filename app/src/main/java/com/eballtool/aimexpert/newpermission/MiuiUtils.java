@@ -49,7 +49,6 @@ public class MiuiUtils {
         String packageName = activity.getPackageName();
         Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
         intent.setData(Uri.fromParts("package", packageName, (String) null));
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (isIntentAvailable(intent, activity)) {
             activity.startActivityForResult(intent, requestCode);
         }
@@ -60,7 +59,6 @@ public class MiuiUtils {
         intent.setClassName("com.miui.securitycenter",
                 "com.miui.permcenter.permissions.AppPermissionsEditorActivity");
         intent.putExtra("extra_pkgname", activity.getPackageName());
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (isIntentAvailable(intent, activity)) {
             activity.startActivityForResult(intent, requestCode);
         }
@@ -71,7 +69,6 @@ public class MiuiUtils {
         intent.setClassName("com.miui.securitycenter",
                 "com.miui.permcenter.permissions.AppPermissionsEditorActivity");
         intent.putExtra("extra_pkgname", activity.getPackageName());
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (isIntentAvailable(intent, activity)) {
             activity.startActivityForResult(intent, requestCode);
         }
@@ -81,7 +78,6 @@ public class MiuiUtils {
         Intent intent = new Intent("miui.intent.action.APP_PERM_EDITOR");
         intent.setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity");
         intent.putExtra("extra_pkgname", activity.getPackageName());
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 
         if (isIntentAvailable(intent, activity)) {
             activity.startActivityForResult(intent, requestCode);
@@ -89,7 +85,6 @@ public class MiuiUtils {
             intent = new Intent("miui.intent.action.APP_PERM_EDITOR");
             intent.setPackage("com.miui.securitycenter");
             intent.putExtra("extra_pkgname", activity.getPackageName());
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 
             if (isIntentAvailable(intent, activity)) {
                 activity.startActivityForResult(intent, requestCode);
