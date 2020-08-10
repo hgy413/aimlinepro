@@ -6,15 +6,18 @@ import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
 
-public class FloatUtils {
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 
-    private static volatile FloatUtils instance;
+public class FloatWindowManager {
 
-    public static FloatUtils getInstance() {
+    private static volatile FloatWindowManager instance;
+
+    public static FloatWindowManager getInstance() {
         if (instance == null) {
-            synchronized (FloatUtils.class) {
+            synchronized (FloatWindowManager.class) {
                 if (instance == null) {
-                    instance = new FloatUtils();
+                    instance = new FloatWindowManager();
                 }
             }
         }
@@ -35,12 +38,12 @@ public class FloatUtils {
                 return OppoUtils.checkFloatWindowPermission(context);
             }
         }
-        return checkFloatWindowPermissionAbove23(context);
+        return commonROMPermissionCheck(context);
     }
 
     public void applyPermission(Context context) {
         if (Build.VERSION.SDK_INT >= 23) {
-            applyPermissionAbove23(context);
+            commonROMPermissionApply(context);
         } else if (RomUtils.checkIsMiuiRom()) {
             MiuiUtils.applyPermission(context);
         } else if (RomUtils.checkIsMeizuRom()) {
@@ -54,33 +57,41 @@ public class FloatUtils {
         }
     }
 
-    private boolean checkFloatWindowPermissionAbove23(Context context) {
-        Boolean isEnable;
+    private boolean commonROMPermissionCheck(Context context) {
         if (RomUtils.checkIsMeizuRom()) {
             return MeizuUtils.checkFloatWindowPermission(context);
+        } else {
+            Boolean result = true;
+            if (Build.VERSION.SDK_INT >= 23) {
+                try {
+                    Class clazz = Settings.class;
+                    Method canDrawOverlays = clazz.getDeclaredMethod("canDrawOverlays", Context.class);
+                    result = (Boolean) canDrawOverlays.invoke(null, context);
+                } catch (Exception e) {
+                    //
+                }
+            }
+            return result;
         }
-        try {
-            isEnable = (Boolean) Settings.class.getDeclaredMethod("canDrawOverlays", new Class[]{Context.class}).invoke(null, new Object[]{context});
-        } catch (Exception e) {
-            isEnable = true; // xrecoder这里默认返回true
-        }
-        return isEnable.booleanValue();
     }
 
-    private void applyPermissionAbove23(Context context) {
+    private void commonROMPermissionApply(Context context) {
         if (RomUtils.checkIsMeizuRom()) {
             MeizuUtils.applyPermission(context);
         } else if (Build.VERSION.SDK_INT >= 23) {
             try {
-                jumpToPermissionSettings(context);
+                commonROMPermissionApplyInternal(context);
             } catch (Exception unused) {
             }
         }
     }
 
-    public static void jumpToPermissionSettings(Context context) {
+    public static void commonROMPermissionApplyInternal(Context context) {
         try {
-            Intent intent = new Intent(Settings.class.getDeclaredField(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).get(null).toString());
+            Class clazz = Settings.class;
+            Field field = clazz.getDeclaredField("ACTION_MANAGE_OVERLAY_PERMISSION");
+
+            Intent intent = new Intent(field.get(null).toString());
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             intent.setData(Uri.parse("package:" + context.getPackageName()));
             context.startActivity(intent);
@@ -88,5 +99,4 @@ public class FloatUtils {
             //
         }
     }
-
 }
