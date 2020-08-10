@@ -14,10 +14,7 @@ import com.eballtool.aimexpert.utils.CustomUtils;
 import com.eballtool.aimexpert.utils.DlgCtrlUtils;
 import com.eballtool.aimexpert.utils.FileUtils;
 import com.eballtool.aimexpert.utils.LooperCrashCatcher;
-import com.eballtool.aimexpert.utils.MLog;
 import com.eballtool.aimexpert.utils.MMKVUtils;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
 import com.umeng.analytics.MobclickAgent;
 import com.umeng.commonsdk.UMConfigure;
 
@@ -28,8 +25,6 @@ public class MainApp extends MultiDexApplication {
     private volatile AppState mAppState;
     private Handler mHandler;
     private AdsEngine mAdsEngine;
-    private FirebaseAuth mAuth;
-    private FirebaseUser mUser;
     private Long mRewardAdquota = -1L; // 每次重启App后清空
     public MainActivity mMainActivity;
 
@@ -105,7 +100,6 @@ public class MainApp extends MultiDexApplication {
         MMKVUtils.init(this);
         Long iAppLaunchCount = MMKVUtils.getLong(Contant.app_launch_count, 0L);
         MMKVUtils.putLong(Contant.app_launch_count, iAppLaunchCount + 1);
-        initAuth();
         RemoteConfig.getInstance().fetchFromRemote();
         AExpert.start(this);
         LooperCrashCatcher.start();
@@ -121,18 +115,6 @@ public class MainApp extends MultiDexApplication {
             UMConfigure.setLogEnabled(true);
         }
         MobclickAgent.setPageCollectionMode(MobclickAgent.PageMode.AUTO);
-    }
-
-    private void initAuth() {
-        mAuth = FirebaseAuth.getInstance();
-        mAuth.signInAnonymously().addOnCompleteListener(task -> {
-            if (task.isSuccessful()) {
-                MLog.d("FirebaseAuth", "signInAnonymously:success");
-                mUser = mAuth.getCurrentUser();
-            } else {
-                MLog.w("FirebaseAuth", "signInAnonymously:failure", task.getException());
-            }
-        });
     }
 
     public synchronized void InitBilling() {
