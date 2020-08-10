@@ -33,8 +33,9 @@
     <string name="notificaiton_title">8 Ball Pool is running</string>
     <string name="notification_subtitle">Aiming Expert is helping you better aim during game play.</string>
     <string name="request_draw_over_other_apps_permission">Allow &lt;font color=#fff100&gt;Appear on Top&lt;/font&gt; Permission</string>
+    <string name="request_draw_over_other_apps_permission1">Please Manually set &lt;font color=#fff100&gt;Appear on Top&lt;/font&gt; Permission</string>
     <string name="overlay_guide_subtitle">Please turn on the switch above</string>
-    <string name="overlay_permit_string_general">Allow display over other apps</string>
+    <string name="overlay_permit_string_general">Allow AimExpert display over other apps</string>
     <string name="overlay_guide_title">Allow Appear on Top permission</string>
     <string name="permission_failed_tip">Please allow Screen Capture and Appear on Top Permissions to enable AI Image Recognition and guideline shown.</string>
     <string name="ball_intro">Do you want to turn on Auto-Lengthen Guideline?</string>
@@ -69,6 +70,7 @@
     <string name="download">DOWNLOAD</string>
     <string name="cancel">CANCEL</string>
     <string name="title_activity_settings">Setting</string>
+    <string name="title_activity_Faq">FAQ</string>
     <string name="lulubox_tip">When 8-ball detects  installed lulubox, starting 8-ball externally may cause your account to be ban, so you may have to uninstall Lulubox temporarily</string>
     <string name="tip_title">Newest Announcement</string>
     <string name="tip_content">Wish all the best wishes for you.</string>

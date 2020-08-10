@@ -42,7 +42,6 @@ import com.eballtool.aimexpert.utils.ReportUtils;
 import com.eballtool.aimexpert.utils.VersionUtils;
 import com.eballtool.aimexpert.view.HighlightRippleButton;
 import com.eballtool.aimexpert.view.SwitchButton;
-import com.google.firebase.crashlytics.internal.common.CommonUtils;
 import com.google.firebase.iid.FirebaseInstanceId;
 import com.jaeger.library.StatusBarUtil;
 import com.kaopiz.kprogresshud.KProgressHUD;
@@ -56,6 +55,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     private SwitchButton mSwitchButton;
     private TextView mPayDesc;
     private ImageView mSettingBtn;
+    private ImageView mFaqBtn;
     private Handler mHandler;
     private int mAdLoadFailedCount;
     private long mAdLoadStartTime;
@@ -171,6 +171,10 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     @Override
     public void onClick(View v) {
         switch (v.getId()) {
+            case R.id.faq_us:{
+                FaqActivity.start(this);
+            }
+            break;
             case R.id.home_setting_iv: {
                 SettingActivity.start(this);
             }
@@ -352,12 +356,14 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         mPayDesc = findViewById(R.id.payment_description);
         mStartGameBtn = findViewById(R.id.start_game_btn);
         mSettingBtn = findViewById(R.id.home_setting_iv);
+        mFaqBtn = findViewById(R.id.faq_us);
         mSubBtn.setOnClickListener(this);
         mRateBtn.setOnClickListener(this);
         mShareBtn.setOnClickListener(this);
         mStartGameBtn.setOnClickListener(this);
         mSwitchButton.setOnCheckedChangeListener(this);
         mSettingBtn.setOnClickListener(this);
+        mFaqBtn.setOnClickListener(this);
     }
 
     public void reflashUI() {

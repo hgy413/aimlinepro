@@ -33,21 +33,29 @@ public class VivoUtils {
     }
 
     public static void applyPermission(Activity activity, int requestCode) { // 来自 Aiming Master
-        Intent intent = new Intent();
-        intent.putExtra("packagename", activity.getPackageName());
-        intent.putExtra("title", activity.getString(R.string.app_name));
-        try {
-            intent.setComponent(ComponentName.unflattenFromString("com.vivo.permissionmanager/.activity.SoftPermissionDetailActivity"));
-            activity.startActivityForResult(intent, requestCode);
-        } catch (Exception e) {
+        if (((Build.MODEL.contains("Y85")) && (!Build.MODEL.contains("Y85A"))) || (Build.MODEL.contains("vivo Y53L"))) { // https://blog.csdn.net/juan_131/article/details/92626467
+            Intent localIntent = new Intent();
+            localIntent.setClassName("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.PurviewTabActivity");
+            localIntent.putExtra("packagename", activity.getPackageName());
+            localIntent.putExtra("tabId", "1");
+            activity.startActivityForResult(localIntent, requestCode);
+        } else {
+            Intent intent = new Intent();
+            intent.putExtra("packagename", activity.getPackageName());
+            intent.putExtra("title", activity.getString(R.string.app_name));
             try {
-                intent.setComponent(ComponentName.unflattenFromString("com.iqoo.secure/.safeguard.SoftPermissionDetailActivity"));
+                intent.setComponent(ComponentName.unflattenFromString("com.vivo.permissionmanager/.activity.SoftPermissionDetailActivity"));
                 activity.startActivityForResult(intent, requestCode);
-            } catch (Exception ex) {
+            } catch (Exception e) {
                 try {
-                    activity.startActivityForResult(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            Uri.parse("package:" + activity.getPackageName())), requestCode);
-                } catch (Exception e1) {
+                    intent.setComponent(ComponentName.unflattenFromString("com.iqoo.secure/.safeguard.SoftPermissionDetailActivity"));
+                    activity.startActivityForResult(intent, requestCode);
+                } catch (Exception ex) {
+                    try {
+                        activity.startActivityForResult(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                Uri.parse("package:" + activity.getPackageName())), requestCode);
+                    } catch (Exception e1) {
+                    }
                 }
             }
         }
