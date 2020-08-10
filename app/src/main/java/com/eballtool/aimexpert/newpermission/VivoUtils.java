@@ -34,11 +34,15 @@ public class VivoUtils {
 
     public static void applyPermission(Activity activity, int requestCode) { // 来自 Aiming Master
         if (((Build.MODEL.contains("Y85")) && (!Build.MODEL.contains("Y85A"))) || (Build.MODEL.contains("vivo Y53L"))) { // https://blog.csdn.net/juan_131/article/details/92626467
-            Intent localIntent = new Intent();
-            localIntent.setClassName("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.PurviewTabActivity");
-            localIntent.putExtra("packagename", activity.getPackageName());
-            localIntent.putExtra("tabId", "1");
-            activity.startActivityForResult(localIntent, requestCode);
+            try {
+                Intent localIntent = new Intent();
+                localIntent.setClassName("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.PurviewTabActivity");
+                localIntent.putExtra("packagename", activity.getPackageName());
+                localIntent.putExtra("tabId", "1");
+                activity.startActivityForResult(localIntent, requestCode);
+            } catch (Exception e) {
+                //
+            }
         } else {
             Intent intent = new Intent();
             intent.putExtra("packagename", activity.getPackageName());
