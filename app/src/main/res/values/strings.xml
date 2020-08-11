@@ -27,8 +27,8 @@
     <string name="allow_permissions">Allow Permissions</string>
     <string name="screen_capture">Screen Capture</string>
     <string name="appear_on_top">Appear on Top</string>
-    <string name="permission_request">Please allow &lt;b&gt;Screen Capture&lt;/b&gt; and &lt;b&gt;Appear on Top&lt;/b&gt; Permissions to enable AI Image Recognition and guideline shown.</string>
-    <string name="privacy_text">Privacy Statement: We will not capture any screen except 8 Ball Pool game. Furthermore, the screen we captured is only used for AI Image Recognition.</string>
+    <string name="permission_request">Please allow AimExpert &lt;b&gt;Screen Capture&lt;/b&gt; and &lt;b&gt;Appear on Top&lt;/b&gt; Permissions to enable AI Image Recognition and guideline shown.</string>
+    <string name="privacy_text">Privacy Statement: the screen we captured is only used for AI Image Recognition, It does not collect any user\'s privacy. You can end the recording from the notification bar at any time.</string>
     <string name="launch_app_error">Cannot launch game for some reason. Please try again.</string>
     <string name="notificaiton_title">8 Ball Pool is running</string>
     <string name="notification_subtitle">Aiming Expert is helping you better aim during game play.</string>

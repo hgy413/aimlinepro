@@ -23,51 +23,6 @@
         android:gravity="center_horizontal"
         android:orientation="horizontal"
         android:paddingTop="16dp">
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <ImageView
-                android:layout_width="128dp"
-                android:layout_height="36dp"
-                android:background="@android:color/transparent"
-                android:src="@drawable/ae_screen_capture" />
-
-            <TextView
-                android:layout_width="128dp"
-                android:layout_height="wrap_content"
-                android:alpha="0.7"
-                android:text="@string/screen_capture"
-                android:textAlignment="center"
-                android:textColor="@android:color/black"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <ImageView
-                android:layout_width="128dp"
-                android:layout_height="36dp"
-                android:background="@android:color/transparent"
-                android:padding="2dp"
-                android:src="@drawable/ae_appear_on_top" />
-
-            <TextView
-                android:layout_width="128dp"
-                android:layout_height="wrap_content"
-                android:alpha="0.7"
-                android:text="@string/appear_on_top"
-                android:textAlignment="center"
-                android:textColor="@android:color/black"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-        </LinearLayout>
     </LinearLayout>
 
     <TextView
@@ -79,7 +34,7 @@
         android:layout_marginRight="16dp"
         android:text="@string/permission_request"
         android:textColor="@android:color/black"
-        android:textSize="14sp" />
+        android:textSize="16sp" />
 
     <TextView
         android:layout_width="match_parent"
@@ -89,5 +44,5 @@
         android:layout_marginRight="16dp"
         android:text="@string/privacy_text"
         android:textColor="@android:color/holo_blue_dark"
-        android:textSize="10sp" />
+        android:textSize="14sp" />
 </LinearLayout>
