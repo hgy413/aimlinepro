@@ -50,7 +50,6 @@
                 android:layout_toStartOf="@+id/share_us"
                 android:layout_marginEnd="20dp"
                 android:src="@drawable/ae_faq"
-                android:visibility="gone"
                 />
 
             <ImageView
