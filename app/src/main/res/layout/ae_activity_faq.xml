@@ -1,4 +1,4 @@
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -32,15 +32,23 @@
             android:textSize="24sp" />
     </LinearLayout>
 
-
-    <com.eballtool.aimexpert.permission.PermissionBottomAnimView
-        android:id="@+id/faq_i1"
-        android:layout_width="match_parent"
+    <TextView android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="1.0"
-        app:layout_constraintStart_toStartOf="parent"
-        app:permission_bottom_anim_text="@string/request_draw_over_other_apps_permission1" />
+        android:layout_marginTop="15dp"
+        android:layout_marginStart="15dp"
+        android:layout_marginEnd="15dp"
+        android:textSize="16dp"
+        android:background="@drawable/ae_faq_frame"
+        android:textColor="#FFD700"
+        android:text="1. is Aim Expert safely?\n\nAim Expert is using image recognition technique using screenshot supported by android system to accomplish our functions. No hack in an 8 ball pool game so that it will not trigger any ban. please make sure that you are not using any other third-party tools or simulator for 8 ball pool games."/>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <TextView android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="15dp"
+        android:layout_marginStart="15dp"
+        android:layout_marginEnd="15dp"
+        android:textSize="16dp"
+        android:background="@drawable/ae_faq_frame"
+        android:textColor="#FFD700"
+        android:text="2.Why does Aim Expert not work?\n\nPlease allow Screen Capture and Appear on Top Permissions to enable AI Image Recognition and guideline shown. If Aim Expert is not set above permissions automatically, Maybe you need manually set above permissions，such as some vivo phone model"/>
+</LinearLayout>
