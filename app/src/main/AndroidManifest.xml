@@ -68,9 +68,6 @@
             android:name=".permission.RequestOverlayActivity"
             android:theme="@style/TranslucentNoAnimation" />
         <activity
-            android:name=".permission.OverlayGuideActivity"
-            android:theme="@style/TranslucentNoAnimation" />
-        <activity
             android:name=".permission.OverlayAnimationActivity"
             android:theme="@style/TranslucentNoAnimation" />
         <service
