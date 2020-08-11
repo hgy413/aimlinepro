@@ -115,7 +115,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="10dp"
                     android:layout_marginRight="16dp"
-                    android:text="@string/premium_auto_lengthen"
+                    android:text="@string/premium_safe"
                     android:textColor="@color/light_golden"
                     android:textSize="14sp" />
             </LinearLayout>
@@ -142,7 +142,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="10dp"
                     android:layout_marginRight="16dp"
-                    android:text="@string/premium_safe"
+                    android:text="@string/premium_auto_lengthen"
                     android:textColor="@color/light_golden"
                     android:textSize="14sp" />
             </LinearLayout>
