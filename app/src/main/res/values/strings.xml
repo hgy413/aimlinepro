@@ -45,6 +45,7 @@
     <string name="setting_3lines">Show 3 Lines</string>
     <string name="setting_des">Auto-Lengthen Guideline</string>
     <string name="setting_bold">Thick</string>
+    <string name="setting_normal">Normal</string>
     <string name="setting_thin">Thin</string>
     <string name="setting_guideline">Guideline Style</string>
     <string name="premium_only">Premium Features</string>

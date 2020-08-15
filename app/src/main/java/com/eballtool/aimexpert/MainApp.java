@@ -63,9 +63,9 @@ public class MainApp extends MultiDexApplication {
         MMKVUtils.putBoolean(Contant.bank_shot, isVip);
         mAppState.mIsVip = isVip;
         if (isVip) {
-            CustomUtils.setLineStyle("thick");
+            CustomUtils.setGuideLineStyle(Contant.normal);
         } else {
-            CustomUtils.setLineStyle("thin");
+            CustomUtils.setGuideLineStyle(Contant.thin);
         }
     }
 

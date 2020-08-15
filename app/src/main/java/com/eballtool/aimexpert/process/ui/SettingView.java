@@ -34,6 +34,7 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
     public Switch mThreeLinesSwitch;
     private TextView mTvTip;
     private RadioButton mThinBtn;
+    private RadioButton mNormalBtn;
     private RadioButton mBoldBtn;
     private AppState mAppState;
 
@@ -45,6 +46,7 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
         mThreeLinesSwitch = inflate.findViewById(R.id.three_lines_switch);
         mTvTip = findViewById(R.id.tip);
         mThinBtn = inflate.findViewById(R.id.setting_thin);
+        mNormalBtn = inflate.findViewById(R.id.setting_normal);
         mBoldBtn = inflate.findViewById(R.id.setting_bold);
         mAppState = MainApp.getApp().getAppState();
         inflate.findViewById(R.id.close).setOnClickListener(v -> removeView());
@@ -79,14 +81,21 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
 
         mThreeLinesSwitch.setOnCheckedChangeListener(this);
 
-        if (mAppState.miLineStyle == 1) {
-            mBoldBtn.setChecked(true);
+        if (mAppState.miLineStyle == 2) {
             mThinBtn.setChecked(false);
-        } else {
+            mNormalBtn.setChecked(false);
+            mBoldBtn.setChecked(true);
+        } else if (mAppState.miLineStyle == 1) {
+            mThinBtn.setChecked(false);
+            mNormalBtn.setChecked(true);
             mBoldBtn.setChecked(false);
+        } else {
             mThinBtn.setChecked(true);
+            mNormalBtn.setChecked(false);
+            mBoldBtn.setChecked(false);
         }
         mThinBtn.setOnClickListener(this);
+        mNormalBtn.setOnClickListener(this);
         mBoldBtn.setOnClickListener(this);
         setTip();
     }
@@ -156,28 +165,38 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
     public void onClick(View v) {
         switch (v.getId()) {
             case R.id.setting_bold: {
-                if (mThinBtn.isChecked()) {
-                    if (mAppState.mIsVip) {
-                        setWidgetGuidelineStyle("thick");
-                        CustomUtils.setLineStyle("thick");
-                        mAppState.setLineStyle(1);
-                        return; // 返回
-                    }
+                if (mAppState.mIsVip) {
+                    setWidgetGuidelineStyle(Contant.thick);
+                    CustomUtils.setGuideLineStyle(Contant.thick);
+                    mAppState.setLineStyle(2);
+                    return; // 返回
                 }
 
-                setWidgetGuidelineStyle("thin");
+                setWidgetGuidelineStyle(Contant.thin);
                 removeView();
                 mAppState.setGamePauseState();
                 // 跳转到付款页面
                 goPay();
             }
             break;
-            case R.id.setting_thin: {
-                if (mBoldBtn.isChecked()) {
-                    setWidgetGuidelineStyle("thin");
-                    CustomUtils.setLineStyle("thin");
-                    mAppState.setLineStyle(0);
+            case R.id.setting_normal: {
+                if (mAppState.mIsVip) {
+                    setWidgetGuidelineStyle(Contant.normal);
+                    CustomUtils.setGuideLineStyle(Contant.normal);
+                    mAppState.setLineStyle(1);
+                    return; // 返回
                 }
+
+                setWidgetGuidelineStyle(Contant.thin);
+                removeView();
+                mAppState.setGamePauseState();
+                // 跳转到付款页面
+                goPay();
+            }
+            case R.id.setting_thin: {
+                setWidgetGuidelineStyle(Contant.thin);
+                CustomUtils.setGuideLineStyle(Contant.thin);
+                mAppState.setLineStyle(0);
             }
             break;
         }
@@ -255,12 +274,18 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
     }
 
     public void setWidgetGuidelineStyle(String style) {
-        if (style.equalsIgnoreCase("thick")) {
-            mBoldBtn.setChecked(true);
+        if (style.equalsIgnoreCase(Contant.thick)) {
             mThinBtn.setChecked(false);
-        } else {
+            mNormalBtn.setChecked(false);
+            mBoldBtn.setChecked(true);
+        } else if (style.equalsIgnoreCase(Contant.normal)) {
+            mThinBtn.setChecked(false);
+            mNormalBtn.setChecked(true);
             mBoldBtn.setChecked(false);
+        } else { // thin
             mThinBtn.setChecked(true);
+            mNormalBtn.setChecked(false);
+            mBoldBtn.setChecked(false);
         }
     }
 }

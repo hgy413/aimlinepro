@@ -10,7 +10,7 @@ public class AppState extends BaseObservable {
     public volatile boolean mIsGamePauseState;
     public boolean mIsSupportRefect;
     public boolean mIsSupportThreeLines;
-    public int miLineStyle; // 0为thin 1为bold
+    public int miLineStyle; // 0为thin 1为normal 2为bold
     public volatile int miRotation;
     public boolean miUnknow;
     public boolean mIsDrawGuideLine;

@@ -13,6 +13,7 @@ import android.util.DisplayMetrics;
 import android.view.Display;
 import android.view.WindowManager;
 
+import com.eballtool.aimexpert.AppState;
 import com.eballtool.aimexpert.BuildConfig;
 import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.R;
@@ -45,16 +46,33 @@ public class CustomUtils {
         return MMKVUtils.getBoolean(Contant.lengthen_trackline, false);
     }
 
-    public static void setLineStyle(String style) {
-        if (style.equalsIgnoreCase("thick")) {
-            MMKVUtils.putString("guideline_style", "thick");
+    public static void setGuideLineStyle(String style) {
+        MMKVUtils.putString("guideline_style", style);
+    }
+
+    public static void updateGuideLineStyleAndState(boolean isVip) {
+        AppState appState = MainApp.getApp().getAppState();
+        if (getGuideLineStyle().equalsIgnoreCase(Contant.thick)) {
+            if (isVip) {
+                appState.setLineStyle(2);
+            } else {
+                setGuideLineStyle(Contant.thin);
+                appState.setLineStyle(0);
+            }
+        } else if (getGuideLineStyle().equalsIgnoreCase(Contant.normal)) {
+            if (isVip) {
+                appState.setLineStyle(1);
+            } else {
+                setGuideLineStyle(Contant.thin);
+                appState.setLineStyle(0);
+            }
         } else {
-            MMKVUtils.putString("guideline_style", "thin");
+            appState.setLineStyle(0);
         }
     }
 
     public static String getGuideLineStyle() {
-        return MMKVUtils.getString("guideline_style", "thin");
+        return MMKVUtils.getString("guideline_style", Contant.thin);
     }
 
     public static int getWidthPixels(Context context) {

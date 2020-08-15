@@ -6,6 +6,10 @@ public class Contant {
     public static final String EBALL_PKGNAME = "com.miniclip.eightballpool";
     public static final String LULU_PKGNAME = "com.lulu.lulubox";
 
+    public static final String thin = "thin";
+    public static final String normal = "normal";
+    public static final String thick = "thick";
+
     // service
     public static final String action_stop = "action_stop";
     public static final String eballservice_notify = "eballservice_custom_notify";

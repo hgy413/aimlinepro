@@ -106,11 +106,25 @@
                     android:textSize="16sp" />
 
                 <RadioButton
+                    android:id="@+id/setting_normal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="22dp"
+                    android:layout_marginRight="4dp"
+                    android:layout_toLeftOf="@+id/setting_bold"
+                    android:checked="false"
+                    android:scaleX="0.7"
+                    android:scaleY="0.7"
+                    android:button="@drawable/ae_rb_item"
+                    android:textColor="@color/white"
+                    android:text="@string/setting_normal"
+                    android:textSize="16sp" />
+
+                <RadioButton
                     android:id="@+id/setting_thin"
                     android:layout_width="wrap_content"
                     android:layout_height="22dp"
-                    android:layout_alignParentRight="true"
-                    android:layout_marginRight="80dp"
+                    android:layout_toLeftOf="@+id/setting_normal"
+                    android:layout_marginRight="4dp"
                     android:checked="true"
                     android:scaleX="0.7"
                     android:scaleY="0.7"

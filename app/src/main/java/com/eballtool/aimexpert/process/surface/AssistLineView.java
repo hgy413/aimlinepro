@@ -81,10 +81,12 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
         mLinePaint.setAntiAlias(true);
         mLinePaint.setColor(Color.parseColor("#80FFFFFF"));
         mLinePaint.setStyle(Paint.Style.STROKE);
-        if (mAppState.miLineStyle == 1) {
-            setLineWidth("thick");
+        if (mAppState.miLineStyle == 2) {
+            setLineWidth(Contant.thick);
+        } else if (mAppState.miLineStyle == 1) {
+            setLineWidth(Contant.normal);
         } else {
-            setLineWidth("thin");
+            setLineWidth(Contant.thin);
         }
         if (mAppState.mIsSupportThreeLines) {
             setDraw3lines(true);
@@ -1152,10 +1154,12 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
     @Override
     public void run(BaseObservable observable, String key, Object value) {
         if (key.hashCode() == 680769185 && (key.equals("guidelineStyle"))) {
-            if (mAppState.miLineStyle == 1) {
-                setLineWidth("thick");
+            if (mAppState.miLineStyle == 2) {
+                setLineWidth(Contant.thick);
+            } else if (mAppState.miLineStyle == 1) {
+                setLineWidth(Contant.normal);
             } else {
-                setLineWidth("thin");
+                setLineWidth(Contant.thin);
             }
         }
     }
@@ -1212,12 +1216,13 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
     }
 
     private void setLineWidth(String lineType) {
-        if (lineType.equalsIgnoreCase("thick")) {
+        if (lineType.equalsIgnoreCase(Contant.thick)) {
             mLinePaint.setStrokeWidth(getResources().getDisplayMetrics().density * (float) RemoteConfig.getInstance().getLong(Contant.line_width));
-            return;
+        } else if (lineType.equalsIgnoreCase(Contant.normal)) {
+            mLinePaint.setStrokeWidth(getResources().getDisplayMetrics().density * 1.0f);
+        } else {
+            mLinePaint.setStrokeWidth(1f);
         }
-
-        mLinePaint.setStrokeWidth(1f);
     }
 
     public void setDraw3lines(boolean isDraw3) {

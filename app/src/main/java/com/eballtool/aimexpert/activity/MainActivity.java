@@ -146,14 +146,10 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         if (mIsTryPremium) {
             mIsTryPremium = false;
             if (CustomUtils.isPay()) {
-                MainApp.getApp().getAppState().setRefect(CustomUtils.isEnableBankShot());
-                MainApp.getApp().getAppState().setThreadLines(CustomUtils.isEnableThreeLines());
-                if (CustomUtils.getGuideLineStyle().equalsIgnoreCase("thick")) {
-                    MainApp.getApp().getAppState().setLineStyle(1);
-                } else {
-                    MainApp.getApp().getAppState().setLineStyle(0);
-                }
-
+                AppState appState = MainApp.getApp().getAppState();
+                appState.setRefect(CustomUtils.isEnableBankShot());
+                appState.setThreadLines(CustomUtils.isEnableThreeLines());
+                CustomUtils.updateGuideLineStyleAndState(true);
                 startGameInline();
             }
         }
@@ -433,11 +429,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         if (CustomUtils.isPay()) {
             appState.setRefect(CustomUtils.isEnableBankShot());
             appState.mIsSupportThreeLines = CustomUtils.isEnableThreeLines();
-            if (CustomUtils.getGuideLineStyle().equalsIgnoreCase("thick")) {
-                appState.setLineStyle(1);
-            } else {
-                appState.setLineStyle(0);
-            }
+            CustomUtils.updateGuideLineStyleAndState(true);
             if (!RemoteConfig.getInstance().isSupport3Line()) { // 远程隐藏3line
                 appState.mIsSupportThreeLines = false;
                 MMKVUtils.putBoolean(Contant.three_lines, false);
@@ -687,16 +679,17 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             appState.setRewardState(false);
             MMKVUtils.putBoolean(Contant.lengthen_trackline, false);
             MMKVUtils.putBoolean(Contant.bank_shot, false);
-            CustomUtils.setLineStyle("thin");
+            CustomUtils.setGuideLineStyle(Contant.thin);
             appState.setTraceline(false);
             appState.setRefect(false);
             appState.setLineStyle(0);
         }, RemoteConfig.getInstance().getRewardValidPeriod());
 
         // 这里启动游戏了，在前面设置超时
-        MainApp.getApp().getAppState().setRefect(false);
-        MainApp.getApp().getAppState().setThreadLines(false);
-        MainApp.getApp().getAppState().setLineStyle(0);
+        AppState appState = MainApp.getApp().getAppState();
+        appState.setRefect(false);
+        appState.setThreadLines(false);
+        appState.setLineStyle(0);
         startGameInline();
     }
 
