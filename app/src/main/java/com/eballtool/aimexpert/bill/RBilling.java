@@ -16,6 +16,7 @@ import com.android.billingclient.api.PurchasesUpdatedListener;
 import com.android.billingclient.api.SkuDetails;
 import com.android.billingclient.api.SkuDetailsParams;
 import com.android.billingclient.api.SkuDetailsResponseListener;
+import com.eballtool.aimexpert.BuildConfig;
 import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.R;
 import com.eballtool.aimexpert.RemoteConfig;
@@ -43,7 +44,10 @@ class RBilling implements PurchasesUpdatedListener, BillingClientStateListener, 
     private BillingClient playStoreBillingClient;
     private RBillHelper.IBillingListener billingListener = null;
     private String subsName;
+    private String oneTimeName;
     private List<String> checkSubsList;
+    private List<String> checkList;
+    private List<Purchase> consumables = new ArrayList<>();
     private boolean isFromMain = true;
 
     public static RBilling getInstance() {
@@ -115,12 +119,54 @@ class RBilling implements PurchasesUpdatedListener, BillingClientStateListener, 
 
     @Override
     public void payOneTime(Activity activity, RBillHelper.IBillingListener listener) {
+        billingListener = listener;
+        isFromMain = (activity instanceof MainActivity);
+        if (!isBillingReady()) {
+            MainApp.getApp().InitBilling();
+        }
 
+        if (!mSubsSkuDetails.isEmpty()) {
+            payOneTimeInner(activity);
+            return;
+        }
+
+        KProgressHUD kProgressHUD = new KProgressHUD(activity);
+        kProgressHUD.setStyle(KProgressHUD.Style.SPIN_INDETERMINATE)
+                .setDetailsLabel(activity.getString(R.string.waiting_gp_network))
+                .setLabel(activity.getString(R.string.wait))
+                .setCancellable(true)
+                .setDimAmount(0.5f)
+                .setAnimationSpeed(2);
+        if (!kProgressHUD.isShowing()) {
+            kProgressHUD.show();
+        }
+
+        final WeakReference weakAct = new WeakReference(activity);
+        new Thread(() -> {
+            mCondition.block(5000);
+            final Activity act = (Activity) weakAct.get();
+            if (null != act && !act.isFinishing() && !act.isDestroyed()) {
+                act.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (null != kProgressHUD && kProgressHUD.isShowing()) {
+                            kProgressHUD.dismiss();
+                        }
+                        payOneTimeInner(act);
+                    }
+                });
+            }
+        }).start();
     }
 
     @Override
     public void consumeOneTime(Activity activity, RBillHelper.IBillingListener listener) {
-
+        if (BuildConfig.DEBUG) {
+            if (isBillingReady() && !consumables.isEmpty()) {
+                billingListener = listener;
+                handleConsumablePurchasesAsync(consumables);
+            }
+        }
     }
 
     @Override
@@ -131,6 +177,10 @@ class RBilling implements PurchasesUpdatedListener, BillingClientStateListener, 
     public boolean checkVip() { // 初始化时检测
         checkSubsList = RemoteConfig.getInstance().getCheckSubsList();
         boolean isVip = checkSkuIsPurchased(checkSubsList, BillingClient.SkuType.SUBS);
+        if (!isVip) { // 如果不是VIP，就继续检测永久VIP
+            checkList = Arrays.asList(RemoteConfig.getInstance().getString(Contant.premium_onetime_id));
+            isVip = checkSkuIsPurchased(checkList, BillingClient.SkuType.INAPP);
+        }
         if (null != billingListener) {
             billingListener.onVipCheck(isVip);
         }
@@ -140,6 +190,15 @@ class RBilling implements PurchasesUpdatedListener, BillingClientStateListener, 
     private void payVipInner(Activity activity) {
         if (!mSubsSkuDetails.isEmpty()) {
             launchBillingFlow(activity, mSubsSkuDetails.get(0));
+        } else {
+            connectToPlayBillingService();
+            DlgCtrlUtils.showToast("Google payment environment is not ready");
+        }
+    }
+
+    private void payOneTimeInner(Activity activity) {
+        if (!mSkuDetails.isEmpty()) {
+            launchBillingFlow(activity, mSkuDetails.get(0));
         } else {
             connectToPlayBillingService();
             DlgCtrlUtils.showToast("Google payment environment is not ready");
@@ -185,6 +244,8 @@ class RBilling implements PurchasesUpdatedListener, BillingClientStateListener, 
                 checkVip();
                 subsName = RemoteConfig.getInstance().getSubsName(isFromMain);
                 querySkuDetailsAsync(BillingClient.SkuType.SUBS, Arrays.asList(subsName));
+                oneTimeName = RemoteConfig.getInstance().getString(Contant.premium_onetime_id);
+                querySkuDetailsAsync(BillingClient.SkuType.INAPP, Arrays.asList(oneTimeName));
                 queryPurchasesAsync();
             }
             break;
@@ -251,23 +312,18 @@ class RBilling implements PurchasesUpdatedListener, BillingClientStateListener, 
                 MLog.e(TAG, "Received a pending purchase of SKU:" + purchase.getSku());
             }
         }
-        List<Purchase> consumables = new ArrayList<>();
+
         List<Purchase> nonConsumables = new ArrayList<>();
+        consumables.clear();
         for (Purchase purchase : validPurchases) {
-            boolean bConsumable = false;
-            for (String skuName : GameSku.CONSUMABLE_SKUS) { // 在CONSUMABLE_SKUS里的，归属需要被消耗列
-                if (purchase.getSku().equals(skuName)) {
-                    bConsumable = true;
-                    break;
+            if (purchase.getSku().equals(RemoteConfig.getInstance().getString(Contant.premium_onetime_id))) {
+                if (BuildConfig.DEBUG && consumables.isEmpty()) {
+                    consumables.add(purchase); // 加入，用于debug测试消耗
                 }
             }
-            if (bConsumable) {
-                consumables.add(purchase);
-            } else {
-                nonConsumables.add(purchase);
-            }
+            nonConsumables.add(purchase); // 默认全部为不消耗
         }
-        handleConsumablePurchasesAsync(consumables);
+        //handleConsumablePurchasesAsync(consumables);
         acknowledgeNonConsumablePurchasesAsync(nonConsumables);
     }
 
@@ -279,6 +335,7 @@ class RBilling implements PurchasesUpdatedListener, BillingClientStateListener, 
                     ConsumeParams.newBuilder().setPurchaseToken(purchase.getPurchaseToken()).build();
             playStoreBillingClient.consumeAsync(params, (billingResult, purchaseToken) -> {
                 if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                    checkVip();
                 } else {
                     MLog.w(TAG, billingResult.getDebugMessage());
                 }
