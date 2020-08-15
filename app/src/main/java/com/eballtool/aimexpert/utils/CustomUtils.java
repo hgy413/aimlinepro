@@ -18,7 +18,7 @@ import com.eballtool.aimexpert.BuildConfig;
 import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.R;
 import com.eballtool.aimexpert.RemoteConfig;
-import com.eballtool.aimexpert.permission.PermissionMIUIUtils;
+import com.eballtool.aimexpert.newpermission.RomUtils;
 
 import java.util.List;
 
@@ -92,7 +92,7 @@ public class CustomUtils {
             }
         }
 
-        if (-1 == ret && ((DeviceUtils.manufacturer.equals("vivo")) && (DeviceUtils.model.contains("v1732a")))) {
+        if (-1 == ret && (RomUtils.checkIsVivoRom()) && (Build.MODEL.toLowerCase().contains("v1732a"))) {
             ret = context.getResources().getDisplayMetrics().widthPixels;
         }
 
@@ -170,6 +170,10 @@ public class CustomUtils {
         return -1;
     }
 
+    public static int getRotation(Context context) {
+        return ((WindowManager)context.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRotation();
+    }
+
     public static boolean isAppInstalled(Context context, String packageName) {
         return findAppInstalled(context, packageName) != null;
     }
@@ -212,16 +216,6 @@ public class CustomUtils {
             return null;
         }
         return queryIntentActivities.iterator().next();
-    }
-
-    public static double isEMUI() {
-        try {
-            String property = PermissionMIUIUtils.getSystemProperty("ro.build.version.emui");
-            return Double.parseDouble(property.substring(property.indexOf("_") + 1));
-        }
-        catch(NumberFormatException t) {
-            return 4;
-        }
     }
 
     public static int dip2px(Context context, float dpValue) {

@@ -12,13 +12,13 @@ import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
 
+import com.eballtool.aimexpert.newpermission.RomUtils;
 import com.eballtool.aimexpert.process.surface.InspectionWindow;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.MLog;
 import com.eballtool.aimexpert.utils.MMKVUtils;
 import com.eballtool.aimexpert.utils.ReportUtils;
 import com.eballtool.aimexpert.utils.WindowManagerUtils;
-import com.eballtool.aimexpert.utils.DeviceUtils;
 
 public class ScreenLocationManager {
 
@@ -183,7 +183,7 @@ public class ScreenLocationManager {
                                     if (iNexHeiPix_L == iNexWHPix_L && iNexWHPix_L == iNexWidPix_L && iNexWidPix_L == InspectionWindowRender.iColor) {
                                         leftPointTemp = new Point(iWidIndex, iHeiIndex);
                                     }
-                                } else if (DeviceUtils.isViVO() && Math.abs(iPix - ScreenLocationManager.sIColor) == 1) {
+                                } else if (RomUtils.checkIsVivoRom() && Math.abs(iPix - ScreenLocationManager.sIColor) == 1) {
                                     int iNexHei_L = iHeiIndex + 1;
                                     int iNextHeiPix_L = bmp.getPixel(iWidIndex, iNexHei_L);
                                     int iNexWid_L = iWidIndex + 1;
@@ -236,7 +236,7 @@ public class ScreenLocationManager {
                                         if (iCenHeiPix_L == iCenNexWHPix_L && iCenNexWHPix_L == iCenNexWidPix_L && iCenNexWidPix_L == InspectionWindowRender.iColor) {
                                             centerPoint = new Point(inlineScaleCenWidth, iHeiIndex);
                                         }
-                                    } else if ((DeviceUtils.isViVO()) && Math.abs(iPix - ScreenLocationManager.sIColor) == 1) {
+                                    } else if ((RomUtils.checkIsVivoRom()) && Math.abs(iPix - ScreenLocationManager.sIColor) == 1) {
                                         int iCenNexHei_L = iHeiIndex + 1;
                                         int iCenHeiPix_L = bmp.getPixel(inlineScaleCenWidth, iCenNexHei_L);
                                         int iCenNexWid_L = inlineScaleCenWidth + 1;
@@ -281,7 +281,7 @@ public class ScreenLocationManager {
                                             if (iPreHeiPix_L == iPreWHPix_L && iPreWHPix_L == iPreWidPix_L && iPreWidPix_L == InspectionWindowRender.iColor) {
                                                 rightPoint = new Point(inlineScaleRightWidth, iHeiIndex);
                                             }
-                                        } else if ((DeviceUtils.isViVO()) && Math.abs(iPix - ScreenLocationManager.sIColor) == 1) {
+                                        } else if ((RomUtils.checkIsVivoRom()) && Math.abs(iPix - ScreenLocationManager.sIColor) == 1) {
                                             int iPreHei_L = iHeiIndex - 1;
                                             int iPreHeiPix_L = bmp.getPixel(inlineScaleRightWidth, iPreHei_L);
                                             int iPreWid_L = inlineScaleRightWidth - 1;

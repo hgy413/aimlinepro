@@ -10,8 +10,8 @@ import androidx.annotation.Nullable;
 
 import com.eballtool.aimexpert.activity.BaseActivity;
 import com.eballtool.aimexpert.newpermission.FloatWindowManager;
+import com.eballtool.aimexpert.newpermission.RomUtils;
 import com.eballtool.aimexpert.utils.Contant;
-import com.eballtool.aimexpert.utils.DeviceUtils;
 import com.eballtool.aimexpert.utils.MMKVUtils;
 import com.eballtool.aimexpert.utils.ReportUtils;
 
@@ -119,7 +119,7 @@ public class RequestOverlayActivity extends BaseActivity {
 //            PermissionUtils.jumpToPermissionSettings(this, REQUESTOVERLAY_CODE);
 //        }
         long delayMillis = 1000L;
-        if (!PermissionMIUIUtils.isMIUI() && !DeviceUtils.isViVO()) {
+        if (!RomUtils.checkIsMiuiRom() && !RomUtils.checkIsVivoRom()) {
             delayMillis = 700L;
         }
         handler.postDelayed(() -> {

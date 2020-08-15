@@ -22,7 +22,6 @@ import com.eballtool.aimexpert.AppState;
 import com.eballtool.aimexpert.permission.CaptureHolder;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.CustomUtils;
-import com.eballtool.aimexpert.utils.DeviceUtils;
 import com.eballtool.aimexpert.utils.MLog;
 import com.eballtool.aimexpert.utils.ReportUtils;
 
@@ -191,7 +190,7 @@ public class GameCaptureHandler extends Handler {
     public void handleMessage(@NonNull Message msg) {
         if (msg.what == CAPTURE_MSG_START) {
             try {
-                rotation = DeviceUtils.getRotation(MainApp.getApp());
+                rotation = CustomUtils.getRotation(MainApp.getApp());
             } catch (Exception ignored) {
             }
             mAppState.setRotation(rotation);

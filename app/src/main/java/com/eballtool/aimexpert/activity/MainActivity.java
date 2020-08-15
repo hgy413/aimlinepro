@@ -33,7 +33,6 @@ import com.eballtool.aimexpert.permission.PermissionUtils;
 import com.eballtool.aimexpert.permission.PermissionRequestInstance;
 import com.eballtool.aimexpert.process.service.GameService;
 import com.eballtool.aimexpert.utils.DlgCtrlUtils;
-import com.eballtool.aimexpert.utils.DeviceUtils;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.CustomUtils;
 import com.eballtool.aimexpert.utils.MLog;
@@ -563,7 +562,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                 }
                 mHandler.postDelayed(() -> {
                     // 默认游戏启动后肯定返回 ROTATION_90
-                    int rotation = DeviceUtils.getRotation(MainApp.getApp());
+                    int rotation = CustomUtils.getRotation(MainApp.getApp());
                     if (rotation == Surface.ROTATION_180 // 手机旋转180度
                             || rotation == Surface.ROTATION_0 // 手机处于正常状态
                     ) {
