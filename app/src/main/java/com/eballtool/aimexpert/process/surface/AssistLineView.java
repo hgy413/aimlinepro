@@ -689,7 +689,7 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
         }
 
         double v12 = 180;
-        double v14 = 3.141593;
+        double v14 = Math.PI;
         if (v10 != 5 && v10 != 3 && v1 >= 0f) {
             double v4 = (double) v1;
             double v6 = ((double) v2) * v14 / v12;
@@ -732,14 +732,11 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
                         //goto label_125;
                         if (v15) {
                             this.drawCompaLine(canvas, location, shortLineLen, shortLineAngle);
-                            //goto label_145;
-                            v18 = v14_1;
-                            v14_2 = 5;
                         } else {
                             v18 = v14_1;
                             v14_2 = 5;
                             this.drawLine(canvas, ((float) v9.x) + v11, ((float) v9.y) + v12_1, ((float) v0_2), ((float) v13), v8_1.mLinePaint);
-                            // goto label_147;
+                            //goto label_147;
                             if (!v8_1.mIsDraw3 && v10 == 3 || (v8_1.mIsDraw3) && v10 == v14_2) {
                                 this.drawLine(canvas, ((float) v9.x) + v11, ((float) v9.y) + v12_1, ((float) v0_2), ((float) v13), v8_1.mLinePaint);
                             }
@@ -788,21 +785,14 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
 
                     if (v10 == 1) {
                         this.drawCompaLine(canvas, location, shortLineLen, shortLineAngle);
-                        //goto label_145;
-                        v18 = v14_1;
-                        v14_2 = 5;
                     }
-
-                    //goto label_145;
-                    v18 = v14_1;
-                    v14_2 = 5;
-                } else {
-                    //  label_145:
-                    v18 = v14_1;
-                    v14_2 = 5;
                 }
 
-                //label_147:
+                // label_145:
+                v18 = v14_1;
+                v14_2 = 5;
+
+                label_147:
                 if (!v8_1.mIsDraw3 && v10 == 3 || (v8_1.mIsDraw3) && v10 == v14_2) {
                     this.drawLine(canvas, ((float) v9.x) + v11, ((float) v9.y) + v12_1, ((float) v0_2), ((float) v13), v8_1.mLinePaint);
                 }
@@ -847,7 +837,7 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
                     return;
                 }
             }
-        } else {//---------------------------------------------------------------
+        } else {
             Canvas v15_1 = v0;
             double v0_3 = v14;
             if (v2 >= 90f && v2 < 180f) {
@@ -880,17 +870,14 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
                     boolean v16_1 = v8_2.adjust(((float) v9.x) - v11, ((float) v9.y) + v12_1, v3);
                     if (v16_1) {
                         if (v10 == 2 || (v8_2.mIsDraw3) && v10 == 3) {
-                            //goto label_330;
+                            // goto label_330;
                             if (v15_2) {
                                 this.drawCompaLine(canvas, location, shortLineLen, shortLineAngle);
-                                //goto label_350;
-                                v18_1 = v14_3;
-                                v14_4 = 2;
                             } else {
                                 v18_1 = v14_3;
                                 v14_4 = 2;
                                 this.drawLine(canvas, ((float) v9.x) - v11, ((float) v9.y) + v12_1, ((float) v0_5), ((float) v13_1), v8_2.mLinePaint);
-                                //label_352:
+                                //goto label_352;
                                 if (!v8_2.mIsDraw3 && v10 == 3 || (v8_2.mIsDraw3) && v10 == 5) {
                                     this.drawLine(canvas, ((float) v9.x) + v11, ((float) v9.y) + v12_1, ((float) v0_5), ((float) v13_1), v8_2.mLinePaint);
                                 }
@@ -939,19 +926,12 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
 
                         if (v10 == 1) {
                             this.drawCompaLine(canvas, location, shortLineLen, shortLineAngle);
-                            //goto label_350;
-                            v18_1 = v14_3;
-                            v14_4 = 2;
                         }
-
-                        //goto label_350;
-                        v18_1 = v14_3;
-                        v14_4 = 2;
-                    } else {
-                        label_350:
-                        v18_1 = v14_3;
-                        v14_4 = 2;
                     }
+
+                    //goto label_350;
+                    v18_1 = v14_3;
+                    v14_4 = 2;
 
                     label_352:
                     if (!v8_2.mIsDraw3 && v10 == 3 || (v8_2.mIsDraw3) && v10 == 5) {
@@ -1256,8 +1236,8 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
 
         if (mRect2 == null && ballsInfoEvent != null && blackFrameEvent != null && blackFrameEvent.getCoordinate() != null) {
             mRect2 = new Rect();
-            mRect2.top = Math.round(((float) mHeighPixels) * 0.237037f);
-            mRect2.bottom = Math.round(((float) mHeighPixels) * 0.912963f);
+            mRect2.top = Math.round(((float)mHeighPixels) * 0.237037f);
+            mRect2.bottom = Math.round(((float)mHeighPixels) * 0.912963f);
             Rect v0 = mRect2;
             int v1 = (v0.bottom - v0.top) * 2;
             int v2 = blackFrameEvent.getCoordinate().left;
@@ -1351,22 +1331,22 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
         if (arg19 != 1 && arg19 != 2) {
             v4 = 90f;
         } else {
-            float v3 = this.mBallsInfoEvent.getLineAngle() - this.mBallsInfoEvent.getShortlineAngle1();
+            float v3 = mBallsInfoEvent.getLineAngle() - mBallsInfoEvent.getShortlineAngle1();
             v4 = ((float) Math.cos(((double) v3) * 3.141593 / 180)) * 90f;
-            MLog.e("ReflectionAngle", String.format("line_angle: %f, theta: %f, velocity: %f, new_velocity: %f", ((float) this.mBallsInfoEvent.getShortlineAngle1()), ((float) v3), ((float) 90f), ((float) v4)));
+            MLog.e("ReflectionAngle", String.format("line_angle: %f, theta: %f, velocity: %f, new_velocity: %f", ((float) mBallsInfoEvent.getShortlineAngle1()), ((float) v3), ((float) 90f), ((float) v4)));
         }
 
         if (arg17 >= 0f && arg17 < 90f) {
-            float v0 = this.reviseAngle(((double) v4), (arg18 == enumRebound.HorizontalRebound ? 180f - arg17 * 2f : arg17 * 2f), arg19, arg18);
+            float v0 = reviseAngle(((double) v4), (arg18 == enumRebound.HorizontalRebound ? 180f - arg17 * 2f : arg17 * 2f), arg19, arg18);
             v0_1 = arg18 == enumRebound.HorizontalRebound ? (180f - v0) / 2f : v0 / 2f;
         } else if (arg17 >= 90f && arg17 < 180f) {
-            float v0_2 = this.reviseAngle(((double) v4), (arg18 == enumRebound.HorizontalRebound ? arg17 * 2f - 180f : 360f - arg17 * 2f), arg19, arg18);
+            float v0_2 = reviseAngle(((double) v4), (arg18 == enumRebound.HorizontalRebound ? arg17 * 2f - 180f : 360f - arg17 * 2f), arg19, arg18);
             v0_1 = arg18 == enumRebound.HorizontalRebound ? (v0_2 + 180f) / 2f : (360f - v0_2) / 2f;
         } else if (arg17 > 180f && arg17 < 270f) {
-            float v0_3 = this.reviseAngle(((double) v4), (arg18 == enumRebound.HorizontalRebound ? 540f - arg17 * 2f : arg17 * 2f - 360f), arg19, arg18);
+            float v0_3 = reviseAngle(((double) v4), (arg18 == enumRebound.HorizontalRebound ? 540f - arg17 * 2f : arg17 * 2f - 360f), arg19, arg18);
             v0_1 = arg18 == enumRebound.HorizontalRebound ? (540f - v0_3) / 2f : (v0_3 + 360f) / 2f;
         } else if (arg17 >= 270f && arg17 < 360f) {
-            float v0_4 = this.reviseAngle(((double) v4), (arg18 == enumRebound.HorizontalRebound ? arg17 * 2f - 540f : 720f - arg17 * 2f), arg19, arg18);
+            float v0_4 = reviseAngle(((double) v4), (arg18 == enumRebound.HorizontalRebound ? arg17 * 2f - 540f : 720f - arg17 * 2f), arg19, arg18);
             v0_1 = arg18 == enumRebound.HorizontalRebound ? (v0_4 + 540f) / 2f : (720f - v0_4) / 2f;
         } else {
             v0_1 = arg17;
@@ -1409,16 +1389,15 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
             v1 = arg2;
         }
 
-        if (v1 < 0) {
-            v1 = 0;
-        } else if (v1 > 180) {
-            v1 = 180;
+        double v0 = 0;
+        if (v1 >= v0) {
+            v0 = v1 <= 180 ? v1 : arg2;
         }
 
         if (arg3 == 3) {
-            MLog.e("reviseAngle", String.format("%f", ((double) v1)));
+            MLog.e("reviseAngle", String.format("%f", ((double) v0)));
         }
 
-        return (float) v1;
+        return (float) v0;
     }
 }

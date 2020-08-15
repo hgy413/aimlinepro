@@ -48,5 +48,6 @@ public class SplashActivity extends BaseActivity {
     private void startMain() {
         startActivity(new Intent(SplashActivity.this, MainActivity.class));
         finish();
+        overridePendingTransition(0, 0);
     }
 }

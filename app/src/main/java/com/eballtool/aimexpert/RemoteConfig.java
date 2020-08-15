@@ -145,8 +145,8 @@ public class RemoteConfig {
         hashMap.put(Contant.tip_min_vcode, 0);
         hashMap.put(Contant.tip_max_vcode, 0xffffff);
 
-        // 是否开启新三线绘制逻辑，默认不开启
-        hashMap.put(Contant.switch_new_3line, false);
+        // 是否开启新三线绘制逻辑，默认开启
+        hashMap.put(Contant.switch_new_3line, true);
 
         firebaseRemoteConfig.setDefaults(hashMap);
     }

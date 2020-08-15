@@ -368,11 +368,13 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
 
     public void reflashUI() {
         if (CustomUtils.isPay()) { // 支付成功
+            MainApp.getApp().getAppState().mIsVip = true;
             mSubBtn.setVisibility(View.GONE);
             mPayDesc.setVisibility(View.GONE);
             mSwitchButton.setChecked(true);
             mSwitchButton.setEnabled(false);
         } else {
+            MainApp.getApp().getAppState().mIsVip = false;
             mSubBtn.setVisibility(View.VISIBLE);
             mPayDesc.setVisibility(View.VISIBLE);
             mSwitchButton.setChecked(false);

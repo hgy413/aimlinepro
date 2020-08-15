@@ -20,7 +20,7 @@ import com.eballtool.aimexpert.utils.ReportUtils;
 public class GameService extends Service implements GameCaptureHandler.CaptureCallback {
 
     private static final String TAG = "GameService";
-    private static final int NOTIFICATION_ID = 1001;
+    private static final int NOTIFICATION_ID = 10002;
 
     private HandlerThread mHandlerThread;
     private GameCaptureHandler mGameCaptureHandler;
@@ -44,22 +44,7 @@ public class GameService extends Service implements GameCaptureHandler.CaptureCa
         mHandlerThread = new HandlerThread("Game_Core_Thread");
         mHandlerThread.start();
         mGameCaptureHandler = new GameCaptureHandler(this.mHandlerThread.getLooper(), this);
-        mGameCaptureHandler.initMediaProjection();
-        if (mGameCaptureHandler.mMediaProjection == null) {
-            MLog.e(TAG, "NO MediaProjection");
-            ReportUtils.getInstance().report(Contant.permission_no_media_projection, null);
-        } else {
-            try {
-                if (mGameCaptureHandler.mIsRun.compareAndSet(false, true)) {
-                    Message obtainMessage = mGameCaptureHandler.obtainMessage();
-                    obtainMessage.what = GameCaptureHandler.CAPTURE_MSG_START;
-                    mGameCaptureHandler.sendMessage(obtainMessage);
-                }
-            } catch (Exception e) {
-                MLog.e(TAG, e.getMessage());
-                mGameCaptureHandler.stop();
-            }
-        }
+        mGameCaptureHandler.init();
         GameLogicCenter.getInstance().init();
     }
 

@@ -95,6 +95,25 @@ public class GameCaptureHandler extends Handler {
         mAppState = MainApp.getApp().getAppState();
     }
 
+    public void init() {
+        initMediaProjection();
+        if (mMediaProjection == null) {
+            MLog.e(TAG, "NO MediaProjection");
+            ReportUtils.getInstance().report(Contant.permission_no_media_projection, null);
+        } else {
+            try {
+                if (mIsRun.compareAndSet(false, true)) {
+                    Message obtainMessage = obtainMessage();
+                    obtainMessage.what = GameCaptureHandler.CAPTURE_MSG_START;
+                    sendMessage(obtainMessage);
+                }
+            } catch (Exception e) {
+                MLog.e(TAG, e.getMessage());
+                stop();
+            }
+        }
+    }
+
     public void initMediaProjection() {
         synchronized (object) {
             try {
@@ -152,7 +171,6 @@ public class GameCaptureHandler extends Handler {
         // getRowStride是每一行数据相隔的间隔
         int rowStride = ((planes[0].getRowStride() - (pixelStride * width)) / pixelStride) + width;
         int widthGap = rowStride - width;
-        int widthGap2 = 0;
         if (mCallback != null) {
             if (bitmap == null || bitmap.getWidth() != rowStride || height != bitmap.getHeight()) {
                 bitmap = Bitmap.createBitmap(rowStride, height, Bitmap.Config.ARGB_8888);
@@ -161,13 +179,11 @@ public class GameCaptureHandler extends Handler {
             bitmap.copyPixelsFromBuffer(buffer);
             buffer.position(0);
             Bitmap bmp = bitmap;
-            if (widthGap == 0) {
-                widthGap2 = widthGap;
-            } else {
-                bmp = Bitmap.createBitmap(bitmap, 0, 0, width, height);
+            if (widthGap != 0) {
+                bmp = Bitmap.createBitmap(this.bitmap, 0, 0, width, height);
+                widthGap = 0;
             }
-
-            mCallback.handleBitmap(bmp, widthGap2);
+            mCallback.handleBitmap(bmp, widthGap);
         }
     }
 
