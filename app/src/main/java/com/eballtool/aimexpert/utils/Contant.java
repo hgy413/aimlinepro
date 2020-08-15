@@ -46,10 +46,18 @@ public class Contant {
     public static final String premium_subs_id = "premium_subs_id";              // main界面的订阅商品id
     public static final String premium_game_subs_id = "premium_game_subs_id";    //  弹出或游戏中界面的订阅商品id
     public static final String premium_subs_checkidlist = "premium_subs_checkidlist";
-    public static final String aimexpert_checkidlist = "aimexpert_year/aimexpert_month/aimexpert_week";
+    public static final String premium_onetime_text = "premium_onetime_text"; // 永久VIP的付费按钮文本
+    public static final String premium_onetime_description = "premium_onetime_description"; // 永久VIP的付费文本描述
+    public static final String premium_onetime_id = "premium_onetime_id"; // 永久VIP的商品id
+    public static final String premium_pay_type = "premium_pay_type";
+
+
+    // aimexpert_checkidlist不是远程配置，premium_subs_checkidlist才是，别搞错了
+    public static final String aimexpert_checkidlist = "aimexpert_year/aimexpert_month/aimexpert_month_40off/aimexpert_year_40off/aimexpert_onetime";
     public static final String aimexpert_year = "aimexpert_year";
     public static final String aimexpert_month = "aimexpert_month";
-    public static final String premium_pay_type = "premium_pay_type";
+    public static final String aimexpert_onetime = "aimexpert_onetime";
+
 
     public static final String enable_rewarded_user_vote = "enable_rewarded_user_vote";
     public static final String ads_engine = "ads_engine";

@@ -23,6 +23,8 @@ import cn.jzvd.JzvdStd;
 public class VIPIntroView extends FrameLayout {
     private HighlightRippleButton mSubBtn;
     private TextView mPayDesc;
+    private HighlightRippleButton mOneTimeBtn;
+    private TextView mOneTimePayDesc;
     private VIPCallback mListener;
     private JzvdStd mStd;
 
@@ -81,5 +83,13 @@ public class VIPIntroView extends FrameLayout {
                 mListener.onCloseClick();
             }
         });
+
+        mOneTimeBtn = findViewById(R.id.onetime_pay_btn);
+        mOneTimePayDesc = findViewById(R.id.onetime_payment_description);
+        if (mOneTimeBtn != null && mOneTimePayDesc != null) {// 游戏内横屏没有
+            mOneTimeBtn.setText(Html.fromHtml(RemoteConfig.getInstance().getString(Contant.premium_onetime_text)));
+            mOneTimePayDesc.setText(Html.fromHtml(RemoteConfig.getInstance().getString(Contant.premium_onetime_description)));
+
+        }
     }
 }

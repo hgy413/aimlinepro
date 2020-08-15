@@ -124,8 +124,14 @@ public class RemoteConfig {
         hashMap.put(Contant.premium_game_description, MainApp.getApp().getString(R.string.premium_game_description));
         hashMap.put(Contant.premium_subs_id, Contant.aimexpert_year);
         hashMap.put(Contant.premium_game_subs_id, Contant.aimexpert_month);
+
+        // 新增永久vip
+        hashMap.put(Contant.premium_onetime_text, MainApp.getApp().getString(R.string.onetime_premium_button_text));
+        hashMap.put(Contant.premium_onetime_description, MainApp.getApp().getString(R.string.onetime_premium_description));
+        hashMap.put(Contant.premium_onetime_id, Contant.aimexpert_onetime);
+
         hashMap.put(Contant.premium_subs_checkidlist, Contant.aimexpert_checkidlist);
-        //hashMap.put(Contant.premium_subs_id, Contant.aimexpert_month);
+
         hashMap.put(Contant.premium_pay_type, 0); // 0为RBilling 1为R2Billing
 
         hashMap.put(Contant.line_width, 2);
