@@ -100,6 +100,51 @@ public class BasePremiumActivity extends BaseActivity {
             }
 
             @Override
+            public void onPayOneTimeClick() {
+                RBillHelper.getBill().payOneTime(BasePremiumActivity.this, new RBillHelper.IBillingListener() {
+                    @Override
+                    public void onPurchaseSuccessed(String productId) {
+                        if (BuildConfig.DEBUG) {
+                            DlgCtrlUtils.showToast("永久VIP购买回调：" + productId);
+                        }
+                        if (RemoteConfig.getInstance().getCheckSubsList().contains(productId)) {
+                            CustomUtils.setPay(true);
+                            Bundle bundle = new Bundle();
+                            bundle.putString("source", mSource);
+                            ReportUtils.getInstance().report(Contant.bill_subscribe_succeed, bundle);
+                            MainApp.getApp().setVipState(true);
+                            AppState appState = MainApp.getApp().getAppState();
+                            appState.setTraceline(true);
+                            appState.setRefect(true);
+                            appState.setLineStyle(1);
+                            appState.setGameResumeState();
+                        }
+                        finish();
+                        overridePendingTransition(0, 0);
+                    }
+
+                    @Override
+                    public void onVipCheck(boolean isVip) {
+                        MainApp.getApp().setVipState(isVip);
+                        AppState appState = MainApp.getApp().getAppState();
+                        if (isVip) {
+                            appState.setTraceline(true);
+                            appState.setRefect(true);
+                            appState.setLineStyle(1);
+                            appState.setGameResumeState();
+                            finish();
+                            overridePendingTransition(0, 0);
+                        } else {
+                            appState.setTraceline(false);
+                            appState.setRefect(false);
+                            appState.setLineStyle(0);
+                            appState.setGamePauseState();
+                        }
+                    }
+                });
+            }
+
+            @Override
             public void onCloseClick() {
                 // 让floatingball出现
                 ReportUtils.getInstance().report(Contant.premium_page_close_button_click, null);

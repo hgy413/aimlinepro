@@ -32,6 +32,7 @@ public class RBillHelper {
         void initBill();
         void setBillingListener(IBillingListener listener);
         void payVip(Activity activity, RBillHelper.IBillingListener listener);
+        void payOneTime(Activity activity, RBillHelper.IBillingListener listener);
         boolean handleActivityResult(int requestCode, int resultCode, Intent data);
     }
 }

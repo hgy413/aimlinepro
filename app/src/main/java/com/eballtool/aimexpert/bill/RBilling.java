@@ -114,6 +114,11 @@ class RBilling implements PurchasesUpdatedListener, BillingClientStateListener, 
     }
 
     @Override
+    public void payOneTime(Activity activity, RBillHelper.IBillingListener listener) {
+
+    }
+
+    @Override
     public boolean handleActivityResult(int requestCode, int resultCode, Intent data) {
         return false;
     }

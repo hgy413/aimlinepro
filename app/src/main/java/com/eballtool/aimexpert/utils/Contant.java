@@ -53,7 +53,7 @@ public class Contant {
 
 
     // aimexpert_checkidlist不是远程配置，premium_subs_checkidlist才是，别搞错了
-    public static final String aimexpert_checkidlist = "aimexpert_year/aimexpert_month/aimexpert_month_40off/aimexpert_year_40off/aimexpert_onetime";
+    public static final String aimexpert_checkidlist = "aimexpert_year/aimexpert_month/aimexpert_month_40off/aimexpert_year_40off";
     public static final String aimexpert_year = "aimexpert_year";
     public static final String aimexpert_month = "aimexpert_month";
     public static final String aimexpert_onetime = "aimexpert_onetime";

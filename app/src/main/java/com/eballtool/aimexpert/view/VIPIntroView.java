@@ -30,6 +30,7 @@ public class VIPIntroView extends FrameLayout {
 
     public interface VIPCallback {
         void onPayViClick();
+        void onPayOneTimeClick();
 
         void onCloseClick();
     }
@@ -89,7 +90,11 @@ public class VIPIntroView extends FrameLayout {
         if (mOneTimeBtn != null && mOneTimePayDesc != null) {// 游戏内横屏没有
             mOneTimeBtn.setText(Html.fromHtml(RemoteConfig.getInstance().getString(Contant.premium_onetime_text)));
             mOneTimePayDesc.setText(Html.fromHtml(RemoteConfig.getInstance().getString(Contant.premium_onetime_description)));
-
+            mOneTimeBtn.setOnClickListener(v -> {
+                if (mListener != null) {
+                    mListener.onPayOneTimeClick();
+                }
+            });
         }
     }
 }

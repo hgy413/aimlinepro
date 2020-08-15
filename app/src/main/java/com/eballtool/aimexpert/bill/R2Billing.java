@@ -165,6 +165,50 @@ class R2Billing implements RBillHelper.IBilling {
     }
 
     @Override
+    public void payOneTime(Activity activity, RBillHelper.IBillingListener listener) {
+        billingListener = listener;
+        isFromMain = (activity instanceof MainActivity);
+        if (!BillingProcessor.isIabServiceAvailable(activity)) {
+            DlgCtrlUtils.showToast("Google payment environment is not ready");
+        }
+
+        if (true == readyToPurchase) {
+            payOneTimeInner(activity);
+            return;
+        }
+
+        // 等5秒
+        KProgressHUD kProgressHUD = new KProgressHUD(activity);
+        kProgressHUD.setStyle(KProgressHUD.Style.SPIN_INDETERMINATE)
+                .setDetailsLabel(activity.getString(R.string.waiting_gp_network))
+                .setLabel(activity.getString(R.string.wait))
+                .setCancellable(true)
+                .setDimAmount(0.5f)
+                .setAnimationSpeed(2);
+        if (!kProgressHUD.isShowing()) {
+            kProgressHUD.show();
+        }
+
+        final WeakReference weakAct = new WeakReference(activity);
+        new Thread(() -> {
+            mCondition.block(5000);
+            final Activity act = (Activity) weakAct.get();
+            if (null != act && !act.isFinishing() && !act.isDestroyed()) {
+                act.runOnUiThread(() -> {
+                    if (null != kProgressHUD && kProgressHUD.isShowing()) {
+                        kProgressHUD.dismiss();
+                    }
+                    if (true == readyToPurchase) {
+                        payOneTimeInner(act);
+                    } else {
+                        DlgCtrlUtils.showToast("Google payment environment is not ready");
+                    }
+                });
+            }
+        }).start();
+    }
+
+    @Override
     public boolean handleActivityResult(int requestCode, int resultCode, Intent data) {
         if (bp != null && bp.isInitialized()) {
             return bp.handleActivityResult(requestCode, resultCode, data);
@@ -175,6 +219,15 @@ class R2Billing implements RBillHelper.IBilling {
     public boolean checkVip() { // 强制检测
         try {
             bp.loadOwnedPurchasesFromGoogle();
+            if (bp.isPurchased(RemoteConfig.getInstance().getString(Contant.premium_onetime_id))) {
+                if (BuildConfig.DEBUG) {
+                    DlgCtrlUtils.showToast("R2 checkPermanentVip true");
+                }
+                if (null != billingListener) {
+                    billingListener.onVipCheck(true);
+                }
+                return true;
+            }
             List<String> checkSubsList = RemoteConfig.getInstance().getCheckSubsList();
             for (String subName: checkSubsList) {
                 if (bp.isSubscribed(subName)) {
@@ -201,5 +254,9 @@ class R2Billing implements RBillHelper.IBilling {
 
     private void payVipInner(Activity activity) {
         bp.subscribe(activity, RemoteConfig.getInstance().getSubsName(isFromMain));
+    }
+
+    private void payOneTimeInner(Activity activity) {
+        bp.purchase(activity, RemoteConfig.getInstance().getString(Contant.premium_onetime_id));
     }
 }
