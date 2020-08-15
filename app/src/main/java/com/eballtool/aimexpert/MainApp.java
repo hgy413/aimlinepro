@@ -126,7 +126,8 @@ public class MainApp extends MultiDexApplication {
                 if (BuildConfig.DEBUG) {
                     DlgCtrlUtils.showToast("购买回调：" + skuName);
                 }
-                if (RemoteConfig.getInstance().getCheckSubsList().contains(productId)) {
+                if (RemoteConfig.getInstance().getCheckSubsList().contains(productId)
+                        || RemoteConfig.getInstance().getString(Contant.premium_onetime_id).equalsIgnoreCase(productId)) {
                     setVipState(true);
                 }
             }

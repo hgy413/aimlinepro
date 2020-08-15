@@ -209,6 +209,17 @@ class R2Billing implements RBillHelper.IBilling {
     }
 
     @Override
+    public void consumeOneTime(Activity activity, RBillHelper.IBillingListener listener) {
+        if (BuildConfig.DEBUG) {
+            if (true == readyToPurchase) {
+                billingListener = listener;
+                bp.consumePurchase(RemoteConfig.getInstance().getString(Contant.premium_onetime_id));
+                checkVip();
+            }
+        }
+    }
+
+    @Override
     public boolean handleActivityResult(int requestCode, int resultCode, Intent data) {
         if (bp != null && bp.isInitialized()) {
             return bp.handleActivityResult(requestCode, resultCode, data);

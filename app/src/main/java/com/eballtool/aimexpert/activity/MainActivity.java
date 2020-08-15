@@ -49,6 +49,7 @@ import com.kaopiz.kprogresshud.KProgressHUD;
 public class MainActivity extends BaseActivity implements View.OnClickListener, SwitchButton.OnCheckedChangeListener, AdsListener {
 
     private HighlightRippleButton mSubBtn;
+    private HighlightRippleButton mOneTimeConsumeBtn;
     private HighlightRippleButton mStartGameBtn;
     private ImageView mRateBtn;
     private ImageView mShareBtn;
@@ -263,6 +264,24 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                 }
             }
             break;
+            case R.id.onetime_consume_btn: {
+                RBillHelper.getBill().consumeOneTime(this, new RBillHelper.IBillingListener() {
+
+                    @Override
+                    public void onPurchaseSuccessed(String productId) {
+                    }
+
+                    @Override
+                    public void onVipCheck(boolean isVip) {
+                        if (BuildConfig.DEBUG) {
+                            DlgCtrlUtils.showToast("永久VIP消耗：isVip：" + isVip);
+                        }
+                        MainApp.getApp().setVipState(isVip);
+                        reflashUI();
+                    }
+                });
+            }
+            break;
             default:
                 break;
         }
@@ -293,7 +312,8 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                 if (BuildConfig.DEBUG) {
                     DlgCtrlUtils.showToast("购买回调：" + productId);
                 }
-                if (RemoteConfig.getInstance().getCheckSubsList().contains(productId)) {
+                if (RemoteConfig.getInstance().getCheckSubsList().contains(productId)
+                        || RemoteConfig.getInstance().getString(Contant.premium_onetime_id).equalsIgnoreCase(productId)) {
                     CustomUtils.setPay(true);
                     Bundle bundle = new Bundle();
                     bundle.putString("source", Contant.bill_from_main_page_bottom_button);
@@ -350,6 +370,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     private void initView() {
         setFullScreenModeSafe();
         mSubBtn = findViewById(R.id.bottom_tv);
+        mOneTimeConsumeBtn = findViewById(R.id.onetime_consume_btn);
         mRateBtn = findViewById(R.id.rate_us);
         mShareBtn = findViewById(R.id.share_us);
         mSwitchButton = findViewById(R.id.switch_button);
@@ -358,6 +379,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         mSettingBtn = findViewById(R.id.home_setting_iv);
         mFaqBtn = findViewById(R.id.faq_us);
         mSubBtn.setOnClickListener(this);
+        mOneTimeConsumeBtn.setOnClickListener(this);
         mRateBtn.setOnClickListener(this);
         mShareBtn.setOnClickListener(this);
         mStartGameBtn.setOnClickListener(this);
@@ -367,6 +389,13 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     }
 
     public void reflashUI() {
+        if (mOneTimeConsumeBtn != null) {
+            if (BuildConfig.DEBUG) {
+                mOneTimeConsumeBtn.setVisibility(View.VISIBLE);
+            } else {
+                mOneTimeConsumeBtn.setVisibility(View.GONE);
+            }
+        }
         if (CustomUtils.isPay()) { // 支付成功
             MainApp.getApp().getAppState().mIsVip = true;
             mSubBtn.setVisibility(View.GONE);

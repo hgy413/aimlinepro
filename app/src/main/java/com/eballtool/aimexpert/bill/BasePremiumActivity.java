@@ -62,7 +62,8 @@ public class BasePremiumActivity extends BaseActivity {
                         if (BuildConfig.DEBUG) {
                             DlgCtrlUtils.showToast("购买回调：" + productId);
                         }
-                        if (RemoteConfig.getInstance().getCheckSubsList().contains(productId)) {
+                        if (RemoteConfig.getInstance().getCheckSubsList().contains(productId)
+                                ||RemoteConfig.getInstance().getString(Contant.premium_onetime_id).equalsIgnoreCase(productId)) {
                             CustomUtils.setPay(true);
                             Bundle bundle = new Bundle();
                             bundle.putString("source", mSource);
@@ -107,7 +108,8 @@ public class BasePremiumActivity extends BaseActivity {
                         if (BuildConfig.DEBUG) {
                             DlgCtrlUtils.showToast("永久VIP购买回调：" + productId);
                         }
-                        if (RemoteConfig.getInstance().getCheckSubsList().contains(productId)) {
+                        if (RemoteConfig.getInstance().getCheckSubsList().contains(productId)
+                                ||RemoteConfig.getInstance().getString(Contant.premium_onetime_id).equalsIgnoreCase(productId)) {
                             CustomUtils.setPay(true);
                             Bundle bundle = new Bundle();
                             bundle.putString("source", mSource);
