@@ -23,6 +23,11 @@ public class PermissionRequestInstance {
         return instance;
     }
 
+    public void requestCapture(PermissionResultCallBack callBack) {
+        this.callBack = callBack;
+        RequestCaptureActivity.start(MainApp.getApp());
+    }
+
     public void checkPermiss(PermissionResultCallBack callBack) {
         this.callBack = callBack;
         if (!PermissionUtils.isEnableCapture()) {

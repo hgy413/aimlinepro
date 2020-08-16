@@ -20,6 +20,7 @@ import androidx.annotation.NonNull;
 import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.AppState;
 import com.eballtool.aimexpert.permission.CaptureHolder;
+import com.eballtool.aimexpert.permission.PermissionRequestInstance;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.CustomUtils;
 import com.eballtool.aimexpert.utils.MLog;
@@ -96,6 +97,25 @@ public class GameCaptureHandler extends Handler {
 
     public void init() {
         initMediaProjection(false);
+        if (mMediaProjection == null) {
+            PermissionRequestInstance.getInstance().requestCapture(new PermissionRequestInstance.PermissionResultCallBack() {
+                @Override
+                public void onFailed() {
+                    initInner();
+                }
+
+                @Override
+                public void onOk() {
+                    initMediaProjection(false);
+                    initInner();
+                }
+            });
+        } else {
+            initInner();
+        }
+    }
+
+    private void initInner() {
         if (mMediaProjection == null) {
             MLog.e(TAG, "NO MediaProjection");
             ReportUtils.getInstance().report(Contant.permission_no_media_projection, null);
