@@ -205,7 +205,7 @@ public class GameCaptureHandler extends Handler {
                 } catch (Exception ignored) {
                 }
                 if (image == null || !isInitMediaProjection) {
-                    initMediaProjection(true);
+                    initMediaProjection(false);
                 } else {
                     handleCapture(image);
                     image.close();
