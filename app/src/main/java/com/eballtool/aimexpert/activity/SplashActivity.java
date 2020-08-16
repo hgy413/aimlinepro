@@ -28,7 +28,8 @@ public class SplashActivity extends BaseActivity {
         if (MMKVUtils.getBoolean(Contant.first_splash, true)) {
             rlNotifyGuide.setVisibility(View.VISIBLE);
             findViewById(R.id.btn_guide_ok).setOnClickListener(v -> {
-               checkRemoteLoad();
+                rlNotifyGuide.setVisibility(View.GONE);
+                new Handler().postDelayed(() -> checkRemoteLoad(), 1000L);
             });
             MMKVUtils.putBoolean(Contant.first_splash, false);
         } else {
