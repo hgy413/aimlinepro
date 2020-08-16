@@ -1,6 +1,7 @@
 package com.eballtool.aimexpert.process.ui;
 
 import android.content.Context;
+import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
 
@@ -34,7 +35,9 @@ public class MyWindowManager {
 
     public void addView(View view, WindowManager.LayoutParams layoutParams) {
         try {
-            mWindowManager.addView(view, layoutParams);
+            if (view.getWindowToken() == null) {
+                mWindowManager.addView(view, layoutParams);
+            }
         } catch (Exception e) {
             MLog.e("", e.toString());
             mWindowManager.removeViewImmediate(view);

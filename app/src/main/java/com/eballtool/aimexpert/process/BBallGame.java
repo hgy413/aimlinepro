@@ -170,9 +170,7 @@ public class BBallGame implements BBallInterface, BaseObservable.BaseObservableC
         }
 
         if (CustomUtils.isEnableTrackLine()) {
-            if (mIsShowAssistLine.compareAndSet(false, true)) {
-                mAssistLineView.addView();
-            }
+            mAssistLineView.addView();
             mAssistLineView.startSufaceDraw(bie, mBlackFrameEvent);
         }
     }
