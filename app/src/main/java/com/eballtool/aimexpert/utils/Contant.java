@@ -16,6 +16,7 @@ public class Contant {
 
     // mmkv
     public static final String first_splash = "first_splash";
+    public static final String show_notify_guide = "show_notify_guide";
     public static final String pay_status = "pay_status";
     public static final String bank_shot = "bank_shot";
     public static final String three_lines = "three_lines";

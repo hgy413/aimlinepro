@@ -26,12 +26,15 @@ public class SplashActivity extends BaseActivity {
         setFullScreenMode(this);
         RelativeLayout rlNotifyGuide = findViewById(R.id.rl_notify_guide);
         if (MMKVUtils.getBoolean(Contant.first_splash, true)) {
+            MMKVUtils.putBoolean(Contant.first_splash, false);
+        }
+        if (MMKVUtils.getBoolean(Contant.show_notify_guide, true)) {
             rlNotifyGuide.setVisibility(View.VISIBLE);
             findViewById(R.id.btn_guide_ok).setOnClickListener(v -> {
                 rlNotifyGuide.setVisibility(View.GONE);
                 new Handler().postDelayed(() -> checkRemoteLoad(), 1000L);
             });
-            MMKVUtils.putBoolean(Contant.first_splash, false);
+            MMKVUtils.putBoolean(Contant.show_notify_guide, false);
         } else {
             rlNotifyGuide.setVisibility(View.GONE);
             checkRemoteLoad(); // 尝试8次等待远端配置拉取成功
