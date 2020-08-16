@@ -3,6 +3,8 @@ package com.eballtool.aimexpert.activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
+import android.view.View;
+import android.widget.RelativeLayout;
 
 import androidx.annotation.Nullable;
 
@@ -22,9 +24,16 @@ public class SplashActivity extends BaseActivity {
         StatusBarUtil.setTranslucent(this);
         setContentView(R.layout.activity_splash);
         setFullScreenMode(this);
-        checkRemoteLoad(); // 尝试8次等待远端配置拉取成功
+        RelativeLayout rlNotifyGuide = findViewById(R.id.rl_notify_guide);
         if (MMKVUtils.getBoolean(Contant.first_splash, true)) {
+            rlNotifyGuide.setVisibility(View.VISIBLE);
+            findViewById(R.id.btn_guide_ok).setOnClickListener(v -> {
+               checkRemoteLoad();
+            });
             MMKVUtils.putBoolean(Contant.first_splash, false);
+        } else {
+            rlNotifyGuide.setVisibility(View.GONE);
+            checkRemoteLoad(); // 尝试8次等待远端配置拉取成功
         }
         ReportUtils.getInstance().report(Contant.app_start,  null);
         ReportUtils.getInstance().report(Contant.splash_page_show,  null);

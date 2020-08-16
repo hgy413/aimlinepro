@@ -36,6 +36,7 @@
     <string name="notification_subtitle">Aim Expert is helping you better aim during game play.</string>
     <string name="request_draw_over_other_apps_permission">Allow AimExpert &lt;font color=#fff100&gt;Appear on Top&lt;/font&gt; Permission</string>
     <string name="request_draw_over_other_apps_permission1">Please Manually set &lt;font color=#fff100&gt;Appear on Top&lt;/font&gt; Permission</string>
+    <string name="notify_guide_subtitle">Through the notification panel Exit AimExpert during game play</string>
     <string name="overlay_guide_subtitle">Please turn on the switch above,Thanks</string>
     <string name="overlay_permit_string_general">Allow AimExpert display over other apps</string>
     <string name="overlay_guide_title">Allow Appear on Top permission</string>
