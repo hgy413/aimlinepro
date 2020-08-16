@@ -132,7 +132,7 @@ public class RemoteConfig {
 
         hashMap.put(Contant.premium_subs_checkidlist, Contant.aimexpert_checkidlist);
 
-        hashMap.put(Contant.premium_pay_type, 0); // 0为RBilling 1为R2Billing
+        hashMap.put(Contant.premium_pay_type, 1); // 0为RBilling 1为R2Billing
 
         hashMap.put(Contant.line_width, 2);
 
