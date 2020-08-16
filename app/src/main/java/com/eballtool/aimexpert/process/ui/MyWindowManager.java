@@ -37,6 +37,12 @@ public class MyWindowManager {
             mWindowManager.addView(view, layoutParams);
         } catch (Exception e) {
             MLog.e("", e.toString());
+            mWindowManager.removeViewImmediate(view);
+            try {
+                mWindowManager.addView(view, layoutParams);
+            } catch (Throwable ignore) {
+                //
+            }
         }
     }
 
