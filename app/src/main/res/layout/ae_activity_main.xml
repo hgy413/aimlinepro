@@ -91,7 +91,7 @@
                 android:textColor="@color/vip_text_color"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                app:ripple_background="@drawable/ae_try_premium_button_bg"
+                app:ripple_background="@drawable/ae_white_rect"
                 app:ripple_corner_radius="25dp"
                 android:visibility="visible"/>
         </RelativeLayout>

@@ -63,6 +63,7 @@ public class GameService extends Service implements GameCaptureHandler.CaptureCa
             stopSelf();
             System.exit(0);
         }
+        GameLogicCenter.getInstance().init();
         return super.onStartCommand(intent, flags, startId);
     }
 

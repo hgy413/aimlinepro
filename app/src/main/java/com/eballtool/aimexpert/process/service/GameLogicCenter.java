@@ -41,6 +41,7 @@ public class GameLogicCenter implements BaseObservable.BaseObservableCallback {
 
     public void init() {
         if (isInit) {
+            mBBallGame.floatBallShow();
             return;
         }
         mIProccessor = new BBallProccessor();
