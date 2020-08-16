@@ -101,7 +101,7 @@ public class MainApp extends MultiDexApplication {
         Long iAppLaunchCount = MMKVUtils.getLong(Contant.app_launch_count, 0L);
         MMKVUtils.putLong(Contant.app_launch_count, iAppLaunchCount + 1);
         RemoteConfig.getInstance().fetchFromRemote();
-        AExpert.begin(this);
+        AExpert.start(this);
         LooperCrashCatcher.start();
 
         File file = new File(this.getFilesDir(), "demo.mp4");

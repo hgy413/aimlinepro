@@ -36,7 +36,7 @@ public class AExpert {
     public static native int putQueueScene(Object obj);
 
     // nInit
-    public static native int begin(Object obj);
+    public static native int start(Object obj);
 
     // nLengthenLine
     public static native Object getLengthLine(String str);
