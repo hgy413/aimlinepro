@@ -8,6 +8,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 
 public class RomUtils {
+    public static Boolean isVivo = null;
+
     public static double getEmuiVersion() {
         try {
             String emuiVersion = getSystemProperty("ro.build.version.emui");
@@ -47,10 +49,14 @@ public class RomUtils {
     }
 
     public static boolean checkIsVivoRom() {
-        if (!TextUtils.isEmpty(getSystemProperty("ro.vivo.os.version"))){
-            return true;
+        if (isVivo == null) { // checkIsVivoRom可能会被循环调用，所以这里加个判断
+            if (!TextUtils.isEmpty(getSystemProperty("ro.vivo.os.version"))){
+                isVivo = new Boolean(true);
+                return isVivo.booleanValue();
+            }
+            isVivo = new Boolean(Build.MANUFACTURER.toUpperCase().equals("VIVO"));
         }
-        return Build.MANUFACTURER.toUpperCase().equals("VIVO");
+        return isVivo.booleanValue();
     }
 
     public static String getSystemProperty(String propName) {
