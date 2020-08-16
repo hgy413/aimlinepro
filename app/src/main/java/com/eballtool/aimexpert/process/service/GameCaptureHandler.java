@@ -106,7 +106,7 @@ public class GameCaptureHandler extends Handler {
 
                 @Override
                 public void onOk() {
-                    initMediaProjection(false);
+                    initMediaProjection(true);
                     initInner();
                 }
             });
