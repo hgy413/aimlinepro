@@ -18,7 +18,7 @@ public class GameLogicCenter implements BaseObservable.BaseObservableCallback {
     private boolean isInit = false;
 
     private static final String TAG = "GameLogicCenter";
-    private static GameLogicCenter instance;
+    private static volatile GameLogicCenter instance;
     public IProccessor mIProccessor;
     public BBallGame mBBallGame;
     public int miError;

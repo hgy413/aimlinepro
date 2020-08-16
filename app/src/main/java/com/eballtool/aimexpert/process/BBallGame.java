@@ -161,7 +161,7 @@ public class BBallGame implements BBallInterface, BaseObservable.BaseObservableC
             mLastBubbleTime = System.currentTimeMillis();
             if ((mSettingView == null || !mSettingView.isShown())
                     && !mBallIntroView.isShown() && !mAppState.mIsGamePauseState) {
-                mFloatingBall.setMoveEnable(false);
+                //mFloatingBall.setMoveEnable(false);
                 if (mIsRewardState != mAppState.mIsRewardState) {
                     mBallIntroView.showOrHideView();
                     mIsRewardState = mAppState.mIsRewardState;

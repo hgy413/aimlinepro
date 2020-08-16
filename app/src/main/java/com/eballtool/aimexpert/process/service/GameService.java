@@ -41,10 +41,17 @@ public class GameService extends Service implements GameCaptureHandler.CaptureCa
     public void onCreate() {
         super.onCreate();
         showNotify();
-        mHandlerThread = new HandlerThread("Game_Core_Thread");
-        mHandlerThread.start();
-        mGameCaptureHandler = new GameCaptureHandler(this.mHandlerThread.getLooper(), this);
-        mGameCaptureHandler.init();
+
+        if (mHandlerThread == null) {
+            mHandlerThread = new HandlerThread("Game_Core_Thread");
+            mHandlerThread.start();
+
+            if (mGameCaptureHandler == null) {
+                mGameCaptureHandler = new GameCaptureHandler(this.mHandlerThread.getLooper(), this);
+                mGameCaptureHandler.init();
+            }
+        }
+
         GameLogicCenter.getInstance().init();
     }
 

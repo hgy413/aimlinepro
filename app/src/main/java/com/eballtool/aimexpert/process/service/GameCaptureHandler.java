@@ -95,7 +95,7 @@ public class GameCaptureHandler extends Handler {
     }
 
     public void init() {
-        initMediaProjection();
+        initMediaProjection(false);
         if (mMediaProjection == null) {
             MLog.e(TAG, "NO MediaProjection");
             ReportUtils.getInstance().report(Contant.permission_no_media_projection, null);
@@ -113,10 +113,14 @@ public class GameCaptureHandler extends Handler {
         }
     }
 
-    public void initMediaProjection() {
+    public void destroy() {
+        removeCallbacksAndMessages(this);
+    }
+
+    public void initMediaProjection(boolean force) {
         synchronized (object) {
             try {
-                if (!isInitMediaProjection && System.currentTimeMillis() - mInitTime > 30000L) {
+                if (force || !isInitMediaProjection && System.currentTimeMillis() - mInitTime > 30000L) {
                     MLog.e(TAG, "refresh media projection.");
                     MediaProjectionManager mediaProjectionManager =
                             (MediaProjectionManager) MainApp.getApp().getSystemService(Context.MEDIA_PROJECTION_SERVICE);
@@ -201,7 +205,7 @@ public class GameCaptureHandler extends Handler {
                 } catch (Exception ignored) {
                 }
                 if (image == null || !isInitMediaProjection) {
-                    initMediaProjection();
+                    initMediaProjection(true);
                 } else {
                     handleCapture(image);
                     image.close();

@@ -135,7 +135,6 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     @Override
     protected void onResume() {
         mIsFront = true;
-        setFullScreenMode(this);
         reflashUI();
         super.onResume();
         if (!CustomUtils.isPay()) {
@@ -229,7 +228,6 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                             CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
                             (dialog, which) -> {
                                 dialog.dismiss();
-                                setFullScreenMode(this);
                                 PermissionRequestInstance.getInstance().checkPermiss(new PermissionRequestInstance.PermissionResultCallBack() {
                                     @Override
                                     public void onFailed() {
@@ -363,7 +361,6 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     }
 
     private void initView() {
-        setFullScreenModeSafe();
         mSubBtn = findViewById(R.id.bottom_tv);
         mOneTimeConsumeBtn = findViewById(R.id.onetime_consume_btn);
         mRateBtn = findViewById(R.id.rate_us);
