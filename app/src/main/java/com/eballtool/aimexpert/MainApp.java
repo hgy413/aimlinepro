@@ -24,6 +24,7 @@ public class MainApp extends MultiDexApplication {
     private static volatile MainApp sApp;
     private volatile AppState mAppState;
     private Handler mHandler;
+    public  Handler mGameLoopHandler;
     private AdsEngine mAdsEngine;
     private Long mRewardAdquota = -1L; // 每次重启App后清空
     public MainActivity mMainActivity;
@@ -85,6 +86,22 @@ public class MainApp extends MultiDexApplication {
             }
             mHandler.postDelayed(runable, delayMillis);
         }
+    }
+
+    public synchronized void postGameLoop(Runnable runable) {
+        if (mGameLoopHandler != null) {
+            mGameLoopHandler.post(runable);
+        }
+    }
+
+    public synchronized void postGameLoopDelayed(Runnable runable, long delayMillis) {
+        if (mGameLoopHandler != null) {
+            mGameLoopHandler.postDelayed(runable, delayMillis);
+        }
+    }
+
+    public synchronized void setGameLoopHandler(Handler handler) {
+        mGameLoopHandler = handler;
     }
 
     @Override

@@ -6,16 +6,17 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.os.Build;
+import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.IBinder;
-import android.os.Message;
 
+
+import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.R;
 import com.eballtool.aimexpert.permission.CaptureHolder;
 import com.eballtool.aimexpert.utils.NotificationUtils;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.MLog;
-import com.eballtool.aimexpert.utils.ReportUtils;
 
 public class GameService extends Service implements GameCaptureHandler.CaptureCallback {
 
@@ -45,6 +46,7 @@ public class GameService extends Service implements GameCaptureHandler.CaptureCa
         if (mHandlerThread == null) {
             mHandlerThread = new HandlerThread("Game_Core_Thread");
             mHandlerThread.start();
+            MainApp.getApp().setGameLoopHandler(new Handler(mHandlerThread.getLooper()));
 
             if (mGameCaptureHandler == null) {
                 mGameCaptureHandler = new GameCaptureHandler(this.mHandlerThread.getLooper(), this);

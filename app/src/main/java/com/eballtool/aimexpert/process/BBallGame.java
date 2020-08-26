@@ -126,11 +126,19 @@ public class BBallGame implements BBallInterface, BaseObservable.BaseObservableC
         }
 
         if (iType == 0 || iType == 1) {
-            if (mAppState.mIsEnableTraceline) {
+            if (CustomUtils.isEnableTrackLine()) {
                 if (mAssistLineView != null) {
-                    mAssistLineView.addView();
-                    mAssistLineView.startSufaceDraw(null, null);
-                    mAssistLineView.setDraw3lines(mAppState.mIsSupportThreeLines);
+                    if (Thread.currentThread() != MainApp.getApp().mGameLoopHandler.getLooper().getThread()) {
+                        MainApp.getApp().postGameLoop(() -> {
+                            mAssistLineView.addView();
+                            mAssistLineView.startSufaceDraw(null, null);
+                            mAssistLineView.setDraw3lines(mAppState.mIsSupportThreeLines);
+                        });
+                    } else {
+                        mAssistLineView.addView();
+                        mAssistLineView.startSufaceDraw(null, null);
+                        mAssistLineView.setDraw3lines(mAppState.mIsSupportThreeLines);
+                    }
                 }
                 mFloatingBall.setFloatballDrawable();
                 if (mSettingView != null) {
@@ -141,7 +149,13 @@ public class BBallGame implements BBallInterface, BaseObservable.BaseObservableC
             } else {
                 if(mAssistLineView != null) {
                     if (mAssistLineView.isShown()) {
-                        mAssistLineView.removeView();
+                        if (Thread.currentThread() != MainApp.getApp().mGameLoopHandler.getLooper().getThread()) {
+                            MainApp.getApp().postGameLoop(() -> {
+                                mAssistLineView.removeView();
+                            });
+                        } else {
+                            mAssistLineView.removeView();
+                        }
                     }
                     mAssistLineView.setDraw3lines(mAppState.mIsSupportThreeLines);
                 }

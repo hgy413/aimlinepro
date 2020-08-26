@@ -40,7 +40,11 @@ public class MyWindowManager {
             }
         } catch (Exception e) {
             MLog.e("", e.toString());
-            mWindowManager.removeViewImmediate(view);
+            try {
+                mWindowManager.removeViewImmediate(view);
+            } catch (Exception ex) {
+                //
+            }
             try {
                 mWindowManager.addView(view, layoutParams);
             } catch (Throwable ignore) {
