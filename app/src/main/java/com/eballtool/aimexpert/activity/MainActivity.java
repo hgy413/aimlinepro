@@ -432,10 +432,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             mNotificationTip.setVisibility(View.GONE);
         } else {
             mNotificationTip.setVisibility(View.VISIBLE);
-            if (mNotificationSwitch.isChecked()) {
-                mNotificationSwitch.setOnCheckedChangeListener((view, isChecked) -> mNotificationSwitch.setOnCheckedChangeListener(MainActivity.this));
-                mNotificationSwitch.setChecked(false);
-            }
+            mNotificationSwitch.setChecked(false);
         }
         if (CustomUtils.isPay()) { // 支付成功
             MainApp.getApp().getAppState().mIsVip = true;
@@ -468,7 +465,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                 intent.putExtra("source", Contant.main_page_switch);
                 startActivity(intent);
             }
-        } else if (view == mNotificationSwitch) {
+        } else if (view == mNotificationSwitch && isChecked) {
             NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
             boolean isEnable = notificationManager.areNotificationsEnabled();
             if (!isEnable) {
