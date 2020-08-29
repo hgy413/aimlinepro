@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-    <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-        xmlns:app="http://schemas.android.com/apk/res-auto"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/ae_bg"
-        android:fitsSystemWindows="true">
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/ae_bg"
+    android:fitsSystemWindows="true">
 
     <LinearLayout
         android:id="@+id/ll_top"
@@ -47,58 +47,96 @@
                 android:layout_width="26dp"
                 android:layout_height="26dp"
                 android:layout_alignBaseline="@+id/home_setting_iv"
-                android:layout_toStartOf="@+id/share_us"
                 android:layout_marginEnd="20dp"
-                android:src="@drawable/ae_faq"
-                />
+                android:layout_toStartOf="@+id/share_us"
+                android:src="@drawable/ae_faq" />
 
             <ImageView
                 android:id="@+id/share_us"
                 android:layout_width="26dp"
                 android:layout_height="26dp"
                 android:layout_alignBaseline="@+id/home_setting_iv"
-                android:layout_toStartOf="@+id/rate_us"
                 android:layout_marginEnd="20dp"
-                android:src="@drawable/ae_share"
-                />
+                android:layout_toStartOf="@+id/rate_us"
+                android:src="@drawable/ae_share" />
 
             <ImageView
                 android:id="@+id/rate_us"
                 android:layout_width="26dp"
                 android:layout_height="26dp"
                 android:layout_alignBaseline="@+id/home_setting_iv"
-                android:layout_toStartOf="@+id/home_setting_iv"
                 android:layout_marginEnd="20dp"
-                android:src="@drawable/ae_rate_us"
-                />
+                android:layout_toStartOf="@+id/home_setting_iv"
+                android:src="@drawable/ae_rate_us" />
 
             <ImageView
                 android:id="@+id/home_setting_iv"
                 android:layout_width="26dp"
                 android:layout_height="26dp"
-                android:src="@drawable/ae_setting_btn_drawable"
                 android:layout_alignParentEnd="true"
                 android:layout_marginEnd="10dp"
-                />
-            <com.eballtool.aimexpert.view.HighlightRippleButton
-                android:id="@+id/onetime_consume_btn"
-                android:layout_alignParentBottom="true"
-                android:layout_alignParentRight="true"
-                android:layout_width="140dp"
-                android:layout_height="40dp"
-                android:layout_gravity="center_horizontal"
-                android:text="debug-consume"
-                android:textColor="@color/vip_text_color"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                app:ripple_background="@drawable/ae_white_rect"
-                app:ripple_corner_radius="25dp"
-                android:visibility="visible"/>
+                android:src="@drawable/ae_setting_btn_drawable" />
         </RelativeLayout>
 
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_marginTop="5dp"
+            android:layout_height="30dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:id="@+id/notification_tip"
+            android:background="@drawable/ae_white_bg"
+            android:orientation="horizontal"
+            >
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:text="@string/notification_switch_tip"
+                android:textColor="@color/black"
+                android:textSize="12sp"
+                android:layout_marginStart="10dp"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                />
+
+            <com.eballtool.aimexpert.view.SwitchButton
+                android:id="@+id/switch_notification"
+                android:layout_width="48dp"
+                android:layout_height="24dp"
+                android:layout_marginEnd="14dp"
+                app:sb_background="#ff27282b"
+                app:sb_border_width="0dp"
+                app:sb_button_color="#eeeeee"
+                app:sb_checked="false"
+                app:sb_checked_color="#33da33"
+                app:sb_checkline_width="0dp"
+                app:sb_show_indicator="false"
+                app:sb_uncheck_color="#ff27282b"
+                app:sb_uncheckcircle_width="0dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <com.eballtool.aimexpert.view.HighlightRippleButton
+            android:id="@+id/onetime_consume_btn"
+            android:layout_width="140dp"
+            android:layout_height="40dp"
+            android:layout_gravity="center_horizontal"
+            android:text="debug-consume"
+            android:textColor="@color/vip_text_color"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:ripple_background="@drawable/ae_white_rect"
+            app:ripple_corner_radius="25dp" />
+
         <ImageView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="10dp"
             android:src="@drawable/ae_logo_8ballpool" />
@@ -185,12 +223,12 @@
             android:layout_width="242dp"
             android:layout_height="50dp"
             android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="10dp"
             android:gravity="center"
             android:text="@string/premium_button_text"
             android:textColor="@color/vip_text_color"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:layout_marginBottom="10dp"
             app:ripple_background="@drawable/ae_try_premium_button_bg"
             app:ripple_corner_radius="25dp" />
 

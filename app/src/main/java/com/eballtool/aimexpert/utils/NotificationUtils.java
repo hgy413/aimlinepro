@@ -67,7 +67,7 @@ public class NotificationUtils {
                     .build();
         }
 
-        return new NotificationCompat.Builder(MainApp.getApp())
+        return new NotificationCompat.Builder(MainApp.getApp(), Contant.eballservice_notify)
                 .setContentTitle(title)
                 .setOnlyAlertOnce(true)
                 .setColor(0x242424)

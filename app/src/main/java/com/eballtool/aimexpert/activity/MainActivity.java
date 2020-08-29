@@ -16,6 +16,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
+import androidx.core.app.NotificationManagerCompat;
 
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.eballtool.aimexpert.AppState;
@@ -37,6 +38,8 @@ import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.CustomUtils;
 import com.eballtool.aimexpert.utils.MLog;
 import com.eballtool.aimexpert.utils.MMKVUtils;
+import com.eballtool.aimexpert.utils.NotificationPageHelper;
+import com.eballtool.aimexpert.utils.NotificationUtils;
 import com.eballtool.aimexpert.utils.ReportUtils;
 import com.eballtool.aimexpert.utils.VersionUtils;
 import com.eballtool.aimexpert.view.HighlightRippleButton;
@@ -53,6 +56,8 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     private ImageView mRateBtn;
     private ImageView mShareBtn;
     private SwitchButton mSwitchButton;
+    private View mNotificationTip;
+    private SwitchButton mNotificationSwitch;
     private TextView mPayDesc;
     private ImageView mSettingBtn;
     private ImageView mFaqBtn;
@@ -92,6 +97,35 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                 intent.putExtra("source", Contant.first_show_video);
                 startActivityForResult(intent, REQUEST_TRYPAY_CODE);
             }
+        }
+
+        NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
+        boolean isEnable = notificationManager.areNotificationsEnabled();
+        if (!isEnable) {
+            View inflate = getLayoutInflater().inflate(R.layout.ae_allow_notification, null);
+            CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
+            builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
+            builder.setCancelable(true);
+            builder.setHeaderView(inflate);
+            builder.addButton(getResources().getString(R.string.ok),
+                    getResources().getColor(R.color.p_button_text_color),
+                    getResources().getColor(R.color.p_button_bg_color),
+                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                    (dialog, which) -> {
+                        dialog.dismiss();
+                        NotificationPageHelper.open(MainActivity.this);
+                        //PermissionRequestInstance.getInstance().goNotificationSwitch(MainActivity);
+                    });
+            builder.addButton(getResources().getString(R.string.ignore),
+                    getResources().getColor(R.color.p_button_text_color),
+                    getResources().getColor(R.color.light_gray),
+                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                    (dialog, which) -> {
+                        dialog.dismiss();
+                    });
+            builder.show();
         }
     }
 
@@ -370,6 +404,9 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         mStartGameBtn = findViewById(R.id.start_game_btn);
         mSettingBtn = findViewById(R.id.home_setting_iv);
         mFaqBtn = findViewById(R.id.faq_us);
+        mNotificationSwitch = findViewById(R.id.switch_notification);
+        mNotificationTip = findViewById(R.id.notification_tip);
+
         mSubBtn.setOnClickListener(this);
         mOneTimeConsumeBtn.setOnClickListener(this);
         mRateBtn.setOnClickListener(this);
@@ -378,6 +415,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         mSwitchButton.setOnCheckedChangeListener(this);
         mSettingBtn.setOnClickListener(this);
         mFaqBtn.setOnClickListener(this);
+        mNotificationSwitch.setOnCheckedChangeListener(this);
     }
 
     public void reflashUI() {
@@ -387,6 +425,14 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             } else {
                 mOneTimeConsumeBtn.setVisibility(View.GONE);
             }
+        }
+        NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
+        boolean isEnable = notificationManager.areNotificationsEnabled();
+        if (isEnable) {
+            mNotificationTip.setVisibility(View.GONE);
+        } else {
+            mNotificationTip.setVisibility(View.VISIBLE);
+            mNotificationSwitch.setChecked(false);
         }
         if (CustomUtils.isPay()) { // 支付成功
             MainApp.getApp().getAppState().mIsVip = true;
@@ -413,10 +459,18 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
 
     @Override
     public void onCheckedChanged(SwitchButton view, boolean isChecked) {
-        if (isChecked && !CustomUtils.isPay()) {
-            Intent intent = new Intent(this, VerticalPremiumActivity.class);
-            intent.putExtra("source", Contant.main_page_switch);
-            startActivity(intent);
+        if (view == mSwitchButton) {
+            if (isChecked && !CustomUtils.isPay()) {
+                Intent intent = new Intent(this, VerticalPremiumActivity.class);
+                intent.putExtra("source", Contant.main_page_switch);
+                startActivity(intent);
+            }
+        } else if (view == mNotificationSwitch) {
+            NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
+            boolean isEnable = notificationManager.areNotificationsEnabled();
+            if (!isEnable) {
+                NotificationPageHelper.open(MainActivity.this);
+            }
         }
     }
 
