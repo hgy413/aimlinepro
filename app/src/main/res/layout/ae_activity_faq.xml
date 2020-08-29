@@ -48,7 +48,7 @@
             <View
                 android:id="@+id/view"
                 android:layout_width="0dp"
-                android:layout_height="500dp"
+                android:layout_height="540dp"
                 android:layout_margin="16dp"
                 android:background="@drawable/ae_white_rect"
                 app:layout_constraintBottom_toBottomOf="parent"
@@ -104,6 +104,19 @@
                 app:layout_constraintEnd_toEndOf="@id/viewContent"
                 app:layout_constraintStart_toStartOf="@+id/viewContent"
                 app:layout_constraintTop_toBottomOf="@+id/tvFaq2" />
+
+            <TextView
+                android:id="@+id/tvFaq4"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="25dp"
+                android:text="@string/faq4"
+                android:textAlignment="viewStart"
+                android:textColor="@color/colorPrimary"
+                android:textSize="15sp"
+                app:layout_constraintEnd_toEndOf="@id/viewContent"
+                app:layout_constraintStart_toStartOf="@+id/viewContent"
+                app:layout_constraintTop_toBottomOf="@+id/tvFaq3" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>

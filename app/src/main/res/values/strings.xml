@@ -84,6 +84,7 @@
     <string name="faq1">1. is Aim Expert safely?\n\nAim Expert is using image recognition technique using screenshot supported by android system to accomplish our functions. No hack in an 8 ball pool game so that it will not trigger any ban. please make sure that you are not using any other third-party tools or simulator for 8 ball pool games.</string>
     <string name="faq2">2.Why does Aim Expert not work?\n\nPlease allow Screen Capture and Appear on Top Permissions to enable AI Image Recognition and guideline shown. If Aim Expert is not set above permissions automatically, Maybe you need manually set above permissions，such as some vivo phone model</string>
     <string name="faq3">3. How to exit the app?\n\nIf you need to exit the application, you can click Exit in the notification bar</string>
+    <string name="faq4">4. sometime not working properly?\n\nPlease clean aimexpert data and try again</string>
     <string name="notification_switch_title">Tips</string>
     <string name="notification_switch_tip">Please allow AimExpert notification bar push</string>
     <string name="notification_switch_moretip">In order to provide best performance\nAimExpert need notification bar permission</string>
