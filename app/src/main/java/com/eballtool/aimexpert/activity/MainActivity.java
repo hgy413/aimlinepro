@@ -432,7 +432,10 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             mNotificationTip.setVisibility(View.GONE);
         } else {
             mNotificationTip.setVisibility(View.VISIBLE);
-            mNotificationSwitch.setChecked(false);
+            if (mNotificationSwitch.isChecked()) {
+                mNotificationSwitch.setOnCheckedChangeListener((view, isChecked) -> mNotificationSwitch.setOnCheckedChangeListener(MainActivity.this));
+                mNotificationSwitch.setChecked(false);
+            }
         }
         if (CustomUtils.isPay()) { // 支付成功
             MainApp.getApp().getAppState().mIsVip = true;
