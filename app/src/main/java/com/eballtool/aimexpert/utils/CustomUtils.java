@@ -302,24 +302,4 @@ public class CustomUtils {
             e.printStackTrace();
         }
     }
-
-    public static void clearMemory(Context context) {
-        try {
-            ActivityManager am = (ActivityManager)context.getSystemService(Context.ACTIVITY_SERVICE);
-            List<ActivityManager.RunningAppProcessInfo> infoList = am.getRunningAppProcesses();
-            if (infoList != null) {
-                for (int i=0; i<infoList.size(); i++) {
-                    ActivityManager.RunningAppProcessInfo appProcessInfo = infoList.get(i);
-                    if (appProcessInfo.importance > ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE) {
-                        String[] pkgList = appProcessInfo.pkgList;
-                        for (int j=0; j<pkgList.length; ++j) {
-                            am.killBackgroundProcesses(pkgList[j]);
-                        }
-                    }
-                }
-            }
-        } catch (Exception e) {
-            MLog.e("", e.toString());
-        }
-    }
 }
