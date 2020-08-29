@@ -83,6 +83,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         initAds();
         initView();
         reflashUI();
+        checkChannel();
         if (!tryShowNotifSetting()) {// 不要同时出现notif设置和tip弹框和rate弹框
             if (!tryShowRate()) {
                 DlgCtrlUtils.tryShowTip(this);
@@ -346,6 +347,17 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                 reflashUI();
             }
         });
+    }
+
+    private void checkChannel() {
+        if (!CustomUtils.isChannelValid()) {
+            DlgCtrlUtils.showToast(getString(R.string.channel_tip));
+            MainApp.getApp().postDelayed(() -> {
+                if (!isFinishing() && !isDestroyed()) {
+                    finish();
+                }
+            }, 2000);
+        }
     }
 
     private boolean tryShowRate() {

@@ -147,7 +147,7 @@ public class Contant {
     public static final String bill_subid_isempty = "bill_subid_isempty";
     public static final String bill_subid_noexist = "bill_subid_noexist";
 
-
+    public static final String channel_from = "channel_from";
 
     // ads
     public static final String AdMob = "AdMob";

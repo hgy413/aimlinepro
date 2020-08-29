@@ -9,6 +9,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.view.Display;
@@ -20,6 +21,7 @@ import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.R;
 import com.eballtool.aimexpert.RemoteConfig;
 import com.eballtool.aimexpert.newpermission.RomUtils;
+import com.leon.channel.helper.ChannelReaderUtil;
 
 import java.util.List;
 
@@ -301,5 +303,22 @@ public class CustomUtils {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    public static boolean isChannelValid() {
+        try {
+            String channel = ChannelReaderUtil.getChannel(MainApp.getApp());
+            if (!TextUtils.isEmpty(channel)) {
+                if (channel.equals("office") || channel.equals("apkpure")) {
+                    Bundle bundle = new Bundle();
+                    bundle.putString("channel", channel);
+                    ReportUtils.getInstance().report(Contant.channel_from, bundle);
+                    return true;
+                }
+            }
+        } catch (Exception e) {
+            //
+        }
+        return false;
     }
 }
