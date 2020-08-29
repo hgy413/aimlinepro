@@ -206,6 +206,7 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
                 // 跳转到付款页面
                 goPay();
             }
+            break;
             case R.id.setting_thin: {
                 setWidgetGuidelineStyle(Contant.thin);
                 CustomUtils.setGuideLineStyle(Contant.thin);
