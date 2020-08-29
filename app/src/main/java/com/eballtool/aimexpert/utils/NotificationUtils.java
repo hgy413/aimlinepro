@@ -13,14 +13,17 @@ import androidx.core.app.NotificationCompat;
 
 import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.R;
+import com.eballtool.aimexpert.activity.ReStartActivity;
 import com.eballtool.aimexpert.process.service.GameService;
 
 import static android.app.Notification.PRIORITY_LOW;
 
 // https://blog.csdn.net/z642385985/article/details/78583980
 public class NotificationUtils {
+    public static final int NOTIFICATION_RESTART_ID = 10003;
     private static NotificationManager mNotificationManager = null;
     private static boolean mIsCreateChannel = false;
+    private static boolean mIsCreateReStartChannel = false;
 
     public static NotificationManager getNotificationManager() {
         if (mNotificationManager == null) {
@@ -78,6 +81,46 @@ public class NotificationUtils {
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setAutoCancel(true)
                 .setPriority(PRIORITY_LOW)
+                .build();
+    }
+
+    public static void showRestartNotify() {
+        try {
+            Notification notification = NotificationUtils.getRestartNotify();
+            notification.flags = Notification.FLAG_AUTO_CANCEL;
+            getNotificationManager().notify(NOTIFICATION_RESTART_ID, NotificationUtils.getRestartNotify());
+        } catch (Throwable e) {
+            MLog.e("", e.getMessage());
+        }
+    }
+
+    private static Notification getRestartNotify() {
+        String title = MainApp.getApp().getString(R.string.notificaiton_restart_title);
+        String text = MainApp.getApp().getString(R.string.notification_restart_subtitle);
+
+        Intent nfIntent = new Intent(MainApp.getApp(), ReStartActivity.class);
+        PendingIntent
+                pendingIntent = PendingIntent.getActivity(MainApp.getApp().getApplicationContext(), 0, nfIntent, PendingIntent.FLAG_CANCEL_CURRENT);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (!mIsCreateReStartChannel) {
+                mIsCreateReStartChannel = true;
+                getNotificationManager().createNotificationChannel(
+                        new NotificationChannel(Contant.eballservice_restart_notify, "service_restart_name", NotificationManager.IMPORTANCE_HIGH));
+            }
+        }
+
+        return new NotificationCompat.Builder(MainApp.getApp(), Contant.eballservice_restart_notify)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setOnlyAlertOnce(true)
+                .setAutoCancel(true)
+                .setSmallIcon(R.drawable.ae_logo)
+                .setContentIntent(pendingIntent)
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_CALL)
+                .setFullScreenIntent(pendingIntent, true)
                 .build();
     }
 }

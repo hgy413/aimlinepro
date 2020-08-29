@@ -104,6 +104,10 @@ public class RemoteConfig {
         return firebaseRemoteConfig.getBoolean(Contant.switch_new_3line);
     }
 
+    public boolean isSupportNotificationRestart() {
+        return firebaseRemoteConfig.getBoolean(Contant.switch_notification_restart);
+    }
+
     private void setDefault() {
         HashMap hashMap = new HashMap();
 

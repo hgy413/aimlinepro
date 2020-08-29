@@ -39,7 +39,6 @@ import com.eballtool.aimexpert.utils.CustomUtils;
 import com.eballtool.aimexpert.utils.MLog;
 import com.eballtool.aimexpert.utils.MMKVUtils;
 import com.eballtool.aimexpert.utils.NotificationPageHelper;
-import com.eballtool.aimexpert.utils.NotificationUtils;
 import com.eballtool.aimexpert.utils.ReportUtils;
 import com.eballtool.aimexpert.utils.VersionUtils;
 import com.eballtool.aimexpert.view.HighlightRippleButton;
@@ -126,6 +125,24 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                         dialog.dismiss();
                     });
             builder.show();
+        }
+
+        Intent intent = getIntent();
+        handleReStart(intent);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        handleReStart(intent);
+    }
+
+    private void handleReStart(Intent intent) {
+        if (intent != null) {
+            String action = intent.getStringExtra("action");
+            if (!TextUtils.isEmpty(action) && action.equals("reStart")) {
+                mStartGameBtn.performClick();
+            }
         }
     }
 

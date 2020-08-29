@@ -13,6 +13,7 @@ public class Contant {
     // service
     public static final String action_stop = "action_stop";
     public static final String eballservice_notify = "eballservice_custom_notify";
+    public static final String eballservice_restart_notify = "eballservice_restart_notify";
 
     // mmkv
     public static final String first_splash = "first_splash";
@@ -84,6 +85,8 @@ public class Contant {
     public static final String tip_max_vcode = "tip_max_vcode"; // 最大版本限制
 
     public static final String switch_new_3line = "switch_new_3line"; // 开启新3线逻辑
+
+    public static final String switch_notification_restart = "switch_notification_restart";
 
     // report
     public static final String app_start = "app_start";
