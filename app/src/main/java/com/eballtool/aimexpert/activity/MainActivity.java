@@ -621,6 +621,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             return;
         }
         if (checkGameEnv()) {
+            CustomUtils.clearMemory(this);
             ResolveInfo resoveInfo = CustomUtils.getResoveInfo(Contant.EBALL_PKGNAME);
             if (resoveInfo != null) {
                 String name = resoveInfo.activityInfo.name;
