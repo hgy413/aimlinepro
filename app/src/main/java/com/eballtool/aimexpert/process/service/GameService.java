@@ -30,7 +30,11 @@ public class GameService extends Service implements GameCaptureHandler.CaptureCa
     public static void reStart(Context context) {
         Intent intent = new Intent(context, GameService.class);
         context.stopService(intent);
-        context.startService(intent);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            context.startForegroundService(intent);
+        } else {
+            context.startService(intent);
+        }
     }
 
     @Override
