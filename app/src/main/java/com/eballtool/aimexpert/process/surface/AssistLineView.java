@@ -292,19 +292,11 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
     }
 
     public void addView() {
-        if (Thread.currentThread() != MainApp.getApp().mGameLoopHandler.getLooper().getThread()) {
-            MainApp.getApp().postGameLoop(() -> MyWindowManager.getInstance(MainApp.getApp()).addView(this, mLayoutParams));
-        } else {
-            MyWindowManager.getInstance(MainApp.getApp()).addView(this, mLayoutParams);
-        }
+        MyWindowManager.getInstance(MainApp.getApp()).addView(this, mLayoutParams);
     }
 
     public void removeView() {
-        if (Thread.currentThread() != MainApp.getApp().mGameLoopHandler.getLooper().getThread()) {
-            MainApp.getApp().postGameLoop(() ->  MyWindowManager.getInstance(MainApp.getApp()).removeView(this));
-        } else {
-            MyWindowManager.getInstance(MainApp.getApp()).removeView(this);
-        }
+        MyWindowManager.getInstance(MainApp.getApp()).removeView(this);
     }
 
     public final void drawGuideLineInine_old2line(Canvas canvas, Location location, float shortLineLen, float shortLineAngle, Rect rect, int lineIndex) {
