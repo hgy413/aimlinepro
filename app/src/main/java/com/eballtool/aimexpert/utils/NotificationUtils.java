@@ -1,5 +1,6 @@
 package com.eballtool.aimexpert.utils;
 
+import android.annotation.SuppressLint;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -15,6 +16,7 @@ import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.R;
 import com.eballtool.aimexpert.activity.ReStartActivity;
 import com.eballtool.aimexpert.process.service.GameService;
+import com.google.firebase.messaging.RemoteMessage;
 
 import static android.app.Notification.PRIORITY_LOW;
 
@@ -87,13 +89,13 @@ public class NotificationUtils {
     public static void showRestartNotify() {
         try {
             Notification notification = NotificationUtils.getRestartNotify();
-            notification.flags = Notification.FLAG_AUTO_CANCEL;
-            getNotificationManager().notify(NOTIFICATION_RESTART_ID, NotificationUtils.getRestartNotify());
+            getNotificationManager().notify(NOTIFICATION_RESTART_ID, notification);
         } catch (Throwable e) {
             MLog.e("", e.getMessage());
         }
     }
 
+    @SuppressLint("WrongConstant")
     private static Notification getRestartNotify() {
         String title = MainApp.getApp().getString(R.string.notificaiton_restart_title);
         String text = MainApp.getApp().getString(R.string.notification_restart_subtitle);
@@ -106,7 +108,7 @@ public class NotificationUtils {
             if (!mIsCreateReStartChannel) {
                 mIsCreateReStartChannel = true;
                 getNotificationManager().createNotificationChannel(
-                        new NotificationChannel(Contant.eballservice_restart_notify, "service_restart_name", NotificationManager.IMPORTANCE_HIGH));
+                        new NotificationChannel(Contant.eballservice_restart_notify, "service_restart_name", NotificationManager.IMPORTANCE_MAX));
             }
         }
 
@@ -115,12 +117,13 @@ public class NotificationUtils {
                 .setContentText(text)
                 .setOnlyAlertOnce(true)
                 .setAutoCancel(true)
+                .setOngoing(true)
                 .setSmallIcon(R.drawable.ae_logo)
                 .setContentIntent(pendingIntent)
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_CALL)
-                .setFullScreenIntent(pendingIntent, true)
+                .setFullScreenIntent(pendingIntent, false)
                 .build();
     }
 }
