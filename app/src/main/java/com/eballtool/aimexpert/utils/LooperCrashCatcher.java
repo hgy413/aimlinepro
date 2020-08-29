@@ -32,7 +32,8 @@ public class LooperCrashCatcher {
                             if (e.getMessage().contains("deliver broadcast") || e.getMessage().contains(
                                     "java.lang.NullPointerException: Attempt to invoke virtual method 'void android.media.MediaPlayer.start()'") ||
                                     e.getMessage()
-                                            .contains("reportSizeConfigurations: ActivityRecord not found for:")) {
+                                            .contains("reportSizeConfigurations: ActivityRecord not found for:")||
+                                    e.getMessage().contains("IWindowSession.performDeferredDestroy")) {
                                 continue;
                             }
                         }
