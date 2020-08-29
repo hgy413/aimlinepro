@@ -35,7 +35,8 @@ public class DlgCtrlUtils {
         showToast(text, 80, 1);
     }
 
-    public static void tryShowTip(MainActivity activity) {
+    public static boolean tryShowTip(MainActivity activity) {
+        boolean bRet = false;
         String strText = MMKVUtils.getString(Contant.tip_content, "");
         String strRemoteTitle = RemoteConfig.getInstance().getString(Contant.tip_title);
         String strRemoteText = RemoteConfig.getInstance().getString(Contant.tip_content);
@@ -44,10 +45,11 @@ public class DlgCtrlUtils {
         long maxVerCode = RemoteConfig.getInstance().getLong(Contant.tip_max_vcode);
         long curVerCode = CustomUtils.getVerCode();
         if (curVerCode < minVerCode || curVerCode > maxVerCode) {
-            return;
+            return bRet;
         }
         if (!TextUtils.isEmpty(strRemoteText) && !TextUtils.isEmpty(strRemoteTitle) && !TextUtils.isEmpty(strRemoteBtnText)) {
             if (!strText.equals(strRemoteText)) {
+                bRet = true;
                 MainApp.getApp().postDelayed(() -> {
                     if (!activity.isFinishing() && !activity.isDestroyed() && activity.mIsFront) {
                         MMKVUtils.putString(Contant.tip_content, strRemoteText);
@@ -70,6 +72,7 @@ public class DlgCtrlUtils {
                 }, 1000L);
             }
         }
+        return bRet;
     }
 
     public static void showToast(String text, int gravity, int duration) {

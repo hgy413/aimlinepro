@@ -86,6 +86,7 @@
     <string name="faq3">3. How to exit the app?\n\nIf you need to exit the application, you can click Exit in the notification bar</string>
     <string name="notification_switch_title">Tips</string>
     <string name="notification_switch_tip">Please allow AimExpert notification bar push</string>
+    <string name="notification_switch_moretip">In order to provide best performance\nAimExpert need notification bar permission</string>
     <string name="notificaiton_restart_title">Permissions issue</string>
     <string name="notification_restart_subtitle">Permission problem, need to restart.</string>
 </resources>

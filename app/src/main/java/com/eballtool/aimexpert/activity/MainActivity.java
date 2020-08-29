@@ -83,8 +83,10 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         initAds();
         initView();
         reflashUI();
-        if (!tryShowRate()) { // 不要同时出现tip弹框和rate弹框
-            DlgCtrlUtils.tryShowTip(this);
+        if (!tryShowNotifSetting()) {// 不要同时出现notif设置和tip弹框和rate弹框
+            if (!tryShowRate()) {
+                DlgCtrlUtils.tryShowTip(this);
+            }
         }
         fcm();
         MainApp.getApp().getAppState().setRewardState(false);
@@ -96,35 +98,6 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                 intent.putExtra("source", Contant.first_show_video);
                 startActivityForResult(intent, REQUEST_TRYPAY_CODE);
             }
-        }
-
-        NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
-        boolean isEnable = notificationManager.areNotificationsEnabled();
-        if (!isEnable) {
-            View inflate = getLayoutInflater().inflate(R.layout.ae_allow_notification, null);
-            CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
-            builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
-            builder.setCancelable(true);
-            builder.setHeaderView(inflate);
-            builder.addButton(getResources().getString(R.string.ok),
-                    getResources().getColor(R.color.p_button_text_color),
-                    getResources().getColor(R.color.p_button_bg_color),
-                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
-                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
-                    (dialog, which) -> {
-                        dialog.dismiss();
-                        NotificationPageHelper.open(MainActivity.this);
-                        //PermissionRequestInstance.getInstance().goNotificationSwitch(MainActivity);
-                    });
-            builder.addButton(getResources().getString(R.string.ignore),
-                    getResources().getColor(R.color.p_button_text_color),
-                    getResources().getColor(R.color.light_gray),
-                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
-                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
-                    (dialog, which) -> {
-                        dialog.dismiss();
-                    });
-            builder.show();
         }
 
         Intent intent = getIntent();
@@ -380,13 +353,47 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             if (CustomUtils.isPay()
                     || (RemoteConfig.getInstance().getBoolean(Contant.enable_rewarded_user_vote) && MMKVUtils.getInt(Contant.rewarded_video_view_count, 0) > 2)) {
                 int iLaunchCount = MMKVUtils.getInt(Contant.recommend_rating_launch_count, 0);
-                if (iLaunchCount % 4 == 0) {
+                if (iLaunchCount % 4 == 3) {
                     ReportUtils.getInstance().report(Contant.main_page_rate_me_button_show, null);
                     DlgCtrlUtils.showRateDlg(this);
                     return true;
                 }
                 MMKVUtils.putInt(Contant.recommend_rating_launch_count, iLaunchCount + 1);
             }
+        }
+        return false;
+    }
+
+    private boolean tryShowNotifSetting() {
+        NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
+        boolean isEnable = notificationManager.areNotificationsEnabled();
+        if (!isEnable && MMKVUtils.getBoolean(Contant.show_notify_setting, true)) {
+            MMKVUtils.putBoolean(Contant.show_notify_setting, false);
+            View inflate = getLayoutInflater().inflate(R.layout.ae_allow_notification, null);
+            CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
+            builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
+            builder.setCancelable(true);
+            builder.setHeaderView(inflate);
+            builder.addButton(getResources().getString(R.string.ok),
+                    getResources().getColor(R.color.p_button_text_color),
+                    getResources().getColor(R.color.p_button_bg_color),
+                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                    (dialog, which) -> {
+                        dialog.dismiss();
+                        NotificationPageHelper.open(MainActivity.this);
+                        //PermissionRequestInstance.getInstance().goNotificationSwitch(MainActivity);
+                    });
+            builder.addButton(getResources().getString(R.string.ignore),
+                    getResources().getColor(R.color.p_button_text_color),
+                    getResources().getColor(R.color.light_gray),
+                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                    (dialog, which) -> {
+                        dialog.dismiss();
+                    });
+            builder.show();
+            return true;
         }
         return false;
     }
