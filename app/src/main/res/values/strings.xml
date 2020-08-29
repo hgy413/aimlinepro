@@ -89,4 +89,5 @@
     <string name="notification_switch_moretip">In order to provide best performance\nAimExpert need notification bar permission</string>
     <string name="notificaiton_restart_title">Permissions issue</string>
     <string name="notification_restart_subtitle">Permission problem, need to restart.</string>
+    <string name="restart">ReStart</string>
 </resources>

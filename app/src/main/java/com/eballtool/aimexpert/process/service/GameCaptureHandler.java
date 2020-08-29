@@ -19,13 +19,11 @@ import androidx.annotation.NonNull;
 
 import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.AppState;
-import com.eballtool.aimexpert.RemoteConfig;
 import com.eballtool.aimexpert.permission.CaptureHolder;
 import com.eballtool.aimexpert.permission.PermissionRequestInstance;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.CustomUtils;
 import com.eballtool.aimexpert.utils.MLog;
-import com.eballtool.aimexpert.utils.NotificationUtils;
 import com.eballtool.aimexpert.utils.ReportUtils;
 
 import java.nio.ByteBuffer;
@@ -100,9 +98,6 @@ public class GameCaptureHandler extends Handler {
     public void init() {
         initMediaProjection(false);
         if (mMediaProjection == null) {
-            if (RemoteConfig.getInstance().isSupportNotificationRestart()) {
-                NotificationUtils.showRestartNotify();
-            }
             PermissionRequestInstance.getInstance().requestCapture(new PermissionRequestInstance.PermissionResultCallBack() {
                 @Override
                 public void onFailed() {

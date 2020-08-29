@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.text.Html;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.FrameLayout;
 import android.widget.RadioButton;
@@ -21,6 +22,7 @@ import com.eballtool.aimexpert.AppState;
 import com.eballtool.aimexpert.RemoteConfig;
 import com.eballtool.aimexpert.bill.HorizontalPremiumActivity;
 import com.eballtool.aimexpert.utils.DlgCtrlUtils;
+import com.eballtool.aimexpert.utils.NotificationUtils;
 import com.eballtool.aimexpert.utils.WindowManagerUtils;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.CustomUtils;
@@ -37,6 +39,7 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
     private RadioButton mNormalBtn;
     private RadioButton mBoldBtn;
     private AppState mAppState;
+    private Button mBtnRestart;
 
     public SettingView(@NonNull Context context) {
         super(context);
@@ -48,6 +51,7 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
         mThinBtn = inflate.findViewById(R.id.setting_thin);
         mNormalBtn = inflate.findViewById(R.id.setting_normal);
         mBoldBtn = inflate.findViewById(R.id.setting_bold);
+        mBtnRestart = inflate.findViewById(R.id.button_restart);
         mAppState = MainApp.getApp().getAppState();
         inflate.findViewById(R.id.close).setOnClickListener(v -> removeView());
         if (CustomUtils.isEnableTrackLine()) {
@@ -97,6 +101,7 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
         mThinBtn.setOnClickListener(this);
         mNormalBtn.setOnClickListener(this);
         mBoldBtn.setOnClickListener(this);
+        mBtnRestart.setOnClickListener(this);
         setTip();
     }
 
@@ -155,15 +160,23 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
         if (mAppState.mIsScreenshotState) {
             mTvTip.setText(Html.fromHtml(MainApp.getApp().getString(R.string.setting_tip)));
             mTvTip.setTextColor(Color.parseColor("#FF808080"));
+            mBtnRestart.setVisibility(View.GONE);
         } else {
             mTvTip.setText(R.string.setting_permission_tip);
             mTvTip.setTextColor(Color.parseColor("#FFC00000"));
+            if (RemoteConfig.getInstance().isSupportNotificationRestart()) {
+                mBtnRestart.setVisibility(View.VISIBLE);
+            }
         }
     }
 
     @Override
     public void onClick(View v) {
         switch (v.getId()) {
+            case R.id.button_restart: {
+                NotificationUtils.showRestartNotify();
+            }
+            break;
             case R.id.setting_bold: {
                 if (mAppState.mIsVip) {
                     setWidgetGuidelineStyle(Contant.thick);
