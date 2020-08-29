@@ -60,9 +60,12 @@ public class MainApp extends MultiDexApplication {
 
     public void setVipState(boolean isVip) {
         CustomUtils.setPay(isVip);
-        MMKVUtils.putBoolean(Contant.lengthen_trackline, isVip);
         MMKVUtils.putBoolean(Contant.bank_shot, isVip);
         mAppState.mIsVip = isVip;
+        mAppState.mIsSupportRefect = isVip;
+        mAppState.mIsEnableTraceline = CustomUtils.isEnableTrackLine();// 原来开启就开启
+        mAppState.mIsSupportThreeLines = CustomUtils.isEnableThreeLines(); // 原来开启就开启，不受vip强设置
+        CustomUtils.updateGuideLineStyleAndState(isVip);
         if (isVip) {
             CustomUtils.setGuideLineStyle(Contant.normal);
         } else {
