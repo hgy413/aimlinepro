@@ -147,20 +147,24 @@ public class CustomUtils {
     }
 
     public static boolean isBadAntiEnv() {
-        if (RemoteConfig.getInstance().getBoolean(Contant.antipkg_ischeck)) {
-            List<String> strOrList = RemoteConfig.getInstance().getAntiPkgOrList();
-            for (String orPkg : strOrList) {
-                MLog.e(TAG, "orpkg:" + orPkg);
-                PackageInfo pkgInfo = findAppInstalled(MainApp.getApp(), orPkg);
-                if (pkgInfo != null) {
-                    ApplicationInfo ai = pkgInfo.applicationInfo;
-                    CharSequence label = ai.loadLabel(MainApp.getApp().getPackageManager());
-                    String strLabel = TextUtils.isEmpty(label) ? pkgInfo.packageName : (String) label;
-                    String strToast = String.format(RemoteConfig.getInstance().getString(Contant.antipkg_tipformat), strLabel);
-                    DlgCtrlUtils.showToast(strToast);
-                    return true;
+        try {
+            if (RemoteConfig.getInstance().getBoolean(Contant.antipkg_ischeck)) {
+                List<String> strOrList = RemoteConfig.getInstance().getAntiPkgOrList();
+                for (String orPkg : strOrList) {
+                    MLog.e(TAG, "orpkg:" + orPkg);
+                    PackageInfo pkgInfo = findAppInstalled(MainApp.getApp(), orPkg);
+                    if (pkgInfo != null) {
+                        ApplicationInfo ai = pkgInfo.applicationInfo;
+                        CharSequence label = ai.loadLabel(MainApp.getApp().getPackageManager());
+                        String strLabel = TextUtils.isEmpty(label) ? pkgInfo.packageName : (String) label;
+                        String strToast = String.format(RemoteConfig.getInstance().getString(Contant.antipkg_tipformat), strLabel);
+                        DlgCtrlUtils.showToast(strToast);
+                        return true;
+                    }
                 }
             }
+        } catch (Exception e) {
+            //
         }
         return false;
     }
@@ -310,21 +314,18 @@ public class CustomUtils {
 
     public static boolean isChannelValid() {
         try {
-            if (BuildConfig.DEBUG) {
+            if (BuildConfig.DEBUG || !RemoteConfig.getInstance().getBoolean(Contant.channel_ischeck)) {
                 return true; // 有效
             }
-            if (!BuildConfig.DEBUG && RemoteConfig.getInstance().getBoolean(Contant.channel_ischeck)) {
-                String channel = ChannelReaderUtil.getChannel(MainApp.getApp());
-                if (!TextUtils.isEmpty(channel)) {
-                    if (channel.equals("office") || channel.equals("apkpure")) {
-                        Bundle bundle = new Bundle();
-                        bundle.putString("channel", channel);
-                        ReportUtils.getInstance().report(Contant.channel_from, bundle);
-                        return true;
-                    }
+            String channel = ChannelReaderUtil.getChannel(MainApp.getApp());
+            if (!TextUtils.isEmpty(channel)) {
+                if (channel.equals("office") || channel.equals("apkpure")) {
+                    Bundle bundle = new Bundle();
+                    bundle.putString("channel", channel);
+                    ReportUtils.getInstance().report(Contant.channel_from, bundle);
+                    return true;
                 }
             }
-
         } catch (Exception e) {
             //
         }
