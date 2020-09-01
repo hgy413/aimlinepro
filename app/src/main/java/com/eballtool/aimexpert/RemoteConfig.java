@@ -172,10 +172,10 @@ public class RemoteConfig {
         hashMap.put(Contant.switch_new_3line, true);
 
         // channel检测
-        hashMap.put(Contant.channel_ischeck, true);
+        hashMap.put(Contant.channel_ischeck, false);
 
         // 反包名检测
-        hashMap.put(Contant.antipkg_ischeck, true);
+        hashMap.put(Contant.antipkg_ischeck, false);
         hashMap.put(Contant.antipkg_or_list, "com.lulu.lulubox/com.virtualbackup");
         hashMap.put(Contant.antipkg_tipformat, MainApp.getApp().getString(R.string.antipkg_tipformat));
 
