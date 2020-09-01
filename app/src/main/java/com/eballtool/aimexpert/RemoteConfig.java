@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+import static com.eballtool.aimexpert.utils.Contant.premium_forcecheck;
 import static com.eballtool.aimexpert.utils.Contant.premium_subs_checkidlist;
 
 public class RemoteConfig {
@@ -53,6 +54,9 @@ public class RemoteConfig {
                 MMKVUtils.putLong(Contant.minimum_fetch_interval_in_seconds, getLong(Contant.minimum_fetch_interval_in_seconds));
             } else {
                 MLog.i(TAG, "获取远程firebase参数失败");
+            }
+            if (getBoolean(premium_forcecheck)) {
+                MMKVUtils.putBoolean(Contant.pay_status, false);
             }
             MainApp.getApp().InitBilling();
         });
@@ -148,6 +152,9 @@ public class RemoteConfig {
         hashMap.put(Contant.premium_subs_id, Contant.aimexpert_year);
         hashMap.put(Contant.premium_game_subs_id, Contant.aimexpert_month);
 
+        // 强校验, 默认不开启
+        hashMap.put(premium_forcecheck, false);
+
         // 新增永久vip
         hashMap.put(Contant.premium_onetime_text, MainApp.getApp().getString(R.string.onetime_premium_button_text));
         hashMap.put(Contant.premium_onetime_description, MainApp.getApp().getString(R.string.onetime_premium_description));
@@ -173,13 +180,15 @@ public class RemoteConfig {
         // 是否开启新三线绘制逻辑，默认开启
         hashMap.put(Contant.switch_new_3line, true);
 
+        // channel检测
         hashMap.put(Contant.channel_ischeck, true);
+
         // 反包名检测
         hashMap.put(Contant.antipkg_ischeck, true);
-        hashMap.put(Contant.antipkg_or_list, "com.lulu.lulubox/com.excelliance.multiaccounts");
+        hashMap.put(Contant.antipkg_or_list, "com.lulu.lulubox/com.virtualbackup");
         hashMap.put(Contant.antipkg_and_list, "com.virtualbackup/com.excelliance.multiaccounts");
-        hashMap.put(Contant.antipkg_checknum, 1);
         hashMap.put(Contant.antipkg_tipformat, MainApp.getApp().getString(R.string.antipkg_tipformat));
+
 
         firebaseRemoteConfig.setDefaults(hashMap);
     }

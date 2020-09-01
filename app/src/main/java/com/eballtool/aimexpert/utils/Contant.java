@@ -57,7 +57,7 @@ public class Contant {
     public static final String premium_onetime_description = "premium_onetime_description"; // 永久VIP的付费文本描述
     public static final String premium_onetime_id = "premium_onetime_id"; // 永久VIP的商品id
     public static final String premium_pay_type = "premium_pay_type";
-
+    public static final String premium_forcecheck = "premium_forcecheck"; // 强校验，必须通过在线网络校验
 
     // aimexpert_checkidlist不是远程配置，premium_subs_checkidlist才是，别搞错了
     public static final String aimexpert_checkidlist = "aimexpert_year/aimexpert_month/aimexpert_month_40off/aimexpert_year_40off";
@@ -79,7 +79,6 @@ public class Contant {
     public static final String antipkg_ischeck = "antipkg_ischeck"; // 反包名检测
     public static final String antipkg_or_list = "antipkg_or_list"; // 反包名or列表, 任一个存在，都不启动，包名以/分隔
     public static final String antipkg_and_list = "antipkg_and_list"; // 反包名and列表, 所有的都存在时才不启动，包名以/分隔
-    public static final String antipkg_checknum = "antipkg_checknum"; // 检测到反包名后多少次提示
     public static final String antipkg_tipformat = "antipkg_tipformat"; // 检测到反包名后弹toast提示文本,  需要有一个%s
 
     public static final String tip_title = "tip_title";         // 标题
