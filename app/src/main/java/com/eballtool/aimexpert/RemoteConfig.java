@@ -92,15 +92,6 @@ public class RemoteConfig {
         }
     }
 
-    public List<String> getAntiPkgAndList() {
-        try {
-            String strList = firebaseRemoteConfig.getString(Contant.antipkg_and_list);
-            return Arrays.asList(strList.split("/"));
-        } catch (Exception e) {
-            return Collections.emptyList();
-        }
-    }
-
     public String getSubsName(boolean isFromMain) {
         if (isFromMain) {
             return firebaseRemoteConfig.getString(Contant.premium_subs_id);
@@ -186,9 +177,7 @@ public class RemoteConfig {
         // 反包名检测
         hashMap.put(Contant.antipkg_ischeck, true);
         hashMap.put(Contant.antipkg_or_list, "com.lulu.lulubox/com.virtualbackup");
-        hashMap.put(Contant.antipkg_and_list, "com.virtualbackup/com.excelliance.multiaccounts");
         hashMap.put(Contant.antipkg_tipformat, MainApp.getApp().getString(R.string.antipkg_tipformat));
-
 
         firebaseRemoteConfig.setDefaults(hashMap);
     }

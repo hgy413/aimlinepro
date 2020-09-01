@@ -78,7 +78,6 @@ public class Contant {
 
     public static final String antipkg_ischeck = "antipkg_ischeck"; // 反包名检测
     public static final String antipkg_or_list = "antipkg_or_list"; // 反包名or列表, 任一个存在，都不启动，包名以/分隔
-    public static final String antipkg_and_list = "antipkg_and_list"; // 反包名and列表, 所有的都存在时才不启动，包名以/分隔
     public static final String antipkg_tipformat = "antipkg_tipformat"; // 检测到反包名后弹toast提示文本,  需要有一个%s
 
     public static final String tip_title = "tip_title";         // 标题
