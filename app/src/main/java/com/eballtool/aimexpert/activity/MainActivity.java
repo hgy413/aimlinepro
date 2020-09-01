@@ -350,18 +350,23 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     }
 
     private void checkChannelOrAnti() {
-        boolean isExit = false;
+        int iRet = 0;
         if (!CustomUtils.isChannelValid()) {
             DlgCtrlUtils.showToast(getString(R.string.channel_tip));
-            isExit = true;
+            iRet = 1;
         } else if (CustomUtils.isBadAntiEnv()) {
-            isExit = true;
+            iRet = 2;
         }
-        if (isExit) {
+        if (iRet != 0) {
+            int finalIRet = iRet;
             MainApp.getApp().postDelayed(() -> {
                 if (!isFinishing() && !isDestroyed()) {
                     finish();
                 }
+                Bundle bundle = new Bundle();
+                bundle.putString("ret", String.valueOf(finalIRet));
+                ReportUtils.getInstance().report(Contant.bad_exit, bundle);
+                System.exit(0);
             }, 3000);
         }
     }

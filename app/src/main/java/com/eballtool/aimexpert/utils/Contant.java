@@ -151,6 +151,8 @@ public class Contant {
 
     public static final String channel_from = "channel_from";
 
+    public static final String bad_exit = "bad_exit";
+
     // ads
     public static final String AdMob = "AdMob";
     public static final String admob_reward_id = "ca-app-pub-2678030319750280/5772777332";
