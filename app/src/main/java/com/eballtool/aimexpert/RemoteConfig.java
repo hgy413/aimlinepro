@@ -1,9 +1,10 @@
 package com.eballtool.aimexpert;
 
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 
 import com.eballtool.aimexpert.utils.Contant;
-import com.eballtool.aimexpert.utils.MLog;
 import com.eballtool.aimexpert.utils.MMKVUtils;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
@@ -18,7 +19,7 @@ import static com.eballtool.aimexpert.utils.Contant.premium_forcecheck;
 import static com.eballtool.aimexpert.utils.Contant.premium_subs_checkidlist;
 
 public class RemoteConfig {
-    private static final String TAG = "RemoteConfig";
+    private static final String TAG = "RC";
     private static volatile RemoteConfig instance;
     private FirebaseRemoteConfig firebaseRemoteConfig;
 
@@ -50,12 +51,13 @@ public class RemoteConfig {
         firebaseRemoteConfig.fetchAndActivate().addOnCompleteListener(task -> {
             MainApp.getApp().getAppState().setRemoteLoad(true); // 无论成功或失败，只要远端返回即可
             if (task.isSuccessful()) {
-                MLog.i(TAG, "获取远程firebase参数成功");
+                Log.e(TAG, "g-fb-s");
                 MMKVUtils.putLong(Contant.minimum_fetch_interval_in_seconds, getLong(Contant.minimum_fetch_interval_in_seconds));
             } else {
-                MLog.i(TAG, "获取远程firebase参数失败");
+                Log.e(TAG, "g-fb-f");
             }
             if (getBoolean(premium_forcecheck)) {
+                Log.e(TAG, "fc");
                 MMKVUtils.putBoolean(Contant.pay_status, false);
             }
             MainApp.getApp().InitBilling();

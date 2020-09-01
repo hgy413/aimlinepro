@@ -95,6 +95,7 @@ public class Contant {
     public static final String app_start = "app_start";
     public static final String splash_page_show = "splash_page_show";
     public static final String app_remote_config_fast_loaded = "app_remote_config_fast_loaded";
+    public static final String app_remote_config_failed_loaded = "app_remote_config_failed_loaded"; // 连续8次都没有拉取成功的
     public static final String init_succeed = "init_succeed";
     public static final String reward_ad_loaded = "reward_ad_loaded";
     public static final String rewarded_video_view_count = "rewarded_video_view_count";

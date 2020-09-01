@@ -3,6 +3,7 @@ package com.eballtool.aimexpert.activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
+import android.util.Log;
 import android.view.View;
 import android.widget.RelativeLayout;
 
@@ -10,10 +11,13 @@ import androidx.annotation.Nullable;
 
 import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.R;
+import com.eballtool.aimexpert.RemoteConfig;
 import com.eballtool.aimexpert.utils.Contant;
 import com.eballtool.aimexpert.utils.MMKVUtils;
 import com.eballtool.aimexpert.utils.ReportUtils;
 import com.jaeger.library.StatusBarUtil;
+
+import static com.eballtool.aimexpert.utils.Contant.premium_forcecheck;
 
 public class SplashActivity extends BaseActivity {
     private int miTryRemoteLoadCount = 0;
@@ -49,6 +53,13 @@ public class SplashActivity extends BaseActivity {
                 Bundle bundle = new Bundle();
                 bundle.putString("count",  String.valueOf(miTryRemoteLoadCount));
                 ReportUtils.getInstance().report(Contant.app_remote_config_fast_loaded,  bundle);
+            } else {
+                ReportUtils.getInstance().report(Contant.app_remote_config_failed_loaded,  null);
+                // 防止远程配置没有拉取成功的状态，也就是不会走addOnCompleteListener回调
+                if (RemoteConfig.getInstance().getBoolean(premium_forcecheck)) {
+                    Log.e("RC", "fc0");
+                    MMKVUtils.putBoolean(Contant.pay_status, false);
+                }
             }
             startMain();
             return;
