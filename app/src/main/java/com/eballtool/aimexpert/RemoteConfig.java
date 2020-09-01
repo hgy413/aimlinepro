@@ -9,6 +9,7 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -78,6 +79,24 @@ public class RemoteConfig {
         return Arrays.asList(strSubsList.split("/"));
     }
 
+    public List<String> getAntiPkgOrList() {
+        try {
+            String strList = firebaseRemoteConfig.getString(Contant.antipkg_or_list);
+            return Arrays.asList(strList.split("/"));
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+    public List<String> getAntiPkgAndList() {
+        try {
+            String strList = firebaseRemoteConfig.getString(Contant.antipkg_and_list);
+            return Arrays.asList(strList.split("/"));
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
     public String getSubsName(boolean isFromMain) {
         if (isFromMain) {
             return firebaseRemoteConfig.getString(Contant.premium_subs_id);
@@ -140,10 +159,6 @@ public class RemoteConfig {
 
         hashMap.put(Contant.line_width, 2);
 
-        hashMap.put(Contant.lulu_ischeck, true);
-        hashMap.put(Contant.lulu_checknum, 3L);
-        hashMap.put(Contant.lulu_tiptext,  MainApp.getApp().getString(R.string.lulubox_tip));
-
         hashMap.put(Contant.enable_rewarded_user_vote, false);
         hashMap.put(Contant.ads_engine, Contant.AdMob);
         hashMap.put(Contant.overlay_guide_transparent, true);
@@ -157,6 +172,14 @@ public class RemoteConfig {
 
         // 是否开启新三线绘制逻辑，默认开启
         hashMap.put(Contant.switch_new_3line, true);
+
+        hashMap.put(Contant.channel_ischeck, true);
+        // 反包名检测
+        hashMap.put(Contant.antipkg_ischeck, true);
+        hashMap.put(Contant.antipkg_or_list, "com.lulu.lulubox/com.excelliance.multiaccounts");
+        hashMap.put(Contant.antipkg_and_list, "com.virtualbackup/com.excelliance.multiaccounts");
+        hashMap.put(Contant.antipkg_checknum, 1);
+        hashMap.put(Contant.antipkg_tipformat, MainApp.getApp().getString(R.string.antipkg_tipformat));
 
         firebaseRemoteConfig.setDefaults(hashMap);
     }

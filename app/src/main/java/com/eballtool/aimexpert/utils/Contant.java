@@ -74,9 +74,13 @@ public class Contant {
 
     public static final String line_width = "line_width";
 
-    public static final String lulu_ischeck = "lulu_ischeck";   // 是否检测lulu
-    public static final String lulu_checknum = "lulu_checknum"; // 检测到lulu后多少次提示
-    public static final String lulu_tiptext = "lulu_tiptext";   // 检测到lulu后弹toast提示文本
+    public static final String channel_ischeck = "channel_ischeck"; // channel检测
+
+    public static final String antipkg_ischeck = "antipkg_ischeck"; // 反包名检测
+    public static final String antipkg_or_list = "antipkg_or_list"; // 反包名or列表, 任一个存在，都不启动，包名以/分隔
+    public static final String antipkg_and_list = "antipkg_and_list"; // 反包名and列表, 所有的都存在时才不启动，包名以/分隔
+    public static final String antipkg_checknum = "antipkg_checknum"; // 检测到反包名后多少次提示
+    public static final String antipkg_tipformat = "antipkg_tipformat"; // 检测到反包名后弹toast提示文本,  需要有一个%s
 
     public static final String tip_title = "tip_title";         // 标题
     public static final String tip_content = "tip_content";     // 内容， html格式

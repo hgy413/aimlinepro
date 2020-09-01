@@ -78,7 +78,7 @@ public class DlgCtrlUtils {
     public static void showToast(String text, int gravity, int duration) {
         try {
             View inflate = LayoutInflater.from(MainApp.getApp()).inflate(R.layout.ae_toast_layout, null);
-            ((TextView) inflate.findViewById(R.id.toast_tv)).setText(text);
+            ((TextView) inflate.findViewById(R.id.toast_tv)).setText(Html.fromHtml(text));
             Toast toast = new Toast(MainApp.getApp());
             toast.setGravity(gravity, 0, 0);
             toast.setDuration(duration);

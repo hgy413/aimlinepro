@@ -76,7 +76,7 @@
     <string name="cancel">CANCEL</string>
     <string name="title_activity_settings">Setting</string>
     <string name="title_activity_Faq">FAQ</string>
-    <string name="lulubox_tip">When 8-ball detects  installed lulubox, starting 8-ball externally may cause your account to be ban, so you may have to uninstall Lulubox temporarily</string>
+    <string name="antipkg_tipformat">AimExpert found an abnormal environment, Please uninstall&lt;font color=#496afc&gt; %s &lt;/font&gt;first!!</string>
     <string name="tip_title">Newest Announcement</string>
     <string name="tip_content">Wish all the best wishes for you.</string>
     <string name="tip_btn_text">OK</string>
@@ -91,5 +91,5 @@
     <string name="notificaiton_restart_title">Permissions issue</string>
     <string name="notification_restart_subtitle">Permission problem, need to restart.</string>
     <string name="restart">ReStart</string>
-    <string name="channel_tip">Please do not use the crack package, thank you</string>
+    <string name="channel_tip">Please do not use the crack package, thanks for your support</string>
 </resources>

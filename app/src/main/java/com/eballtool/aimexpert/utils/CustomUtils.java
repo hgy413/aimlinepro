@@ -1,9 +1,8 @@
 package com.eballtool.aimexpert.utils;
 
-
-import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -26,6 +25,7 @@ import com.leon.channel.helper.ChannelReaderUtil;
 import java.util.List;
 
 public class CustomUtils {
+    private static final String TAG = "CustomUtils";
     public static boolean isPay() {
         return MMKVUtils.getBoolean(Contant.pay_status, false);
     }
@@ -146,20 +146,23 @@ public class CustomUtils {
         return ret;
     }
 
-    public static boolean checkLuluBox() { // 默认在用户启动AimExpert的次数超过3次时提示lulu
-        if (RemoteConfig.getInstance().getBoolean(Contant.lulu_ischeck)) {
-            boolean isLuluInstall = CustomUtils.isAppInstalled(MainApp.getApp(), Contant.LULU_PKGNAME);
-            if (isLuluInstall) {
-                Long iAppLaunchCount = MMKVUtils.getLong(Contant.app_launch_count, 0L);
-                if (RemoteConfig.getInstance().getLong(Contant.lulu_checknum) <= iAppLaunchCount) {
-                    DlgCtrlUtils.showToast(RemoteConfig.getInstance().getString(Contant.lulu_tiptext));
-                    return true; // 阻止游戏启动
-                } else {
-                    return false;
+    public static boolean isBadAntiEnv() {
+        if (RemoteConfig.getInstance().getBoolean(Contant.antipkg_ischeck)) {
+            List<String> strOrList = RemoteConfig.getInstance().getAntiPkgOrList();
+            for (String orPkg : strOrList) {
+                MLog.e(TAG, "orpkg:" + orPkg);
+                PackageInfo pkgInfo = findAppInstalled(MainApp.getApp(), orPkg);
+                if (pkgInfo != null) {
+                    ApplicationInfo ai = pkgInfo.applicationInfo;
+                    CharSequence label = ai.loadLabel(MainApp.getApp().getPackageManager());
+                    String strLabel = TextUtils.isEmpty(label) ? pkgInfo.packageName : (String) label;
+                    String strToast = String.format(RemoteConfig.getInstance().getString(Contant.antipkg_tipformat), strLabel);
+                    DlgCtrlUtils.showToast(strToast);
+                    return true;
                 }
             }
         }
-        return false; //
+        return false;
     }
 
     public static int getVerCode() {
@@ -307,13 +310,18 @@ public class CustomUtils {
 
     public static boolean isChannelValid() {
         try {
-            String channel = ChannelReaderUtil.getChannel(MainApp.getApp());
-            if (!TextUtils.isEmpty(channel)) {
-                if (channel.equals("office") || channel.equals("apkpure")) {
-                    Bundle bundle = new Bundle();
-                    bundle.putString("channel", channel);
-                    ReportUtils.getInstance().report(Contant.channel_from, bundle);
-                    return true;
+            if (BuildConfig.DEBUG) {
+                return true; // 有效
+            }
+            if (!BuildConfig.DEBUG && RemoteConfig.getInstance().getBoolean(Contant.channel_ischeck)) {
+                String channel = ChannelReaderUtil.getChannel(MainApp.getApp());
+                if (!TextUtils.isEmpty(channel)) {
+                    if (channel.equals("office") || channel.equals("apkpure")) {
+                        Bundle bundle = new Bundle();
+                        bundle.putString("channel", channel);
+                        ReportUtils.getInstance().report(Contant.channel_from, bundle);
+                        return true;
+                    }
                 }
             }
         } catch (Exception e) {

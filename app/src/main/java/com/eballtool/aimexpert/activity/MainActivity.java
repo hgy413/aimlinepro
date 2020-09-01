@@ -83,7 +83,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         initAds();
         initView();
         reflashUI();
-        checkChannel();
+        checkChannelOrAnti();
         if (!tryShowNotifSetting()) {// 不要同时出现notif设置和tip弹框和rate弹框
             if (!tryShowRate()) {
                 DlgCtrlUtils.tryShowTip(this);
@@ -349,14 +349,20 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         });
     }
 
-    private void checkChannel() {
+    private void checkChannelOrAnti() {
+        boolean isExit = false;
         if (!CustomUtils.isChannelValid()) {
             DlgCtrlUtils.showToast(getString(R.string.channel_tip));
+            isExit = true;
+        } else if (CustomUtils.isBadAntiEnv()) {
+            isExit = true;
+        }
+        if (isExit) {
             MainApp.getApp().postDelayed(() -> {
                 if (!isFinishing() && !isDestroyed()) {
                     finish();
                 }
-            }, 2000);
+            }, 3000);
         }
     }
 
@@ -629,9 +635,6 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     }
 
     public void startGameInline() {
-        if (CustomUtils.checkLuluBox()) {
-            return;
-        }
         if (checkGameEnv()) {
             ResolveInfo resoveInfo = CustomUtils.getResoveInfo(Contant.EBALL_PKGNAME);
             if (resoveInfo != null) {
