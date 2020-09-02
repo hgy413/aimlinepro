@@ -121,6 +121,8 @@ public class MainApp extends MultiDexApplication {
         MMKVUtils.init(this);
         Long iAppLaunchCount = MMKVUtils.getLong(Contant.app_launch_count, 0L);
         MMKVUtils.putLong(Contant.app_launch_count, iAppLaunchCount + 1);
+        //1,2,...
+        MMKVUtils.putLong(Contant.save_forcecheck_beforenum, MMKVUtils.getLong(Contant.save_forcecheck_beforenum, 0) + 1);
         RemoteConfig.getInstance().fetchFromRemote();
         AExpert.start(this);
         LooperCrashCatcher.start();

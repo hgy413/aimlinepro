@@ -5,6 +5,7 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 
 import com.eballtool.aimexpert.utils.Contant;
+import com.eballtool.aimexpert.utils.CustomUtils;
 import com.eballtool.aimexpert.utils.MMKVUtils;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
@@ -16,10 +17,11 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import static com.eballtool.aimexpert.utils.Contant.premium_forcecheck;
+import static com.eballtool.aimexpert.utils.Contant.premium_forcecheck_beforenum;
 import static com.eballtool.aimexpert.utils.Contant.premium_subs_checkidlist;
 
 public class RemoteConfig {
-    private static final String TAG = "RC";
+    private static final String TAG = "AIMRC";
     private static volatile RemoteConfig instance;
     private FirebaseRemoteConfig firebaseRemoteConfig;
 
@@ -56,10 +58,7 @@ public class RemoteConfig {
             } else {
                 Log.e(TAG, "g-fb-f");
             }
-            if (getBoolean(premium_forcecheck)) {
-                Log.e(TAG, "fc");
-                MMKVUtils.putBoolean(Contant.pay_status, false);
-            }
+            CustomUtils.tryForceCheckVip();
             MainApp.getApp().InitBilling();
         });
     }
@@ -147,6 +146,7 @@ public class RemoteConfig {
 
         // 强校验, 默认不开启
         hashMap.put(premium_forcecheck, false);
+        hashMap.put(premium_forcecheck_beforenum, 1);
 
         // 新增永久vip
         hashMap.put(Contant.premium_onetime_text, MainApp.getApp().getString(R.string.onetime_premium_button_text));

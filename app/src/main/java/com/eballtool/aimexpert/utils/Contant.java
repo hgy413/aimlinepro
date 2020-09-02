@@ -31,6 +31,7 @@ public class Contant {
     public static final String recommend_rating_launch_count = "recommend_rating_launch_count";
     public static final String app_launch_count = "app_launch_count";
     public static final String already_request_float = "already_request_float";
+    public static final String save_forcecheck_beforenum = "save_forcecheck_beforenum";
 
     // extra
     public static final String main_page_launch_game = "main_page_launch_game";
@@ -58,6 +59,7 @@ public class Contant {
     public static final String premium_onetime_id = "premium_onetime_id"; // 永久VIP的商品id
     public static final String premium_pay_type = "premium_pay_type";
     public static final String premium_forcecheck = "premium_forcecheck"; // 强校验，必须通过在线网络校验
+    public static final String premium_forcecheck_beforenum = "premium_forcecheck_beforenum"; // 在多少次后开启强校验
 
     // aimexpert_checkidlist不是远程配置，premium_subs_checkidlist才是，别搞错了
     public static final String aimexpert_checkidlist = "aimexpert_year/aimexpert_month/aimexpert_month_40off/aimexpert_year_40off";

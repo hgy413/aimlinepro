@@ -11,6 +11,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.view.Display;
 import android.view.WindowManager;
 
@@ -330,5 +331,29 @@ public class CustomUtils {
             //
         }
         return false;
+    }
+
+    public static void tryForceCheckVip() {
+        try {
+            AppState appState = MainApp.getApp().getAppState();
+            if (false == MMKVUtils.getBoolean(Contant.pay_status, false)) {
+                appState.mIsVip = false;
+                return; // 本来就是false，没必要开启了
+            }
+            if (RemoteConfig.getInstance().getBoolean(Contant.premium_forcecheck)) {
+                long lSaveBeforeNum = MMKVUtils.getLong(Contant.save_forcecheck_beforenum, 1);
+                // lBeforeNum未配置时默认为1
+                long lBeforeNum = RemoteConfig.getInstance().getLong(Contant.premium_forcecheck_beforenum);
+                Log.e("AIMRC", "fc：" + lBeforeNum + "-" + lSaveBeforeNum);
+                if (lBeforeNum <= lSaveBeforeNum) {
+                    Log.e("AIMRC", "ff");
+                    MMKVUtils.putBoolean(Contant.pay_status, false);
+                    appState.mIsVip = false;
+                    MMKVUtils.putLong(Contant.save_forcecheck_beforenum, 0); // 开启force一次后重置MMKV
+                }
+            }
+        } catch (Exception e) {
+           //
+        }
     }
 }

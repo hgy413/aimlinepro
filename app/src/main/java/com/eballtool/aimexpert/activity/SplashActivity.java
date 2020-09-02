@@ -11,8 +11,8 @@ import androidx.annotation.Nullable;
 
 import com.eballtool.aimexpert.MainApp;
 import com.eballtool.aimexpert.R;
-import com.eballtool.aimexpert.RemoteConfig;
 import com.eballtool.aimexpert.utils.Contant;
+import com.eballtool.aimexpert.utils.CustomUtils;
 import com.eballtool.aimexpert.utils.MMKVUtils;
 import com.eballtool.aimexpert.utils.ReportUtils;
 import com.jaeger.library.StatusBarUtil;
@@ -56,10 +56,7 @@ public class SplashActivity extends BaseActivity {
             } else {
                 ReportUtils.getInstance().report(Contant.app_remote_config_failed_loaded,  null);
                 // 防止远程配置没有拉取成功的状态，也就是不会走addOnCompleteListener回调
-                if (RemoteConfig.getInstance().getBoolean(premium_forcecheck)) {
-                    Log.e("RC", "fc0");
-                    MMKVUtils.putBoolean(Contant.pay_status, false);
-                }
+                CustomUtils.tryForceCheckVip();
             }
             startMain();
             return;
