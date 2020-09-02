@@ -1,9 +1,14 @@
 package com.eballtool.aimexpert.activity;
 
+import android.animation.Animator;
 import android.app.AlertDialog;
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.ResolveInfo;
+import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -12,12 +17,16 @@ import android.text.TextUtils;
 
 import android.view.Surface;
 import android.view.View;
+import android.view.animation.AlphaAnimation;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationManagerCompat;
 
+import com.airbnb.lottie.LottieAnimationView;
+import com.airbnb.lottie.LottieComposition;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.eballtool.aimexpert.AppState;
 import com.eballtool.aimexpert.BuildConfig;
@@ -30,6 +39,7 @@ import com.eballtool.aimexpert.ads.admob.AdMobAdsEngine;
 import com.eballtool.aimexpert.ads.admob.ReportAdsListener;
 import com.eballtool.aimexpert.bill.RBillHelper;
 import com.eballtool.aimexpert.bill.VerticalPremiumActivity;
+import com.eballtool.aimexpert.booster.RamBoosting;
 import com.eballtool.aimexpert.permission.PermissionUtils;
 import com.eballtool.aimexpert.permission.PermissionRequestInstance;
 import com.eballtool.aimexpert.process.service.GameService;
@@ -46,6 +56,9 @@ import com.eballtool.aimexpert.view.SwitchButton;
 import com.google.firebase.iid.FirebaseInstanceId;
 import com.jaeger.library.StatusBarUtil;
 import com.kaopiz.kprogresshud.KProgressHUD;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends BaseActivity implements View.OnClickListener, SwitchButton.OnCheckedChangeListener, AdsListener {
 
@@ -70,6 +83,24 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     public boolean mIsFront = false;
     private static final int REQUEST_TRYPAY_CODE = 1003;
 
+    // gamebooster
+    private FrameLayout mLottieBackground;
+    private LottieAnimationView mLottieLoading;
+    private TextView mBoostTextView;
+    public ArrayList<String> mInstalledAppList = new ArrayList<>();
+    private BroadcastReceiver mPackageChangeReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (TextUtils.equals(intent.getAction(), Intent.ACTION_PACKAGE_REMOVED)) {
+                if (!intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) {
+                    mInstalledAppList.add(intent.getData().getSchemeSpecificPart());
+                }
+            } else if (intent.getAction().equals(Intent.ACTION_PACKAGE_ADDED)) {
+                mInstalledAppList.remove(intent.getData().getSchemeSpecificPart());
+            }
+        }
+    };
+
     public MainActivity() {
         mHandler = new Handler();
     }
@@ -82,6 +113,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         MainApp.getApp().mMainActivity = this;
         initAds();
         initView();
+        initGameBooster();
         reflashUI();
         checkChannelOrAnti();
         if (!tryShowNotifSetting()) {// 不要同时出现notif设置和tip弹框和rate弹框
@@ -122,6 +154,10 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
 
     @Override
     protected void onDestroy() {
+        if (mPackageChangeReceiver != null) {
+            unregisterReceiver(mPackageChangeReceiver);
+            mPackageChangeReceiver = null;
+        }
         if (mRewardKPHUD != null && (mRewardKPHUD.isShowing())) {
             mRewardKPHUD.dismiss();
             mRewardKPHUD = null;
@@ -463,6 +499,82 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         mSettingBtn.setOnClickListener(this);
         mFaqBtn.setOnClickListener(this);
         mNotificationSwitch.setOnCheckedChangeListener(this);
+    }
+
+    public void initGameBooster() {
+        mLottieBackground = findViewById(R.id.lottie_background);
+        mBoostTextView = findViewById(R.id.boosting_textview);
+        mLottieLoading = findViewById(R.id.lottie_loading);
+        mLottieLoading.setImageAssetsFolder("images/");
+        LottieComposition.Factory.fromAssetFileName(this, "rocket.json",
+                composition -> {
+                    mLottieLoading.setComposition(composition);
+                });
+        findViewById(R.id.start_gameboost).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startRocket();
+            }
+        });
+        IntentFilter intentFilter = new IntentFilter();
+        intentFilter.addAction(Intent.ACTION_PACKAGE_ADDED);
+        intentFilter.addAction(Intent.ACTION_MEDIA_REMOVED);
+        intentFilter.addDataScheme("package");
+        registerReceiver(mPackageChangeReceiver, intentFilter);
+        new InstalledAppListTask().execute(new Void[0]);
+    }
+
+    public void startRocket() {
+        mBoostTextView
+                .setText(String.format(getResources().getString(R.string.boosting_app), new Object[]{getString(R.string.app_name)}));
+        mBoostTextView.setAlpha(0.0f);
+        mLottieBackground.setVisibility(View.VISIBLE);
+        AlphaAnimation alphaAnimation = new AlphaAnimation(0.0f, 1.0f);
+        alphaAnimation.setDuration(280);
+        alphaAnimation.setFillAfter(true);
+        alphaAnimation.setRepeatCount(0);
+        mLottieBackground.startAnimation(alphaAnimation);
+        mLottieBackground.postDelayed(() -> {
+            mBoostTextView.setAlpha(1.0f);
+            mBoostTextView.clearAnimation();
+            AlphaAnimation alphaAnimation1 = new AlphaAnimation(0.0f, 0.9f);
+            alphaAnimation1.setDuration(320);
+            alphaAnimation1.setFillAfter(true);
+            alphaAnimation1.setRepeatCount(0);
+            mBoostTextView.startAnimation(alphaAnimation1);
+        }, 280);
+        mLottieBackground.postDelayed(() -> {
+            mBoostTextView.clearAnimation();
+            AlphaAnimation alphaAnimation12 = new AlphaAnimation(0.9f, 0.0f);
+            alphaAnimation12.setDuration(300);
+            alphaAnimation12.setFillAfter(true);
+            alphaAnimation12.setRepeatCount(0);
+            mBoostTextView.startAnimation(alphaAnimation12);
+        }, 1900);
+        mLottieLoading.addAnimatorListener(new Animator.AnimatorListener() {
+            @Override
+            public void onAnimationStart(Animator animation) {
+                RamBoosting.getInstance().boostRom(mInstalledAppList, getPackageName());
+            }
+
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                mLottieBackground.clearAnimation();
+                mLottieBackground.setVisibility(View.GONE);
+            }
+
+            @Override
+            public void onAnimationCancel(Animator animation) {
+                mLottieBackground.clearAnimation();
+                mLottieBackground.setVisibility(View.GONE);
+            }
+
+            @Override
+            public void onAnimationRepeat(Animator animation) {
+
+            }
+        });
+        mLottieLoading.playAnimation();
     }
 
     public void reflashUI() {
@@ -833,5 +945,28 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     @Override
     public void onAdUserEarnedReward() {
         setInRewardState();
+    }
+
+    // gamebooster
+    private class InstalledAppListTask extends AsyncTask<Void, Void, List<String>> {
+
+        @Override
+        protected List<String> doInBackground(Void... voids) {
+            try {
+                return RamBoosting.getInstance().getInstalledAppList();
+            } catch (Exception e) {
+                e.printStackTrace();
+                return null;
+            }
+        }
+
+        @Override
+        protected void onPostExecute(List<String> strings) {
+            super.onPostExecute(strings);
+            if (strings != null) {
+                mInstalledAppList.clear();
+                mInstalledAppList.addAll(strings);
+            }
+        }
     }
 }

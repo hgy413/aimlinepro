@@ -93,6 +93,10 @@ public class Contant {
 
     public static final String switch_notification_restart = "switch_notification_restart";
 
+    // gamebooster
+    public static final String gameboost_isenable = "gameboost_isenable"; // 是否开启gameboost
+    public static final String gameboost_white_app_list = "gameboost_white_app_list";  // 白名单
+
     // report
     public static final String app_start = "app_start";
     public static final String splash_page_show = "splash_page_show";

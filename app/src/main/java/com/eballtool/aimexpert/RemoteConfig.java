@@ -93,6 +93,15 @@ public class RemoteConfig {
         }
     }
 
+    public List<String> getGameBoostWhiteList() {
+        try {
+            String strList = firebaseRemoteConfig.getString(Contant.gameboost_white_app_list);
+            return Arrays.asList(strList.split("/"));
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
     public String getSubsName(boolean isFromMain) {
         if (isFromMain) {
             return firebaseRemoteConfig.getString(Contant.premium_subs_id);
@@ -180,6 +189,10 @@ public class RemoteConfig {
         hashMap.put(Contant.antipkg_ischeck, false);
         hashMap.put(Contant.antipkg_or_list, "com.lulu.lulubox/com.virtualbackup");
         hashMap.put(Contant.antipkg_tipformat, MainApp.getApp().getString(R.string.antipkg_tipformat));
+
+        // gamebooster
+        hashMap.put(Contant.gameboost_isenable, false);
+        hashMap.put(Contant.gameboost_white_app_list, "com.google.android.gms/com.android.chrome/com.miniclip.eightballpool");
 
         firebaseRemoteConfig.setDefaults(hashMap);
     }
