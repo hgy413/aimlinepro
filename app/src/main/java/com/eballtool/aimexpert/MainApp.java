@@ -1,5 +1,6 @@
 package com.eballtool.aimexpert;
 
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -15,6 +16,8 @@ import com.eballtool.aimexpert.utils.DlgCtrlUtils;
 import com.eballtool.aimexpert.utils.FileUtils;
 import com.eballtool.aimexpert.utils.LooperCrashCatcher;
 import com.eballtool.aimexpert.utils.MMKVUtils;
+import com.eballtool.aimexpert.utils.Reflect;
+import com.eballtool.aimexpert.utils.ReflectionUtils;
 import com.umeng.analytics.MobclickAgent;
 import com.umeng.commonsdk.UMConfigure;
 
@@ -118,6 +121,11 @@ public class MainApp extends MultiDexApplication {
         sApp = this;
         mAppState = new AppState();
         mHandler = new Handler(Looper.getMainLooper());
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            ReflectionUtils.passApiCheck();
+        }
+
         MMKVUtils.init(this);
         Long iAppLaunchCount = MMKVUtils.getLong(Contant.app_launch_count, 0L);
         MMKVUtils.putLong(Contant.app_launch_count, iAppLaunchCount + 1);

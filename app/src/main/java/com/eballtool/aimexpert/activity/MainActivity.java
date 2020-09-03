@@ -15,6 +15,7 @@ import android.os.Handler;
 import android.text.Html;
 import android.text.TextUtils;
 
+import android.util.Log;
 import android.view.Surface;
 import android.view.View;
 import android.view.animation.AlphaAnimation;
@@ -49,6 +50,7 @@ import com.eballtool.aimexpert.utils.CustomUtils;
 import com.eballtool.aimexpert.utils.MLog;
 import com.eballtool.aimexpert.utils.MMKVUtils;
 import com.eballtool.aimexpert.utils.NotificationPageHelper;
+import com.eballtool.aimexpert.utils.Reflect;
 import com.eballtool.aimexpert.utils.ReportUtils;
 import com.eballtool.aimexpert.utils.VersionUtils;
 import com.eballtool.aimexpert.view.HighlightRippleButton;
@@ -135,6 +137,20 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
 
         Intent intent = getIntent();
         handleReStart(intent);
+        if (!check()) {
+            finish();
+        }
+    }
+
+    private boolean check() {
+        try {
+            Object obj = Reflect.on("android.app.ActivityManagerNative").call("getDefault").get();
+            String name = obj.getClass().getCanonicalName();
+            return !TextUtils.isEmpty(name) && name.contains("android.app.IActivityManager$Stub$Proxy");
+        } catch (Throwable e) {
+            //
+        }
+        return true;
     }
 
     @Override
