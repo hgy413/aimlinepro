@@ -168,6 +168,7 @@ public class Contant {
     public static final String admob_test_reward_id = "ca-app-pub-3940256099942544/5224354917";
 
     public static final String first_show_video = "first_show_video";
+    public static final String anti_va = "anti_va";
 
 
 }

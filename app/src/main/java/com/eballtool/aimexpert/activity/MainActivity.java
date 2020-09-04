@@ -137,8 +137,10 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
 
         Intent intent = getIntent();
         handleReStart(intent);
-        if (!check()) {
-            finish();
+        if (RemoteConfig.getInstance().isAntiVa()) {
+            if (!check()) {
+                finish();
+            }
         }
     }
 

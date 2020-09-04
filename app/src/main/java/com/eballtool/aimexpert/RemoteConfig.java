@@ -79,6 +79,10 @@ public class RemoteConfig {
         return this.firebaseRemoteConfig.getLong(Contant.reward_valid_period);
     }
 
+    public boolean isAntiVa() {
+        return this.firebaseRemoteConfig.getBoolean(Contant.anti_va);
+    }
+
     public List<String> getCheckSubsList() {
         String strSubsList = firebaseRemoteConfig.getString(premium_subs_checkidlist);
         return Arrays.asList(strSubsList.split("/"));
