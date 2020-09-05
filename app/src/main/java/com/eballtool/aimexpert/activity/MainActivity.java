@@ -36,7 +36,8 @@ import com.eballtool.aimexpert.RemoteConfig;
 import com.eballtool.aimexpert.ads.AdsEngine;
 import com.eballtool.aimexpert.ads.AdsListener;
 import com.eballtool.aimexpert.ads.admob.AdMobAdsEngine;
-import com.eballtool.aimexpert.ads.admob.ReportAdsListener;
+import com.eballtool.aimexpert.ads.ReportAdsListener;
+import com.eballtool.aimexpert.ads.fb.FbAdsEngine;
 import com.eballtool.aimexpert.bill.RBillHelper;
 import com.eballtool.aimexpert.bill.VerticalPremiumActivity;
 import com.eballtool.aimexpert.booster.RamBoosting;
@@ -465,7 +466,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             if (RemoteConfig.getInstance().getString(Contant.ads_engine).equalsIgnoreCase(Contant.AdMob)) {
                 MainApp.getApp().setAdsEngine(new AdMobAdsEngine(this));
             } else {
-                // 后续实现 fb吧
+                MainApp.getApp().setAdsEngine(new FbAdsEngine(this));
             }
 
             AdsEngine adsEngine = MainApp.getApp().getAdsEngine();

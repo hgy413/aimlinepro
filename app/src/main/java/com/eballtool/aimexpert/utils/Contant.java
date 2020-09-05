@@ -51,6 +51,7 @@ public class Contant {
     public static final String reward_ad_quota = "reward_ad_quota";
     public static final String reward_ad_id = "reward_ad_id";
     public static final String reward_ad_second_id = "reward_ad_second_id";
+    public static final String reward_adfb_id = "reward_adfb_id";
     public static final String reward_no_ad_progress = "reward_no_ad_progress"; // 默认为30，也就是30s
 
     public static final String premium_button_text = "premium_button_text";     // main界面的付费按钮文本
@@ -166,6 +167,9 @@ public class Contant {
     public static final String admob_reward_second_id = "ca-app-pub-2678030319750280/3279395807";
     // 测试广告id https://developers.google.com/admob/android/test-ads?hl=zh-cn
     public static final String admob_test_reward_id = "ca-app-pub-3940256099942544/5224354917";
+
+    public static final String AdFb = "AdFb";
+    public static final String adfb_reward_id = "333417571172658_335727477608334";
 
     public static final String first_show_video = "first_show_video";
 }

@@ -149,7 +149,7 @@ dependencies {
     implementation 'com.google.firebase:firebase-messaging:20.2.4'
     implementation 'com.google.firebase:firebase-config:19.2.0'
     implementation 'com.google.android.gms:play-services-ads:19.2.0'
-
+    implementation 'com.facebook.android:audience-network-sdk:5.11.0'
 
     implementation 'com.jaeger.statusbarutil:library:1.5.1'
 

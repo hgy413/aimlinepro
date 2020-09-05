@@ -1,10 +1,8 @@
-package com.eballtool.aimexpert.ads.admob;
+package com.eballtool.aimexpert.ads;
 
 import android.os.Bundle;
 
-import com.eballtool.aimexpert.ads.AdsListener;
 import com.eballtool.aimexpert.utils.Contant;
-import com.eballtool.aimexpert.utils.MLog;
 import com.eballtool.aimexpert.utils.MMKVUtils;
 import com.eballtool.aimexpert.utils.ReportUtils;
 

@@ -144,7 +144,7 @@ public class AdMobAdsEngine extends AdsEngine {
 
     private void createAndLoadRewardedAd() {
         mIsInitRewarded.set(false);
-        mRewardedAd = new RewardedAd(mContext, RemoteConfig.getInstance().getRewardId());
+        mRewardedAd = new RewardedAd(mContext, RemoteConfig.getInstance().getRewardId(true));
         mRewardedAd.loadAd(new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
             @Override
             public void onRewardedAdFailedToLoad(int errorCode) {

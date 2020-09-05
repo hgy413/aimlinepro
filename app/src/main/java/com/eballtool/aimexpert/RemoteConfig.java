@@ -110,11 +110,19 @@ public class RemoteConfig {
         }
     }
 
-    public String getRewardId() {
-        if (BuildConfig.DEBUG) {
-            return Contant.admob_test_reward_id;
+    public String getRewardId(boolean isAdMob) {
+        if (isAdMob) {
+            if (BuildConfig.DEBUG) {
+                return Contant.admob_test_reward_id;
+            }
+            return firebaseRemoteConfig.getString(Contant.reward_ad_id);
+        } else {
+            String id = firebaseRemoteConfig.getString(Contant.reward_adfb_id);
+            if (BuildConfig.DEBUG) {
+                return "VID_HD_9_16_39S_LINK#" + id;
+            }
+            return id;
         }
-        return firebaseRemoteConfig.getString(Contant.reward_ad_id);
     }
 
     public String getSecondRewardId() {
@@ -137,6 +145,7 @@ public class RemoteConfig {
 
         hashMap.put(Contant.minimum_fetch_interval_in_seconds, 3600L); // 拉取配置的时间
 
+        hashMap.put(Contant.ads_engine, Contant.AdMob);
         hashMap.put(Contant.reward_btn_text, MainApp.getApp().getString(R.string.ad_watch_a_video));
         hashMap.put(Contant.reward_valid_period, 900000L); // 900000/60000 = 15分钟
         hashMap.put(Contant.reward_invalid_remind_duration, 120000L);  // 最后2分钟弹toast提醒
@@ -144,6 +153,7 @@ public class RemoteConfig {
         hashMap.put(Contant.reward_ad_quota, 4);
         hashMap.put(Contant.reward_ad_id, Contant.admob_reward_id);
         hashMap.put(Contant.reward_ad_second_id, Contant.admob_reward_second_id);
+        hashMap.put(Contant.reward_adfb_id, Contant.adfb_reward_id);
         hashMap.put(Contant.reward_no_ad_progress, 30);
 
         hashMap.put(Contant.premium_button_text, MainApp.getApp().getString(R.string.premium_button_text));
@@ -169,7 +179,6 @@ public class RemoteConfig {
         hashMap.put(Contant.line_width, 2);
 
         hashMap.put(Contant.enable_rewarded_user_vote, false);
-        hashMap.put(Contant.ads_engine, Contant.AdMob);
         hashMap.put(Contant.overlay_guide_transparent, true);
         hashMap.put(Contant.overlay_guide_black_mask, true);
 
