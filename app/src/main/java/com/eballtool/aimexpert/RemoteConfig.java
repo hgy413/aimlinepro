@@ -79,10 +79,6 @@ public class RemoteConfig {
         return this.firebaseRemoteConfig.getLong(Contant.reward_valid_period);
     }
 
-    public boolean isAntiVa() {
-        return this.firebaseRemoteConfig.getBoolean(Contant.anti_va);
-    }
-
     public List<String> getCheckSubsList() {
         String strSubsList = firebaseRemoteConfig.getString(premium_subs_checkidlist);
         return Arrays.asList(strSubsList.split("/"));
@@ -193,6 +189,9 @@ public class RemoteConfig {
         hashMap.put(Contant.antipkg_ischeck, false);
         hashMap.put(Contant.antipkg_or_list, "com.lulu.lulubox/com.virtualbackup");
         hashMap.put(Contant.antipkg_tipformat, MainApp.getApp().getString(R.string.antipkg_tipformat));
+
+        // va检测
+        hashMap.put(Contant.antiva_ischeck, false);
 
         // gamebooster
         hashMap.put(Contant.gameboost_isenable, false);

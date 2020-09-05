@@ -6,6 +6,12 @@ public class Contant {
     public static final String EBALL_PKGNAME = "com.miniclip.eightballpool";
     public static final String LULU_PKGNAME = "com.lulu.lulubox";
 
+    // aimexpert_checkidlist不是远程配置，premium_subs_checkidlist才是，别搞错了
+    public static final String aimexpert_checkidlist = "aimexpert_year/aimexpert_month/aimexpert_month_40off/aimexpert_year_40off";
+    public static final String aimexpert_year = "aimexpert_year";
+    public static final String aimexpert_month = "aimexpert_month";
+    public static final String aimexpert_onetime = "aimexpert_onetime";
+
     public static final String thin = "thin";
     public static final String normal = "normal";
     public static final String thick = "thick";
@@ -61,12 +67,6 @@ public class Contant {
     public static final String premium_forcecheck = "premium_forcecheck"; // 强校验，必须通过在线网络校验
     public static final String premium_forcecheck_beforenum = "premium_forcecheck_beforenum"; // 在多少次后开启强校验
 
-    // aimexpert_checkidlist不是远程配置，premium_subs_checkidlist才是，别搞错了
-    public static final String aimexpert_checkidlist = "aimexpert_year/aimexpert_month/aimexpert_month_40off/aimexpert_year_40off";
-    public static final String aimexpert_year = "aimexpert_year";
-    public static final String aimexpert_month = "aimexpert_month";
-    public static final String aimexpert_onetime = "aimexpert_onetime";
-
 
     public static final String enable_rewarded_user_vote = "enable_rewarded_user_vote";
     public static final String ads_engine = "ads_engine";
@@ -76,8 +76,8 @@ public class Contant {
 
     public static final String line_width = "line_width";
 
+    public static final String antiva_ischeck = "antiva_ischeck";   // va检测
     public static final String channel_ischeck = "channel_ischeck"; // channel检测
-
     public static final String antipkg_ischeck = "antipkg_ischeck"; // 反包名检测
     public static final String antipkg_or_list = "antipkg_or_list"; // 反包名or列表, 任一个存在，都不启动，包名以/分隔
     public static final String antipkg_tipformat = "antipkg_tipformat"; // 检测到反包名后弹toast提示文本,  需要有一个%s
@@ -168,7 +168,4 @@ public class Contant {
     public static final String admob_test_reward_id = "ca-app-pub-3940256099942544/5224354917";
 
     public static final String first_show_video = "first_show_video";
-    public static final String anti_va = "anti_va";
-
-
 }

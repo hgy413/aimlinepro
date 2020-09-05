@@ -147,7 +147,7 @@ public class CustomUtils {
         return ret;
     }
 
-    public static boolean isBadAntiEnv() {
+    public static boolean isBadAntiPkgEnv() {
         try {
             if (RemoteConfig.getInstance().getBoolean(Contant.antipkg_ischeck)) {
                 List<String> strOrList = RemoteConfig.getInstance().getAntiPkgOrList();
@@ -165,6 +165,20 @@ public class CustomUtils {
                 }
             }
         } catch (Exception e) {
+            //
+        }
+        return false;
+    }
+
+    public static boolean isBadAntiVAEnv() {
+        try {
+            if (RemoteConfig.getInstance().getBoolean(Contant.antiva_ischeck)) {
+                Object obj = Reflect.on("android.app.ActivityManagerNative").call("getDefault").get();
+                String name = obj.getClass().getCanonicalName();
+                boolean isNormalEnv = !TextUtils.isEmpty(name) && name.contains("android.app.IActivityManager");
+                return false == isNormalEnv;
+            }
+        } catch (ReflectException e) {
             //
         }
         return false;
