@@ -927,19 +927,23 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
 
     @Override
     public void onAdLoadFailed(int errorCode, String errorStr) {
-        if (System.currentTimeMillis() - mAdLoadStartTime > 300000L) {
-            mAdLoadStartTime = System.currentTimeMillis();
-            mAdLoadFailedCount = 0;
-        }
+        try {
+            if (System.currentTimeMillis() - mAdLoadStartTime > 300000L) {
+                mAdLoadStartTime = System.currentTimeMillis();
+                mAdLoadFailedCount = 0;
+            }
 
-        if (mAdLoadFailedCount < 3) {
-            mHandler.postDelayed(() -> {
-                if (MainApp.getApp().getAdsEngine().isInitAds()) {
-                    MainApp.getApp().getAdsEngine().initRewardedAd();
-                }
-            }, 1000L);
+            if (mAdLoadFailedCount < 3) {
+                mHandler.postDelayed(() -> {
+                    if (MainApp.getApp().getAdsEngine().isInitAds()) {
+                        MainApp.getApp().getAdsEngine().initRewardedAd();
+                    }
+                }, 1000L);
+            }
+            mAdLoadFailedCount++;
+        } catch (Exception e) {
+            //
         }
-        mAdLoadFailedCount++;
     }
 
     @Override

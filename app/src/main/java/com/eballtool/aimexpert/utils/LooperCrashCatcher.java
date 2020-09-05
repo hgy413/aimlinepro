@@ -33,7 +33,8 @@ public class LooperCrashCatcher {
                                     "java.lang.NullPointerException: Attempt to invoke virtual method 'void android.media.MediaPlayer.start()'") ||
                                     e.getMessage()
                                             .contains("reportSizeConfigurations: ActivityRecord not found for:")||
-                                    e.getMessage().contains("IWindowSession.performDeferredDestroy")) {
+                                    e.getMessage().contains("IWindowSession.performDeferredDestroy")||
+                                    e.getMessage().contains("android.app.RemoteServiceException")) {
                                 continue;
                             }
                         }
