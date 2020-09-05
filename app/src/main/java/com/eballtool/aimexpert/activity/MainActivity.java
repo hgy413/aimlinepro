@@ -89,18 +89,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     private LottieAnimationView mLottieLoading;
     private TextView mBoostTextView;
     public ArrayList<String> mInstalledAppList = new ArrayList<>();
-    private BroadcastReceiver mPackageChangeReceiver = new BroadcastReceiver() {
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            if (TextUtils.equals(intent.getAction(), Intent.ACTION_PACKAGE_REMOVED)) {
-                if (!intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) {
-                    mInstalledAppList.add(intent.getData().getSchemeSpecificPart());
-                }
-            } else if (intent.getAction().equals(Intent.ACTION_PACKAGE_ADDED)) {
-                mInstalledAppList.remove(intent.getData().getSchemeSpecificPart());
-            }
-        }
-    };
+    private BroadcastReceiver mPackageChangeReceiver = null;
 
     public MainActivity() {
         mHandler = new Handler();
@@ -506,26 +495,44 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     }
 
     public void initGameBooster() {
-        mLottieBackground = findViewById(R.id.lottie_background);
-        mBoostTextView = findViewById(R.id.boosting_textview);
-        mLottieLoading = findViewById(R.id.lottie_loading);
-        mLottieLoading.setImageAssetsFolder("images/");
-        LottieComposition.Factory.fromAssetFileName(this, "rocket.json",
-                composition -> {
-                    mLottieLoading.setComposition(composition);
-                });
-        findViewById(R.id.start_gameboost).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startRocket();
+        if (RemoteConfig.getInstance().getBoolean(Contant.gameboost_isenable)) {
+            mLottieBackground = findViewById(R.id.lottie_background);
+            mBoostTextView = findViewById(R.id.boosting_textview);
+            mLottieLoading = findViewById(R.id.lottie_loading);
+            mLottieLoading.setImageAssetsFolder("images/");
+            LottieComposition.Factory.fromAssetFileName(this, "rocket.json",
+                    composition -> {
+                        mLottieLoading.setComposition(composition);
+                    });
+            findViewById(R.id.start_gameboost).setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    startRocket();
+                }
+            });
+            IntentFilter intentFilter = new IntentFilter();
+            intentFilter.addAction(Intent.ACTION_PACKAGE_ADDED);
+            intentFilter.addAction(Intent.ACTION_MEDIA_REMOVED);
+            intentFilter.addDataScheme("package");
+            if (mPackageChangeReceiver == null) {
+                mPackageChangeReceiver = new BroadcastReceiver() {
+                    @Override
+                    public void onReceive(Context context, Intent intent) {
+                        if (TextUtils.equals(intent.getAction(), Intent.ACTION_PACKAGE_REMOVED)) {
+                            if (!intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) {
+                                mInstalledAppList.add(intent.getData().getSchemeSpecificPart());
+                            }
+                        } else if (intent.getAction().equals(Intent.ACTION_PACKAGE_ADDED)) {
+                            mInstalledAppList.remove(intent.getData().getSchemeSpecificPart());
+                        }
+                    }
+                };
             }
-        });
-        IntentFilter intentFilter = new IntentFilter();
-        intentFilter.addAction(Intent.ACTION_PACKAGE_ADDED);
-        intentFilter.addAction(Intent.ACTION_MEDIA_REMOVED);
-        intentFilter.addDataScheme("package");
-        registerReceiver(mPackageChangeReceiver, intentFilter);
-        new InstalledAppListTask().execute(new Void[0]);
+            registerReceiver(mPackageChangeReceiver, intentFilter);
+            new InstalledAppListTask().execute(new Void[0]);
+        } else {
+            findViewById(R.id.start_gameboost).setVisibility(View.GONE);
+        }
     }
 
     public void startRocket() {
