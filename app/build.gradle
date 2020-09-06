@@ -162,10 +162,6 @@ dependencies {
     implementation 'com.anjlab.android.iab.v3:library:1.1.0'
     //implementation 'com.android.billingclient:billing:3.0.0'
 
-    // umeng
-    implementation "com.umeng.umsdk:common:2.1.0"
-    implementation "com.umeng.umsdk:analytics:8.1.3"
-
     // 渠道
     implementation 'com.leon.channel:helper:2.0.3'
 }
