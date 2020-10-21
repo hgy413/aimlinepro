@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.eballtool.aimexpert" >
+    package="com.hj.aimsafely" >
 
     <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
@@ -16,7 +16,7 @@
     <uses-permission android:name="com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE" />
 
     <application
-        android:name=".MainApp"
+        android:name="com.hj.aimsafely.MainApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -28,13 +28,13 @@
             android:value="ca-app-pub-2678030319750280~8578355332" />
 
         <service
-            android:name=".process.service.GameService"
+            android:name="com.hj.aimsafely.process.service.GameService"
             android:enabled="true"
             android:exported="true"
             android:foregroundServiceType="mediaProjection" />
 
         <activity
-            android:name=".activity.SplashActivity"
+            android:name="com.hj.aimsafely.activity.SplashActivity"
             android:theme="@style/AppTheme.Splash" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -43,39 +43,39 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".activity.ReStartActivity" >
+        <activity android:name="com.hj.aimsafely.activity.ReStartActivity" >
         </activity>
 
         <activity
-            android:name=".activity.MainActivity"
+            android:name="com.hj.aimsafely.activity.MainActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.CommonActivity" />
         <activity
-            android:name=".activity.SettingActivity"
+            android:name="com.hj.aimsafely.activity.SettingActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.CommonActivity" />
         <activity
-            android:name=".activity.FaqActivity"
+            android:name="com.hj.aimsafely.activity.FaqActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.CommonActivity" />
         <activity
-            android:name=".bill.VerticalPremiumActivity"
+            android:name="com.hj.aimsafely.bill.VerticalPremiumActivity"
             android:theme="@style/MyDialogStyleBottom" />
         <activity
-            android:name=".bill.HorizontalPremiumActivity"
+            android:name="com.hj.aimsafely.bill.HorizontalPremiumActivity"
             android:theme="@style/MyDialogStyleBottom" />
         <activity
-            android:name=".permission.RequestCaptureActivity"
+            android:name="com.hj.aimsafely.permission.RequestCaptureActivity"
             android:theme="@style/TranslucentNoAnimation" />
         <activity
-            android:name=".permission.RequestOverlayActivity"
+            android:name="com.hj.aimsafely.permission.RequestOverlayActivity"
             android:theme="@style/TranslucentNoAnimation" />
         <activity
-            android:name=".permission.OverlayAnimationActivity"
+            android:name="com.hj.aimsafely.permission.OverlayAnimationActivity"
             android:theme="@style/TranslucentNoAnimation" />
 
         <service
-            android:name=".service.MyFirebaseMessagingService"
+            android:name="com.hj.aimsafely.service.MyFirebaseMessagingService"
             android:exported="false" >
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />

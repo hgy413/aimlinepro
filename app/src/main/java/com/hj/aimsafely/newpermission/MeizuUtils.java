@@ -1,0 +1,54 @@
+package com.hj.aimsafely.newpermission;
+
+import android.annotation.TargetApi;
+import android.app.Activity;
+import android.app.AppOpsManager;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Binder;
+import android.os.Build;
+
+import com.hj.aimsafely.utils.MLog;
+
+import java.lang.reflect.Method;
+
+public class MeizuUtils {
+    private static final String TAG = "MeizuUtils";
+
+    public static boolean checkFloatWindowPermission(Context context) {
+        final int version = Build.VERSION.SDK_INT;
+        if (version >= 19) {
+            return checkOp(context, 24); //OP_SYSTEM_ALERT_WINDOW = 24;
+        }
+        return true;
+    }
+
+    public static void applyPermission(Activity activity, int requestCode){
+        try {
+            Intent intent = new Intent("com.meizu.safe.security.SHOW_APPSEC");
+            intent.setClassName("com.meizu.safe", "com.meizu.safe.security.AppSecActivity");
+            intent.putExtra("packageName", activity.getPackageName());
+            activity.startActivityForResult(intent, requestCode);
+        } catch (Throwable e) {
+            //
+        }
+    }
+
+    @TargetApi(Build.VERSION_CODES.KITKAT)
+    private static boolean checkOp(Context context, int op) {
+        final int version = Build.VERSION.SDK_INT;
+        if (version >= 19) {
+            AppOpsManager manager = (AppOpsManager) context.getSystemService(Context.APP_OPS_SERVICE);
+            try {
+                Class clazz = AppOpsManager.class;
+                Method method = clazz.getDeclaredMethod("checkOp", int.class, int.class, String.class);
+                return AppOpsManager.MODE_ALLOWED == (int)method.invoke(manager, op, Binder.getCallingUid(), context.getPackageName());
+            } catch (Exception e) {
+                MLog.e(TAG, e.getMessage());
+            }
+        } else {
+            MLog.e(TAG, "Below API 19 cannot invoke!");
+        }
+        return false;
+    }
+}

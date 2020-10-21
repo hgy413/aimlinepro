@@ -154,7 +154,7 @@
             android:layout_alignParentBottom="true"
             android:orientation="vertical">
 
-            <com.eballtool.aimexpert.view.HighlightRippleButton
+            <com.hj.aimsafely.view.HighlightRippleButton
                 android:id="@+id/try_btn"
                 android:layout_width="330dp"
                 android:layout_height="50dp"

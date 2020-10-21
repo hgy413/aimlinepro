@@ -168,7 +168,7 @@
             android:orientation="vertical">
 
 
-            <com.eballtool.aimexpert.view.HighlightRippleButton
+            <com.hj.aimsafely.view.HighlightRippleButton
                 android:id="@+id/onetime_pay_btn"
                 android:layout_width="242dp"
                 android:layout_height="50dp"
@@ -195,7 +195,7 @@
                 android:textColor="@color/light_gray"
                 android:textSize="11sp" />
 
-            <com.eballtool.aimexpert.view.HighlightRippleButton
+            <com.hj.aimsafely.view.HighlightRippleButton
                 android:id="@+id/try_btn"
                 android:layout_width="242dp"
                 android:layout_height="50dp"

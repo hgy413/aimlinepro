@@ -1,34 +1,34 @@
 {
   "project_info": {
-    "project_number": "151802867736",
-    "firebase_url": "https://eballaimexpert.firebaseio.com",
-    "project_id": "eballaimexpert",
-    "storage_bucket": "eballaimexpert.appspot.com"
+    "project_number": "583114794644",
+    "firebase_url": "https://aimsafely.firebaseio.com",
+    "project_id": "aimsafely",
+    "storage_bucket": "aimsafely.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:151802867736:android:92fcb77553f625d919536d",
+        "mobilesdk_app_id": "1:583114794644:android:7010cabc1aa2829df27681",
         "android_client_info": {
-          "package_name": "com.eballtool.aimexpert"
+          "package_name": "com.hj.aimsafely"
         }
       },
       "oauth_client": [
         {
-          "client_id": "151802867736-s4fmnva07krknhpufekmsee2h8if00ql.apps.googleusercontent.com",
+          "client_id": "583114794644-4meprul0gvpsdc63gmkf2ml4stm432d4.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyBZf126qxCfd0qRT7z9Ri86f0gD1mcnnVc"
+          "current_key": "AIzaSyBCNjHop25V6FL22zmLlQUwrPaPEir-D3k"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "151802867736-s4fmnva07krknhpufekmsee2h8if00ql.apps.googleusercontent.com",
+              "client_id": "583114794644-4meprul0gvpsdc63gmkf2ml4stm432d4.apps.googleusercontent.com",
               "client_type": 3
             }
           ]

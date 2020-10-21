@@ -62,7 +62,7 @@
         android:textColor="#ffa0a0a0"
         android:textSize="16sp" />
 
-    <com.eballtool.aimexpert.view.HighlightRippleButton
+    <com.hj.aimsafely.view.HighlightRippleButton
         android:id="@+id/commit_button"
         android:layout_width="match_parent"
         android:layout_height="48dp"
