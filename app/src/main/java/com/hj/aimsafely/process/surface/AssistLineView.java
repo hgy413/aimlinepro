@@ -22,8 +22,8 @@ import com.hj.aimsafely.utils.Contant;
 import com.hj.aimsafely.utils.CustomUtils;
 import com.hj.aimsafely.utils.MLog;
 import com.hj.aimsafely.utils.WindowManagerUtils;
-import com.hj.aimsafely.asafely.mycore.ASafeBallsInfo;
-import com.hj.aimsafely.asafely.mycore.ASafeBlackFrame;
+import com.hj.aimsafely.asafely.kernel.myinfo.ASafeBallsInfo;
+import com.hj.aimsafely.asafely.kernel.myinfo.ASafeBlackFrame;
 
 public class AssistLineView extends SurfaceView implements SurfaceHolder.Callback, BaseObservable.BaseObservableCallback {
     public SurfaceHolder mSurfaceHolder;

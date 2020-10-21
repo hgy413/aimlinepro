@@ -7,11 +7,11 @@ import android.util.Log;
 import android.view.WindowManager;
 
 import com.hj.aimsafely.MainApp;
-import com.hj.aimsafely.asafely.ASafely;
-import com.hj.aimsafely.asafely.mycore.ASafeBallsInfo;
-import com.hj.aimsafely.asafely.mycore.ASafeBlackFrame;
+import com.hj.aimsafely.asafely.kernel.ASafely;
+import com.hj.aimsafely.asafely.kernel.myinfo.ASafeBallsInfo;
+import com.hj.aimsafely.asafely.kernel.myinfo.ASafeBlackFrame;
 import com.hj.aimsafely.utils.CustomUtils;
-import com.hj.aimsafely.asafely.ASafeScene;
+import com.hj.aimsafely.asafely.kernel.ASafeScene;
 
 public class BBallProccessor extends IProccessor {
 
@@ -63,31 +63,31 @@ public class BBallProccessor extends IProccessor {
 
         int enqueueRet = ASafely.enqueueScene(this.titanScence);
         if (enqueueRet < 0) {
-            ASafely.freeExpScene(this.titanScence.getIdentity());
+            ASafely.releaseScene(this.titanScence.getIdentity());
             return;
         }
 
         if (!this.isCheckOk) {
             blackFrameEvent = ASafely.getBlackFrame(this.titanScence.getIdentity());
             if (blackFrameEvent == null) {
-                ASafely.freeExpScene(this.titanScence.getIdentity());
+                ASafely.releaseScene(this.titanScence.getIdentity());
                 return;
             }
             Rect coordRect = blackFrameEvent.getCoordinate();
             if (coordRect == null) {
-                ASafely.freeExpScene(this.titanScence.getIdentity());
+                ASafely.releaseScene(this.titanScence.getIdentity());
                 return;
             }
             if (!coordRect.isEmpty() && coordRect.left < 200 && coordRect.top < 10) {
                 if (this.coordinateRect == null) {
                     this.coordinateRect = coordRect;
                     this.startTime = System.currentTimeMillis();
-                    ASafely.freeExpScene(this.titanScence.getIdentity());
+                    ASafely.releaseScene(this.titanScence.getIdentity());
                     return;
                 }
 
                 if (System.currentTimeMillis() - this.startTime < this.timeOut) {
-                    ASafely.freeExpScene(this.titanScence.getIdentity());
+                    ASafely.releaseScene(this.titanScence.getIdentity());
                     return;
                 }
 
@@ -95,7 +95,7 @@ public class BBallProccessor extends IProccessor {
                     Log.e("tag", "------------- black info: double check failed");
                     this.coordinateRect = coordRect;
                     this.startTime = System.currentTimeMillis();
-                    ASafely.freeExpScene(this.titanScence.getIdentity());
+                    ASafely.releaseScene(this.titanScence.getIdentity());
                     return;
                 }
 
@@ -108,7 +108,7 @@ public class BBallProccessor extends IProccessor {
         }
 
         if (!this.isCheckOk) {
-            ASafely.freeExpScene(this.titanScence.getIdentity());
+            ASafely.releaseScene(this.titanScence.getIdentity());
             return;
         }
 
@@ -128,7 +128,7 @@ public class BBallProccessor extends IProccessor {
             }
         }
 
-        ASafely.freeExpScene(this.titanScence.getIdentity());
+        ASafely.releaseScene(this.titanScence.getIdentity());
     }
 
     @Override

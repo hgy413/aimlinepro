@@ -2,8 +2,8 @@ package com.hj.aimsafely.process;
 
 import com.hj.aimsafely.AppState;
 import com.hj.aimsafely.MainApp;
-import com.hj.aimsafely.asafely.mycore.ASafeBallsInfo;
-import com.hj.aimsafely.asafely.mycore.ASafeBlackFrame;
+import com.hj.aimsafely.asafely.kernel.myinfo.ASafeBallsInfo;
+import com.hj.aimsafely.asafely.kernel.myinfo.ASafeBlackFrame;
 import com.hj.aimsafely.process.surface.AssistLineView;
 import com.hj.aimsafely.process.ui.BallIntroView;
 import com.hj.aimsafely.process.ui.FloatingBall;
