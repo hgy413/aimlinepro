@@ -1,10 +1,10 @@
-package com.hj.aimsafely.aexpert.mycore;
+package com.hj.aimsafely.asafely.mycore;
 
 import androidx.annotation.Keep;
 
 // BaseTaskEvent
 @Keep
-public class ACoreBaseTask extends ACoreBaseTime {
+public class ASafeBaseTask extends ASafeBaseTime {
     public String sceneIdentity;
 
     public String getSceneIdentity() {

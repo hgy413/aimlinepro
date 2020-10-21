@@ -7,18 +7,18 @@ import android.util.Log;
 import android.view.WindowManager;
 
 import com.hj.aimsafely.MainApp;
-import com.hj.aimsafely.aexpert.AExpert;
-import com.hj.aimsafely.aexpert.mycore.ACoreBallsInfo;
-import com.hj.aimsafely.aexpert.mycore.ACoreBlackFrame;
+import com.hj.aimsafely.asafely.ASafely;
+import com.hj.aimsafely.asafely.mycore.ASafeBallsInfo;
+import com.hj.aimsafely.asafely.mycore.ASafeBlackFrame;
 import com.hj.aimsafely.utils.CustomUtils;
-import com.hj.aimsafely.aexpert.ACoreScene;
+import com.hj.aimsafely.asafely.ASafeScene;
 
 public class BBallProccessor extends IProccessor {
 
     public ScreenLocationManager screenLocationManager;
-    public ACoreScene titanScence;
+    public ASafeScene titanScence;
     public BBallInterface ballInterface;
-    public ACoreBlackFrame blackFrameEvent;
+    public ASafeBlackFrame blackFrameEvent;
     public Rect coordinateRect;
     public long startTime;
     public long timeOut;
@@ -27,7 +27,7 @@ public class BBallProccessor extends IProccessor {
 
     public BBallProccessor() {
         screenLocationManager = ScreenLocationManager.getInstance();
-        titanScence = new ACoreScene();
+        titanScence = new ASafeScene();
         Context context = MainApp.getApp();
         screenLocationManager.mContext = context;
         screenLocationManager.mWidPixels = CustomUtils.getWidthPixels(context);
@@ -61,33 +61,33 @@ public class BBallProccessor extends IProccessor {
         titanScence.setBitmap(bitmap);
         titanScence.setWidthGap(widthGap);
 
-        int enqueueRet = AExpert.enqueueScene(this.titanScence);
+        int enqueueRet = ASafely.enqueueScene(this.titanScence);
         if (enqueueRet < 0) {
-            AExpert.freeExpScene(this.titanScence.getIdentity());
+            ASafely.freeExpScene(this.titanScence.getIdentity());
             return;
         }
 
         if (!this.isCheckOk) {
-            blackFrameEvent = AExpert.getBlackFrame(this.titanScence.getIdentity());
+            blackFrameEvent = ASafely.getBlackFrame(this.titanScence.getIdentity());
             if (blackFrameEvent == null) {
-                AExpert.freeExpScene(this.titanScence.getIdentity());
+                ASafely.freeExpScene(this.titanScence.getIdentity());
                 return;
             }
             Rect coordRect = blackFrameEvent.getCoordinate();
             if (coordRect == null) {
-                AExpert.freeExpScene(this.titanScence.getIdentity());
+                ASafely.freeExpScene(this.titanScence.getIdentity());
                 return;
             }
             if (!coordRect.isEmpty() && coordRect.left < 200 && coordRect.top < 10) {
                 if (this.coordinateRect == null) {
                     this.coordinateRect = coordRect;
                     this.startTime = System.currentTimeMillis();
-                    AExpert.freeExpScene(this.titanScence.getIdentity());
+                    ASafely.freeExpScene(this.titanScence.getIdentity());
                     return;
                 }
 
                 if (System.currentTimeMillis() - this.startTime < this.timeOut) {
-                    AExpert.freeExpScene(this.titanScence.getIdentity());
+                    ASafely.freeExpScene(this.titanScence.getIdentity());
                     return;
                 }
 
@@ -95,7 +95,7 @@ public class BBallProccessor extends IProccessor {
                     Log.e("tag", "------------- black info: double check failed");
                     this.coordinateRect = coordRect;
                     this.startTime = System.currentTimeMillis();
-                    AExpert.freeExpScene(this.titanScence.getIdentity());
+                    ASafely.freeExpScene(this.titanScence.getIdentity());
                     return;
                 }
 
@@ -108,12 +108,12 @@ public class BBallProccessor extends IProccessor {
         }
 
         if (!this.isCheckOk) {
-            AExpert.freeExpScene(this.titanScence.getIdentity());
+            ASafely.freeExpScene(this.titanScence.getIdentity());
             return;
         }
 
-        AExpert.removeBlackFrame(this.titanScence.getIdentity());
-        ACoreBallsInfo bie = AExpert.lengthenLine(this.titanScence.getIdentity());
+        ASafely.removeBlackFrame(this.titanScence.getIdentity());
+        ASafeBallsInfo bie = ASafely.lengthenLine(this.titanScence.getIdentity());
         if (bie != null && bie.getSceneCategory() >= 0) {
             if (this.f) {
                 this.f = false;
@@ -128,7 +128,7 @@ public class BBallProccessor extends IProccessor {
             }
         }
 
-        AExpert.freeExpScene(this.titanScence.getIdentity());
+        ASafely.freeExpScene(this.titanScence.getIdentity());
     }
 
     @Override

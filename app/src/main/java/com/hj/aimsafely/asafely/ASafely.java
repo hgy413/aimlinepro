@@ -1,31 +1,31 @@
-package com.hj.aimsafely.aexpert;
+package com.hj.aimsafely.asafely;
 
 
 import androidx.annotation.Keep;
 
-import com.hj.aimsafely.aexpert.mycore.ACoreBallsInfo;
-import com.hj.aimsafely.aexpert.mycore.ACoreBlackFrame;
+import com.hj.aimsafely.asafely.mycore.ASafeBallsInfo;
+import com.hj.aimsafely.asafely.mycore.ASafeBlackFrame;
 
 // com/ssystudio/aimmaster/aimcore/AimCore
 @Keep
-public class AExpert {
+public class ASafely {
     static {
         try {
-            System.loadLibrary("aexpert");
+            System.loadLibrary("asafely");
         } catch (Exception e) {
         }
     }
 
-    public static ACoreBlackFrame getBlackFrame(String str) {
-        return (ACoreBlackFrame) getBlackFrameInfo(str);
+    public static ASafeBlackFrame getBlackFrame(String str) {
+        return (ASafeBlackFrame) getBlackFrameInfo(str);
     }
 
-    public static int enqueueScene(ACoreScene titanScene) {
+    public static int enqueueScene(ASafeScene titanScene) {
         return putQueueScene(titanScene);
     }
 
-    public static ACoreBallsInfo lengthenLine(String str) {
-        return (ACoreBallsInfo) getLengthLine(str);
+    public static ASafeBallsInfo lengthenLine(String str) {
+        return (ASafeBallsInfo) getLengthLine(str);
     }
 
     // nDetectBlackFrame

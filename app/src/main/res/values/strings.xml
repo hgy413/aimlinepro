@@ -1,14 +1,14 @@
 <resources>
-    <string name="app_name">AimExpert</string>
-    <string name="splash_primary_text">Aim Expert</string>
+    <string name="app_name">Aimsafely</string>
+    <string name="splash_primary_text">Aim safely</string>
     <string name="splash_secondary_text">for 8 Ball Pool</string>
     <string name="premium_auto_lengthen">Auto-Lengthen Guideline During Game Play</string>
     <string name="premium_safe">100% Safe, AI Image Recognition, No Hack</string>
     <string name="premium_bank_shot">Support Bank Shot &amp; Kick Shot &amp; 3 line</string>
     <string name="premium_quality_service">Quality Service, Limited Supply of 500 People</string>
-    <string name="premium_feature">Aiming Expert</string>
+    <string name="premium_feature">Aiming safely</string>
     <string name="sub_title_text">for 8 Ball Pool</string>
-    <string name="title_text">Aiming Expert</string>
+    <string name="title_text">Aiming Safely</string>
     <string name="rate_us">RATE US</string>
     <string name="text_8_ball_pool">8 Ball Pool</string>
     <string name="onetime_premium_description">Only USD $79.9 for a permanent membership</string>
@@ -16,30 +16,30 @@
     <string name="premium_game_description">3-day free trial, then USD $6.6 per month. Cancel anytime.</string>
     <string name="onetime_premium_button_text">ONE-TIME PURCHASE</string>
     <string name="premium_button_text">TRY FOR FREE</string>
-    <string name="premium_game_button_text">TRY FOR AIMEXPERT FREE</string>
+    <string name="premium_game_button_text">TRY FOR AIMSAFELY FREE</string>
     <string name="start_game">START GAME</string>
     <string name="start_gamebooster">START GAMEBOOSTER</string>
     <string name="install_game">INSALL 8 BALL POOL</string>
     <string name="premium_tip">3-day free trial, then %s per year. Cancel anytime.</string>
-    <string name="rate_content">Enjoying Aim Expert?\n Tap a star to rate us.</string>
+    <string name="rate_content">Enjoying Aim Safely?\n Tap a star to rate us.</string>
     <string name="good_voting_description">Thanks for your rating, would you like to give us a 5 Star on Google Play?</string>
     <string name="rate_on_google_play">RATE ON GOOGLE PLAY</string>
-    <string name="mail_subject">Feedback of Aim Expert For 8 Ball Pool</string>
+    <string name="mail_subject">Feedback of Aim Safely For 8 Ball Pool</string>
     <string name="feedback">FEEDBACK</string>
     <string name="bad_voting_description">We are really sorry about the confusion and inconvenience. would you like to feedback to us?</string>
     <string name="allow_permissions">Allow Permissions</string>
     <string name="screen_capture">Screen Capture</string>
     <string name="appear_on_top">Appear on Top</string>
-    <string name="permission_request">Please allow AimExpert &lt;b&gt;Screen Capture&lt;/b&gt; and &lt;b&gt;Appear on Top&lt;/b&gt; Permissions to enable AI Image Recognition and guideline shown.</string>
+    <string name="permission_request">Please allow AimSafely &lt;b&gt;Screen Capture&lt;/b&gt; and &lt;b&gt;Appear on Top&lt;/b&gt; Permissions to enable AI Image Recognition and guideline shown.</string>
     <string name="privacy_text">Privacy Statement: the screen we captured is only used for AI Image Recognition, It does not collect any user\'s privacy. You can end the recording from the notification bar at any time.</string>
     <string name="launch_app_error">Cannot launch game for some reason. Please try again.</string>
     <string name="notificaiton_title">8 Ball Pool is running</string>
-    <string name="notification_subtitle">Aim Expert is helping you better aim during game play.</string>
-    <string name="request_draw_over_other_apps_permission">Allow AimExpert &lt;font color=#fff100&gt;Appear on Top&lt;/font&gt; Permission</string>
+    <string name="notification_subtitle">Aim Safely is helping you better aim during game play.</string>
+    <string name="request_draw_over_other_apps_permission">Allow AimSafely &lt;font color=#fff100&gt;Appear on Top&lt;/font&gt; Permission</string>
     <string name="request_draw_over_other_apps_permission1">Please Manually set &lt;font color=#fff100&gt;Appear on Top&lt;/font&gt; Permission</string>
-    <string name="notify_guide_subtitle">Through the notification panel Exit AimExpert during game play</string>
+    <string name="notify_guide_subtitle">Through the notification panel Exit AimSafely during game play</string>
     <string name="overlay_guide_subtitle">Please turn on the switch above,Thanks</string>
-    <string name="overlay_permit_string_general">Allow AimExpert display over other apps</string>
+    <string name="overlay_permit_string_general">Allow AimSafely display over other apps</string>
     <string name="overlay_guide_title">Allow Appear on Top permission</string>
     <string name="permission_failed_tip">Please allow Screen Capture and Appear on Top Permissions to enable AI Image Recognition and guideline shown.</string>
     <string name="ball_intro">Do you want to turn on Auto-Lengthen Guideline?</string>
@@ -53,11 +53,11 @@
     <string name="premium_only">Premium Features</string>
     <string name="beta_only">Beta Features</string>
     <string name="setting_tip">Accuracy Tip: When you do a &lt;font color=#496afc&gt;long-range bank shot&lt;/font&gt; or  &lt;font color=#496afc>kick shot&lt;/font&gt;, please hit cue ball with &lt;b>max force&lt;/b&gt; to prevent from follow-ball-effect.<br/></string>
-    <string name="setting_title">Aim Expert</string>
+    <string name="setting_title">Aim Safely</string>
     <string name="setting_exit_float">Exit the floating ball</string>
     <string name="ok">OK</string>
     <string name="ignore">Ignore</string>
-    <string name="setting_permission_tip">Aim expert Cannot get Screen Capture permission. Please make sure you are not running video recording app.</string>
+    <string name="setting_permission_tip">Aim safely Cannot get Screen Capture permission. Please make sure you are not running video recording app.</string>
     <string name="enable_feature_title">Continue</string>
     <string name="enable_feature_message">We highly recommend you to join our Premium to get &lt;b&gt;Unlimited Edition&lt;/b&gt; and enable advanced feature: &lt;b&gt;Support Cushion Shot and 3 line&lt;/b&gt;.&lt;br&gt;</string>
     <string name="ad_rewarded_remind">Now you have earned %d minutes bonus time. &lt;br&gt;&lt;br&gt;&lt;font color=#496afc&gt;We highly recommend you to join our Premium to get &lt;b&gt;Unlimited Edition&lt;/b&gt; and enable advanced feature: &lt;b&gt;Support Cushion Shot and 3 line&lt;/b&gt;.&lt;/font&gt;&lt;br&gt;</string>
@@ -68,7 +68,7 @@
     <string name="wait">please wait</string>
     <string name="loading_ad_video">Loading Video AD</string>
     <string name="ad_timeout_remind">The reward time of Lengthen Guideline will expire in %d minutes</string>
-    <string name="ad_timeout_notification">The reward time of Lengthen Guideline has expired, please restart Aiming Expert</string>
+    <string name="ad_timeout_notification">The reward time of Lengthen Guideline has expired, please restart Aiming Safely</string>
     <string name="waiting_network">Connecting to server</string>
     <string name="waiting_gp_network">Connecting to GP server</string>
     <string name="time_invalid">There was a problem connecting to the server. Please try again.</string>
@@ -77,18 +77,18 @@
     <string name="cancel">CANCEL</string>
     <string name="title_activity_settings">Setting</string>
     <string name="title_activity_Faq">FAQ</string>
-    <string name="antipkg_tipformat">AimExpert found an abnormal environment, Please uninstall&lt;font color=#496afc&gt; %s &lt;/font&gt;first!!</string>
+    <string name="antipkg_tipformat">AimSafely found an abnormal environment, Please uninstall&lt;font color=#496afc&gt; %s &lt;/font&gt;first!!</string>
     <string name="tip_title">Newest Announcement</string>
     <string name="tip_content">Wish all the best wishes for you.</string>
     <string name="tip_btn_text">OK</string>
     <string name="share">Share</string>
-    <string name="faq1">1. is Aim Expert safely?\n\nAim Expert is using image recognition technique using screenshot supported by android system to accomplish our functions. No hack in an 8 ball pool game so that it will not trigger any ban. please make sure that you are not using any other third-party tools or simulator for 8 ball pool games.</string>
-    <string name="faq2">2.Why does Aim Expert not work?\n\nPlease allow Screen Capture and Appear on Top Permissions to enable AI Image Recognition and guideline shown. If Aim Expert is not set above permissions automatically, Maybe you need manually set above permissions，such as some vivo phone model</string>
+    <string name="faq1">1. is Aim Safely safely?\n\nAim Safely is using image recognition technique using screenshot supported by android system to accomplish our functions. No hack in an 8 ball pool game so that it will not trigger any ban. please make sure that you are not using any other third-party tools or simulator for 8 ball pool games.</string>
+    <string name="faq2">2.Why does Aim Safely not work?\n\nPlease allow Screen Capture and Appear on Top Permissions to enable AI Image Recognition and guideline shown. If Aim Safely is not set above permissions automatically, Maybe you need manually set above permissions，such as some vivo phone model</string>
     <string name="faq3">3. How to exit the app?\n\nIf you need to exit the application, you can click Exit in the notification bar</string>
-    <string name="faq4">4. sometime not working properly?\n\nPlease clean aimexpert data and try again</string>
+    <string name="faq4">4. sometime not working properly?\n\nPlease clean aimsafely data and try again</string>
     <string name="notification_switch_title">Tips</string>
-    <string name="notification_switch_tip">Please allow AimExpert notification bar push</string>
-    <string name="notification_switch_moretip">In order to provide best performance\nAimExpert need notification bar permission</string>
+    <string name="notification_switch_tip">Please allow AimSafely notification bar push</string>
+    <string name="notification_switch_moretip">In order to provide best performance\nAimSafely need notification bar permission</string>
     <string name="notificaiton_restart_title">Permissions issue</string>
     <string name="notification_restart_subtitle">Permission problem, need to restart.</string>
     <string name="restart">ReStart</string>

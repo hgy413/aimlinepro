@@ -22,13 +22,13 @@ import com.hj.aimsafely.utils.Contant;
 import com.hj.aimsafely.utils.CustomUtils;
 import com.hj.aimsafely.utils.MLog;
 import com.hj.aimsafely.utils.WindowManagerUtils;
-import com.hj.aimsafely.aexpert.mycore.ACoreBallsInfo;
-import com.hj.aimsafely.aexpert.mycore.ACoreBlackFrame;
+import com.hj.aimsafely.asafely.mycore.ASafeBallsInfo;
+import com.hj.aimsafely.asafely.mycore.ASafeBlackFrame;
 
 public class AssistLineView extends SurfaceView implements SurfaceHolder.Callback, BaseObservable.BaseObservableCallback {
     public SurfaceHolder mSurfaceHolder;
-    public ACoreBallsInfo mBallsInfoEvent;
-    public ACoreBlackFrame mBlackFrameEvent;
+    public ASafeBallsInfo mBallsInfoEvent;
+    public ASafeBlackFrame mBlackFrameEvent;
     public WindowManager.LayoutParams mLayoutParams;
     public Paint mLinePaint;
     public Paint mLinePaint2;
@@ -1233,7 +1233,7 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
         }
     }
 
-    public void startSufaceDraw(ACoreBallsInfo ballsInfoEvent, ACoreBlackFrame blackFrameEvent) {
+    public void startSufaceDraw(ASafeBallsInfo ballsInfoEvent, ASafeBlackFrame blackFrameEvent) {
         mBallsInfoEvent = ballsInfoEvent;
         if (blackFrameEvent != null) {
             mBlackFrameEvent = blackFrameEvent;

@@ -2,6 +2,8 @@ package com.hj.aimsafely.process;
 
 import com.hj.aimsafely.AppState;
 import com.hj.aimsafely.MainApp;
+import com.hj.aimsafely.asafely.mycore.ASafeBallsInfo;
+import com.hj.aimsafely.asafely.mycore.ASafeBlackFrame;
 import com.hj.aimsafely.process.surface.AssistLineView;
 import com.hj.aimsafely.process.ui.BallIntroView;
 import com.hj.aimsafely.process.ui.FloatingBall;
@@ -10,15 +12,13 @@ import com.hj.aimsafely.utils.Contant;
 import com.hj.aimsafely.utils.CustomUtils;
 import com.hj.aimsafely.utils.MMKVUtils;
 import com.hj.aimsafely.utils.ReportUtils;
-import com.hj.aimsafely.aexpert.mycore.ACoreBallsInfo;
-import com.hj.aimsafely.aexpert.mycore.ACoreBlackFrame;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class BBallGame implements BBallInterface, BaseObservable.BaseObservableCallback {
     private static volatile BBallGame sInstance = null;
 
-    public ACoreBlackFrame mBlackFrameEvent;
+    public ASafeBlackFrame mBlackFrameEvent;
     private boolean mIsRewardState;
     private FloatingBall mFloatingBall;
     private BallIntroView mBallIntroView;
@@ -170,7 +170,7 @@ public class BBallGame implements BBallInterface, BaseObservable.BaseObservableC
         }
     }
 
-    public void drawBallsInfoEvent(ACoreBallsInfo bie) {
+    public void drawBallsInfoEvent(ASafeBallsInfo bie) {
         if (!mAppState.mIsVip && !mAppState.mIsRewardState && System.currentTimeMillis() - mLastBubbleTime > 180000L) {
             mLastBubbleTime = System.currentTimeMillis();
             if ((mSettingView == null || !mSettingView.isShown())

@@ -1,10 +1,10 @@
-package com.hj.aimsafely.aexpert.mycore;
+package com.hj.aimsafely.asafely.mycore;
 
 import androidx.annotation.Keep;
 
 // BaseTimeEvent
 @Keep
-public class ACoreBaseTime {
+public class ASafeBaseTime {
     public long beginTime;
     public long endTime;
     public long javaInTime;

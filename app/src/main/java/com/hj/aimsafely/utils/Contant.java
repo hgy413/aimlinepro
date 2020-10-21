@@ -6,11 +6,11 @@ public class Contant {
     public static final String EBALL_PKGNAME = "com.miniclip.eightballpool";
     public static final String LULU_PKGNAME = "com.lulu.lulubox";
 
-    // aimexpert_checkidlist不是远程配置，premium_subs_checkidlist才是，别搞错了
-    public static final String aimexpert_checkidlist = "aimexpert_year/aimexpert_month/aimexpert_month_40off/aimexpert_year_40off";
-    public static final String aimexpert_year = "aimexpert_year";
-    public static final String aimexpert_month = "aimexpert_month";
-    public static final String aimexpert_onetime = "aimexpert_onetime";
+    // aimsafely_checkidlist不是远程配置，premium_subs_checkidlist才是，别搞错了
+    public static final String aimsafely_checkidlist = "aimsafely_year/aimsafely_month/aimsafely_month_40off/aimsafely_year_40off";
+    public static final String aimsafely_year = "aimsafely_year";
+    public static final String aimsafely_month = "aimsafely_month";
+    public static final String aimsafely_onetime = "aimsafely_onetime";
 
     public static final String thin = "thin";
     public static final String normal = "normal";

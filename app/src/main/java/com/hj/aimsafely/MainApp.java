@@ -8,7 +8,7 @@ import androidx.multidex.MultiDexApplication;
 
 import com.hj.aimsafely.activity.MainActivity;
 import com.hj.aimsafely.ads.AdsEngine;
-import com.hj.aimsafely.aexpert.AExpert;
+import com.hj.aimsafely.asafely.ASafely;
 import com.hj.aimsafely.bill.RBillHelper;
 import com.hj.aimsafely.utils.Contant;
 import com.hj.aimsafely.utils.CustomUtils;
@@ -129,7 +129,7 @@ public class MainApp extends MultiDexApplication {
         //1,2,...
         MMKVUtils.putLong(Contant.save_forcecheck_beforenum, MMKVUtils.getLong(Contant.save_forcecheck_beforenum, 0) + 1);
         RemoteConfig.getInstance().fetchFromRemote();
-        AExpert.start(this);
+        ASafely.start(this);
         LooperCrashCatcher.start();
 
         File file = new File(this.getFilesDir(), "demo.mp4");

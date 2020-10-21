@@ -1,4 +1,4 @@
-package com.hj.aimsafely.aexpert.mycore;
+package com.hj.aimsafely.asafely.mycore;
 
 import android.graphics.Rect;
 
@@ -8,7 +8,7 @@ import com.hj.aimsafely.utils.CustomUtils;
 
 // BlackFrameEvent
 @Keep
-public class ACoreBlackFrame extends ACoreBaseTask {
+public class ASafeBlackFrame extends ASafeBaseTask {
     public Rect coordinate;
     public int imageHeight;
     public int imageWidth;
@@ -38,7 +38,7 @@ public class ACoreBlackFrame extends ACoreBaseTask {
     }
 
     public String toString() {
-        StringBuilder a2 = CustomUtils.append("ACoreBlackFrame{coordinate=");
+        StringBuilder a2 = CustomUtils.append("ASafeBlackFrame{coordinate=");
         a2.append(this.coordinate);
         a2.append(", imageWidth=");
         a2.append(this.imageWidth);

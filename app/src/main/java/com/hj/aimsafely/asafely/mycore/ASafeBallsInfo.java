@@ -1,4 +1,4 @@
-package com.hj.aimsafely.aexpert.mycore;
+package com.hj.aimsafely.asafely.mycore;
 
 import android.graphics.Point;
 import android.graphics.Rect;
@@ -9,7 +9,7 @@ import com.hj.aimsafely.utils.CustomUtils;
 
 // BallsInfoEvent
 @Keep
-public class ACoreBallsInfo extends ACoreBaseTask {
+public class ASafeBallsInfo extends ASafeBaseTask {
     public float line_angle;
     public Rect roi;
     public int scene_category;
@@ -62,7 +62,7 @@ public class ACoreBallsInfo extends ACoreBaseTask {
     }
 
     public String toString() {
-        StringBuilder a2 = CustomUtils.append("ACoreBallsInfo{scene_category=");
+        StringBuilder a2 = CustomUtils.append("ASafeBallsInfo{scene_category=");
         a2.append(this.scene_category);
         a2.append(", white_ball=");
         a2.append(this.white_ball);
