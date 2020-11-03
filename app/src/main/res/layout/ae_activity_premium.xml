@@ -5,7 +5,7 @@
     android:orientation="vertical"
     >
 
-    <com.hj.aimsafely.view.VIPIntroView
+    <com.gy.aimassist.view.VIPIntroView
         android:id="@+id/vip_parent_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />

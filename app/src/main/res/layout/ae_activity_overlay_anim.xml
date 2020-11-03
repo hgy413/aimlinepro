@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <com.hj.aimsafely.permission.PermissionBottomAnimView
+    <com.gy.aimassist.permission.PermissionBottomAnimView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"

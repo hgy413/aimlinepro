@@ -11,15 +11,15 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("./keystore/aimsafely.keystore")
-            storePassword 'safelyaim'
-            keyAlias 'aimsafely'
-            keyPassword 'safelyaim'
+            storeFile file("./keystore/aimassist.keystore")
+            storePassword 'assistaim'
+            keyAlias 'aimassist'
+            keyPassword 'assistaim'
         }
     }
 
     defaultConfig {
-        applicationId "com.hj.aimsafely"
+        applicationId "com.gy.aimassist"
         minSdkVersion 21
         targetSdkVersion 29
         versionCode 118
@@ -49,10 +49,10 @@ android {
 }
 
 stringfog {
-    key 'safelyaim'
+    key 'aimassist'
     enable true
     implementation 'com.github.megatronking.stringfog.xor.StringFogImpl'
-    fogPackages = ['com.hj.aimsafely']
+    fogPackages = ['com.gy.aimassist']
 }
 
 andResGuard {
