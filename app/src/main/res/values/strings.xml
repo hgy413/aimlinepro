@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">AimAssist</string>
-    <string name="splash_primary_text">Aim safely</string>
+    <string name="splash_primary_text">Aim Assist</string>
     <string name="splash_secondary_text">for 8 Ball Pool</string>
     <string name="premium_auto_lengthen">Auto-Lengthen Guideline During Game Play</string>
     <string name="premium_safe">100% Safe, AI Image Recognition, No Hack</string>
@@ -21,10 +21,10 @@
     <string name="start_gamebooster">START GAMEBOOSTER</string>
     <string name="install_game">INSALL 8 BALL POOL</string>
     <string name="premium_tip">3-day free trial, then %s per year. Cancel anytime.</string>
-    <string name="rate_content">Enjoying Aim Safely?\n Tap a star to rate us.</string>
+    <string name="rate_content">Enjoying Aim Assist?\n Tap a star to rate us.</string>
     <string name="good_voting_description">Thanks for your rating, would you like to give us a 5 Star on Google Play?</string>
     <string name="rate_on_google_play">RATE ON GOOGLE PLAY</string>
-    <string name="mail_subject">Feedback of Aim Safely For 8 Ball Pool</string>
+    <string name="mail_subject">Feedback of Aim Assist For 8 Ball Pool</string>
     <string name="feedback">FEEDBACK</string>
     <string name="bad_voting_description">We are really sorry about the confusion and inconvenience. would you like to feedback to us?</string>
     <string name="allow_permissions">Allow Permissions</string>
@@ -34,7 +34,7 @@
     <string name="privacy_text">Privacy Statement: the screen we captured is only used for AI Image Recognition, It does not collect any user\'s privacy. You can end the recording from the notification bar at any time.</string>
     <string name="launch_app_error">Cannot launch game for some reason. Please try again.</string>
     <string name="notificaiton_title">8 Ball Pool is running</string>
-    <string name="notification_subtitle">Aim Safely is helping you better aim during game play.</string>
+    <string name="notification_subtitle">Aim Assist is helping you better aim during game play.</string>
     <string name="request_draw_over_other_apps_permission">Allow AimAssist &lt;font color=#fff100&gt;Appear on Top&lt;/font&gt; Permission</string>
     <string name="request_draw_over_other_apps_permission1">Please Manually set &lt;font color=#fff100&gt;Appear on Top&lt;/font&gt; Permission</string>
     <string name="notify_guide_subtitle">Through the notification panel Exit AimAssist during game play</string>
@@ -53,11 +53,11 @@
     <string name="premium_only">Premium Features</string>
     <string name="beta_only">Beta Features</string>
     <string name="setting_tip">Accuracy Tip: When you do a &lt;font color=#496afc&gt;long-range bank shot&lt;/font&gt; or  &lt;font color=#496afc>kick shot&lt;/font&gt;, please hit cue ball with &lt;b>max force&lt;/b&gt; to prevent from follow-ball-effect.<br/></string>
-    <string name="setting_title">Aim Safely</string>
+    <string name="setting_title">Aim Assist</string>
     <string name="setting_exit_float">Exit the floating ball</string>
     <string name="ok">OK</string>
     <string name="ignore">Ignore</string>
-    <string name="setting_permission_tip">Aim safely Cannot get Screen Capture permission. Please make sure you are not running video recording app.</string>
+    <string name="setting_permission_tip">Aim Assist Cannot get Screen Capture permission. Please make sure you are not running video recording app.</string>
     <string name="enable_feature_title">Continue</string>
     <string name="enable_feature_message">We highly recommend you to join our Premium to get &lt;b&gt;Unlimited Edition&lt;/b&gt; and enable advanced feature: &lt;b&gt;Support Cushion Shot and 3 line&lt;/b&gt;.&lt;br&gt;</string>
     <string name="ad_rewarded_remind">Now you have earned %d minutes bonus time. &lt;br&gt;&lt;br&gt;&lt;font color=#496afc&gt;We highly recommend you to join our Premium to get &lt;b&gt;Unlimited Edition&lt;/b&gt; and enable advanced feature: &lt;b&gt;Support Cushion Shot and 3 line&lt;/b&gt;.&lt;/font&gt;&lt;br&gt;</string>
@@ -82,8 +82,8 @@
     <string name="tip_content">Wish all the best wishes for you.</string>
     <string name="tip_btn_text">OK</string>
     <string name="share">Share</string>
-    <string name="faq1">1. is Aim Safely safely?\n\nAim Safely is using image recognition technique using screenshot supported by android system to accomplish our functions. No hack in an 8 ball pool game so that it will not trigger any ban. please make sure that you are not using any other third-party tools or simulator for 8 ball pool games.</string>
-    <string name="faq2">2.Why does Aim Safely not work?\n\nPlease allow Screen Capture and Appear on Top Permissions to enable AI Image Recognition and guideline shown. If Aim Safely is not set above permissions automatically, Maybe you need manually set above permissions，such as some vivo phone model</string>
+    <string name="faq1">1. is Aim Assist safely?\n\nAim Assist is using image recognition technique using screenshot supported by android system to accomplish our functions. No hack in an 8 ball pool game so that it will not trigger any ban. please make sure that you are not using any other third-party tools or simulator for 8 ball pool games.</string>
+    <string name="faq2">2.Why does Aim Assist not work?\n\nPlease allow Screen Capture and Appear on Top Permissions to enable AI Image Recognition and guideline shown. If Aim Assist is not set above permissions automatically, Maybe you need manually set above permissions，such as some vivo phone model</string>
     <string name="faq3">3. How to exit the app?\n\nIf you need to exit the application, you can click Exit in the notification bar</string>
     <string name="faq4">4. sometime not working properly?\n\nPlease clean AimAssist data and try again</string>
     <string name="notification_switch_title">Tips</string>
