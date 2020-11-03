@@ -1,10 +1,10 @@
-package com.gy.aimassist.asafely.kernel;
+package com.hj.aimsafely.asafely.kernel;
 
 
 import androidx.annotation.Keep;
 
-import com.gy.aimassist.asafely.kernel.myinfo.ASafeBallsInfo;
-import com.gy.aimassist.asafely.kernel.myinfo.ASafeBlackFrame;
+import com.hj.aimsafely.asafely.kernel.myinfo.ASafeBallsInfo;
+import com.hj.aimsafely.asafely.kernel.myinfo.ASafeBlackFrame;
 
 // com/ssystudio/aimmaster/aimcore/AimCore
 @Keep

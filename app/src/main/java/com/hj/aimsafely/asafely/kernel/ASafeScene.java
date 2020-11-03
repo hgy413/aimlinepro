@@ -1,4 +1,4 @@
-package com.gy.aimassist.asafely.kernel;
+package com.hj.aimsafely.asafely.kernel;
 
 import android.graphics.Bitmap;
 

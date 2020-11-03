@@ -1,4 +1,4 @@
-package com.gy.aimassist.asafely.kernel.myinfo;
+package com.hj.aimsafely.asafely.kernel.myinfo;
 
 import android.graphics.Point;
 import android.graphics.Rect;

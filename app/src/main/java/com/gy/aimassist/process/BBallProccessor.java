@@ -7,11 +7,11 @@ import android.util.Log;
 import android.view.WindowManager;
 
 import com.gy.aimassist.MainApp;
-import com.gy.aimassist.asafely.kernel.ASafely;
-import com.gy.aimassist.asafely.kernel.myinfo.ASafeBallsInfo;
-import com.gy.aimassist.asafely.kernel.myinfo.ASafeBlackFrame;
+import com.hj.aimsafely.asafely.kernel.ASafely;
+import com.hj.aimsafely.asafely.kernel.myinfo.ASafeBallsInfo;
+import com.hj.aimsafely.asafely.kernel.myinfo.ASafeBlackFrame;
 import com.gy.aimassist.utils.CustomUtils;
-import com.gy.aimassist.asafely.kernel.ASafeScene;
+import com.hj.aimsafely.asafely.kernel.ASafeScene;
 
 public class BBallProccessor extends IProccessor {
 

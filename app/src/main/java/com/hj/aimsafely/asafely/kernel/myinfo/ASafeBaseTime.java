@@ -1,4 +1,4 @@
-package com.gy.aimassist.asafely.kernel.myinfo;
+package com.hj.aimsafely.asafely.kernel.myinfo;
 
 import androidx.annotation.Keep;
 

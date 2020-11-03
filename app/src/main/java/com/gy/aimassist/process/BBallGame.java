@@ -2,8 +2,8 @@ package com.gy.aimassist.process;
 
 import com.gy.aimassist.AppState;
 import com.gy.aimassist.MainApp;
-import com.gy.aimassist.asafely.kernel.myinfo.ASafeBallsInfo;
-import com.gy.aimassist.asafely.kernel.myinfo.ASafeBlackFrame;
+import com.hj.aimsafely.asafely.kernel.myinfo.ASafeBallsInfo;
+import com.hj.aimsafely.asafely.kernel.myinfo.ASafeBlackFrame;
 import com.gy.aimassist.process.surface.AssistLineView;
 import com.gy.aimassist.process.ui.BallIntroView;
 import com.gy.aimassist.process.ui.FloatingBall;

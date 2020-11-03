@@ -8,7 +8,7 @@ import androidx.multidex.MultiDexApplication;
 
 import com.gy.aimassist.activity.MainActivity;
 import com.gy.aimassist.ads.AdsEngine;
-import com.gy.aimassist.asafely.kernel.ASafely;
+import com.hj.aimsafely.asafely.kernel.ASafely;
 import com.gy.aimassist.bill.RBillHelper;
 import com.gy.aimassist.utils.Contant;
 import com.gy.aimassist.utils.CustomUtils;
