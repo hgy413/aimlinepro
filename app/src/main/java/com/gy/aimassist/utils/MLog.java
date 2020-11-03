@@ -8,7 +8,7 @@ public class MLog {
 
     private static final boolean OPEN_LOG = BuildConfig.DEBUG;
 
-    private static final String TAG = "AimSafely";
+    private static final String TAG = "AimAssist";
 
     public static void v(String obj, String format, Object... args) {
         if (OPEN_LOG) {
