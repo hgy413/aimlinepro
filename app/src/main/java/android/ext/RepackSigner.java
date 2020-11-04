@@ -6,30 +6,42 @@ import android.ext.zipio.ZipOutput;
 import android.util.Base64;
 import android.util.Log;
 
+import com.hj.aimassist.utils.Contant;
+
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.RandomAccessFile;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 public class RepackSigner {
     private static final String TAG = "RepackSigner";
+    private static final String ANDROID_MANIFEST_NAME = "AndroidManifest.xml";
+    private static final String RESOURCES_ARSC_NAME = "resources.arsc";
     private boolean canceled = false;
     String mInputApkPath;
     String mOutputApkPath;
-    String newPackageName;
-    String newLabel;
+    String mNewPackageName;
+    String mNewLabel;
     IRepackListener mListener;
     X509Certificate mPublicKey = null;
 
     public RepackSigner(IRepackListener listener) {
         mInputApkPath = RepackHelper.getInputApkPath();
         mOutputApkPath = RepackHelper.getOutputApkPath();
+        mNewPackageName = RepackHelper.getNewPackageName();
+        mNewLabel = RepackHelper.getNewLabel();
         mListener = listener;
         run();
     }
@@ -85,10 +97,85 @@ public class RepackSigner {
             zipOutput = new ZipOutput(outputStream);
             // Assume the certificate is valid for at least an hour.
             long timestamp = getPublicKey().getNotBefore().getTime() + 3600L * 1000;
+            mListener.onProgress(20);
+
+            // AndroidManifest.xml
+            ZioEntry androidManifestEntry = fixManifest(zioEntries);
+            zipOutput.write(androidManifestEntry);
+            mListener.onProgress(30);
+
+            // resources.arsc
+            ZioEntry resEntry = fixResources(zioEntries);
+            zipOutput.write(resEntry);
+            mListener.onProgress(50);
 
 
         } catch (IOException e) {
             e.printStackTrace();
+        }
+    }
+
+    private ZioEntry fixManifest(Map<String, ZioEntry> entries) throws Throwable {
+        ZioEntry androidManifestEntry = entries.get(ANDROID_MANIFEST_NAME);
+
+        try {
+            ZioEntry copyEntry = androidManifestEntry.getClonedEntry();
+            byte[] data = copyEntry.getData();
+
+            byte[][] replaces = new byte[4][];// 每个对应一个替换的字符串
+            // label
+            replaces[0] = Contant.MAIN_LABEL.getBytes(StandardCharsets.UTF_16LE);
+            replaces[1] = mNewLabel.getBytes(StandardCharsets.UTF_16LE);
+
+            replaces[2] = Contant.MAIN_PKGNAME.getBytes(StandardCharsets.UTF_16LE);
+            replaces[3] = mNewPackageName.getBytes(StandardCharsets.UTF_16LE);
+
+            for (int index = 0; index < replaces.length; index += 2) {
+                byte[] src = replaces[index];
+                List<Integer> list = RepackHelper.matchIndexListOf(data, data.length, src);
+                for (int offset : list) {
+                    if (offset >= 0) {
+                        Log.e(TAG, String.format("[fixManifest]-[%d]-offset:0x08x", index, offset));
+                        System.arraycopy(replaces[index + 1], 0, data, offset, replaces[index + 1].length);
+                    }
+                }
+            }
+            copyEntry.getOutputStream().write(data);
+            return copyEntry;
+        } catch (IOException e) {
+            Log.e(TAG, "fixManifest failed:", e);
+            return androidManifestEntry;
+        }
+    }
+
+    private ZioEntry fixResources(Map<String, ZioEntry> entries) throws Throwable {
+        ZioEntry resEntry = entries.get(RESOURCES_ARSC_NAME);
+        try {
+            ZioEntry copyEntry = resEntry.getClonedEntry();
+            byte[] data = copyEntry.getData();
+
+            RandomAccessData raf = new RandomAccessData(data);
+            byte[] buf = new byte[8];
+            ByteBuffer byBuf = ByteBuffer.wrap(buf).order(ByteOrder.LITTLE_ENDIAN);
+            raf.seek(0);
+            while (raf.read(buf) != -1) {
+                Chunk chunk = new Chunk(byBuf);
+                if (chunk.type == 512) {
+                    raf.skip(4);
+                    raf.write(Arrays.copyOf(this.mNewPackageName.getBytes(StandardCharsets.UTF_16LE), 60));
+                    break;
+                } else if (chunk.type == 2) {
+                    raf.skip(chunk.headerSize - 8);
+                } else {
+                    raf.skip(chunk.size - 8);
+                }
+            }
+
+            copyEntry.getOutputStream().write(data);
+            return copyEntry;
+        } catch (Exception e) {
+            Log.e(TAG, "fixResources failed:", e);
+            return resEntry;
         }
     }
 
@@ -118,5 +205,61 @@ public class RepackSigner {
             mPublicKey = (X509Certificate) certFactory.generateCertificate(in);
         }
         return mPublicKey;
+    }
+
+    private static class Chunk {
+        short headerSize;
+        int size;
+        short type;
+
+        Chunk(ByteBuffer bb) throws IOException {
+            bb.position(0);
+            this.type = bb.getShort();
+            this.headerSize = bb.getShort();
+            this.size = bb.getInt();
+        }
+    }
+
+    private class RandomAccessData {
+        private ByteBuffer bb;
+        private RandomAccessData(byte[] data) {
+            try {
+                this.bb = ByteBuffer.wrap(data);
+            } catch (Throwable e) {
+                e.printStackTrace();
+            }
+        }
+
+        public void seek(long offset) throws IOException {
+            this.bb.position((int) offset);
+        }
+
+        public void skip(int count) throws IOException {
+            this.bb.position(this.bb.position() + count);
+        }
+
+        public int read(byte[] buffer, int byteOffset, int byteCount) throws IOException {
+            int ret = Math.min(byteCount, this.bb.remaining());
+            if (ret == 0) {
+                return -1;
+            }
+            this.bb.get(buffer, byteOffset, ret);
+            return ret;
+        }
+
+        public void write(byte[] buffer) throws IOException {
+            this.bb.put(buffer);
+        }
+
+        public void write(byte[] buffer, int byteOffset, int byteCount) throws IOException {
+            this.bb.put(buffer, byteOffset, byteCount);
+        }
+
+        public int read(byte[] buffer) throws IOException {
+            return read(buffer, 0, buffer.length);
+        }
+
+        public void close() {
+        }
     }
 }

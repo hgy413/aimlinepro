@@ -552,7 +552,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         }
         RepackTool.start(new IRepackListener() {
             @Override
-            public void OnProcess(int iProcess) {
+            public void onProgress(int iProcess) {
 
             }
 

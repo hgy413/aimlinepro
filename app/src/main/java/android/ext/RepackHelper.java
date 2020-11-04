@@ -18,6 +18,8 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Random;
 
 public class RepackHelper {
     private static final String TAG = "RepackHelper";
@@ -181,4 +183,88 @@ public class RepackHelper {
             }
         }
     }
+
+    public static String getNewPackageName() {
+        String newPackageName = getRandomString(Contant.MAIN_PKGNAME.length());
+        Log.e(TAG, "[getNewPackageName]newPackageName:" + newPackageName);
+        return newPackageName;
+    }
+
+    public static String getNewLabel() {
+        String oldLabel = Contant.MAIN_LABEL;
+        String newLabel = getRandomString(oldLabel.length());
+        Log.e(TAG, "[getNewLabel]newLabel:" + newLabel);
+        return newLabel;
+    }
+
+    public static String getRandomString(int length) {
+        String str = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        Random random = new Random();
+        StringBuffer sb = new StringBuffer();
+        for (int i = 0; i < length; i++) {
+            int number = random.nextInt(str.length()-1);
+            sb.append(str.charAt(number));
+        }
+        return sb.toString();
+    }
+
+    // https://blog.csdn.net/wenzhi20102321/article/details/82355363
+    public static List<Integer> matchIndexListOf(byte[] data, int len, byte[] pattern) {
+        List<Integer> ret = new ArrayList<>();
+        if (len == 0) {
+            return ret;
+        }
+        int start = 0;
+        while (start < len) {
+            int iFind = matchIndexOf(data, start, len, pattern);
+            if (iFind == -1) {
+                break;
+            } else {
+                Log.e(TAG, String.format("iFind: %08x",iFind));
+                ret.add(iFind);
+                start = iFind + 1;
+            }
+        }
+        return ret;
+    }
+
+    public static int matchIndexOf(byte[] data, int start, int len, byte[] pattern) {
+        if (len == 0) {
+            return -1;
+        }
+        int[] failure = computeFailure(pattern);
+        int j = 0;
+        int i = start;
+        while (i < len) {
+            while (j > 0 && pattern[j] != data[i]) {
+                j = failure[j - 1];
+            }
+            if (pattern[j] == data[i]) {
+                j++;
+            }
+            if (j == pattern.length) {
+                return (i - pattern.length) + 1;
+            }
+            i++;
+        }
+        return -1;
+    }
+
+    private static int[] computeFailure(byte[] pattern) {
+        int[] failure = new int[pattern.length];
+        int j = 0;
+        int i = 1;
+        while (i < pattern.length) {
+            while (j > 0 && pattern[j] != pattern[i]) {
+                j = failure[j - 1];
+            }
+            if (pattern[j] == pattern[i]) {
+                j++;
+            }
+            failure[i] = j;
+            i++;
+        }
+        return failure;
+    }
 }
+

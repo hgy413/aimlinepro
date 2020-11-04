@@ -1,0 +1,30 @@
+===》改进，把全部路径全部放在com.hj目录下， 和主包名脱离
+
+先参考MT是怎么做的：
+取MT重打包的文件和原生的比较一下
+
+可以发现，就只改动了AndroidManifest.xml和resources.arsc
+
+
+AndroidManifest.xml的改动点：
+package="com.gy.aimassist"
+    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE"/>
+    <uses-permission android:name="com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE"/>
+	
+改成了
+    <uses-permission android:name="com.gy.aim123_com.google.android.c2dm.permission.RECEIVE"/>
+    <uses-permission android:name="com.gy.aim123_com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE"/>
+
+<provider 
+    全换
+	android:authorities="com.gy.aimassist
+	全换成
+	android:authorities="com.gy.aim123
+	
+因为全部路径都放在com.hj中，所以只需把com.gy.aimassist整体换成新包名即可
+
+
+resources.arsc：
+
+
+--》确认public key是怎么拿到的：
