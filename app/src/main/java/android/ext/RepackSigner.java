@@ -61,6 +61,7 @@ public class RepackSigner {
     public RepackSigner(IRepackListener listener) {
         mInputApkPath = RepackHelper.getInputApkPath();
         mOutputApkPath = RepackHelper.getOutputApkPath();
+        // 包名不能写错，全小写，前面最好带个com.
         mNewPackageName = RepackHelper.getNewPackageName();
         mNewLabel = RepackHelper.getNewLabel();
         mListener = listener;
@@ -125,13 +126,18 @@ public class RepackSigner {
             zipOutput.write(androidManifestEntry);
             mListener.onProgress(30);
 
+            // class.dex
+            ZioEntry dexEntry = fixDex(zioEntries);
+            zipOutput.write(dexEntry);
+            mListener.onProgress(40);
+
             // resources.arsc
             ZioEntry resEntry = fixResources(zioEntries);
             zipOutput.write(resEntry);
             mListener.onProgress(50);
 
             // MANIFEST.MF
-            Manifest manifest = addDigestsToManifest(zioEntries, androidManifestEntry, resEntry);
+            Manifest manifest =  addDigestsToManifest(zioEntries, androidManifestEntry, dexEntry, resEntry);
             if (canceled) return;
             ZioEntry ze = new ZioEntry(JarFile.MANIFEST_NAME);
             ze.setTime(timestamp);
@@ -211,6 +217,17 @@ public class RepackSigner {
         }
     }
 
+    private ZioEntry fixDex(Map<String, ZioEntry> entries) throws Throwable {
+        ZioEntry dexEntry = entries.get(CLASS_DEX_NAME);
+        try {
+            ZioEntry copyEntry = dexEntry.getClonedEntry();
+            return copyEntry;
+        } catch (Exception e) {
+            Log.e(TAG, "fixDex failed:", e);
+            return dexEntry;
+        }
+    }
+
     private ZioEntry fixResources(Map<String, ZioEntry> entries) throws Throwable {
         ZioEntry resEntry = entries.get(RESOURCES_ARSC_NAME);
         try {
@@ -246,7 +263,8 @@ public class RepackSigner {
     /**
      * Add the SHA1 of every file to the manifest, creating it if necessary.
      */
-    private Manifest addDigestsToManifest(Map<String, ZioEntry> entries, ZioEntry androidManifestEntry, ZioEntry resEntry) throws Throwable {
+    private Manifest addDigestsToManifest(Map<String, ZioEntry> entries, ZioEntry androidManifestEntry, ZioEntry dexEntry, ZioEntry resEntry)
+            throws IOException, GeneralSecurityException {
         Manifest input = null;
         ZioEntry manifestEntry = entries.get(JarFile.MANIFEST_NAME);
         if (manifestEntry != null) {
@@ -286,6 +304,8 @@ public class RepackSigner {
                 InputStream data = entry.getInputStream();
                 if (name.equals(ANDROID_MANIFEST_NAME)) {
                     data = androidManifestEntry.getInputStream();
+                } else if (name.equals(CLASS_DEX_NAME)) {
+                    data = dexEntry.getInputStream();
                 } else if (name.equals(RESOURCES_ARSC_NAME)) {
                     data = resEntry.getInputStream();
                 }

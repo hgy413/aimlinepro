@@ -8,6 +8,7 @@ import android.util.Log;
 
 import com.hj.aimassist.MainApp;
 import com.hj.aimassist.utils.Contant;
+import com.hj.aimassist.utils.CustomUtils;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -185,8 +186,11 @@ public class RepackHelper {
     }
 
     public static String getNewPackageName() {
-        String newPackageName = getRandomString(Contant.MAIN_PKGNAME.length());
-        Log.e(TAG, "[getNewPackageName]newPackageName:" + newPackageName);
+        String newPackageName;
+        do {
+            newPackageName = "com." + getRandomString(Contant.MAIN_PKGNAME.length()-4);
+        } while(CustomUtils.isAppInstalled(MainApp.getApp(), newPackageName));
+        Log.e(TAG, "[getNewPackageName]newPackageName:" + "com." + newPackageName);
         return newPackageName;
     }
 
@@ -198,7 +202,7 @@ public class RepackHelper {
     }
 
     public static String getRandomString(int length) {
-        String str = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        String str = "abcdefghijklmnopqrstuvwxyz";
         Random random = new Random();
         StringBuffer sb = new StringBuffer();
         for (int i = 0; i < length; i++) {
