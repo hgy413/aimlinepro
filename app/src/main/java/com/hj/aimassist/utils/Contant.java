@@ -4,7 +4,7 @@ public class Contant {
 
     // custom
     public static final String EBALL_PKGNAME = "com.miniclip.eightballpool";
-    public static final String LULU_PKGNAME = "com.lulu.lulubox";
+    public static final String MAIN_PKGNAME = "com.gy.aimassist";
 
     // aimassist_checkidlist不是远程配置，premium_subs_checkidlist才是，别搞错了
     public static final String aimassist_checkidlist = "aimassist_year/aimassist_month/aimassist_month_40off/aimassist_year_40off";

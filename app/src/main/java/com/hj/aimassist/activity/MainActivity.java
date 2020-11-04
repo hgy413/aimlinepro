@@ -8,6 +8,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ResolveInfo;
+import android.ext.IRepackListener;
+import android.ext.RepackTool;
 import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
@@ -17,7 +19,6 @@ import android.text.TextUtils;
 
 import android.view.Surface;
 import android.view.View;
-import android.view.animation.AlphaAnimation;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -79,6 +80,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     private long mAdLoadStartTime;
     private KProgressHUD mNetKPHUGD;
     private KProgressHUD mRewardKPHUD;
+    private KProgressHUD mRepackKPHUGD;
     private int mIKPHUIDProgress;
     private boolean mIsTryPremium;
     public boolean mIsFront = false;
@@ -536,56 +538,87 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     }
 
     public void startRocket() {
-        mBoostTextView
-                .setText(String.format(getResources().getString(R.string.boosting_app), new Object[]{getString(R.string.app_name)}));
-        mBoostTextView.setAlpha(0.0f);
-        mLottieBackground.setVisibility(View.VISIBLE);
-        AlphaAnimation alphaAnimation = new AlphaAnimation(0.0f, 1.0f);
-        alphaAnimation.setDuration(280);
-        alphaAnimation.setFillAfter(true);
-        alphaAnimation.setRepeatCount(0);
-        mLottieBackground.startAnimation(alphaAnimation);
-        mLottieBackground.postDelayed(() -> {
-            mBoostTextView.setAlpha(1.0f);
-            mBoostTextView.clearAnimation();
-            AlphaAnimation alphaAnimation1 = new AlphaAnimation(0.0f, 0.9f);
-            alphaAnimation1.setDuration(320);
-            alphaAnimation1.setFillAfter(true);
-            alphaAnimation1.setRepeatCount(0);
-            mBoostTextView.startAnimation(alphaAnimation1);
-        }, 280);
-        mLottieBackground.postDelayed(() -> {
-            mBoostTextView.clearAnimation();
-            AlphaAnimation alphaAnimation12 = new AlphaAnimation(0.9f, 0.0f);
-            alphaAnimation12.setDuration(300);
-            alphaAnimation12.setFillAfter(true);
-            alphaAnimation12.setRepeatCount(0);
-            mBoostTextView.startAnimation(alphaAnimation12);
-        }, 1900);
-        mLottieLoading.addAnimatorListener(new Animator.AnimatorListener() {
+        mRepackKPHUGD = new KProgressHUD(this);
+        mRepackKPHUGD.setStyle(KProgressHUD.Style.BAR_DETERMINATE)
+                .setMaxProgress(100)
+                .setLabel(getString(R.string.wait))
+                .setDetailsLabel(getString(R.string.repack_wait_detail))
+                .setCancellable(true)
+                .setBackgroundColor(android.R.color.white)
+                .setDimAmount(0.5f)
+                .setAnimationSpeed(2);
+        if (!mRepackKPHUGD.isShowing()) {
+            mRepackKPHUGD.show();
+        }
+        RepackTool.start(new IRepackListener() {
             @Override
-            public void onAnimationStart(Animator animation) {
-                RamBoosting.getInstance().boostRom(mInstalledAppList, getPackageName());
+            public void OnProcess(int iProcess) {
+
             }
 
             @Override
-            public void onAnimationEnd(Animator animation) {
-                mLottieBackground.clearAnimation();
-                mLottieBackground.setVisibility(View.GONE);
+            public void onSucessed() {
+
             }
 
             @Override
-            public void onAnimationCancel(Animator animation) {
-                mLottieBackground.clearAnimation();
-                mLottieBackground.setVisibility(View.GONE);
-            }
-
-            @Override
-            public void onAnimationRepeat(Animator animation) {
+            public void onFailed(String err, Throwable exception) {
 
             }
         });
-        mLottieLoading.playAnimation();
+
+
+
+//        mBoostTextView
+//                .setText(String.format(getResources().getString(R.string.boosting_app), new Object[]{getString(R.string.app_name)}));
+//        mBoostTextView.setAlpha(0.0f);
+//        mLottieBackground.setVisibility(View.VISIBLE);
+//        AlphaAnimation alphaAnimation = new AlphaAnimation(0.0f, 1.0f);
+//        alphaAnimation.setDuration(280);
+//        alphaAnimation.setFillAfter(true);
+//        alphaAnimation.setRepeatCount(0);
+//        mLottieBackground.startAnimation(alphaAnimation);
+//        mLottieBackground.postDelayed(() -> {
+//            mBoostTextView.setAlpha(1.0f);
+//            mBoostTextView.clearAnimation();
+//            AlphaAnimation alphaAnimation1 = new AlphaAnimation(0.0f, 0.9f);
+//            alphaAnimation1.setDuration(320);
+//            alphaAnimation1.setFillAfter(true);
+//            alphaAnimation1.setRepeatCount(0);
+//            mBoostTextView.startAnimation(alphaAnimation1);
+//        }, 280);
+//        mLottieBackground.postDelayed(() -> {
+//            mBoostTextView.clearAnimation();
+//            AlphaAnimation alphaAnimation12 = new AlphaAnimation(0.9f, 0.0f);
+//            alphaAnimation12.setDuration(300);
+//            alphaAnimation12.setFillAfter(true);
+//            alphaAnimation12.setRepeatCount(0);
+//            mBoostTextView.startAnimation(alphaAnimation12);
+//        }, 1900);
+//        mLottieLoading.addAnimatorListener(new Animator.AnimatorListener() {
+//            @Override
+//            public void onAnimationStart(Animator animation) {
+//                RamBoosting.getInstance().boostRom(mInstalledAppList, getPackageName());
+//            }
+//
+//            @Override
+//            public void onAnimationEnd(Animator animation) {
+//                mLottieBackground.clearAnimation();
+//                mLottieBackground.setVisibility(View.GONE);
+//            }
+//
+//            @Override
+//            public void onAnimationCancel(Animator animation) {
+//                mLottieBackground.clearAnimation();
+//                mLottieBackground.setVisibility(View.GONE);
+//            }
+//
+//            @Override
+//            public void onAnimationRepeat(Animator animation) {
+//
+//            }
+//        });
+//        mLottieLoading.playAnimation();
     }
 
     public void reflashUI() {

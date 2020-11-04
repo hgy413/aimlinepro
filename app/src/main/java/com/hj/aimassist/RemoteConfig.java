@@ -201,7 +201,7 @@ public class RemoteConfig {
         hashMap.put(Contant.antiva_ischeck, false);
 
         // gamebooster
-        hashMap.put(Contant.gameboost_isenable, false);
+        hashMap.put(Contant.gameboost_isenable, true);
         hashMap.put(Contant.gameboost_white_app_list, "com.google.android.gms/com.android.chrome/com.miniclip.eightballpool");
 
         firebaseRemoteConfig.setDefaults(hashMap);

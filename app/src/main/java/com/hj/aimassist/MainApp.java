@@ -164,7 +164,7 @@ public class MainApp extends MultiDexApplication {
 
     public boolean isMainApp() {
         try {
-            if (sApp.getPackageName().equals("com.gy.aimassist")) {
+            if (sApp.getPackageName().equals(Contant.MAIN_PKGNAME)) {
                 return true;
             }
         } catch (Exception e) {
