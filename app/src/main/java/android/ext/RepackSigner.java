@@ -123,7 +123,7 @@ public class RepackSigner {
             byte[] data = copyEntry.getData();
 
             byte[][] replaces = new byte[4][];// 每个对应一个替换的字符串
-            // label
+            // label，android:label="AimAssist"一定不要使用@string这种引用，不然可能找不到
             replaces[0] = Contant.MAIN_LABEL.getBytes(StandardCharsets.UTF_16LE);
             replaces[1] = mNewLabel.getBytes(StandardCharsets.UTF_16LE);
 
@@ -162,7 +162,8 @@ public class RepackSigner {
                 Chunk chunk = new Chunk(byBuf);
                 if (chunk.type == 512) {
                     raf.skip(4);
-                    raf.write(Arrays.copyOf(this.mNewPackageName.getBytes(StandardCharsets.UTF_16LE), 60));
+                    Log.e(TAG, String.format("[fixResources]-offset:0x08x",raf.bb.arrayOffset()));
+                    raf.write(Arrays.copyOf(this.mNewPackageName.getBytes(StandardCharsets.UTF_16LE), mNewPackageName.length()*2));
                     break;
                 } else if (chunk.type == 2) {
                     raf.skip(chunk.headerSize - 8);
