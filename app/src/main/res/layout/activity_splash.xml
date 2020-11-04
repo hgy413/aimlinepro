@@ -12,7 +12,7 @@
         android:gravity="center_horizontal"
         android:orientation="vertical">
 
-        <com.gy.aimassist.view.RoundCornerImageView
+        <com.hj.aimassist.view.RoundCornerImageView
             android:id="@+id/iv_logo"
             android:layout_width="100dp"
             android:layout_height="100dp"
@@ -28,7 +28,8 @@
             android:text="@string/splash_primary_text"
             android:textColor="@android:color/white"
             android:textSize="24sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:visibility="gone"/>
 
         <TextView
             android:layout_width="wrap_content"
@@ -37,7 +38,8 @@
             android:text="@string/splash_secondary_text"
             android:textColor="@android:color/white"
             android:textSize="20sp"
-            android:textStyle="normal" />
+            android:textStyle="normal"
+            android:visibility="gone"/>
     </LinearLayout>
 
     <include

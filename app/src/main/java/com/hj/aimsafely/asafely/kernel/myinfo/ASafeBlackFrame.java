@@ -4,7 +4,7 @@ import android.graphics.Rect;
 
 import androidx.annotation.Keep;
 
-import com.gy.aimassist.utils.CustomUtils;
+import com.hj.aimassist.utils.CustomUtils;
 
 // BlackFrameEvent
 @Keep

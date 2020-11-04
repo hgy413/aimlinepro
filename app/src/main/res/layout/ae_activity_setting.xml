@@ -32,7 +32,7 @@
             android:textSize="24sp" />
     </LinearLayout>
 
-    <com.gy.aimassist.view.RoundCornerImageView
+    <com.hj.aimassist.view.RoundCornerImageView
         android:id="@+id/iv_logo"
         android:layout_width="100dp"
         android:layout_height="100dp"

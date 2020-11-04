@@ -62,7 +62,7 @@
         android:textColor="#ffa0a0a0"
         android:textSize="16sp" />
 
-    <com.gy.aimassist.view.HighlightRippleButton
+    <com.hj.aimassist.view.HighlightRippleButton
         android:id="@+id/commit_button"
         android:layout_width="match_parent"
         android:layout_height="48dp"

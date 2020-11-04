@@ -16,7 +16,7 @@
     <uses-permission android:name="com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE" />
 
     <application
-        android:name="com.gy.aimassist.MainApp"
+        android:name="com.hj.aimassist.MainApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -28,13 +28,13 @@
             android:value="ca-app-pub-2678030319750280~8578355332" />
 
         <service
-            android:name="com.gy.aimassist.process.service.GameService"
+            android:name="com.hj.aimassist.process.service.GameService"
             android:enabled="true"
             android:exported="true"
             android:foregroundServiceType="mediaProjection" />
 
         <activity
-            android:name="com.gy.aimassist.activity.SplashActivity"
+            android:name="com.hj.aimassist.activity.SplashActivity"
             android:theme="@style/AppTheme.Splash" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -43,39 +43,39 @@
             </intent-filter>
         </activity>
 
-        <activity android:name="com.gy.aimassist.activity.ReStartActivity" >
+        <activity android:name="com.hj.aimassist.activity.ReStartActivity" >
         </activity>
 
         <activity
-            android:name="com.gy.aimassist.activity.MainActivity"
+            android:name="com.hj.aimassist.activity.MainActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.CommonActivity" />
         <activity
-            android:name="com.gy.aimassist.activity.SettingActivity"
+            android:name="com.hj.aimassist.activity.SettingActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.CommonActivity" />
         <activity
-            android:name="com.gy.aimassist.activity.FaqActivity"
+            android:name="com.hj.aimassist.activity.FaqActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.CommonActivity" />
         <activity
-            android:name="com.gy.aimassist.bill.VerticalPremiumActivity"
+            android:name="com.hj.aimassist.bill.VerticalPremiumActivity"
             android:theme="@style/MyDialogStyleBottom" />
         <activity
-            android:name="com.gy.aimassist.bill.HorizontalPremiumActivity"
+            android:name="com.hj.aimassist.bill.HorizontalPremiumActivity"
             android:theme="@style/MyDialogStyleBottom" />
         <activity
-            android:name="com.gy.aimassist.permission.RequestCaptureActivity"
+            android:name="com.hj.aimassist.permission.RequestCaptureActivity"
             android:theme="@style/TranslucentNoAnimation" />
         <activity
-            android:name="com.gy.aimassist.permission.RequestOverlayActivity"
+            android:name="com.hj.aimassist.permission.RequestOverlayActivity"
             android:theme="@style/TranslucentNoAnimation" />
         <activity
-            android:name="com.gy.aimassist.permission.OverlayAnimationActivity"
+            android:name="com.hj.aimassist.permission.OverlayAnimationActivity"
             android:theme="@style/TranslucentNoAnimation" />
 
         <service
-            android:name="com.gy.aimassist.service.MyFirebaseMessagingService"
+            android:name="com.hj.aimassist.service.MyFirebaseMessagingService"
             android:exported="false" >
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />

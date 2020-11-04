@@ -14,7 +14,8 @@
         app:layout_constraintBottom_toTopOf="@+id/ll_bottom"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toTopOf="parent"
+        android:visibility="gone">
 
         <RelativeLayout
             android:layout_width="match_parent"
@@ -101,7 +102,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 />
 
-            <com.gy.aimassist.view.SwitchButton
+            <com.hj.aimassist.view.SwitchButton
                 android:id="@+id/switch_notification"
                 android:layout_width="48dp"
                 android:layout_height="24dp"
@@ -121,7 +122,7 @@
                 />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-        <com.gy.aimassist.view.HighlightRippleButton
+        <com.hj.aimassist.view.HighlightRippleButton
             android:id="@+id/onetime_consume_btn"
             android:layout_width="140dp"
             android:layout_height="40dp"
@@ -163,7 +164,8 @@
         app:layout_constraintBottom_toTopOf="@id/start_game_btn"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/ll_top">
+        app:layout_constraintTop_toBottomOf="@+id/ll_top"
+        android:visibility="gone">
 
         <RelativeLayout
             android:layout_width="match_parent"
@@ -186,7 +188,7 @@
                 android:textColor="@color/black"
                 android:textSize="16sp" />
 
-            <com.gy.aimassist.view.SwitchButton
+            <com.hj.aimassist.view.SwitchButton
                 android:id="@+id/switch_button"
                 android:layout_width="48dp"
                 android:layout_height="24dp"
@@ -218,7 +220,7 @@
             android:textColor="@color/black"
             android:textSize="11sp" />
 
-        <com.gy.aimassist.view.HighlightRippleButton
+        <com.hj.aimassist.view.HighlightRippleButton
             android:id="@+id/bottom_tv"
             android:layout_width="242dp"
             android:layout_height="50dp"
@@ -310,7 +312,8 @@
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:visibility="gone">
 
             <com.makeramen.roundedimageview.RoundedImageView
                 android:layout_width="match_parent"
@@ -325,7 +328,7 @@
 
     </LinearLayout>
 
-    <com.gy.aimassist.view.HighlightRippleButton
+    <com.hj.aimassist.view.HighlightRippleButton
         android:id="@+id/start_game_btn"
         android:layout_width="0dp"
         android:layout_height="42dp"
