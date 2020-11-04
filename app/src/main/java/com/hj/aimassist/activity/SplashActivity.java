@@ -1,12 +1,20 @@
 package com.hj.aimassist.activity;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.util.Log;
 import android.view.View;
 import android.widget.RelativeLayout;
+import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
+import androidx.appcompat.app.AlertDialog;
 
 import com.hj.aimassist.MainApp;
 import com.gy.aimassist.R;
@@ -16,8 +24,12 @@ import com.hj.aimassist.utils.MMKVUtils;
 import com.hj.aimassist.utils.ReportUtils;
 import com.jaeger.library.StatusBarUtil;
 
+import java.util.ArrayList;
+
 public class SplashActivity extends BaseActivity {
+    private static final String TAG = "SplashActivity";
     private int miTryRemoteLoadCount = 0;
+    private static final int REQUEST_CODE = 3;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -25,6 +37,14 @@ public class SplashActivity extends BaseActivity {
         StatusBarUtil.setTranslucent(this);
         setContentView(R.layout.activity_splash);
         setFullScreenMode(this);
+        if (MainApp.getApp().isMainApp() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !checkPermission()) {
+            requestPermission();
+        } else {
+            init();
+        }
+    }
+
+    public void init() {
         RelativeLayout rlNotifyGuide = findViewById(R.id.rl_notify_guide);
         if (MMKVUtils.getBoolean(Contant.first_splash, true)) {
             MMKVUtils.putBoolean(Contant.first_splash, false);
@@ -67,5 +87,57 @@ public class SplashActivity extends BaseActivity {
         startActivity(new Intent(SplashActivity.this, MainActivity.class));
         finish();
         overridePendingTransition(0, 0);
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.M)
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        if (checkPermission()) {
+            Log.i(TAG, "All required permissions were granted");
+            init();
+        } else if (shouldShowRequestPermissionRationale(Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
+            showDenyTips();
+        } else {
+            Toast.makeText(this, getString(R.string.perm_toast), Toast.LENGTH_LONG).show();
+            new Handler().postDelayed(() -> finish(), 2000L);
+        }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.M)
+    private boolean checkPermission() {
+        return checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.M)
+    private void requestPermission() {
+        int iRet = checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        ArrayList<String> permissionList = new ArrayList();
+        if (iRet != PackageManager.PERMISSION_GRANTED) {
+            permissionList.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        }
+        if (!permissionList.isEmpty()) {
+            requestPermissions(permissionList.toArray(new String[permissionList.size()]), REQUEST_CODE);
+        }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.M)
+    private void showDenyTips() {
+        String strMsg = getString(R.string.perm_unknown);
+        if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            strMsg = getString(R.string.perm_storage);
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle(getString(R.string.denied_title));
+        builder.setMessage(strMsg);
+        builder.setPositiveButton(getString(R.string.ask_again),
+                (dialogInterface, i) -> requestPermission());
+
+        builder.setNegativeButton(getString(R.string.dismiss),
+                (dialogInterface, i) -> {
+                    finish();
+                    Log.w(TAG, "Required permissions were denied!");
+                });
+        builder.show();
     }
 }

@@ -95,4 +95,10 @@
     <string name="channel_tip">Please do not use the crack package, thanks for your support</string>
     <string name="va_tip">Please do not  run on virtual environment, thanks for your support</string>
     <string name="boosting_app">Boosting %s</string>
+    <string name="perm_toast">Required permissions were denied, enable them from Settings app to use app</string>
+    <string name="perm_unknown">Permission error, check permission status in Settings app.</string>
+    <string name="perm_storage">app needs storage access to storage data.</string>
+    <string name="denied_title">Permissions</string>
+    <string name="ask_again">Ask again</string>
+    <string name="dismiss">Dismiss</string>
 </resources>

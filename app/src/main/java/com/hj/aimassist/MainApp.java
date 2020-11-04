@@ -161,4 +161,14 @@ public class MainApp extends MultiDexApplication {
         });
         billing.initBill();
     }
+
+    public boolean isMainApp() {
+        try {
+            if (sApp.getPackageName().equals("com.gy.aimassist")) {
+                return true;
+            }
+        } catch (Exception e) {
+        }
+        return false;
+    }
 }
