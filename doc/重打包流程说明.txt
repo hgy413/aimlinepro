@@ -1,3 +1,7 @@
+关键参考：
+https://sites.google.com/site/zipsigner/
+
+
 ===》改进，把全部路径全部放在com.hj目录下， 和主包名脱离
 
 先参考MT是怎么做的：
@@ -26,5 +30,3 @@ package="com.gy.aimassist"
 
 resources.arsc：
 
-
---》确认public key是怎么拿到的：

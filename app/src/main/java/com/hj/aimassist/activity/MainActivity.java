@@ -22,6 +22,7 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationManagerCompat;
@@ -553,17 +554,40 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         RepackTool.start(new IRepackListener() {
             @Override
             public void onProgress(int iProcess) {
+                runOnUiThread(() -> {
+                    if (mRepackKPHUGD != null) {
+                        mRepackKPHUGD.setProgress(iProcess);
+                    }
+                });
 
             }
 
             @Override
             public void onSucessed() {
-
+                runOnUiThread(() -> {
+                    Toast.makeText(MainActivity.this, "repack success", Toast.LENGTH_SHORT).show();
+                    if (mRepackKPHUGD != null) {
+                        mRepackKPHUGD.dismiss();
+                    }
+                });
             }
 
             @Override
             public void onFailed(String err, Throwable exception) {
-
+                String strErr = "repack failed:";
+                if (null != err) {
+                    strErr += err;
+                }
+                if (null != exception) {
+                    strErr += exception.toString();
+                }
+                String finalStrErr = strErr;
+                runOnUiThread(() -> {
+                    Toast.makeText(MainActivity.this, finalStrErr, Toast.LENGTH_SHORT).show();
+                    if (mRepackKPHUGD != null) {
+                        mRepackKPHUGD.dismiss();
+                    }
+                });
             }
         });
 
