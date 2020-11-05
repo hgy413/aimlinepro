@@ -43,6 +43,7 @@ import com.hj.aimassist.bill.VerticalPremiumActivity;
 import com.hj.aimassist.booster.RamBoosting;
 import com.hj.aimassist.permission.PermissionUtils;
 import com.hj.aimassist.permission.PermissionRequestInstance;
+import com.hj.aimassist.process.ScreenLocationManager;
 import com.hj.aimassist.process.service.GameService;
 import com.hj.aimassist.utils.DlgCtrlUtils;
 import com.hj.aimassist.utils.Contant;
@@ -76,18 +77,17 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     private View mNotificationTip;
     private SwitchButton mNotificationSwitch;
     private TextView mPayDesc;
-    private ImageView mSettingBtn;
     private ImageView mFaqBtn;
     private Handler mHandler;
     private int mAdLoadFailedCount;
     private long mAdLoadStartTime;
     private KProgressHUD mNetKPHUGD;
     private KProgressHUD mRewardKPHUD;
-    private KProgressHUD mRepackKPHUGD;
     private int mIKPHUIDProgress;
     private boolean mIsTryPremium;
     public boolean mIsFront = false;
     private static final int REQUEST_TRYPAY_CODE = 1003;
+    private View mResetBtn;
     private JzvdStd mStd;
 
     // gamebooster
@@ -227,10 +227,6 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                 FaqActivity.start(this);
             }
             break;
-            case R.id.home_setting_iv: {
-                SettingActivity.start(this);
-            }
-            break;
             case R.id.rate_us: {
                 DlgCtrlUtils.showRateDlg(this);
             }
@@ -241,6 +237,17 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             break;
             case R.id.bottom_tv: {
                 payVip();
+            }
+            break;
+            case R.id.btn_reset: {
+                try {
+                    ScreenLocationManager.getInstance().mIsLocationDetectOk = false;
+                    ScreenLocationManager.getInstance().mIsNeedRedect = false;
+                    MMKVUtils.putString(ScreenLocationManager.getInstance().formatAnchor(MainApp.getApp()), "");
+                    DlgCtrlUtils.showToast("reset finish");
+                } catch (Exception e) {
+                    //
+                }
             }
             break;
             case R.id.start_game_btn: {
@@ -465,10 +472,10 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         mSwitchButton = findViewById(R.id.switch_button);
         mPayDesc = findViewById(R.id.payment_description);
         mStartGameBtn = findViewById(R.id.start_game_btn);
-        mSettingBtn = findViewById(R.id.home_setting_iv);
         mFaqBtn = findViewById(R.id.faq_us);
         mNotificationSwitch = findViewById(R.id.switch_notification);
         mNotificationTip = findViewById(R.id.notification_tip);
+        mResetBtn = findViewById(R.id.btn_reset);
         mStd = findViewById(R.id.video_player);
 
         mSubBtn.setOnClickListener(this);
@@ -476,9 +483,9 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         mShareBtn.setOnClickListener(this);
         mStartGameBtn.setOnClickListener(this);
         mSwitchButton.setOnCheckedChangeListener(this);
-        mSettingBtn.setOnClickListener(this);
         mFaqBtn.setOnClickListener(this);
         mNotificationSwitch.setOnCheckedChangeListener(this);
+        mResetBtn.setOnClickListener(this);
         if (mStd != null) {
             try {
                 File file = new File(MainApp.getApp().getFilesDir(), "demo.mp4");

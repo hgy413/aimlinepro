@@ -56,10 +56,6 @@
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.CommonActivity" />
         <activity
-            android:name="com.hj.aimassist.activity.SettingActivity"
-            android:screenOrientation="portrait"
-            android:theme="@style/AppTheme.CommonActivity" />
-        <activity
             android:name="com.hj.aimassist.activity.FaqActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.CommonActivity" />

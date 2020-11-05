@@ -4,9 +4,12 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.TextView;
+
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.gy.aimassist.R;
+import com.hj.aimassist.utils.CustomUtils;
 import com.jaeger.library.StatusBarUtil;
 
 public class FaqActivity extends AppCompatActivity {
@@ -20,6 +23,8 @@ public class FaqActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         StatusBarUtil.setTranslucent(this);
         setContentView(R.layout.ae_activity_faq);
+        TextView textView = findViewById(R.id.tv_version);
+        textView.setText("Version: " + CustomUtils.getVersionName(this));
 
         findViewById(R.id.backBtn).setOnClickListener(new View.OnClickListener() {
             @Override

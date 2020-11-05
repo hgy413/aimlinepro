@@ -9,7 +9,7 @@
     <LinearLayout
         android:id="@+id/ll_top"
         android:layout_width="match_parent"
-        android:layout_height="200dp"
+        android:layout_height="180dp"
         android:orientation="vertical"
         app:layout_constraintBottom_toTopOf="@+id/ll_bottom"
         app:layout_constraintEnd_toEndOf="parent"
@@ -46,7 +46,7 @@
                 android:id="@+id/faq_us"
                 android:layout_width="26dp"
                 android:layout_height="26dp"
-                android:layout_alignBaseline="@+id/home_setting_iv"
+                android:layout_alignBaseline="@+id/rate_us"
                 android:layout_marginEnd="10dp"
                 android:layout_toStartOf="@+id/share_us"
                 android:src="@drawable/ae_faq" />
@@ -55,7 +55,7 @@
                 android:id="@+id/share_us"
                 android:layout_width="26dp"
                 android:layout_height="26dp"
-                android:layout_alignBaseline="@+id/home_setting_iv"
+                android:layout_alignBaseline="@+id/rate_us"
                 android:layout_marginEnd="10dp"
                 android:layout_toStartOf="@+id/rate_us"
                 android:src="@drawable/ae_share" />
@@ -64,18 +64,10 @@
                 android:id="@+id/rate_us"
                 android:layout_width="26dp"
                 android:layout_height="26dp"
-                android:layout_alignBaseline="@+id/home_setting_iv"
                 android:layout_marginEnd="10dp"
-                android:layout_toStartOf="@+id/home_setting_iv"
+                android:layout_alignParentEnd="true"
                 android:src="@drawable/ae_rate_us" />
 
-            <ImageView
-                android:id="@+id/home_setting_iv"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
-                android:layout_alignParentEnd="true"
-                android:layout_marginEnd="10dp"
-                android:src="@drawable/ae_setting_btn_drawable" />
         </RelativeLayout>
 
         <androidx.constraintlayout.widget.ConstraintLayout
@@ -166,6 +158,7 @@
                 android:src="@drawable/ae_vip_icon" />
 
             <TextView
+                android:id="@+id/tv_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerVertical="true"
@@ -173,6 +166,18 @@
                 android:text="@string/premium_feature"
                 android:textColor="@color/white"
                 android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/btn_reset"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:layout_centerVertical="true"
+                android:layout_marginLeft="16dp"
+                android:layout_toRightOf="@+id/tv_title"
+                android:text="reset"
+                android:textColor="@android:color/white"
+                android:background="@drawable/ae_blue_bg_round_corner"
+                android:textSize="12sp" />
 
             <com.hj.aimassist.view.SwitchButton
                 android:id="@+id/switch_button"

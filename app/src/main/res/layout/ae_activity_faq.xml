@@ -31,6 +31,15 @@
             android:text="@string/title_activity_Faq"
             android:textColor="@color/white"
             android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/tv_version"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="@color/white"
+            android:textSize="24sp"
+            tools:text="version 1.0.2" />
     </LinearLayout>
 
     <ScrollView
