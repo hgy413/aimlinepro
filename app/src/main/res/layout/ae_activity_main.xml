@@ -122,19 +122,6 @@
                 />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-        <com.hj.aimassist.view.HighlightRippleButton
-            android:id="@+id/onetime_consume_btn"
-            android:layout_width="140dp"
-            android:layout_height="40dp"
-            android:layout_gravity="center_horizontal"
-            android:text="debug-consume"
-            android:textColor="@color/vip_text_color"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:visibility="gone"
-            app:ripple_background="@drawable/ae_white_rect"
-            app:ripple_corner_radius="25dp" />
-
         <ImageView
             android:layout_width="50dp"
             android:layout_height="50dp"
@@ -198,7 +185,7 @@
                 app:sb_border_width="0dp"
                 app:sb_button_color="#eeeeee"
                 app:sb_checked="false"
-                app:sb_checked_color="#33da33"
+                app:sb_checked_color="#FFC107"
                 app:sb_checkline_width="0dp"
                 app:sb_show_indicator="false"
                 app:sb_uncheck_color="#ff27282b"
@@ -249,6 +236,7 @@
                 android:src="@drawable/ae_dot" />
 
             <TextView
+                android:id="@+id/tv_premium_safe"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="10dp"
@@ -274,6 +262,7 @@
                 android:src="@drawable/ae_dot" />
 
             <TextView
+                android:id="@+id/tv_premium_auto_lengthen"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="10dp"
@@ -284,6 +273,7 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/ll_premium_bank_shot"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginLeft="10dp"
@@ -300,6 +290,7 @@
                 android:src="@drawable/ae_dot" />
 
             <TextView
+                android:id="@+id/tv_premium_bank_shot"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="10dp"
@@ -309,22 +300,17 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <cn.jzvd.JzvdStd
+            android:id="@+id/video_player"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:visibility="gone">
-
-            <com.makeramen.roundedimageview.RoundedImageView
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_marginLeft="16dp"
-                android:layout_marginRight="16dp"
-                android:scaleType="centerCrop"
-                android:src="@drawable/ae_banner_bottom"
-                app:layout_constraintDimensionRatio="h,1002:460"
-                app:layout_constraintTop_toTopOf="parent" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
+            android:layout_height="200dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="10dp"
+            app:layout_constraintBottom_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="parent"/>
     </LinearLayout>
 
     <com.hj.aimassist.view.HighlightRippleButton

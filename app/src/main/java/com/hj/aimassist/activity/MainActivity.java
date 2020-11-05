@@ -58,13 +58,17 @@ import com.google.firebase.iid.FirebaseInstanceId;
 import com.jaeger.library.StatusBarUtil;
 import com.kaopiz.kprogresshud.KProgressHUD;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+
+import cn.jzvd.JZDataSource;
+import cn.jzvd.Jzvd;
+import cn.jzvd.JzvdStd;
 
 public class MainActivity extends BaseActivity implements View.OnClickListener, SwitchButton.OnCheckedChangeListener, AdsListener {
 
     private HighlightRippleButton mSubBtn;
-    private HighlightRippleButton mOneTimeConsumeBtn;
     private HighlightRippleButton mStartGameBtn;
     private ImageView mRateBtn;
     private ImageView mShareBtn;
@@ -84,6 +88,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     private boolean mIsTryPremium;
     public boolean mIsFront = false;
     private static final int REQUEST_TRYPAY_CODE = 1003;
+    private JzvdStd mStd;
 
     // gamebooster
     private FrameLayout mLottieBackground;
@@ -309,24 +314,6 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                 }
             }
             break;
-            case R.id.onetime_consume_btn: {
-                RBillHelper.getBill().consumeOneTime(this, new RBillHelper.IBillingListener() {
-
-                    @Override
-                    public void onPurchaseSuccessed(String productId) {
-                    }
-
-                    @Override
-                    public void onVipCheck(boolean isVip) {
-                        if (BuildConfig.DEBUG) {
-                            DlgCtrlUtils.showToast("永久VIP消耗：isVip：" + isVip);
-                        }
-                        MainApp.getApp().setVipState(isVip);
-                        reflashUI();
-                    }
-                });
-            }
-            break;
             default:
                 break;
         }
@@ -473,7 +460,6 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
 
     private void initView() {
         mSubBtn = findViewById(R.id.bottom_tv);
-        mOneTimeConsumeBtn = findViewById(R.id.onetime_consume_btn);
         mRateBtn = findViewById(R.id.rate_us);
         mShareBtn = findViewById(R.id.share_us);
         mSwitchButton = findViewById(R.id.switch_button);
@@ -483,9 +469,9 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         mFaqBtn = findViewById(R.id.faq_us);
         mNotificationSwitch = findViewById(R.id.switch_notification);
         mNotificationTip = findViewById(R.id.notification_tip);
+        mStd = findViewById(R.id.video_player);
 
         mSubBtn.setOnClickListener(this);
-        mOneTimeConsumeBtn.setOnClickListener(this);
         mRateBtn.setOnClickListener(this);
         mShareBtn.setOnClickListener(this);
         mStartGameBtn.setOnClickListener(this);
@@ -493,6 +479,19 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         mSettingBtn.setOnClickListener(this);
         mFaqBtn.setOnClickListener(this);
         mNotificationSwitch.setOnCheckedChangeListener(this);
+        if (mStd != null) {
+            try {
+                File file = new File(MainApp.getApp().getFilesDir(), "demo.mp4");
+                JZDataSource jzDataSource = new JZDataSource(file.getAbsolutePath(), "");
+                //jzDataSource.looping = true;
+                mStd.setUp(jzDataSource, Jzvd.SCREEN_NORMAL);
+                mStd.posterImageView.setImageResource(R.drawable.ae_video_cover);
+                mStd.fullscreenButton.setVisibility(View.INVISIBLE);
+                mStd.startVideo();
+            } catch (Exception e) {
+                MLog.e("", e.toString());
+            }
+        }
     }
 
     public void initGameBooster() {
@@ -590,13 +589,6 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     }
 
     public void reflashUI() {
-        if (mOneTimeConsumeBtn != null) {
-            if (BuildConfig.DEBUG) {
-                mOneTimeConsumeBtn.setVisibility(View.VISIBLE);
-            } else {
-                mOneTimeConsumeBtn.setVisibility(View.GONE);
-            }
-        }
         NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
         boolean isEnable = notificationManager.areNotificationsEnabled();
         if (isEnable) {
