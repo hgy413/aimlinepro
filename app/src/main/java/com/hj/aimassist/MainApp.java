@@ -12,6 +12,7 @@ import com.hj.aimassist.ads.AdsEngine;
 import com.hj.aimassist.utils.Contant;
 import com.hj.aimassist.utils.DlgCtrlUtils;
 import com.hj.aimassist.utils.ReflectionUtils;
+import com.hj.aimassist.utils.TimeUtils;
 import com.hj.aimsafely.asafely.kernel.ASafely;
 import com.hj.aimassist.bill.RBillHelper;
 import com.hj.aimassist.utils.CustomUtils;
@@ -137,6 +138,8 @@ public class MainApp extends MultiDexApplication {
         if (!file.exists()) {
             FileUtils.copyAssetToFile(this, "demo.mp4", file);
         }
+
+        TimeUtils.getInstance().init();
     }
 
     public synchronized void InitBilling() {
