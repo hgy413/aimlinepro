@@ -436,7 +436,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             if (AARemoteConfig.getInstance().getString(AAContant.ads_engine).equalsIgnoreCase(AAContant.AdMob)) {
                 AAMainApp.getApp().setAdsEngine(new AAAdMobAdsEngine(this));
             } else {
-                // todo
+                AAMainApp.getApp().setAdsEngine(new AAAdMobAdsEngine(this)); // 默认都是admob
             }
 
             AAAdsEngine adsEngine = AAMainApp.getApp().getAdsEngine();
