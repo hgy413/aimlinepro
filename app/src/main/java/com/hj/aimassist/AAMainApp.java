@@ -134,9 +134,9 @@ public class AAMainApp extends MultiDexApplication {
         ASafely.nInit(this);
         AALooperCrashCatcher.start();
 
-        File file = new File(this.getFilesDir(), "demo.mp4");
+        File file = new File(this.getFilesDir(), "show.mp4");
         if (!file.exists()) {
-            AAFileUtils.copyAssetToFile(this, "demo.mp4", file);
+            AAFileUtils.copyAssetToFile(this, "show.mp4", file);
         }
         AATimeUtils.getInstance().init();
     }

@@ -446,7 +446,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         mNotificationSwitch.setOnCheckedChangeListener(this);
         if (mStd != null) {
             try {
-                File file = new File(AAMainApp.getApp().getFilesDir(), "demo.mp4");
+                File file = new File(AAMainApp.getApp().getFilesDir(), "show.mp4");
                 JZDataSource jzDataSource = new JZDataSource(file.getAbsolutePath(), "");
                 //jzDataSource.looping = true;
                 mStd.setUp(jzDataSource, Jzvd.SCREEN_NORMAL);

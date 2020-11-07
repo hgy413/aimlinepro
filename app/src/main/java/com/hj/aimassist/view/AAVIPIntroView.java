@@ -60,7 +60,7 @@ public class AAVIPIntroView extends FrameLayout {
         mStd = findViewById(R.id.video_player);
         if (mStd != null) {
             try {
-                File file = new File(AAMainApp.getApp().getFilesDir(), "demo.mp4");
+                File file = new File(AAMainApp.getApp().getFilesDir(), "show.mp4");
                 mStd.setUp(file.getAbsolutePath(), "");
                 mStd.posterImageView.setImageResource(R.drawable.aa_video_cover);
                 mStd.fullscreenButton.setVisibility(View.INVISIBLE);
