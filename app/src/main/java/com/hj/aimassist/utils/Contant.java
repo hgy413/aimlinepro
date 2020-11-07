@@ -8,7 +8,7 @@ public class Contant {
     public static final String MAIN_LABEL = "AimAssist";
 
     // aimassist_checkidlist不是远程配置，premium_subs_checkidlist才是，别搞错了
-    public static final String aimassist_checkidlist = "aimassist_year/aimassist_month/aimassist_month_40off/aimassist_year_40off";
+    public static final String aimassist_checkidlist = "aimassist_year/aimassist_month";
     public static final String aimassist_year = "aimassist_year";
     public static final String aimassist_month = "aimassist_month";
     public static final String aimassist_onetime = "aimassist_onetime";

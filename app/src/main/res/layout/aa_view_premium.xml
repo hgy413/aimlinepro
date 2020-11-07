@@ -19,13 +19,13 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/banner_view"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="200dp"
         android:layout_below="@+id/close">
 
         <cn.jzvd.JzvdStd
             android:id="@+id/video_player"
             android:layout_width="match_parent"
-            android:layout_height="200dp"
+            android:layout_height="match_parent"
             android:layout_marginStart="10dp"
             android:layout_marginEnd="10dp"
             app:layout_constraintStart_toStartOf="parent"
@@ -176,7 +176,7 @@
                 android:layout_marginTop="36dp"
                 android:layout_marginBottom="0dp"
                 android:text="@string/onetime_premium_button_text"
-                android:textColor="@color/vip_text_color"
+                android:textColor="@color/light_golden"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 app:ripple_background="@drawable/aa_try_premium_button_bg"
@@ -192,7 +192,7 @@
                 android:layout_marginBottom="0dp"
                 android:text="@string/onetime_premium_description"
                 android:textAlignment="center"
-                android:textColor="@color/light_gray"
+                android:textColor="@color/light_golden"
                 android:textSize="11sp" />
 
             <com.hj.aimassist.view.HighlightRippleButton
@@ -203,7 +203,7 @@
                 android:layout_marginTop="36dp"
                 android:layout_marginBottom="0dp"
                 android:text="@string/premium_button_text"
-                android:textColor="@color/vip_text_color"
+                android:textColor="@color/light_golden"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 app:ripple_background="@drawable/aa_try_premium_button_bg"
@@ -219,7 +219,7 @@
                 android:layout_marginBottom="36dp"
                 android:text="@string/premium_description"
                 android:textAlignment="center"
-                android:textColor="@color/light_gray"
+                android:textColor="@color/light_golden"
                 android:textSize="11sp" />
         </LinearLayout>
     </RelativeLayout>

@@ -219,7 +219,7 @@
             android:layout_marginBottom="10dp"
             android:gravity="center"
             android:text="@string/premium_button_text"
-            android:textColor="@color/vip_text_color"
+            android:textColor="@color/light_golden"
             android:textSize="16sp"
             android:textStyle="bold"
             app:ripple_background="@drawable/aa_try_premium_button_bg"

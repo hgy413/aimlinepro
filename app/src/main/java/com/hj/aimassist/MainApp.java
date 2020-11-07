@@ -138,7 +138,6 @@ public class MainApp extends MultiDexApplication {
         if (!file.exists()) {
             FileUtils.copyAssetToFile(this, "demo.mp4", file);
         }
-
         TimeUtils.getInstance().init();
     }
 
@@ -159,7 +158,7 @@ public class MainApp extends MultiDexApplication {
 
             @Override
             public void onVipCheck(boolean isVip) {
-                setVipState(true);
+                setVipState(isVip);
             }
         });
         billing.initBill();

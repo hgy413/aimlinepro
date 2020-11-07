@@ -494,7 +494,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                 mStd.setUp(jzDataSource, Jzvd.SCREEN_NORMAL);
                 mStd.posterImageView.setImageResource(R.drawable.aa_video_cover);
                 mStd.fullscreenButton.setVisibility(View.INVISIBLE);
-                mStd.startVideo();
+                //mStd.startVideo();
             } catch (Exception e) {
                 MLog.e("", e.toString());
             }
