@@ -21,7 +21,7 @@
     <string name="start_gamebooster">START GAMEBOOSTER</string>
     <string name="install_game">INSALL 8 BALL POOL</string>
     <string name="premium_tip">3-day free trial, then %s per year. Cancel anytime.</string>
-    <string name="rate_content">Enjoying Aim Assist?\n Tap a star to rate us.</string>
+    <string name="rate_content">Enjoying Aim Assist?\nRate me &lt;b&gt;5 stars&lt;/b&gt; to help make the Flashlight even more awesome. \nThanks! ☺</string>
     <string name="good_voting_description">Thanks for your rating, would you like to give us a 5 Star on Google Play?</string>
     <string name="rate_on_google_play">RATE ON GOOGLE PLAY</string>
     <string name="mail_subject">Feedback of Aim Assist For 8 Ball Pool</string>
@@ -107,4 +107,7 @@
     <string name="gamestart_exit_title">Announcement.</string>
     <string name="gamestart_exit_content">Please update to the Last AimAssist, this version is not be supported!</string>
     <string name="gamestart_exit_btn_text">OK</string>
+
+    <string name="please_rate_title">Love this app?</string>
+    <string name="please_rate_description">Rate me &lt;b&gt;5 stars&lt;/b&gt; to help make the Flashlight even more awesome. \nThanks! ☺</string>
 </resources>

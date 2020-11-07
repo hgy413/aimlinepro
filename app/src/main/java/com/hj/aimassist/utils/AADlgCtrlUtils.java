@@ -1,5 +1,9 @@
 package com.hj.aimassist.utils;
 
+import android.animation.Animator;
+import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
@@ -25,7 +29,6 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 
-import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.hj.aimassist.AAMainApp;
 import com.gy.aimassist.R;
 import com.hj.aimassist.AARemoteConfig;
@@ -151,6 +154,8 @@ public class AADlgCtrlUtils {
                 dialog.setCanceledOnTouchOutside(false);
                 Button commitBtn = view.findViewById(R.id.commit_button);
                 TextView voteTip = view.findViewById(R.id.vote_tip);
+                TextView tip = view.findViewById(R.id.content_tv);
+                tip.setText(Html.fromHtml(context.getString(R.string.rate_content)));
                 RatingBar rateBar = view.findViewById(R.id.rating_bar);
                 ImageView closeBtn = view.findViewById(R.id.close);
                 commitBtn.setVisibility(View.GONE);
@@ -159,7 +164,7 @@ public class AADlgCtrlUtils {
                     @Override
                     public void onRatingChanged(RatingBar ratingBar, float rating, boolean fromUser) {
                         rateBar.setEnabled(false);
-                        if (rating > 3.5f) {
+                        if (rating > 4f) {
                             commitBtn.setVisibility(View.VISIBLE);
                             commitBtn.setText(context.getString(R.string.rate_on_google_play));
                             voteTip.setVisibility(View.VISIBLE);
@@ -172,7 +177,7 @@ public class AADlgCtrlUtils {
                         }
                     }
                 });
-
+                // animateRatingBar(view.findViewById(R.id.rating_bar));
                 commitBtn.setOnClickListener(v -> {
                     if (rateBar.getRating() > 3) {
                         AAReportUtils.getInstance().report(AAContant.rating_dialog_gp_button_show, null);
@@ -189,6 +194,34 @@ public class AADlgCtrlUtils {
         } catch (Exception e) {
             //
         }
+    }
+
+    private static void animateRatingBar(final RatingBar ratingBar) {
+        ObjectAnimator ofFloat = ObjectAnimator.ofFloat(ratingBar, "rating", new float[]{ratingBar.getRating(), 5.0f});
+        ofFloat.setStartDelay(200);
+        ofFloat.setDuration(2000);
+        ofFloat.start();
+        ofFloat.addListener(new Animator.AnimatorListener() {
+            public void onAnimationCancel(Animator animator) {
+            }
+
+            public void onAnimationRepeat(Animator animator) {
+            }
+
+            public void onAnimationStart(Animator animator) {
+            }
+
+            public void onAnimationEnd(Animator animator) {
+                ObjectAnimator ofPropertyValuesHolder
+                        = ObjectAnimator.ofPropertyValuesHolder(ratingBar,
+                        new PropertyValuesHolder[]{PropertyValuesHolder.ofFloat("scaleX",
+                                new float[]{1.1f}), PropertyValuesHolder.ofFloat("scaleY", new float[]{1.1f})});
+                ofPropertyValuesHolder.setDuration(200);
+                ofPropertyValuesHolder.setRepeatCount(3);
+                ofPropertyValuesHolder.setRepeatMode(ValueAnimator.REVERSE);
+                ofPropertyValuesHolder.start();
+            }
+        });
     }
 
     public interface OnViewCallback {
