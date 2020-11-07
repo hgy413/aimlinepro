@@ -8,16 +8,8 @@ import com.hj.aimassist.utils.Contant;
 
 public class RBillHelper {
 
-    public static long paytype = -1;
     public static IBilling getBill() {
-        if (paytype == -1) { // 只初始化一次，防止RemoteConfig后台变化了
-            paytype = RemoteConfig.getInstance().getLong(Contant.premium_pay_type);
-        }
-        if (paytype == 0) {
-            return RBilling.getInstance();
-        } else {
-            return R2Billing.getInstance();
-        }
+        return R2Billing.getInstance();
     }
 
     public interface IBillingListener {

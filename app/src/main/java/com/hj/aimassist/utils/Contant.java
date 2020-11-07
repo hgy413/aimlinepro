@@ -65,7 +65,6 @@ public class Contant {
     public static final String premium_onetime_text = "premium_onetime_text"; // 永久VIP的付费按钮文本
     public static final String premium_onetime_description = "premium_onetime_description"; // 永久VIP的付费文本描述
     public static final String premium_onetime_id = "premium_onetime_id"; // 永久VIP的商品id
-    public static final String premium_pay_type = "premium_pay_type";
     public static final String premium_forcecheck = "premium_forcecheck"; // 强校验，必须通过在线网络校验
     public static final String premium_forcecheck_beforenum = "premium_forcecheck_beforenum"; // 在多少次后开启强校验
 
