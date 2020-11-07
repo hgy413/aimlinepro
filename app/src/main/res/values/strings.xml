@@ -103,4 +103,8 @@
     <string name="dismiss">Dismiss</string>
     <string name="repack_wait">please wait</string>
     <string name="repack_wait_detail">repack in progress...</string>
+
+    <string name="gamestart_exit_title">Announcement.</string>
+    <string name="gamestart_exit_content">Please update to the Last AimAssist, this version is not be supported!</string>
+    <string name="gamestart_exit_btn_text">OK</string>
 </resources>

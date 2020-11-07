@@ -105,6 +105,44 @@ public class AADlgCtrlUtils {
         }
     }
 
+    public static void showGameExitDlg(AAMainActivity activity) {
+        try {
+            String strRemoteTitle = AARemoteConfig.getInstance().getString(AAContant.gamestart_exit_title);
+            String strRemoteText = AARemoteConfig.getInstance().getString(AAContant.gamestart_exit_content);
+            String strRemoteBtnText = AARemoteConfig.getInstance().getString(AAContant.gamestart_exit_btn_text);
+
+            showMiddleDialog(activity, R.layout.aa_dialog_tips, (dialog, view) -> {
+                dialog.setCancelable(false);
+                TextView titleView = view.findViewById(R.id.titleView);
+                TextView contentView = view.findViewById(R.id.contentView);
+                Button okButton = view.findViewById(R.id.okButton);
+                String strRemoteUrl = AARemoteConfig.getInstance().getString(AAContant.gamestart_exit_url);
+                titleView.setText(Html.fromHtml(strRemoteTitle));
+                contentView.setText(Html.fromHtml(strRemoteText));
+                contentView.setMovementMethod(LinkMovementMethod.getInstance());
+                okButton.setText(strRemoteBtnText);
+                okButton.setOnClickListener(v -> {
+                    dialog.dismiss();
+                    if (!TextUtils.isEmpty(strRemoteUrl)) {
+                        Matcher matcher = Patterns.WEB_URL.matcher(strRemoteUrl);
+                        if (matcher.find()) {
+                            Uri uri = Uri.parse(matcher.group());
+                            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                            activity.startActivity(intent);
+                        }
+                    }
+                    AAReportUtils.getInstance().report(AAContant.gamestart_exit, null);
+                    if (!activity.isFinishing() && !activity.isDestroyed()) {
+                        activity.finish();
+                    }
+                    System.exit(0);
+                });
+            });
+        } catch (Exception e) {
+            //
+        }
+    }
+
     public static void showRateDlg(Context context) {
         try {
             AAMMKVUtils.putBoolean(AAContant.recommend_rating, true);

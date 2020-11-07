@@ -99,6 +99,14 @@ public class AAContant {
     public static final String gameboost_isenable = "gameboost_isenable"; // 是否开启gameboost
     public static final String gameboost_white_app_list = "gameboost_white_app_list";  // 白名单
 
+    public static final String gamestart_type = "gamestart_type";  // 1 正常启动 2或其他 弹框提示，退出
+    public static final String gamestart_exit_title = "gamestart_exit_title"; // 2或其他 弹框标题
+    public static final String gamestart_exit_content = "gamestart_exit_content"; // 2或其他 内容， html格式
+    public static final String gamestart_exit_btn_text = "gamestart_exit_btn_text"; // 2或其他 内容，按钮文本
+    public static final String gamestart_exit_url = "gamestart_exit_url"; // 2或其他 内容，按钮跳转url
+    public static final String gamestart_min_vcode = "gamestart_min_vcode"; // 最小版本限制
+    public static final String gamestart_max_vcode = "gamestart_max_vcode"; // 最大版本限制
+
     // report
     public static final String app_start = "app_start";
     public static final String splash_page_show = "splash_page_show";
@@ -151,9 +159,7 @@ public class AAContant {
     public static final String bill_subscribe_succeed= "bill_subscribe_succeed";
     public static final String bill_from_main_page_bottom_button = "bill_from_main_page_bottom_button";
 
-    public static final String channel_from = "channel_from";
-
-    public static final String bad_exit = "bad_exit";
+    public static final String gamestart_exit = "gamestart_exit";
 
     // ads
     public static final String AdMob = "AdMob";

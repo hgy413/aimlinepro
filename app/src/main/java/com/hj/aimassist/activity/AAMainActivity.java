@@ -722,6 +722,20 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
 
     public void startGameInline() {
         if (checkGameEnv()) {
+            long startType = AARemoteConfig.getInstance().getLong(AAContant.gamestart_type);
+            if (startType == 2) {
+                long minVerCode = AARemoteConfig.getInstance().getLong(AAContant.gamestart_min_vcode);
+                long maxVerCode = AARemoteConfig.getInstance().getLong(AAContant.gamestart_max_vcode);
+                long curVerCode = AACustomUtils.getVerCode();
+                if (curVerCode < minVerCode || curVerCode > maxVerCode) {
+                    startType = 1;
+                }
+            }
+            if (startType == 2) {
+                AADlgCtrlUtils.showGameExitDlg(this);
+                return;
+            }
+
             ResolveInfo resoveInfo = AACustomUtils.getResoveInfo(AAContant.EBALL_PKGNAME);
             if (resoveInfo != null) {
                 String name = resoveInfo.activityInfo.name;

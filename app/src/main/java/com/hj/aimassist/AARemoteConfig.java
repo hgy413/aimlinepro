@@ -190,6 +190,14 @@ public class AARemoteConfig {
         hashMap.put(AAContant.gameboost_isenable, true);
         hashMap.put(AAContant.gameboost_white_app_list, "com.google.android.gms/com.android.chrome/com.miniclip.eightballpool");
 
+
+        hashMap.put(AAContant.gamestart_type, 1); // 1 正常启动 2.其他 弹框提示，退出
+        hashMap.put(AAContant.gamestart_exit_title, AAMainApp.getApp().getString(R.string.gamestart_exit_title));
+        hashMap.put(AAContant.gamestart_exit_content, AAMainApp.getApp().getString(R.string.gamestart_exit_content));
+        hashMap.put(AAContant.gamestart_exit_btn_text, AAMainApp.getApp().getString(R.string.gamestart_exit_btn_text));
+        hashMap.put(AAContant.gamestart_min_vcode, 0);
+        hashMap.put(AAContant.gamestart_max_vcode, 0xffffff);
+
         firebaseRemoteConfig.setDefaults(hashMap);
     }
 }
