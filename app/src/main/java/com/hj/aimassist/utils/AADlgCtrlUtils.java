@@ -7,7 +7,9 @@ import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.text.Html;
 import android.text.TextUtils;
+import android.text.method.LinkMovementMethod;
 import android.util.DisplayMetrics;
+import android.util.Patterns;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -28,6 +30,8 @@ import com.hj.aimassist.AAMainApp;
 import com.gy.aimassist.R;
 import com.hj.aimassist.AARemoteConfig;
 import com.hj.aimassist.activity.AAMainActivity;
+
+import java.util.regex.Matcher;
 
 public class AADlgCtrlUtils {
 
@@ -54,20 +58,33 @@ public class AADlgCtrlUtils {
                     if (!activity.isFinishing() && !activity.isDestroyed() && activity.mIsFront) {
                         AAMMKVUtils.putString(AAContant.tip_content, strRemoteText);
                         AAReportUtils.getInstance().report(AAContant.tip_show, null);
-                        CFAlertDialog.Builder builder = new CFAlertDialog.Builder(activity);
-                        builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
-                        builder.setTitle(strRemoteTitle);
-                        builder.setMessage(Html.fromHtml(strRemoteText));
-                        builder.addButton(
-                                strRemoteBtnText,
-                                AAMainApp.getApp().getResources().getColor(R.color.p_button_text_color),
-                                AAMainApp.getApp().getResources().getColor(R.color.p_button_bg_color),
-                                CFAlertDialog.CFAlertActionStyle.POSITIVE,
-                                CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
-                                (dialog, which) -> { // try_premium
+
+                        try {
+                            showMiddleDialog(activity, R.layout.aa_dialog_tips, (dialog, view) -> {
+                                dialog.setCancelable(AARemoteConfig.getInstance().getBoolean(AAContant.tip_iscancel));
+                                TextView titleView = view.findViewById(R.id.titleView);
+                                TextView contentView = view.findViewById(R.id.contentView);
+                                Button okButton = view.findViewById(R.id.okButton);
+                                String strRemoteUrl = AARemoteConfig.getInstance().getString(AAContant.tip_url);
+                                titleView.setText(Html.fromHtml(strRemoteTitle));
+                                contentView.setText(Html.fromHtml(strRemoteText));
+                                contentView.setMovementMethod(LinkMovementMethod.getInstance());
+                                okButton.setText(strRemoteBtnText);
+                                okButton.setOnClickListener(v -> {
                                     dialog.dismiss();
+                                    if (!TextUtils.isEmpty(strRemoteUrl)) {
+                                        Matcher matcher = Patterns.WEB_URL.matcher(strRemoteUrl);
+                                        if (matcher.find()) {
+                                            Uri uri = Uri.parse(matcher.group());
+                                            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                                            activity.startActivity(intent);
+                                        }
+                                    }
                                 });
-                        builder.show();
+                            });
+                        } catch (Exception e) {
+                            //
+                        }
                     }
                 }, 1000L);
             }
