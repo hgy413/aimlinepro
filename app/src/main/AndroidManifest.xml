@@ -32,7 +32,7 @@
 
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-2678030319750280~8578355332" />
+            android:value="ca-app-pub-3791212921311034~6122696273" />
 
         <service
             android:name="com.hj.aimassist.process.service.AAGameService"

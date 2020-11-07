@@ -109,18 +109,10 @@ public class AARemoteConfig {
     }
 
     public String getRewardId(boolean isAdMob) {
-        if (isAdMob) {
-            if (BuildConfig.DEBUG) {
-                return AAContant.admob_test_reward_id;
-            }
-            return firebaseRemoteConfig.getString(AAContant.reward_ad_id);
-        } else {
-            String id = firebaseRemoteConfig.getString(AAContant.reward_adfb_id);
-            if (BuildConfig.DEBUG) {
-                return "VID_HD_9_16_39S_LINK#" + id;
-            }
-            return id;
+        if (BuildConfig.DEBUG) {
+            return AAContant.admob_test_reward_id;
         }
+        return firebaseRemoteConfig.getString(AAContant.reward_ad_id);
     }
 
     public String getSecondRewardId() {
@@ -151,7 +143,6 @@ public class AARemoteConfig {
         hashMap.put(AAContant.reward_ad_quota, 4);
         hashMap.put(AAContant.reward_ad_id, AAContant.admob_reward_id);
         hashMap.put(AAContant.reward_ad_second_id, AAContant.admob_reward_second_id);
-        hashMap.put(AAContant.reward_adfb_id, AAContant.adfb_reward_id);
         hashMap.put(AAContant.reward_no_ad_progress, 30);
 
         hashMap.put(AAContant.premium_button_text, AAMainApp.getApp().getString(R.string.premium_button_text));
