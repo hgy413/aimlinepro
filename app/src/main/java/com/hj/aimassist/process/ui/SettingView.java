@@ -21,6 +21,7 @@ import com.gy.aimassist.R;
 import com.hj.aimassist.AppState;
 import com.hj.aimassist.RemoteConfig;
 import com.hj.aimassist.bill.HorizontalPremiumActivity;
+import com.hj.aimassist.process.ScreenLocationManager;
 import com.hj.aimassist.utils.DlgCtrlUtils;
 import com.hj.aimassist.utils.NotificationUtils;
 import com.hj.aimassist.utils.WindowManagerUtils;
@@ -40,6 +41,7 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
     private RadioButton mBoldBtn;
     private AppState mAppState;
     private Button mBtnRestart;
+    private Button mBtnReset;
 
     public SettingView(@NonNull Context context) {
         super(context);
@@ -52,6 +54,7 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
         mNormalBtn = inflate.findViewById(R.id.setting_normal);
         mBoldBtn = inflate.findViewById(R.id.setting_bold);
         mBtnRestart = inflate.findViewById(R.id.button_restart);
+        mBtnReset = inflate.findViewById(R.id.button_reset);
         mAppState = MainApp.getApp().getAppState();
         inflate.findViewById(R.id.close).setOnClickListener(v -> removeView());
         if (CustomUtils.isEnableTrackLine()) {
@@ -102,6 +105,7 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
         mNormalBtn.setOnClickListener(this);
         mBoldBtn.setOnClickListener(this);
         mBtnRestart.setOnClickListener(this);
+        mBtnReset.setOnClickListener(this);
         setTip();
     }
 
@@ -175,6 +179,17 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
         switch (v.getId()) {
             case R.id.button_restart: {
                 NotificationUtils.showRestartNotify();
+            }
+            break;
+            case R.id.button_reset:{
+                try {
+                    ScreenLocationManager.getInstance().mIsLocationDetectOk = false;
+                    ScreenLocationManager.getInstance().mIsNeedRedect = false;
+                    MMKVUtils.putString(ScreenLocationManager.getInstance().formatAnchor(MainApp.getApp()), "");
+                    DlgCtrlUtils.showToast("reset line finish");
+                } catch (Exception e) {
+                    //
+                }
             }
             break;
             case R.id.setting_bold: {

@@ -58,7 +58,7 @@
                 android:layout_marginLeft="12dp"
                 android:layout_marginTop="16dp"
                 android:text="@string/premium_only"
-                android:textColor="@android:color/holo_blue_dark"
+                android:textColor="#FF9800"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -87,6 +87,31 @@
                     android:textSize="12sp" />
             </RelativeLayout>
 
+            <RelativeLayout
+                android:id="@+id/rl_three_lines"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp">
+
+                <Switch
+                    android:id="@+id/three_lines_switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentRight="true"
+                    android:layout_centerVertical="true"
+                    android:layout_marginRight="12dp"
+                    android:switchMinWidth="30dp"
+                    android:thumb="@drawable/aa_togglebutton_selector"
+                    android:track="@drawable/aa_switch_track" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="12dp"
+                    android:text="@string/setting_3lines"
+                    android:textColor="@color/white"
+                    android:textSize="12sp" />
+            </RelativeLayout>
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -143,32 +168,6 @@
                     android:textSize="12sp" />
             </RelativeLayout>
 
-            <RelativeLayout
-                android:id="@+id/rl_three_lines"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp">
-
-                <Switch
-                    android:id="@+id/three_lines_switch"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentRight="true"
-                    android:layout_centerVertical="true"
-                    android:layout_marginRight="12dp"
-                    android:switchMinWidth="30dp"
-                    android:thumb="@drawable/aa_togglebutton_selector"
-                    android:track="@drawable/aa_switch_track" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="12dp"
-                    android:text="@string/setting_3lines"
-                    android:textColor="@color/white"
-                    android:textSize="12sp" />
-            </RelativeLayout>
-
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_marginTop="16dp"
                 android:layout_width="match_parent"
@@ -192,13 +191,26 @@
                 <Button
                     android:id="@+id/button_restart"
                     android:layout_width="60dp"
-                    android:layout_height="30dp"
+                    android:layout_height="20dp"
                     android:layout_marginEnd="10dp"
                     android:background="@drawable/aa_white_rect"
                     android:text="@string/restart"
                     android:textSize="12sp"
                     android:textColor="@color/white"
                     app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/tip"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    />
+
+                <Button
+                    android:id="@+id/button_reset"
+                    android:layout_width="60dp"
+                    android:layout_height="20dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/aa_white_rect"
+                    android:text="reset"
+                    android:textSize="12sp"
+                    android:textColor="@color/white"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toEndOf="@id/tip"
                     app:layout_constraintEnd_toEndOf="parent"

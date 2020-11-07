@@ -87,7 +87,6 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     private boolean mIsTryPremium;
     public boolean mIsFront = false;
     private static final int REQUEST_TRYPAY_CODE = 1003;
-    private View mResetBtn;
     private JzvdStd mStd;
 
     // gamebooster
@@ -237,17 +236,6 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             break;
             case R.id.bottom_tv: {
                 payVip();
-            }
-            break;
-            case R.id.btn_reset: {
-                try {
-                    ScreenLocationManager.getInstance().mIsLocationDetectOk = false;
-                    ScreenLocationManager.getInstance().mIsNeedRedect = false;
-                    MMKVUtils.putString(ScreenLocationManager.getInstance().formatAnchor(MainApp.getApp()), "");
-                    DlgCtrlUtils.showToast("reset finish");
-                } catch (Exception e) {
-                    //
-                }
             }
             break;
             case R.id.start_game_btn: {
@@ -475,7 +463,6 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         mFaqBtn = findViewById(R.id.faq_us);
         mNotificationSwitch = findViewById(R.id.switch_notification);
         mNotificationTip = findViewById(R.id.notification_tip);
-        mResetBtn = findViewById(R.id.btn_reset);
         mStd = findViewById(R.id.video_player);
 
         mSubBtn.setOnClickListener(this);
@@ -485,7 +472,6 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         mSwitchButton.setOnCheckedChangeListener(this);
         mFaqBtn.setOnClickListener(this);
         mNotificationSwitch.setOnCheckedChangeListener(this);
-        mResetBtn.setOnClickListener(this);
         if (mStd != null) {
             try {
                 File file = new File(MainApp.getApp().getFilesDir(), "demo.mp4");

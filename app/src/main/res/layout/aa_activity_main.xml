@@ -167,18 +167,6 @@
                 android:textColor="@color/white"
                 android:textSize="16sp" />
 
-            <Button
-                android:id="@+id/btn_reset"
-                android:layout_width="wrap_content"
-                android:layout_height="30dp"
-                android:layout_centerVertical="true"
-                android:layout_marginLeft="16dp"
-                android:layout_toRightOf="@+id/tv_title"
-                android:text="reset"
-                android:textColor="@android:color/white"
-                android:background="@drawable/aa_blue_bg_round_corner"
-                android:textSize="12sp" />
-
             <com.hj.aimassist.view.SwitchButton
                 android:id="@+id/switch_button"
                 android:layout_width="48dp"
