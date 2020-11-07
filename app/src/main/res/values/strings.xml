@@ -82,10 +82,10 @@
     <string name="tip_content">Wish all the best wishes for you.</string>
     <string name="tip_btn_text">OK</string>
     <string name="share">Share</string>
-    <string name="faq1">1. sometime not working properly?\n\nPlease click <b>reset</b> btn</string>
+    <string name="faq1">1. Sometime not working properly?\n\nPlease click <b>reset</b> btn</string>
     <string name="faq2">2.Why does Aim Assist not work?\n\nPlease allow Screen Capture and Appear on Top Permissions to enable AI Image Recognition and guideline shown. If Aim Assist is not set above permissions automatically, Maybe you need manually set above permissions，such as some vivo phone model</string>
     <string name="faq3">3. How to exit the app?\n\nIf you need to exit the application, you can click Exit in the notification bar</string>
-    <string name="faq4">4. is Aim Assist safely?\n\nAim Assist is using image recognition technique using screenshot supported by android system to accomplish our functions. No hack in an 8 ball pool game so that it will not trigger any ban. please make sure that you are not using any other third-party tools or simulator for 8 ball pool games.</string>
+    <string name="faq4">4. Is Aim Assist safely?\n\nAim Assist is using image recognition technique using screenshot supported by android system to accomplish our functions. No hack in an 8 ball pool game so that it will not trigger any ban. please make sure that you are not using any other third-party tools or simulator for 8 ball pool games.</string>
     <string name="notification_switch_title">Tips</string>
     <string name="notification_switch_tip">Please allow AimAssist notification bar push</string>
     <string name="notification_switch_moretip">In order to provide best performance\nAimAssist need notification bar permission</string>
