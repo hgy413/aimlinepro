@@ -185,6 +185,17 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             mNetKPHUGD = null;
         }
         super.onPause();
+        if (mStd != null) {
+            Jzvd.releaseAllVideos();
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (JzvdStd.backPress()) {
+            return;
+        }
+        super.onBackPressed();
     }
 
     @Override

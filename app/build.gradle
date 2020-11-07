@@ -3,7 +3,6 @@ apply plugin: 'com.google.gms.google-services'
 apply plugin: 'com.google.firebase.crashlytics'
 apply plugin: 'AndResGuard'
 apply plugin: 'stringfog'
-apply plugin: 'channel'
 
 android {
     compileSdkVersion 29
@@ -22,8 +21,8 @@ android {
         applicationId "com.gy.aimassist"
         minSdkVersion 21
         targetSdkVersion 29
-        versionCode 118
-        versionName "1.1.8"
+        versionCode 100
+        versionName "1.0.0"
         ndk {
             abiFilters "arm64-v8a","armeabi-v7a"
         }
@@ -37,7 +36,7 @@ android {
         }
         release {
             minifyEnabled true
-            //proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.release
         }
     }
@@ -131,11 +130,6 @@ andResGuard {
     ]
 }
 
-afterEvaluate {
-    tasks.getByName('channelRelease') {
-        dependsOn(resguardRelease)
-    }
-}
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation 'androidx.multidex:multidex:2.0.1'
@@ -159,21 +153,17 @@ dependencies {
     implementation 'com.google.firebase:firebase-messaging'
     implementation 'com.google.firebase:firebase-config'
     implementation 'com.google.android.gms:play-services-ads:19.5.0'
-    implementation 'com.facebook.android:audience-network-sdk:5.11.0'
 
     implementation 'com.jaeger.statusbarutil:library:1.5.1'
 
     implementation project(":libSwipeBack")
 
     // video player
-    implementation 'cn.jzvd:jiaozivideoplayer:7.4.2'
+    implementation 'cn.jzvd:jiaozivideoplayer:7.5.0'
 
     // 支付
     implementation 'com.anjlab.android.iab.v3:library:1.1.0'
     //implementation 'com.android.billingclient:billing:3.0.0'
-
-    // 渠道
-    implementation 'com.leon.channel:helper:2.0.3'
 
     // 加密算法
     implementation 'com.github.megatronking.stringfog:xor:1.1.0'
