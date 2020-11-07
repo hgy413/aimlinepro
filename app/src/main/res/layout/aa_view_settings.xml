@@ -9,7 +9,7 @@
         android:layout_width="360dp"
         android:layout_height="300dp"
         android:layout_centerInParent="true"
-        android:background="@drawable/ae_black_rect">
+        android:background="@drawable/aa_black_rect">
 
         <ImageView
             android:id="@+id/close"
@@ -17,7 +17,7 @@
             android:layout_height="wrap_content"
             android:layout_alignParentRight="true"
             android:padding="16dp"
-            android:src="@drawable/ae_close_white" />
+            android:src="@drawable/aa_close_white" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -39,8 +39,8 @@
                     android:layout_centerVertical="true"
                     android:layout_marginRight="12dp"
                     android:switchMinWidth="30dp"
-                    android:thumb="@drawable/ae_togglebutton_selector"
-                    android:track="@drawable/ae_switch_track" />
+                    android:thumb="@drawable/aa_togglebutton_selector"
+                    android:track="@drawable/aa_switch_track" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -75,8 +75,8 @@
                     android:layout_centerVertical="true"
                     android:layout_marginRight="12dp"
                     android:switchMinWidth="30dp"
-                    android:thumb="@drawable/ae_togglebutton_selector"
-                    android:track="@drawable/ae_switch_track" />
+                    android:thumb="@drawable/aa_togglebutton_selector"
+                    android:track="@drawable/aa_switch_track" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -101,7 +101,7 @@
                     android:checked="false"
                     android:scaleX="0.7"
                     android:scaleY="0.7"
-                    android:button="@drawable/ae_rb_item"
+                    android:button="@drawable/aa_rb_item"
                     android:textColor="@color/white"
                     android:text="@string/setting_bold"
                     android:textSize="16sp" />
@@ -115,7 +115,7 @@
                     android:checked="false"
                     android:scaleX="0.7"
                     android:scaleY="0.7"
-                    android:button="@drawable/ae_rb_item"
+                    android:button="@drawable/aa_rb_item"
                     android:textColor="@color/white"
                     android:text="@string/setting_normal"
                     android:textSize="16sp" />
@@ -129,7 +129,7 @@
                     android:checked="true"
                     android:scaleX="0.7"
                     android:scaleY="0.7"
-                    android:button="@drawable/ae_rb_item"
+                    android:button="@drawable/aa_rb_item"
                     android:textColor="@color/white"
                     android:text="@string/setting_thin"
                     android:textSize="16sp" />
@@ -157,8 +157,8 @@
                     android:layout_centerVertical="true"
                     android:layout_marginRight="12dp"
                     android:switchMinWidth="30dp"
-                    android:thumb="@drawable/ae_togglebutton_selector"
-                    android:track="@drawable/ae_switch_track" />
+                    android:thumb="@drawable/aa_togglebutton_selector"
+                    android:track="@drawable/aa_switch_track" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -194,7 +194,7 @@
                     android:layout_width="60dp"
                     android:layout_height="30dp"
                     android:layout_marginEnd="10dp"
-                    android:background="@drawable/ae_white_rect"
+                    android:background="@drawable/aa_white_rect"
                     android:text="@string/restart"
                     android:textSize="12sp"
                     android:textColor="@color/white"

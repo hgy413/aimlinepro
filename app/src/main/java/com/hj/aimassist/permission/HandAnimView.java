@@ -29,7 +29,7 @@ public class HandAnimView extends FrameLayout {
         super(context, attrs);
         isStop = false;
         context.obtainStyledAttributes(attrs, R.styleable.HandAnimView);
-        View inflate = LayoutInflater.from(getContext()).inflate(R.layout.ae_view_permission_hand, null);
+        View inflate = LayoutInflater.from(getContext()).inflate(R.layout.aa_view_permission_hand, null);
         this.view = inflate.findViewById(R.id.permission_anim_hand);
         addView(inflate);
     }

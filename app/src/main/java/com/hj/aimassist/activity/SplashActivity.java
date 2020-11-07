@@ -35,7 +35,7 @@ public class SplashActivity extends BaseActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         StatusBarUtil.setTranslucent(this);
-        setContentView(R.layout.activity_splash);
+        setContentView(R.layout.aa_activity_splash);
         setFullScreenMode(this);
         if (MainApp.getApp().isMainApp() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !checkPermission()) {
             requestPermission();

@@ -36,7 +36,7 @@ public class FloatingBall extends BaseFloatingView {
     public FloatingBall(@NonNull Context context) {
         super(context);
         mIsEnableMove = true;
-        mImgFloatball = FrameLayout.inflate(context, R.layout.ae_view_floating_ball, this).findViewById(R.id.floating_ball_iv);
+        mImgFloatball = FrameLayout.inflate(context, R.layout.aa_view_floating_ball, this).findViewById(R.id.floating_ball_iv);
         mTouchSlop = (float) ViewConfiguration.get(getContext()).getScaledTouchSlop();
         mHeiPixels = CustomUtils.getHeightPixels(getContext());
         setFloatballDrawable();
@@ -112,11 +112,11 @@ public class FloatingBall extends BaseFloatingView {
     public void setFloatballDrawable() {
         MainApp.getApp().post(() -> {
             if (!MainApp.getApp().getAppState().mIsScreenshotState) {
-                mImgFloatball.setImageResource(R.drawable.ae_floatingball_warning);
+                mImgFloatball.setImageResource(R.drawable.aa_floatingball_warning);
             } else if (CustomUtils.isEnableTrackLine()) {
-                mImgFloatball.setImageResource(R.drawable.ae_floating_ball_on);
+                mImgFloatball.setImageResource(R.drawable.aa_floating_ball_on);
             } else {
-                mImgFloatball.setImageResource(R.drawable.ae_floatingball_off);
+                mImgFloatball.setImageResource(R.drawable.aa_floatingball_off);
             }
         });
     }

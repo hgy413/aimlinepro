@@ -9,5 +9,5 @@
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:scaleType="fitXY"
-        android:src="@drawable/ae_floatingball_off" />
+        android:src="@drawable/aa_floatingball_off" />
 </LinearLayout>

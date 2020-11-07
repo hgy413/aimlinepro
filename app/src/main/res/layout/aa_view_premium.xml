@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/ae_bg_premium"
+    android:background="@drawable/aa_bg_premium"
     android:orientation="vertical">
 
     <ImageView
@@ -14,7 +14,7 @@
         android:background="?attr/selectableItemBackground"
         android:clickable="true"
         android:padding="8dp"
-        android:src="@drawable/ae_close_white" />
+        android:src="@drawable/aa_close_white" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/banner_view"
@@ -64,7 +64,7 @@
                     android:layout_height="32dp"
                     android:layout_margin="16dp"
                     android:scaleType="centerInside"
-                    android:src="@drawable/ae_vip_icon" />
+                    android:src="@drawable/aa_vip_icon" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -94,7 +94,7 @@
                     android:paddingTop="8dp"
                     android:paddingRight="18dp"
                     android:paddingBottom="8dp"
-                    android:src="@drawable/ae_dot" />
+                    android:src="@drawable/aa_dot" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -121,7 +121,7 @@
                     android:paddingTop="8dp"
                     android:paddingRight="18dp"
                     android:paddingBottom="8dp"
-                    android:src="@drawable/ae_dot" />
+                    android:src="@drawable/aa_dot" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -148,7 +148,7 @@
                     android:paddingTop="8dp"
                     android:paddingRight="18dp"
                     android:paddingBottom="8dp"
-                    android:src="@drawable/ae_dot" />
+                    android:src="@drawable/aa_dot" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -179,7 +179,7 @@
                 android:textColor="@color/vip_text_color"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                app:ripple_background="@drawable/ae_try_premium_button_bg"
+                app:ripple_background="@drawable/aa_try_premium_button_bg"
                 app:ripple_corner_radius="25dp" />
 
             <TextView
@@ -206,7 +206,7 @@
                 android:textColor="@color/vip_text_color"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                app:ripple_background="@drawable/ae_try_premium_button_bg"
+                app:ripple_background="@drawable/aa_try_premium_button_bg"
                 app:ripple_corner_radius="25dp" />
 
             <TextView

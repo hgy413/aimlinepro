@@ -35,7 +35,7 @@ public class PermissionBottomAnimView extends FrameLayout {
 
     public PermissionBottomAnimView(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
-        View inflate = LayoutInflater.from(getContext()).inflate(R.layout.ae_view_permission_guide, null);
+        View inflate = LayoutInflater.from(getContext()).inflate(R.layout.aa_view_permission_guide, null);
         aimLayout = inflate.findViewById(R.id.permission_anim_layout);
         aimhand = inflate.findViewById(R.id.permission_anim_hand);
         toggle = inflate.findViewById(R.id.toggle);
@@ -142,11 +142,11 @@ public class PermissionBottomAnimView extends FrameLayout {
 
             @Override
             public void onAnimationEnd(Animator animation) {
-                toggle.setImageResource(R.drawable.ae_toggle_on);
+                toggle.setImageResource(R.drawable.aa_toggle_on);
                 new Handler().postDelayed(new Runnable() {
                     @Override
                     public void run() {
-                        toggle.setImageResource(R.drawable.ae_toggle_off);
+                        toggle.setImageResource(R.drawable.aa_toggle_off);
                         animatorSet.setStartDelay(1200);
                         animatorSet.start();
                     }

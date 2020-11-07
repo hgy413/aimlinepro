@@ -41,10 +41,10 @@ public class NotificationUtils {
         // 最后一个参数可以为PendingIntent.FLAG_CANCEL_CURRENT 或者 PendingIntent.FLAG_UPDATE_CURRENT
         PendingIntent
                 pendingIntent = PendingIntent.getActivity(MainApp.getApp().getApplicationContext(), 0, nfIntent, PendingIntent.FLAG_CANCEL_CURRENT);
-        RemoteViews remoteViews = new RemoteViews(MainApp.getApp().getPackageName(), R.layout.ae_notification_custom);
+        RemoteViews remoteViews = new RemoteViews(MainApp.getApp().getPackageName(), R.layout.aa_notification_custom);
         remoteViews.setTextViewText(R.id.tv_title, title);
         remoteViews.setTextViewText(R.id.tv_content, text);
-        remoteViews.setImageViewResource(R.id.iv_close, R.drawable.ae_close_red);
+        remoteViews.setImageViewResource(R.id.iv_close, R.drawable.aa_close_red);
 
         Intent closeIntent = new Intent(MainApp.getApp(), GameService.class);
         closeIntent.setAction(Contant.action_stop);
@@ -62,7 +62,7 @@ public class NotificationUtils {
                     .setOnlyAlertOnce(true)
                     .setColor(0x242424)
                     .setContentText(text)
-                    .setSmallIcon(R.drawable.ae_logo)
+                    .setSmallIcon(R.drawable.aa_logo)
                     .setContentIntent(pendingIntent)
                     .setContent(remoteViews)
                     .setSmallIcon(R.mipmap.ic_launcher)
@@ -76,7 +76,7 @@ public class NotificationUtils {
                 .setOnlyAlertOnce(true)
                 .setColor(0x242424)
                 .setContentText(text)
-                .setSmallIcon(R.drawable.ae_logo)
+                .setSmallIcon(R.drawable.aa_logo)
                 .setContent(remoteViews)
                 .setContentIntent(pendingIntent)
                 .setSmallIcon(R.mipmap.ic_launcher)
@@ -117,7 +117,7 @@ public class NotificationUtils {
                 .setOnlyAlertOnce(true)
                 .setAutoCancel(true)
                 .setOngoing(true)
-                .setSmallIcon(R.drawable.ae_logo)
+                .setSmallIcon(R.drawable.aa_logo)
                 .setContentIntent(pendingIntent)
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)

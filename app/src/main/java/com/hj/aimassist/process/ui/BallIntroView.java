@@ -27,7 +27,7 @@ public class BallIntroView  extends BaseFloatingView {
 
     public BallIntroView(@NonNull Context context) {
         super(context);
-        View inflate = FrameLayout.inflate(context, R.layout.ae_view_floating_ball_intro, this);
+        View inflate = FrameLayout.inflate(context, R.layout.aa_view_floating_ball_intro, this);
         mHeiPixels = CustomUtils.getHeightPixels(getContext());
         inflate.findViewById(R.id.close).setOnClickListener(v -> {
             removeView();

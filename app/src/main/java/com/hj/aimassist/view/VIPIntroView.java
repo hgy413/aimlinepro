@@ -54,7 +54,7 @@ public class VIPIntroView extends FrameLayout {
     }
 
     private void init() {
-        View inflate = LayoutInflater.from(getContext()).inflate(R.layout.ae_view_premium, null);
+        View inflate = LayoutInflater.from(getContext()).inflate(R.layout.aa_view_premium, null);
         addView(inflate);
 
         mStd = findViewById(R.id.video_player);
@@ -62,7 +62,7 @@ public class VIPIntroView extends FrameLayout {
             try {
                 File file = new File(MainApp.getApp().getFilesDir(), "demo.mp4");
                 mStd.setUp(file.getAbsolutePath(), "");
-                mStd.posterImageView.setImageResource(R.drawable.ae_video_cover);
+                mStd.posterImageView.setImageResource(R.drawable.aa_video_cover);
                 mStd.fullscreenButton.setVisibility(View.INVISIBLE);
                 mStd.startVideo();
             } catch (Exception e) {

@@ -24,7 +24,7 @@ public class OverlayAnimationActivity extends BaseActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.ae_activity_overlay_anim);
+        setContentView(R.layout.aa_activity_overlay_anim);
         WindowManager.LayoutParams layoutParams = getWindow().getAttributes();
         layoutParams.width = getResources().getDisplayMetrics().widthPixels;
         setFinishOnTouchOutside(false);

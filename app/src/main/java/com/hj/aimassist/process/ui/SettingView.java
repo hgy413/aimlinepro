@@ -43,7 +43,7 @@ public class SettingView extends BaseFloatingView implements View.OnClickListene
 
     public SettingView(@NonNull Context context) {
         super(context);
-        View inflate = FrameLayout.inflate(context, R.layout.ae_view_settings, this);
+        View inflate = FrameLayout.inflate(context, R.layout.aa_view_settings, this);
         mAimSwitch = inflate.findViewById(R.id.aim_switch);
         mRefectionSwitch = inflate.findViewById(R.id.refection_switch);
         mThreeLinesSwitch = inflate.findViewById(R.id.three_lines_switch);

@@ -105,7 +105,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         StatusBarUtil.setTranslucent(this);
-        setContentView(R.layout.ae_activity_main);
+        setContentView(R.layout.aa_activity_main);
         MainApp.getApp().mMainActivity = this;
         initAds();
         initView();
@@ -278,7 +278,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                         MMKVUtils.putBoolean(Contant.permission_capture_showed, true);
                     }
 
-                    View inflate = getLayoutInflater().inflate(R.layout.ae_allow_permissions, null);
+                    View inflate = getLayoutInflater().inflate(R.layout.aa_allow_permissions, null);
                     TextView tv = inflate.findViewById(R.id.permission_text);
                     tv.setText(Html.fromHtml(getString(R.string.permission_request)));
                     CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
@@ -416,7 +416,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         boolean isEnable = notificationManager.areNotificationsEnabled();
         if (!isEnable && MMKVUtils.getBoolean(Contant.show_notify_setting, true)) {
             MMKVUtils.putBoolean(Contant.show_notify_setting, false);
-            View inflate = getLayoutInflater().inflate(R.layout.ae_allow_notification, null);
+            View inflate = getLayoutInflater().inflate(R.layout.aa_allow_notification, null);
             CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
             builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
             builder.setCancelable(true);
@@ -492,7 +492,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                 JZDataSource jzDataSource = new JZDataSource(file.getAbsolutePath(), "");
                 //jzDataSource.looping = true;
                 mStd.setUp(jzDataSource, Jzvd.SCREEN_NORMAL);
-                mStd.posterImageView.setImageResource(R.drawable.ae_video_cover);
+                mStd.posterImageView.setImageResource(R.drawable.aa_video_cover);
                 mStd.fullscreenButton.setVisibility(View.INVISIBLE);
                 mStd.startVideo();
             } catch (Exception e) {

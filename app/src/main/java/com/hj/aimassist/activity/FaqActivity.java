@@ -22,7 +22,7 @@ public class FaqActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         StatusBarUtil.setTranslucent(this);
-        setContentView(R.layout.ae_activity_faq);
+        setContentView(R.layout.aa_activity_faq);
         TextView textView = findViewById(R.id.tv_version);
         textView.setText("Version: " + CustomUtils.getVersionName(this));
 

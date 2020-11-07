@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/ae_bg"
+    android:background="@drawable/aa_bg"
     android:fitsSystemWindows="true"
     >
 
@@ -22,7 +22,7 @@
             android:layout_gravity="center_vertical"
             android:layout_width="44dp"
             android:layout_height="30dp"
-            android:src="@drawable/ae_back" />
+            android:src="@drawable/aa_back" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -59,7 +59,7 @@
                 android:layout_width="0dp"
                 android:layout_height="640dp"
                 android:layout_margin="10dp"
-                android:background="@drawable/ae_white_rect"
+                android:background="@drawable/aa_white_rect"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
