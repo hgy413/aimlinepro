@@ -52,6 +52,7 @@ import com.hj.aimassist.utils.AANotificationPageHelper;
 import com.hj.aimassist.utils.AAReportUtils;
 import com.hj.aimassist.utils.AAVersionUtils;
 import com.hj.aimassist.view.AAHighlightRippleButton;
+import com.hj.aimassist.view.AAMarqueeTextView;
 import com.hj.aimassist.view.AASwitchButton;
 import com.google.firebase.iid.FirebaseInstanceId;
 import com.jaeger.library.StatusBarUtil;
@@ -76,6 +77,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     private AASwitchButton mNotificationSwitch;
     private TextView mPayDesc;
     private ImageView mFaqBtn;
+    private AAMarqueeTextView mVipTitle;
     private Handler mHandler;
     private int mAdLoadFailedCount;
     private long mAdLoadStartTime;
@@ -117,8 +119,8 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         AAMainApp.getApp().getAppState().setRewardState(false);
 
         if (AAMMKVUtils.getBoolean(AAContant.first_show_video, true)) {
-            AAMMKVUtils.putBoolean(AAContant.first_show_video, false);
-            if (!AACustomUtils.isPay()) {
+            if (!AACustomUtils.isPay() && !AARemoteConfig.getInstance().isTryVip()) {
+                AAMMKVUtils.putBoolean(AAContant.first_show_video, false);
                 Intent intent = new Intent(this, AAVPremiumActivity.class);
                 intent.putExtra("source", AAContant.first_show_video);
                 startActivityForResult(intent, REQUEST_TRYPAY_CODE);
@@ -196,7 +198,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
 
         if (mIsTryPremium) {
             mIsTryPremium = false;
-            if (AACustomUtils.isPay()) {
+            if (AACustomUtils.isPay() || AARemoteConfig.getInstance().isTryVip()) {
                 AAAppState appState = AAMainApp.getApp().getAppState();
                 appState.setRefect(AACustomUtils.isEnableBankShot());
                 appState.setThreadLines(AACustomUtils.isEnableThreeLines());
@@ -436,6 +438,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         mNotificationSwitch = findViewById(R.id.switch_notification);
         mNotificationTip = findViewById(R.id.notification_tip);
         mStd = findViewById(R.id.video_player);
+        mVipTitle = findViewById(R.id.tv_viptitle);
 
         mSubBtn.setOnClickListener(this);
         mRateBtn.setOnClickListener(this);
@@ -455,6 +458,16 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
                 //mStd.startVideo();
             } catch (Exception e) {
                 AAMLog.e("", e.toString());
+            }
+        }
+        reflashVipTitle();
+    }
+
+    private void reflashVipTitle() {
+        mVipTitle.setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.main_marquee_text)));
+        if (!AACustomUtils.isPay()) { // 非VIP时做判断是否为tryvip
+            if (AARemoteConfig.getInstance().isTryVip()) {
+                mVipTitle.setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.tryvip_marquee_text)));
             }
         }
     }
@@ -562,7 +575,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             mNotificationTip.setVisibility(View.VISIBLE);
             mNotificationSwitch.setChecked(false);
         }
-        if (AACustomUtils.isPay()) { // 支付成功
+        if (AACustomUtils.isPay() || AARemoteConfig.getInstance().isTryVip()) { // 支付成功
             AAMainApp.getApp().getAppState().mIsVip = true;
             mSubBtn.setVisibility(View.GONE);
             mPayDesc.setVisibility(View.GONE);
@@ -583,12 +596,13 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         } else {
             mStartGameBtn.setText(getString(R.string.install_game));
         }
+        reflashVipTitle();
     }
 
     @Override
     public void onCheckedChanged(AASwitchButton view, boolean isChecked) {
         if (view == mSwitchButton) {
-            if (isChecked && !AACustomUtils.isPay()) {
+            if (isChecked && !AACustomUtils.isPay() && !AARemoteConfig.getInstance().isTryVip()) {
                 Intent intent = new Intent(this, AAVPremiumActivity.class);
                 intent.putExtra("source", AAContant.main_page_switch);
                 startActivity(intent);
@@ -604,7 +618,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
 
     public void startGame() {
         AAAppState appState = AAMainApp.getApp().getAppState();
-        if (AACustomUtils.isPay()) {
+        if (AACustomUtils.isPay() || AARemoteConfig.getInstance().isTryVip()) {
             appState.setRefect(AACustomUtils.isEnableBankShot());
             appState.mIsSupportThreeLines = AACustomUtils.isEnableThreeLines();
             AACustomUtils.updateGuideLineStyleAndState(true);

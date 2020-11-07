@@ -52,7 +52,6 @@ public class AAContant {
     public static final String reward_ad_quota = "reward_ad_quota";
     public static final String reward_ad_id = "reward_ad_id";
     public static final String reward_ad_second_id = "reward_ad_second_id";
-    public static final String reward_adfb_id = "reward_adfb_id";
     public static final String reward_no_ad_progress = "reward_no_ad_progress"; // 默认为30，也就是30s
 
     public static final String premium_button_text = "premium_button_text";     // main界面的付费按钮文本
@@ -106,6 +105,14 @@ public class AAContant {
     public static final String gamestart_exit_url = "gamestart_exit_url"; // 2或其他 内容，按钮跳转url
     public static final String gamestart_min_vcode = "gamestart_min_vcode"; // 最小版本限制
     public static final String gamestart_max_vcode = "gamestart_max_vcode"; // 最大版本限制
+
+    // 免费体验时间
+    public static final String main_marquee_text = "main_marquee_text"; // 主界面的默认循环提示语
+    public static final String tryvip_marquee_text = "tryvip_marquee_text"; // 主界面的tryvip时循环提示语
+    public static final String tryvip_isenable = "tryvip_isenable"; // 是否启用免费VIP
+    public static final String tryvip_timestart = "tryvip_timestart"; // 免费VIP的起始时间
+    public static final String tryvip_timeduration = "tryvip_timeduration"; // 免费VIP的体验时间，以分为单位
+
 
     // report
     public static final String app_start = "app_start";

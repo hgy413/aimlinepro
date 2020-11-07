@@ -1,5 +1,6 @@
 package com.hj.aimassist;
 
+import android.text.TextUtils;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -12,16 +13,25 @@ import com.hj.aimassist.utils.AAMMKVUtils;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 
+import java.net.URL;
+import java.net.URLConnection;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
 
 public class AARemoteConfig {
-    private static final String TAG = "AIMRC";
+    private static final String TAG = "AARC";
     private static volatile AARemoteConfig instance;
     private FirebaseRemoteConfig firebaseRemoteConfig;
+    private long mInitNetTime = 0;
+    private boolean mIsTryVip = false;
 
     AARemoteConfig() {
         firebaseRemoteConfig = FirebaseRemoteConfig.getInstance();
@@ -57,6 +67,7 @@ public class AARemoteConfig {
                 Log.e(TAG, "g-fb-f");
             }
             AACustomUtils.tryForceCheckVip();
+            initTryVip(); // 尝试初始化一次，但这时网络时间可能没有获取到
             AAMainApp.getApp().InitBilling();
         });
     }
@@ -131,6 +142,7 @@ public class AARemoteConfig {
     }
 
     private void setDefault() {
+        initNetTime();
         HashMap hashMap = new HashMap();
 
         hashMap.put(AAContant.minimum_fetch_interval_in_seconds, 3600L); // 拉取配置的时间
@@ -198,6 +210,60 @@ public class AARemoteConfig {
         hashMap.put(AAContant.gamestart_min_vcode, 0);
         hashMap.put(AAContant.gamestart_max_vcode, 0xffffff);
 
+        // try vip
+        hashMap.put(AAContant.main_marquee_text, AAMainApp.getApp().getString(R.string.premium_feature));
+        hashMap.put(AAContant.tryvip_marquee_text, AAMainApp.getApp().getString(R.string.premium_feature));
+        hashMap.put(AAContant.tryvip_timestart, "2020-01-01-00:00:00");
+        hashMap.put(AAContant.tryvip_timeduration, "10");
         firebaseRemoteConfig.setDefaults(hashMap);
+    }
+
+    public boolean isTryVip() {
+        return mIsTryVip;
+    }
+
+    private void initTryVip() {
+        mIsTryVip = false;
+        if (getBoolean(AAContant.tryvip_isenable) && mInitNetTime != 0) {
+            String timestart = getString(AAContant.tryvip_timestart);
+            long timeduration = getLong(AAContant.tryvip_timeduration); // 单位为min， 方便配置
+            if (TextUtils.isEmpty(timestart) || timeduration <= 0 || mInitNetTime == 0) {
+                //
+            } else {
+                try {
+                    SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd-HH:mm:ss");
+                    dateFormat.setTimeZone(TimeZone.getTimeZone("GMT+8"));
+                    long validStartTime = dateFormat.parse(timestart).getTime() / 1000;
+                    long currTime = mInitNetTime / 1000;
+                    Log.e(TAG, "parseTime:" + validStartTime + " currTime:" + currTime);
+                    if (currTime >= validStartTime && currTime <= validStartTime + timeduration * 60) {
+                        mIsTryVip = true;
+                    }
+                } catch (ParseException e) {
+                    //
+                }
+            }
+        }
+        Log.e(TAG, "g-fb-try:" + mIsTryVip);
+    }
+
+    private void initNetTime() {
+        new Thread(() -> {
+            try {
+                if (mInitNetTime == 0) {
+                    URL url = new URL("https://www.bing.com");
+                    URLConnection urlConnection = url.openConnection();
+                    urlConnection.connect();
+                    mInitNetTime = urlConnection.getDate();
+                    Date date = new Date(urlConnection.getDate());
+                    SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd-HH:mm:ss", Locale.CHINA);
+                    String dateString = dateFormat.format(date);
+                    Log.e(TAG, dateString);
+                    initTryVip();
+                }
+            } catch (Throwable e) {
+                Log.e(TAG, e.toString());
+            }
+        }).start();
     }
 }

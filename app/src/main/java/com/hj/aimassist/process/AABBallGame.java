@@ -2,6 +2,7 @@ package com.hj.aimassist.process;
 
 import com.hj.aimassist.AAAppState;
 import com.hj.aimassist.AAMainApp;
+import com.hj.aimassist.AARemoteConfig;
 import com.hj.aimassist.process.surface.AAAssistLineView;
 import com.hj.aimassist.process.ui.AABallIntroView;
 import com.hj.aimassist.utils.AAContant;
@@ -171,7 +172,7 @@ public class AABBallGame implements AABBallInterface, AABaseObservable.BaseObser
     }
 
     public void drawBallsInfoEvent(ASafeBallsInfo bie) {
-        if (!mAppState.mIsVip && !mAppState.mIsRewardState && System.currentTimeMillis() - mLastBubbleTime > 180000L) {
+        if (!mAppState.mIsVip && !AARemoteConfig.getInstance().isTryVip() && !mAppState.mIsRewardState && System.currentTimeMillis() - mLastBubbleTime > 180000L) {
             mLastBubbleTime = System.currentTimeMillis();
             if ((mSettingView == null || !mSettingView.isShown())
                     && !mBallIntroView.isShown() && !mAppState.mIsGamePauseState) {

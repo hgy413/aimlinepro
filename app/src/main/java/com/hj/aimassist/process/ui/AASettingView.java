@@ -193,7 +193,7 @@ public class AASettingView extends AABaseFloatingView implements View.OnClickLis
             }
             break;
             case R.id.setting_bold: {
-                if (mAppState.mIsVip) {
+                if (mAppState.mIsVip || AARemoteConfig.getInstance().isTryVip()) {
                     setWidgetGuidelineStyle(AAContant.thick);
                     AACustomUtils.setGuideLineStyle(AAContant.thick);
                     mAppState.setLineStyle(2);
@@ -208,7 +208,7 @@ public class AASettingView extends AABaseFloatingView implements View.OnClickLis
             }
             break;
             case R.id.setting_normal: {
-                if (mAppState.mIsVip) {
+                if (mAppState.mIsVip || AARemoteConfig.getInstance().isTryVip()) {
                     setWidgetGuidelineStyle(AAContant.normal);
                     AACustomUtils.setGuideLineStyle(AAContant.normal);
                     mAppState.setLineStyle(1);
@@ -241,7 +241,7 @@ public class AASettingView extends AABaseFloatingView implements View.OnClickLis
                     AAMMKVUtils.putBoolean(AAContant.lengthen_trackline, false);
                     AAReportUtils.getInstance().report(AAContant.settings_dialog_button_click, null);
                     mAppState.setTraceline(false);
-                } else if (mAppState.mIsVip || mAppState.mIsRewardState) {
+                } else if (mAppState.mIsVip || mAppState.mIsRewardState || AARemoteConfig.getInstance().isTryVip()) {
                     AAMMKVUtils.putBoolean(AAContant.lengthen_trackline, true);
                     Bundle bundle = new Bundle();
                     bundle.putString("switch", "on");
@@ -262,7 +262,7 @@ public class AASettingView extends AABaseFloatingView implements View.OnClickLis
                 if (!isChecked) {
                     AAMMKVUtils.putBoolean(AAContant.bank_shot, false);
                     mAppState.setRefect(false);
-                } else if (mAppState.mIsVip) {
+                } else if (mAppState.mIsVip || AARemoteConfig.getInstance().isTryVip()) {
                     AAMMKVUtils.putBoolean(AAContant.bank_shot, true);
                     mAppState.setRefect(true);
                 } else {
@@ -280,7 +280,7 @@ public class AASettingView extends AABaseFloatingView implements View.OnClickLis
                 if (!isChecked) {
                     AAMMKVUtils.putBoolean(AAContant.three_lines, false);
                     mAppState.setThreadLines(false);
-                } else if (mAppState.mIsVip) {
+                } else if (mAppState.mIsVip || AARemoteConfig.getInstance().isTryVip()) {
                     AAMMKVUtils.putBoolean(AAContant.three_lines, true);
                     mAppState.setThreadLines(true);
                 } else {

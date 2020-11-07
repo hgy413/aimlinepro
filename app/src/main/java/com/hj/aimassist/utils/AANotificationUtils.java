@@ -42,7 +42,7 @@ public class AANotificationUtils {
         PendingIntent
                 pendingIntent = PendingIntent.getActivity(AAMainApp.getApp().getApplicationContext(), 0, nfIntent, PendingIntent.FLAG_CANCEL_CURRENT);
         RemoteViews remoteViews = new RemoteViews(AAMainApp.getApp().getPackageName(), R.layout.aa_notification_custom);
-        remoteViews.setTextViewText(R.id.tv_title, title);
+        remoteViews.setTextViewText(R.id.tv_viptitle, title);
         remoteViews.setTextViewText(R.id.tv_content, text);
         remoteViews.setImageViewResource(R.id.iv_close, R.drawable.aa_close_red);
 

@@ -8,7 +8,6 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Build;
-import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -26,6 +25,7 @@ import java.util.List;
 
 public class AACustomUtils {
     private static final String TAG = "AACustomUtils";
+
     public static boolean isPay() {
         return AAMMKVUtils.getBoolean(AAContant.pay_status, false);
     }
