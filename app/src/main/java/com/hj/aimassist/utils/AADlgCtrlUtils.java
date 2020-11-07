@@ -189,7 +189,7 @@ public class AADlgCtrlUtils {
 
     private static void onFeedBack(Context context) {
         Intent intent = new Intent(Intent.ACTION_SEND);
-        intent.putExtra(Intent.EXTRA_EMAIL, new String[]{"guoyun654321@gmail.com"});
+        intent.putExtra(Intent.EXTRA_EMAIL, new String[]{"kguo99469@gmail.com"});
         intent.putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.mail_subject));
         intent.putExtra(Intent.EXTRA_TEXT, "");
         intent.setType("text/html");
