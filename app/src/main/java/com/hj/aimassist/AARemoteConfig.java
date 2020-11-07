@@ -178,9 +178,6 @@ public class AARemoteConfig {
         // 是否开启新三线绘制逻辑，默认开启
         hashMap.put(AAContant.switch_new_3line, true);
 
-        // channel检测
-        hashMap.put(AAContant.channel_ischeck, false);
-
         // 反包名检测
         hashMap.put(AAContant.antipkg_ischeck, false);
         hashMap.put(AAContant.antipkg_or_list, "com.lulu.lulubox/com.virtualbackup");

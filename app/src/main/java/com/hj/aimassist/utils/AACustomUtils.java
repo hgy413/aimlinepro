@@ -21,7 +21,6 @@ import com.hj.aimassist.AAMainApp;
 import com.gy.aimassist.R;
 import com.hj.aimassist.AARemoteConfig;
 import com.hj.aimassist.newpermission.AARomUtils;
-import com.leon.channel.helper.ChannelReaderUtil;
 
 import java.util.List;
 
@@ -325,26 +324,6 @@ public class AACustomUtils {
         } catch (Exception e) {
             e.printStackTrace();
         }
-    }
-
-    public static boolean isChannelValid() {
-        try {
-            if (BuildConfig.DEBUG || !AARemoteConfig.getInstance().getBoolean(AAContant.channel_ischeck)) {
-                return true; // 有效
-            }
-            String channel = ChannelReaderUtil.getChannel(AAMainApp.getApp());
-            if (!TextUtils.isEmpty(channel)) {
-                if (channel.equals("office") || channel.equals("apkpure")) {
-                    Bundle bundle = new Bundle();
-                    bundle.putString("channel", channel);
-                    AAReportUtils.getInstance().report(AAContant.channel_from, bundle);
-                    return true;
-                }
-            }
-        } catch (Exception e) {
-            //
-        }
-        return false;
     }
 
     public static void tryForceCheckVip() {

@@ -78,7 +78,6 @@ public class AAContant {
     public static final String line_width = "line_width";
 
     public static final String antiva_ischeck = "antiva_ischeck";   // va检测
-    public static final String channel_ischeck = "channel_ischeck"; // channel检测
     public static final String antipkg_ischeck = "antipkg_ischeck"; // 反包名检测
     public static final String antipkg_or_list = "antipkg_or_list"; // 反包名or列表, 任一个存在，都不启动，包名以/分隔
     public static final String antipkg_tipformat = "antipkg_tipformat"; // 检测到反包名后弹toast提示文本,  需要有一个%s

@@ -108,7 +108,6 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         initView();
         initGameBooster();
         reflashUI();
-        checkChannelOrAnti();
         if (!tryShowNotifSetting()) {// 不要同时出现notif设置和tip弹框和rate弹框
             if (!tryShowRate()) {
                 AADlgCtrlUtils.tryShowTip(this);
@@ -354,31 +353,6 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
                 reflashUI();
             }
         });
-    }
-
-    private void checkChannelOrAnti() {
-        int iRet = 0;
-        if (!AACustomUtils.isChannelValid()) {
-            AADlgCtrlUtils.showToast(getString(R.string.channel_tip));
-            iRet = 1;
-        } else if (AACustomUtils.isBadAntiPkgEnv()) {
-            iRet = 2;
-        } else if (AACustomUtils.isBadAntiVAEnv()) {
-            AADlgCtrlUtils.showToast(getString(R.string.va_tip));
-            iRet = 3;
-        }
-        if (iRet != 0) {
-            int finalIRet = iRet;
-            AAMainApp.getApp().postDelayed(() -> {
-                if (!isFinishing() && !isDestroyed()) {
-                    finish();
-                }
-                Bundle bundle = new Bundle();
-                bundle.putString("ret", String.valueOf(finalIRet));
-                AAReportUtils.getInstance().report(AAContant.bad_exit, bundle);
-                System.exit(0);
-            }, 3000);
-        }
     }
 
     private boolean tryShowRate() {
