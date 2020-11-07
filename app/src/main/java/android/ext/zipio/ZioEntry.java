@@ -1,6 +1,6 @@
 package android.ext.zipio;
 
-import com.hj.aimassist.utils.MLog;
+import com.hj.aimassist.utils.AAMLog;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -66,7 +66,7 @@ public class ZioEntry implements Cloneable {
         this.size = (int) zipInput.getFileLength();
         this.compressedSize = this.size;
 
-        MLog.i(TAG, String.format("Computing CRC for %s, size=%d", sourceDataFile, size));
+        AAMLog.i(TAG, String.format("Computing CRC for %s, size=%d", sourceDataFile, size));
 
         // compute CRC
         CRC32 crc = new CRC32();
@@ -131,7 +131,7 @@ public class ZioEntry implements Cloneable {
         int tmp;
 
         input.seek(localHeaderOffset);
-        MLog.i(TAG, String.format("FILE POSITION: 0x%08x", input.getFilePointer()));
+        AAMLog.i(TAG, String.format("FILE POSITION: 0x%08x", input.getFilePointer()));
 
         // Local file header signature = 0x04034b50
         int signature = input.readInt();
@@ -152,64 +152,64 @@ public class ZioEntry implements Cloneable {
         /* versionRequired */
         tmpShort = input.readShort();
 
-        MLog.i(TAG, String.format("Version required: 0x%04x", tmpShort /*versionRequired*/));
+        AAMLog.i(TAG, String.format("Version required: 0x%04x", tmpShort /*versionRequired*/));
 
         // General purpose bit flag
         /* generalPurposeBits */
         tmpShort = input.readShort();
 
-        MLog.i(TAG, String.format("General purpose bits: 0x%04x", tmpShort /* generalPurposeBits */));
+        AAMLog.i(TAG, String.format("General purpose bits: 0x%04x", tmpShort /* generalPurposeBits */));
 
         // Compression method
         /* compression */
         tmpShort = input.readShort();
-        MLog.i(TAG, String.format("Compression: 0x%04x", tmpShort /* compression */));
+        AAMLog.i(TAG, String.format("Compression: 0x%04x", tmpShort /* compression */));
 
         // File last modification time
         /* modificationTime */
         tmpShort = input.readShort();
 
-        MLog.i(TAG, String.format("Modification time: 0x%04x", tmpShort /* modificationTime */));
+        AAMLog.i(TAG, String.format("Modification time: 0x%04x", tmpShort /* modificationTime */));
 
         // File last modification date
         /* modificationDate */
         tmpShort = input.readShort();
 
-        MLog.i(TAG, String.format("Modification date: 0x%04x", tmpShort /* modificationDate */));
+        AAMLog.i(TAG, String.format("Modification date: 0x%04x", tmpShort /* modificationDate */));
 
         // CRC-32
         /* crc32 */
         tmpInt = input.readInt();
-        MLog.i(TAG, String.format("CRC-32: 0x%04x", tmpInt /*crc32*/));
+        AAMLog.i(TAG, String.format("CRC-32: 0x%04x", tmpInt /*crc32*/));
 
         // Compressed size
         /* compressedSize*/
         tmpInt = input.readInt();
-        MLog.i(TAG, String.format("Compressed size: 0x%04x", tmpInt /*compressedSize*/));
+        AAMLog.i(TAG, String.format("Compressed size: 0x%04x", tmpInt /*compressedSize*/));
 
         // Uncompressed size
         /* size */
         tmpInt = input.readInt();
-        MLog.i(TAG, String.format("Size: 0x%04x", tmpInt /*size*/));
+        AAMLog.i(TAG, String.format("Size: 0x%04x", tmpInt /*size*/));
 
         // File name length (n)
         short fileNameLen = input.readShort();
-        MLog.i(TAG, String.format("File name length: 0x%04x", fileNameLen));
+        AAMLog.i(TAG, String.format("File name length: 0x%04x", fileNameLen));
 
         // Extra field length (m)
         short extraLen = input.readShort();
-        MLog.i(TAG, String.format("Extra length: 0x%04x", extraLen));
+        AAMLog.i(TAG, String.format("Extra length: 0x%04x", extraLen));
 
         // File name
         String filename = input.readString(fileNameLen);
-        MLog.i(TAG, "Filename: " + filename);
+        AAMLog.i(TAG, "Filename: " + filename);
 
         // Extra data
         byte[] extra = input.readBytes(extraLen);
 
         // Record the file position of this entry's data.
         dataPosition = input.getFilePointer();
-        MLog.i(TAG, String.format("Data position: 0x%08x", dataPosition));
+        AAMLog.i(TAG, String.format("Data position: 0x%08x", dataPosition));
     }
 
     public void writeLocalEntry(ZipOutput output) throws IOException {
@@ -218,7 +218,7 @@ public class ZioEntry implements Cloneable {
         }
 
         localHeaderOffset = (int) output.getFilePointer();
-        MLog.i(TAG, String.format("Writing local header at 0x%08x - %s", localHeaderOffset, filename));
+        AAMLog.i(TAG, String.format("Writing local header at 0x%08x - %s", localHeaderOffset, filename));
 
         if (entryOut != null) {
             entryOut.close();
@@ -268,12 +268,12 @@ public class ZioEntry implements Cloneable {
             output.writeBytes(alignBytes, 0, numAlignBytes);
         }
 
-        MLog.i(TAG, String.format("Data position 0x%08x", output.getFilePointer()));
+        AAMLog.i(TAG, String.format("Data position 0x%08x", output.getFilePointer()));
         if (data != null) {
             output.writeBytes(data);
-            MLog.i(TAG, String.format("Wrote %d bytes", data.length));
+            AAMLog.i(TAG, String.format("Wrote %d bytes", data.length));
         } else {
-            MLog.i(TAG, String.format("Seeking to position 0x%08x", dataPosition));
+            AAMLog.i(TAG, String.format("Seeking to position 0x%08x", dataPosition));
             zipInput.seek(dataPosition);
 
             int bufferSize = Math.min(compressedSize, 8096);
@@ -283,7 +283,7 @@ public class ZioEntry implements Cloneable {
                 int numRead = zipInput.in.read(buffer, 0, (int) Math.min(compressedSize - totalCount, bufferSize));
                 if (numRead > 0) {
                     output.writeBytes(buffer, 0, numRead);
-                    MLog.i(TAG, String.format("Wrote %d bytes", numRead));
+                    AAMLog.i(TAG, String.format("Wrote %d bytes", numRead));
                     totalCount += numRead;
                 } else {
                     throw new IllegalStateException(
@@ -312,13 +312,13 @@ public class ZioEntry implements Cloneable {
 
         // 4    2   Version needed to extract (minimum)
         versionMadeBy = input.readShort();
-        MLog.i(TAG, String.format("Version made by: 0x%04x", versionMadeBy));
+        AAMLog.i(TAG, String.format("Version made by: 0x%04x", versionMadeBy));
         // 4    2   Version required
         versionRequired = input.readShort();
-        MLog.i(TAG, String.format("Version required: 0x%04x", versionRequired));
+        AAMLog.i(TAG, String.format("Version required: 0x%04x", versionRequired));
         // 6    2   General purpose bit flag
         generalPurposeBits = input.readShort();
-        MLog.i(TAG, String.format("General purpose bits: 0x%04x", generalPurposeBits));
+        AAMLog.i(TAG, String.format("General purpose bits: 0x%04x", generalPurposeBits));
         // Bits 1, 2, 3, and 11 are allowed to be set (first bit is bit zero).  Any others are a problem.
         if ((generalPurposeBits & 0xF7F1) != 0x0000) {
             throw new IllegalStateException("Can't handle general purpose bits == " + String.format("0x%04x",
@@ -326,44 +326,44 @@ public class ZioEntry implements Cloneable {
         }
         // 8    2   Compression method
         compression = input.readShort();
-        MLog.i(TAG, String.format("Compression: 0x%04x", compression));
+        AAMLog.i(TAG, String.format("Compression: 0x%04x", compression));
         // 10   2   File last modification time
         modificationTime = input.readShort();
-        MLog.i(TAG, String.format("Modification time: 0x%04x", modificationTime));
+        AAMLog.i(TAG, String.format("Modification time: 0x%04x", modificationTime));
         // 12   2   File last modification date
         modificationDate = input.readShort();
-        MLog.i(TAG, String.format("Modification date: 0x%04x", modificationDate));
+        AAMLog.i(TAG, String.format("Modification date: 0x%04x", modificationDate));
         // 14   4   CRC-32
         crc32 = input.readInt();
-        MLog.i(TAG, String.format("CRC-32: 0x%04x", crc32));
+        AAMLog.i(TAG, String.format("CRC-32: 0x%04x", crc32));
         // 18   4   Compressed size
         compressedSize = input.readInt();
-        MLog.i(TAG, String.format("Compressed size: 0x%04x", compressedSize));
+        AAMLog.i(TAG, String.format("Compressed size: 0x%04x", compressedSize));
         // 22   4   Uncompressed size
         size = input.readInt();
-        MLog.i(TAG, String.format("Size: 0x%04x", size));
+        AAMLog.i(TAG, String.format("Size: 0x%04x", size));
         // 26   2   File name length (n)
         short fileNameLen = input.readShort();
-        MLog.i(TAG, String.format("File name length: 0x%04x", fileNameLen));
+        AAMLog.i(TAG, String.format("File name length: 0x%04x", fileNameLen));
         // 28   2   Extra field length (m)
         short extraLen = input.readShort();
-        MLog.i(TAG, String.format("Extra length: 0x%04x", extraLen));
+        AAMLog.i(TAG, String.format("Extra length: 0x%04x", extraLen));
         short fileCommentLen = input.readShort();
-        MLog.i(TAG, String.format("File comment length: 0x%04x", fileCommentLen));
+        AAMLog.i(TAG, String.format("File comment length: 0x%04x", fileCommentLen));
         diskNumberStart = input.readShort();
-        MLog.i(TAG, String.format("Disk number start: 0x%04x", diskNumberStart));
+        AAMLog.i(TAG, String.format("Disk number start: 0x%04x", diskNumberStart));
         internalAttributes = input.readShort();
-        MLog.i(TAG, String.format("Internal attributes: 0x%04x", internalAttributes));
+        AAMLog.i(TAG, String.format("Internal attributes: 0x%04x", internalAttributes));
         externalAttributes = input.readInt();
-        MLog.i(TAG, String.format("External attributes: 0x%08x", externalAttributes));
+        AAMLog.i(TAG, String.format("External attributes: 0x%08x", externalAttributes));
         localHeaderOffset = input.readInt();
-        MLog.i(TAG, String.format("Local header offset: 0x%08x", localHeaderOffset));
+        AAMLog.i(TAG, String.format("Local header offset: 0x%08x", localHeaderOffset));
         // 30   n   File name
         filename = input.readString(fileNameLen);
-        MLog.i(TAG, "Filename: " + filename);
+        AAMLog.i(TAG, "Filename: " + filename);
         extraData = input.readBytes(extraLen);
         fileComment = input.readString(fileCommentLen);
-        MLog.i(TAG, "File comment: " + fileComment);
+        AAMLog.i(TAG, "File comment: " + fileComment);
         // Don't write a data descriptor, preserve UTF-8 encoded filename bit
         generalPurposeBits = (short) (generalPurposeBits & 0x0800);
 

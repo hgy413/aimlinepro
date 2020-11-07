@@ -6,9 +6,9 @@ import android.system.Os;
 import android.text.TextUtils;
 import android.util.Log;
 
-import com.hj.aimassist.MainApp;
-import com.hj.aimassist.utils.Contant;
-import com.hj.aimassist.utils.CustomUtils;
+import com.hj.aimassist.AAMainApp;
+import com.hj.aimassist.utils.AAContant;
+import com.hj.aimassist.utils.AACustomUtils;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -27,10 +27,10 @@ public class RepackHelper {
     private static final String TEMP_APK = "temp.apk";
     public static String getInputApkPath() {
         String strApkPath = null;
-        if (!MainApp.getApp().isMainApp()) {
+        if (!AAMainApp.getApp().isMainApp()) {
             return strApkPath;
         }
-        Context context = MainApp.getApp();
+        Context context = AAMainApp.getApp();
         try {
             strApkPath = context.getPackageCodePath();
         } catch (Throwable e) {
@@ -43,7 +43,7 @@ public class RepackHelper {
                 while (true) {
                     String line = in.readLine();
                     if (line != null) {
-                        if (line.contains(Contant.MAIN_PKGNAME) && line.contains(".apk")) {
+                        if (line.contains(AAContant.MAIN_PKGNAME) && line.contains(".apk")) {
                             String line2 = line.split("\\.apk", 2)[0] + ".apk";
                             if (line2.indexOf(64) == -1) {
                                 strApkPath = '/' + line2.split("/", 2)[1].trim();
@@ -79,7 +79,7 @@ public class RepackHelper {
     }
 
     private static File getOutputApkDir() {
-        Context context = MainApp.getApp();
+        Context context = AAMainApp.getApp();
         ArrayList<File> dirList = new ArrayList<>();
         try {
             dirList.add(context.getExternalCacheDir()); // SDCard/Android/data/你的应用包名/cache/
@@ -188,14 +188,14 @@ public class RepackHelper {
     public static String getNewPackageName() {
         String newPackageName;
         do {
-            newPackageName = "com." + getRandomString(Contant.MAIN_PKGNAME.length()-4);
-        } while(CustomUtils.isAppInstalled(MainApp.getApp(), newPackageName));
+            newPackageName = "com." + getRandomString(AAContant.MAIN_PKGNAME.length()-4);
+        } while(AACustomUtils.isAppInstalled(AAMainApp.getApp(), newPackageName));
         Log.e(TAG, "[getNewPackageName]newPackageName:" + "com." + newPackageName);
         return newPackageName;
     }
 
     public static String getNewLabel() {
-        String oldLabel = Contant.MAIN_LABEL;
+        String oldLabel = AAContant.MAIN_LABEL;
         String newLabel = getRandomString(oldLabel.length());
         Log.e(TAG, "[getNewLabel]newLabel:" + newLabel);
         return newLabel;

@@ -6,7 +6,7 @@ import android.ext.zipio.ZipOutput;
 import android.util.Base64;
 import android.util.Log;
 
-import com.hj.aimassist.utils.Contant;
+import com.hj.aimassist.utils.AAContant;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -16,7 +16,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.PrintStream;
-import java.io.RandomAccessFile;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
@@ -193,10 +192,10 @@ public class RepackSigner {
 
             byte[][] replaces = new byte[4][];// 每个对应一个替换的字符串
             // label，android:label="AimAssist"一定不要使用@string这种引用，不然可能找不到
-            replaces[0] = Contant.MAIN_LABEL.getBytes(StandardCharsets.UTF_16LE);
+            replaces[0] = AAContant.MAIN_LABEL.getBytes(StandardCharsets.UTF_16LE);
             replaces[1] = mNewLabel.getBytes(StandardCharsets.UTF_16LE);
 
-            replaces[2] = Contant.MAIN_PKGNAME.getBytes(StandardCharsets.UTF_16LE);
+            replaces[2] = AAContant.MAIN_PKGNAME.getBytes(StandardCharsets.UTF_16LE);
             replaces[3] = mNewPackageName.getBytes(StandardCharsets.UTF_16LE);
 
             for (int index = 0; index < replaces.length; index += 2) {

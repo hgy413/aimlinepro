@@ -1,6 +1,6 @@
 package android.ext.zipio;
 
-import com.hj.aimassist.utils.MLog;
+import com.hj.aimassist.utils.AAMLog;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -49,7 +49,7 @@ public class ZipOutput {
     public void write(ZioEntry entry) throws IOException {
         String entryName = entry.getName();
         if (namesWritten.contains(entryName)) {
-            MLog.e(TAG, "Skipping duplicate file in output: " + entryName);
+            AAMLog.e(TAG, "Skipping duplicate file in output: " + entryName);
             return;
         }
         entry.writeLocalEntry(this);

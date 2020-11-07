@@ -60,7 +60,7 @@
         <item name="android:windowFullscreen">true</item>
     </style>
 
-    <declare-styleable name="RoundCornerImageView">
+    <declare-styleable name="AARoundCornerImageView">
         <attr name="border_width" format="dimension"/>
         <attr name="border_radius" format="dimension"/>
         <attr name="border_color" format="color"/>

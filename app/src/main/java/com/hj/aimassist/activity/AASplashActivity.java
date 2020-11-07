@@ -1,0 +1,143 @@
+package com.hj.aimassist.activity;
+
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.util.Log;
+import android.view.View;
+import android.widget.RelativeLayout;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
+import androidx.appcompat.app.AlertDialog;
+
+import com.hj.aimassist.AAMainApp;
+import com.gy.aimassist.R;
+import com.hj.aimassist.utils.AAContant;
+import com.hj.aimassist.utils.AACustomUtils;
+import com.hj.aimassist.utils.AAMMKVUtils;
+import com.hj.aimassist.utils.AAReportUtils;
+import com.jaeger.library.StatusBarUtil;
+
+import java.util.ArrayList;
+
+public class AASplashActivity extends AABaseActivity {
+    private static final String TAG = "AASplashActivity";
+    private int miTryRemoteLoadCount = 0;
+    private static final int REQUEST_CODE = 3;
+
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        StatusBarUtil.setTranslucent(this);
+        setContentView(R.layout.aa_activity_splash);
+        setFullScreenMode(this);
+        if (AAMainApp.getApp().isMainApp() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !checkPermission()) {
+            requestPermission();
+        } else {
+            init();
+        }
+    }
+
+    public void init() {
+        RelativeLayout rlNotifyGuide = findViewById(R.id.rl_notify_guide);
+        if (AAMMKVUtils.getBoolean(AAContant.first_splash, true)) {
+            AAMMKVUtils.putBoolean(AAContant.first_splash, false);
+        }
+        if (AAMMKVUtils.getBoolean(AAContant.show_notify_guide, true)) {
+            rlNotifyGuide.setVisibility(View.VISIBLE);
+            findViewById(R.id.btn_guide_ok).setOnClickListener(v -> {
+                rlNotifyGuide.setVisibility(View.GONE);
+                new Handler().postDelayed(() -> checkRemoteLoad(), 1000L);
+            });
+            AAMMKVUtils.putBoolean(AAContant.show_notify_guide, false);
+        } else {
+            rlNotifyGuide.setVisibility(View.GONE);
+            checkRemoteLoad(); // 尝试8次等待远端配置拉取成功
+        }
+        AAReportUtils.getInstance().report(AAContant.app_start,  null);
+        AAReportUtils.getInstance().report(AAContant.splash_page_show,  null);
+    }
+
+    public void checkRemoteLoad() {
+        if (miTryRemoteLoadCount >= 8 || AAMainApp.getApp().getAppState().mIsRemoteLoad) {
+            if (AAMainApp.getApp().getAppState().mIsRemoteLoad) {
+                Bundle bundle = new Bundle();
+                bundle.putString("count",  String.valueOf(miTryRemoteLoadCount));
+                AAReportUtils.getInstance().report(AAContant.app_remote_config_fast_loaded,  bundle);
+            } else {
+                AAReportUtils.getInstance().report(AAContant.app_remote_config_failed_loaded,  null);
+                // 防止远程配置没有拉取成功的状态，也就是不会走addOnCompleteListener回调
+                AACustomUtils.tryForceCheckVip();
+            }
+            startMain();
+            return;
+        }
+
+        miTryRemoteLoadCount++;
+        new Handler().postDelayed(() -> checkRemoteLoad(), 1000L);
+    }
+
+    private void startMain() {
+        startActivity(new Intent(AASplashActivity.this, AAMainActivity.class));
+        finish();
+        overridePendingTransition(0, 0);
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.M)
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        if (checkPermission()) {
+            Log.i(TAG, "All required permissions were granted");
+            init();
+        } else if (shouldShowRequestPermissionRationale(Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
+            showDenyTips();
+        } else {
+            Toast.makeText(this, getString(R.string.perm_toast), Toast.LENGTH_LONG).show();
+            new Handler().postDelayed(() -> finish(), 2000L);
+        }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.M)
+    private boolean checkPermission() {
+        return checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.M)
+    private void requestPermission() {
+        int iRet = checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        ArrayList<String> permissionList = new ArrayList();
+        if (iRet != PackageManager.PERMISSION_GRANTED) {
+            permissionList.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        }
+        if (!permissionList.isEmpty()) {
+            requestPermissions(permissionList.toArray(new String[permissionList.size()]), REQUEST_CODE);
+        }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.M)
+    private void showDenyTips() {
+        String strMsg = getString(R.string.perm_unknown);
+        if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            strMsg = getString(R.string.perm_storage);
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle(getString(R.string.denied_title));
+        builder.setMessage(strMsg);
+        builder.setPositiveButton(getString(R.string.ask_again),
+                (dialogInterface, i) -> requestPermission());
+
+        builder.setNegativeButton(getString(R.string.dismiss),
+                (dialogInterface, i) -> {
+                    finish();
+                    Log.w(TAG, "Required permissions were denied!");
+                });
+        builder.show();
+    }
+}

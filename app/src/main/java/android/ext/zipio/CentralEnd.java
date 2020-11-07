@@ -1,6 +1,6 @@
 package android.ext.zipio;
 
-import com.hj.aimassist.utils.MLog;
+import com.hj.aimassist.utils.AAMLog;
 
 import java.io.IOException;
 
@@ -36,26 +36,26 @@ public class CentralEnd {
     private void doRead(ZipInput input) throws IOException {
 
         numberThisDisk = input.readShort();
-        MLog.i(TAG, String.format("This disk number: 0x%04x", numberThisDisk));
+        AAMLog.i(TAG, String.format("This disk number: 0x%04x", numberThisDisk));
 
         centralStartDisk = input.readShort();
-        MLog.i(TAG, String.format("Central dir start disk number: 0x%04x", centralStartDisk));
+        AAMLog.i(TAG, String.format("Central dir start disk number: 0x%04x", centralStartDisk));
 
         numCentralEntries = input.readShort();
-        MLog.i(TAG, String.format("Central entries on this disk: 0x%04x", numCentralEntries));
+        AAMLog.i(TAG, String.format("Central entries on this disk: 0x%04x", numCentralEntries));
 
         totalCentralEntries = input.readShort();
-        MLog.i(TAG, String.format("Total number of central entries: 0x%04x", totalCentralEntries));
+        AAMLog.i(TAG, String.format("Total number of central entries: 0x%04x", totalCentralEntries));
 
         centralDirectorySize = input.readInt();
-        MLog.i(TAG, String.format("Central directory size: 0x%08x", centralDirectorySize));
+        AAMLog.i(TAG, String.format("Central directory size: 0x%08x", centralDirectorySize));
 
         centralStartOffset = input.readInt();
-        MLog.i(TAG, String.format("Central directory offset: 0x%08x", centralStartOffset));
+        AAMLog.i(TAG, String.format("Central directory offset: 0x%08x", centralStartOffset));
 
         short zipFileCommentLen = input.readShort();
         fileComment = input.readString(zipFileCommentLen);
-        MLog.i(TAG, ".ZIP file comment: " + fileComment);
+        AAMLog.i(TAG, ".ZIP file comment: " + fileComment);
 
 
     }

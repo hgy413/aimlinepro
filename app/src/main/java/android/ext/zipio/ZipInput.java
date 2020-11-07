@@ -1,6 +1,6 @@
 package android.ext.zipio;
 
-import com.hj.aimassist.utils.MLog;
+import com.hj.aimassist.utils.AAMLog;
 
 import java.io.File;
 import java.io.IOException;
@@ -121,8 +121,8 @@ public class ZipInput {
             in.seek(posEOCDR);
             centralEnd = CentralEnd.read(this);
 
-            MLog.i(TAG, String.format("EOCD found in %d iterations", scanIterations));
-            MLog.i(TAG, String.format("Directory entries=%d, size=%d, offset=%d/0x%08x", centralEnd.totalCentralEntries,
+            AAMLog.i(TAG, String.format("EOCD found in %d iterations", scanIterations));
+            AAMLog.i(TAG, String.format("Directory entries=%d, size=%d, offset=%d/0x%08x", centralEnd.totalCentralEntries,
                     centralEnd.centralDirectorySize, centralEnd.centralStartOffset, centralEnd.centralStartOffset));
 
             ZipListingHelper.listHeader(TAG);

@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <declare-styleable name="HighlightRippleButton">
+    <declare-styleable name="AAHighlightRippleButton">
         <attr name="ripple_background" format="reference" />
         <attr name="ripple_corner_radius" format="dimension"/>
     </declare-styleable>
 
-    <declare-styleable name="HandAnimView">
+    <declare-styleable name="AAHandAnimView">
         <attr name="hand_anim_text" format="string" />
     </declare-styleable>
 
-    <declare-styleable name="PermissionBottomAnimView">
+    <declare-styleable name="AAPermissionBottomAnimView">
         <attr name="permission_bottom_anim_text" format="string" />
     </declare-styleable>
 
-    <declare-styleable name="SwitchButton">
+    <declare-styleable name="AASwitchButton">
         <attr name="sb_shadow_radius" format="reference|dimension"/>
         <attr name="sb_shadow_offset" format="reference|dimension"/>
         <attr name="sb_shadow_color" format="reference|color"/>

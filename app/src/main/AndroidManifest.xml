@@ -22,7 +22,7 @@
 
 
     <application
-        android:name="com.hj.aimassist.MainApp"
+        android:name="com.hj.aimassist.AAMainApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="AimAssist"
@@ -35,13 +35,13 @@
             android:value="ca-app-pub-2678030319750280~8578355332" />
 
         <service
-            android:name="com.hj.aimassist.process.service.GameService"
+            android:name="com.hj.aimassist.process.service.AAGameService"
             android:enabled="true"
             android:exported="true"
             android:foregroundServiceType="mediaProjection" />
 
         <activity
-            android:name="com.hj.aimassist.activity.SplashActivity"
+            android:name="com.hj.aimassist.activity.AASplashActivity"
             android:theme="@style/AppTheme.Splash" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -50,35 +50,35 @@
             </intent-filter>
         </activity>
 
-        <activity android:name="com.hj.aimassist.activity.ReStartActivity" >
+        <activity android:name="com.hj.aimassist.activity.AAReStartActivity" >
         </activity>
 
         <activity
-            android:name="com.hj.aimassist.activity.MainActivity"
+            android:name="com.hj.aimassist.activity.AAMainActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.CommonActivity" />
         <activity
-            android:name="com.hj.aimassist.activity.FaqActivity"
+            android:name="com.hj.aimassist.activity.AAFaqActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.CommonActivity" />
         <activity
-            android:name="com.hj.aimassist.bill.VerticalPremiumActivity"
+            android:name="com.hj.aimassist.bill.AAVPremiumActivity"
             android:theme="@style/MyDialogStyleBottom" />
         <activity
-            android:name="com.hj.aimassist.bill.HorizontalPremiumActivity"
+            android:name="com.hj.aimassist.bill.AAHPremiumActivity"
             android:theme="@style/MyDialogStyleBottom" />
         <activity
-            android:name="com.hj.aimassist.permission.RequestCaptureActivity"
+            android:name="com.hj.aimassist.permission.AARequestCaptureActivity"
             android:theme="@style/TranslucentNoAnimation" />
         <activity
-            android:name="com.hj.aimassist.permission.RequestOverlayActivity"
+            android:name="com.hj.aimassist.permission.AARequestOverlayActivity"
             android:theme="@style/TranslucentNoAnimation" />
         <activity
-            android:name="com.hj.aimassist.permission.OverlayAnimationActivity"
+            android:name="com.hj.aimassist.permission.AAOverlayAnimationActivity"
             android:theme="@style/TranslucentNoAnimation" />
 
         <service
-            android:name="com.hj.aimassist.service.MyFirebaseMessagingService"
+            android:name="com.hj.aimassist.service.AAMyFirebaseMessagingService"
             android:exported="false" >
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />

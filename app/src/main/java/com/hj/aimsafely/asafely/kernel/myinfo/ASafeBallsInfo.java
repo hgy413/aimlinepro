@@ -5,7 +5,7 @@ import android.graphics.Rect;
 
 import androidx.annotation.Keep;
 
-import com.hj.aimassist.utils.CustomUtils;
+import com.hj.aimassist.utils.AACustomUtils;
 
 // BallsInfoEvent
 @Keep
@@ -62,7 +62,7 @@ public class ASafeBallsInfo extends ASafeBaseTask {
     }
 
     public String toString() {
-        StringBuilder a2 = CustomUtils.append("ASafeBallsInfo{scene_category=");
+        StringBuilder a2 = AACustomUtils.append("ASafeBallsInfo{scene_category=");
         a2.append(this.scene_category);
         a2.append(", white_ball=");
         a2.append(this.white_ball);

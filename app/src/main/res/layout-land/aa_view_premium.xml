@@ -154,7 +154,7 @@
             android:layout_alignParentBottom="true"
             android:orientation="vertical">
 
-            <com.hj.aimassist.view.HighlightRippleButton
+            <com.hj.aimassist.view.AAHighlightRippleButton
                 android:id="@+id/try_btn"
                 android:layout_width="330dp"
                 android:layout_height="50dp"

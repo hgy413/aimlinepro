@@ -1,0 +1,373 @@
+package com.hj.aimassist.utils;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.util.DisplayMetrics;
+import android.util.Log;
+import android.view.Display;
+import android.view.WindowManager;
+
+import com.hj.aimassist.AAAppState;
+import com.gy.aimassist.BuildConfig;
+import com.hj.aimassist.AAMainApp;
+import com.gy.aimassist.R;
+import com.hj.aimassist.AARemoteConfig;
+import com.hj.aimassist.newpermission.AARomUtils;
+import com.leon.channel.helper.ChannelReaderUtil;
+
+import java.util.List;
+
+public class AACustomUtils {
+    private static final String TAG = "AACustomUtils";
+    public static boolean isPay() {
+        return AAMMKVUtils.getBoolean(AAContant.pay_status, false);
+    }
+
+    public static void setPay(boolean isPay) {
+        if (BuildConfig.DEBUG) {
+            AADlgCtrlUtils.showToast("setPay:" + isPay);
+        }
+        AAMMKVUtils.putBoolean(AAContant.pay_status, isPay);
+    }
+
+    public static boolean isEnableBankShot() {
+        return AAMMKVUtils.getBoolean(AAContant.bank_shot, false);
+    }
+
+    public static boolean isEnableThreeLines() {
+        return AAMMKVUtils.getBoolean(AAContant.three_lines, false);
+    }
+
+    public static boolean isEnableTrackLine() {
+        return AAMMKVUtils.getBoolean(AAContant.lengthen_trackline, false);
+    }
+
+    public static void setGuideLineStyle(String style) {
+        AAMMKVUtils.putString("guideline_style", style);
+    }
+
+    public static void updateGuideLineStyleAndState(boolean isVip) {
+        AAAppState appState = AAMainApp.getApp().getAppState();
+        if (getGuideLineStyle().equalsIgnoreCase(AAContant.thick)) {
+            if (isVip) {
+                appState.setLineStyle(2);
+            } else {
+                setGuideLineStyle(AAContant.thin);
+                appState.setLineStyle(0);
+            }
+        } else if (getGuideLineStyle().equalsIgnoreCase(AAContant.normal)) {
+            if (isVip) {
+                appState.setLineStyle(1);
+            } else {
+                setGuideLineStyle(AAContant.thin);
+                appState.setLineStyle(0);
+            }
+        } else {
+            appState.setLineStyle(0);
+        }
+    }
+
+    public static String getGuideLineStyle() {
+        return AAMMKVUtils.getString("guideline_style", AAContant.thin);
+    }
+
+    public static int getWidthPixels(Context context) {
+        int ret = -1;
+        if ((Build.BRAND.equalsIgnoreCase("asus"))
+                || (Build.BRAND.equalsIgnoreCase("huawei"))
+                || (Build.BRAND.equalsIgnoreCase("honor"))) {
+            Display display = ((WindowManager) AAMainApp.getApp().getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay();
+            try {
+                if (Display.class.getDeclaredField("mDisplayInfo") != null) {
+                    Display.class.getDeclaredField("mDisplayInfo").setAccessible(true);
+                    Object displayInfo_obj = Display.class.getDeclaredField("mDisplayInfo").get(display);
+                    ret = Class.forName("android.view.DisplayInfo").getDeclaredField("logicalWidth").getInt(displayInfo_obj);
+                }
+            } catch (Throwable e) {
+                //
+            }
+        }
+
+        if (-1 == ret && (AARomUtils.checkIsVivoRom()) && (Build.MODEL.toLowerCase().contains("v1732a"))) {
+            ret = context.getResources().getDisplayMetrics().widthPixels;
+        }
+
+        if (ret == -1) {
+            try {
+                Display display = ((WindowManager) AAMainApp.getApp().getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay();
+                DisplayMetrics displayMetrics = new DisplayMetrics();
+                display.getRealMetrics(displayMetrics);
+                return displayMetrics.widthPixels;
+            } catch (Exception e) {
+                return 0;
+            }
+        }
+
+        return ret;
+    }
+
+    public static int getHeightPixels(Context context) {
+        int ret = -1;
+        if ((Build.BRAND.equalsIgnoreCase("asus"))
+                || (Build.BRAND.equalsIgnoreCase("huawei"))
+                || (Build.BRAND.equalsIgnoreCase("honor"))) {
+            Display display = ((WindowManager) AAMainApp.getApp().getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay();
+            try {
+                if (Display.class.getDeclaredField("mDisplayInfo") != null) {
+                    Display.class.getDeclaredField("mDisplayInfo").setAccessible(true);
+                    Object displayInfo_obj = Display.class.getDeclaredField("mDisplayInfo").get(display);
+                    ret = Class.forName("android.view.DisplayInfo").getDeclaredField("logicalHeight").getInt(displayInfo_obj);
+                }
+            } catch (Throwable e) {
+                //
+            }
+        }
+
+        // 这里好像少了vivo的判断
+
+        if (ret == -1) {
+            try {
+                Display display = ((WindowManager) AAMainApp.getApp().getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay();
+                DisplayMetrics displayMetrics = new DisplayMetrics();
+                display.getRealMetrics(displayMetrics);
+                return displayMetrics.heightPixels;
+            } catch (Exception e) {
+                return 0;
+            }
+        }
+
+        return ret;
+    }
+
+    public static boolean isBadAntiPkgEnv() {
+        try {
+            if (AARemoteConfig.getInstance().getBoolean(AAContant.antipkg_ischeck)) {
+                List<String> strOrList = AARemoteConfig.getInstance().getAntiPkgOrList();
+                for (String orPkg : strOrList) {
+                    AAMLog.e(TAG, "orpkg:" + orPkg);
+                    PackageInfo pkgInfo = findAppInstalled(AAMainApp.getApp(), orPkg);
+                    if (pkgInfo != null) {
+                        ApplicationInfo ai = pkgInfo.applicationInfo;
+                        CharSequence label = ai.loadLabel(AAMainApp.getApp().getPackageManager());
+                        String strLabel = TextUtils.isEmpty(label) ? pkgInfo.packageName : (String) label;
+                        String strToast = String.format(AARemoteConfig.getInstance().getString(AAContant.antipkg_tipformat), strLabel);
+                        AADlgCtrlUtils.showToast(strToast);
+                        return true;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            //
+        }
+        return false;
+    }
+
+    public static boolean isBadAntiVAEnv() {
+        try {
+            if (AARemoteConfig.getInstance().getBoolean(AAContant.antiva_ischeck)) {
+                Object obj = AAReflect.on("android.app.ActivityManagerNative").call("getDefault").get();
+                String name = obj.getClass().getCanonicalName();
+                boolean isNormalEnv = !TextUtils.isEmpty(name) && name.contains("android.app.IActivityManager");
+                return false == isNormalEnv;
+            }
+        } catch (AAReflectException e) {
+            //
+        }
+        return false;
+    }
+
+    public static int getVerCode() {
+        PackageManager pm = AAMainApp.getApp().getPackageManager();
+        try {
+            PackageInfo info = pm.getPackageInfo(AAMainApp.getApp().getPackageName(), 0);
+            return info.versionCode;
+        } catch (PackageManager.NameNotFoundException e) {
+            AAMLog.e("", e.toString());
+        }
+        return -1;
+    }
+
+    public static int getRotation(Context context) {
+        return ((WindowManager)context.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRotation();
+    }
+
+    public static boolean isAppInstalled(Context context, String packageName) {
+        return findAppInstalled(context, packageName) != null;
+    }
+
+    public static PackageInfo findAppInstalled(Context context, String packageName) {
+        Context cxt = context;
+        if (context == null) {
+            cxt = AAMainApp.getApp();
+        }
+        if (TextUtils.isEmpty(packageName)) {
+            return null;
+        }
+        PackageInfo pkgInfo;
+        try {
+            PackageManager pm = cxt.getPackageManager();
+            pkgInfo = pm.getPackageInfo(packageName, 0);
+        } catch (Throwable e) {
+            return null;
+        }
+        return pkgInfo;
+    }
+
+    public static ResolveInfo getResoveInfo(String pkgName) {
+        PackageInfo pif;
+        try {
+            pif = AAMainApp.getApp().getPackageManager().getPackageInfo(pkgName, 0);
+        } catch (Throwable t) {
+            pif = null;
+        }
+
+        if (pif == null) {
+            return null;
+        }
+
+        Intent intent = new Intent(Intent.ACTION_MAIN, null);
+        intent.addCategory(Intent.CATEGORY_LAUNCHER);
+        intent.setPackage(pif.packageName);
+        List<ResolveInfo> queryIntentActivities = AAMainApp.getApp().getPackageManager().queryIntentActivities(intent, 0);
+        if (queryIntentActivities == null || queryIntentActivities.size() == 0) {
+            return null;
+        }
+        return queryIntentActivities.iterator().next();
+    }
+
+    public static int dip2px(Context context, float dpValue) {
+        if(context == null) {
+            context = AAMainApp.getApp();
+        }
+        return (int)(dpValue * context.getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    public static StringBuilder append(String str) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(str);
+        return sb;
+    }
+
+    public static void launchAppMarketAction(Context context, String packageName,
+                                             String marketPkg, String searchGameName) {
+        if (packageName.isEmpty()) {
+            return;
+        }
+
+        // 游戏名对应多包名为跳转应用商店搜索
+        Uri uri = null;
+        if (searchGameName.isEmpty()) {
+            uri = Uri.parse("market://details?id=" + packageName);
+        } else {
+            uri = Uri.parse("market://search?q=" + searchGameName);
+        }
+        Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+
+        try {
+            //默认使用GP打开
+            intent.setPackage("com.android.vending");
+            context.startActivity(intent);
+        } catch (Exception e) {
+            try {
+                //无GP时，让用户选择指定app市场打开
+                intent.setPackage(marketPkg);
+                context.startActivity(intent);
+            } catch (Exception ex) {
+                //无App市场，使用网页打开gp
+                Uri browerUri = null;
+                if (searchGameName.isEmpty()) {
+                    browerUri =
+                            Uri.parse(
+                                    "https://play.google.com/store/apps/details?id=" + packageName);
+                } else {
+                    browerUri = Uri.parse(
+                            "https://play.google.com/store/search?q=" + searchGameName + "&c=apps");
+                }
+
+                Intent browerIntent = new Intent(Intent.ACTION_VIEW, browerUri);
+                browerIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    context.startActivity(browerIntent);
+                } catch (Exception ex2) {
+                    //
+                }
+            }
+        }
+    }
+
+    public static String getVersionName(Context context) {
+        try {
+            return context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException e) {
+            e.printStackTrace();
+        }
+        return "";
+    }
+
+    public static void onShare(Context context) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_SEND);
+            intent.setType("text/plain");
+            intent.putExtra(Intent.EXTRA_SUBJECT,
+                    context.getResources().getString(R.string.app_name));
+            intent.putExtra(Intent.EXTRA_TEXT, "\nLet me recommend you this application\n\n" +
+                    "https://play.google.com/store/apps/details?id=" + context.getPackageName() + "\n\n");
+            context.startActivity(Intent.createChooser(intent, context.getString(R.string.share)));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static boolean isChannelValid() {
+        try {
+            if (BuildConfig.DEBUG || !AARemoteConfig.getInstance().getBoolean(AAContant.channel_ischeck)) {
+                return true; // 有效
+            }
+            String channel = ChannelReaderUtil.getChannel(AAMainApp.getApp());
+            if (!TextUtils.isEmpty(channel)) {
+                if (channel.equals("office") || channel.equals("apkpure")) {
+                    Bundle bundle = new Bundle();
+                    bundle.putString("channel", channel);
+                    AAReportUtils.getInstance().report(AAContant.channel_from, bundle);
+                    return true;
+                }
+            }
+        } catch (Exception e) {
+            //
+        }
+        return false;
+    }
+
+    public static void tryForceCheckVip() {
+        try {
+            AAAppState appState = AAMainApp.getApp().getAppState();
+            if (false == AAMMKVUtils.getBoolean(AAContant.pay_status, false)) {
+                appState.mIsVip = false;
+                return; // 本来就是false，没必要开启了
+            }
+            if (AARemoteConfig.getInstance().getBoolean(AAContant.premium_forcecheck)) {
+                long lSaveBeforeNum = AAMMKVUtils.getLong(AAContant.save_forcecheck_beforenum, 1);
+                // lBeforeNum未配置时默认为1
+                long lBeforeNum = AARemoteConfig.getInstance().getLong(AAContant.premium_forcecheck_beforenum);
+                Log.e("AIMRC", "fc：" + lBeforeNum + "-" + lSaveBeforeNum);
+                if (lBeforeNum <= lSaveBeforeNum) {
+                    Log.e("AIMRC", "ff");
+                    AAMMKVUtils.putBoolean(AAContant.pay_status, false);
+                    appState.mIsVip = false;
+                    AAMMKVUtils.putLong(AAContant.save_forcecheck_beforenum, 0); // 开启force一次后重置MMKV
+                }
+            }
+        } catch (Exception e) {
+           //
+        }
+    }
+}
