@@ -22,8 +22,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
-public class RepackHelper {
-    private static final String TAG = "RepackHelper";
+public class RpHelper {
+    private static final String TAG = "RpHelper";
     private static final String TEMP_APK = "temp.apk";
     public static String getInputApkPath() {
         String strApkPath = null;

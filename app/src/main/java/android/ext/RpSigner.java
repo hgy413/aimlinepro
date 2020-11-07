@@ -40,8 +40,8 @@ import java.util.regex.Pattern;
 import sys.util.jar.Attributes;
 import sys.util.jar.Manifest;
 
-public class RepackSigner {
-    private static final String TAG = "RepackSigner";
+public class RpSigner {
+    private static final String TAG = "RpSigner";
     private static final String ANDROID_MANIFEST_NAME = "AndroidManifest.xml";
     private static final String CLASS_DEX_NAME = "classes.dex";
     private static final String RESOURCES_ARSC_NAME = "resources.arsc";
@@ -53,16 +53,16 @@ public class RepackSigner {
     String mOutputApkPath;
     String mNewPackageName;
     String mNewLabel;
-    IRepackListener mListener;
+    IRpListener mListener;
     X509Certificate mPublicKey = null;
     PrivateKey mPrivateKey = null;
 
-    public RepackSigner(IRepackListener listener) {
-        mInputApkPath = RepackHelper.getInputApkPath();
-        mOutputApkPath = RepackHelper.getOutputApkPath();
+    public RpSigner(IRpListener listener) {
+        mInputApkPath = RpHelper.getInputApkPath();
+        mOutputApkPath = RpHelper.getOutputApkPath();
         // 包名不能写错，全小写，前面最好带个com.
-        mNewPackageName = RepackHelper.getNewPackageName();
-        mNewLabel = RepackHelper.getNewLabel();
+        mNewPackageName = RpHelper.getNewPackageName();
+        mNewLabel = RpHelper.getNewLabel();
         mListener = listener;
         run();
     }
@@ -200,7 +200,7 @@ public class RepackSigner {
 
             for (int index = 0; index < replaces.length; index += 2) {
                 byte[] src = replaces[index];
-                List<Integer> list = RepackHelper.matchIndexListOf(data, data.length, src);
+                List<Integer> list = RpHelper.matchIndexListOf(data, data.length, src);
                 for (int offset : list) {
                     if (offset >= 0) {
                         Log.e(TAG, String.format("[fixManifest]-[%d]-offset:0x08x", index, offset));
