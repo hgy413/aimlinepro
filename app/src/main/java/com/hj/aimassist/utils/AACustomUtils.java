@@ -8,17 +8,21 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
+import android.text.Html;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Display;
 import android.view.WindowManager;
 
+import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.hj.aimassist.AAAppState;
 import com.gy.aimassist.BuildConfig;
 import com.hj.aimassist.AAMainApp;
 import com.gy.aimassist.R;
 import com.hj.aimassist.AARemoteConfig;
+import com.hj.aimassist.activity.AAMainActivity;
 import com.hj.aimassist.newpermission.AARomUtils;
 
 import java.util.List;
@@ -146,7 +150,7 @@ public class AACustomUtils {
         return ret;
     }
 
-    public static boolean isBadAntiPkgEnv() {
+    public static boolean checkBadAntiPkgEnv(AAMainActivity activity) {
         try {
             if (AARemoteConfig.getInstance().getBoolean(AAContant.antipkg_ischeck)) {
                 List<String> strOrList = AARemoteConfig.getInstance().getAntiPkgOrList();
@@ -157,8 +161,39 @@ public class AACustomUtils {
                         ApplicationInfo ai = pkgInfo.applicationInfo;
                         CharSequence label = ai.loadLabel(AAMainApp.getApp().getPackageManager());
                         String strLabel = TextUtils.isEmpty(label) ? pkgInfo.packageName : (String) label;
-                        String strToast = String.format(AARemoteConfig.getInstance().getString(AAContant.antipkg_tipformat), strLabel);
-                        AADlgCtrlUtils.showToast(strToast);
+                        String strContent = String.format(AARemoteConfig.getInstance().getString(AAContant.antipkg_tipformat), strLabel);
+
+                        CFAlertDialog.Builder builder = new CFAlertDialog.Builder(activity);
+                        builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
+                        builder.setTitle("Warning");
+                        builder.setMessage(Html.fromHtml(strContent));
+                        builder.addButton(
+                                "UnInstall it",
+                                AAMainApp.getApp().getResources().getColor(R.color.p_button_text_color),
+                                AAMainApp.getApp().getResources().getColor(R.color.p_button_bg_color),
+                                CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                                CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                                (dialog, which) -> { // try_premium
+                                    dialog.dismiss();
+                                });
+                        builder.addButton(
+                                "Exit AimAssist",
+                                AAMainApp.getApp().getResources().getColor(R.color.p_button_text_color),
+                                AAMainApp.getApp().getResources().getColor(R.color.light_gray),
+                                CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                                CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                                (dialog, which) -> {
+                                    dialog.dismiss();
+                                    if (!activity.isFinishing() && !activity.isDestroyed()) {
+                                        activity.finish();
+                                    }
+                                    Bundle bundle = new Bundle();
+                                    bundle.putString("ret", String.valueOf(2));
+                                    AAReportUtils.getInstance().report(AAContant.bad_exit, bundle);
+                                    System.exit(0);
+                                });
+                        builder.show();
+
                         return true;
                     }
                 }

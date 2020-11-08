@@ -370,21 +370,15 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     }
 
     private void checkAnti() {
-        int iRet = 0;
-        if (AACustomUtils.isBadAntiPkgEnv()) {
-            iRet = 2;
-        } else if (AACustomUtils.isBadAntiVAEnv()) {
+        AACustomUtils.checkBadAntiPkgEnv(this);
+        if (AACustomUtils.isBadAntiVAEnv()) {
             AADlgCtrlUtils.showToast(getString(R.string.va_tip));
-            iRet = 3;
-        }
-        if (iRet != 0) {
-            int finalIRet = iRet;
             AAMainApp.getApp().postDelayed(() -> {
                 if (!isFinishing() && !isDestroyed()) {
                     finish();
                 }
                 Bundle bundle = new Bundle();
-                bundle.putString("ret", String.valueOf(finalIRet));
+                bundle.putString("ret", String.valueOf(3));
                 AAReportUtils.getInstance().report(AAContant.bad_exit, bundle);
                 System.exit(0);
             }, 3000);

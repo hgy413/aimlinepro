@@ -77,7 +77,7 @@
     <string name="cancel">CANCEL</string>
     <string name="title_activity_settings">Setting</string>
     <string name="title_activity_Faq">FAQ</string>
-    <string name="antipkg_tipformat">AimAssist found an abnormal environment, Please uninstall&lt;font color=#496afc&gt; %s &lt;/font&gt;first!!</string>
+    <string name="antipkg_tipformat">AimAssist has detected that &lt;font color=#496afc&gt; %s &lt;/font&gt; is installed&lt;br&gt; that App has been blacklisted by 8 ball&lt;br&gt;&lt;br&gt; please uninstall it first to ensure security or exit AimAssist</string>
     <string name="tip_title">Newest Announcement</string>
     <string name="tip_content">AimAssist is using &lt;font color=#496afc&gt;image recognition technique&lt;/font&gt; using screenshot supported by android system to accomplish our functions. &lt;br/&gt;&lt;br/&gt;Wish all the best wishes for you.</string>
     <string name="tip_btn_text">OK</string>
