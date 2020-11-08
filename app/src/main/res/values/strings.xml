@@ -21,7 +21,7 @@
     <string name="start_gamebooster">START GAMEBOOSTER</string>
     <string name="install_game">INSALL 8 BALL POOL</string>
     <string name="premium_tip">3-day free trial, then %s per year. Cancel anytime.</string>
-    <string name="rate_content">Enjoying AimAssist?\nRate me &lt;b&gt;5 stars&lt;/b&gt; to help make the Flashlight even more awesome. \nThanks! ☺</string>
+    <string name="rate_content">Enjoying AimAssist?&lt;br/&gt;Rate me &lt;b&gt;5 stars&lt;/b&gt; to help make the Flashlight even more awesome. \nThanks! ☺</string>
     <string name="good_voting_description">Thanks for your rating, would you like to give us a 5 Star on Google Play?</string>
     <string name="rate_on_google_play">RATE ON GOOGLE PLAY</string>
     <string name="mail_subject">Feedback of Aim Assist For 8 Ball Pool</string>
@@ -79,7 +79,7 @@
     <string name="title_activity_Faq">FAQ</string>
     <string name="antipkg_tipformat">AimAssist found an abnormal environment, Please uninstall&lt;font color=#496afc&gt; %s &lt;/font&gt;first!!</string>
     <string name="tip_title">Newest Announcement</string>
-    <string name="tip_content">Wish all the best wishes for you.</string>
+    <string name="tip_content">AimAssist is using &lt;font color=#496afc&gt;image recognition technique&lt;/font&gt;using screenshot supported by android system to accomplish our functions. &lt;br/&gt;Wish all the best wishes for you.</string>
     <string name="tip_btn_text">OK</string>
     <string name="share">Share</string>
     <string name="faq1">1. Sometime not working properly?\n\nPlease click <b>reset</b> btn</string>
