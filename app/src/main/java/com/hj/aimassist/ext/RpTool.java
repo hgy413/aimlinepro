@@ -1,4 +1,4 @@
-package android.ext;
+package com.hj.aimassist.ext;
 
 
 public class RpTool {

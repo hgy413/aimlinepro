@@ -1,4 +1,4 @@
-package android.ext;
+package com.hj.aimassist.ext;
 
 import android.content.Context;
 import android.os.Build;

@@ -26,7 +26,7 @@
 package sys.util.jar;
 
 
-import android.ext.util.ASCIICaseInsensitiveComparator;
+import com.hj.aimassist.ext.util.ASCIICaseInsensitiveComparator;
 
 import java.io.DataOutputStream;
 import java.io.IOException;

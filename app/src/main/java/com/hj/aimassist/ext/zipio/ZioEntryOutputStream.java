@@ -1,4 +1,4 @@
-package android.ext.zipio;
+package com.hj.aimassist.ext.zipio;
 
 import java.io.IOException;
 import java.io.OutputStream;

@@ -1,8 +1,8 @@
-package android.ext;
+package com.hj.aimassist.ext;
 
-import android.ext.zipio.ZioEntry;
-import android.ext.zipio.ZipInput;
-import android.ext.zipio.ZipOutput;
+import com.hj.aimassist.ext.zipio.ZioEntry;
+import com.hj.aimassist.ext.zipio.ZipInput;
+import com.hj.aimassist.ext.zipio.ZipOutput;
 import android.util.Base64;
 import android.util.Log;
 

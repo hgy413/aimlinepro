@@ -23,7 +23,7 @@
  * questions.
  */
 
-package android.ext.util;
+package com.hj.aimassist.ext.util;
 
 import java.util.Comparator;
 
