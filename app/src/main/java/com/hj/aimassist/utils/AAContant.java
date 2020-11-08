@@ -167,6 +167,7 @@ public class AAContant {
     public static final String bill_from_main_page_bottom_button = "bill_from_main_page_bottom_button";
 
     public static final String gamestart_exit = "gamestart_exit";
+    public static final String bad_exit = "bad_exit";
 
     // ads
     public static final String AdMob = "AdMob";

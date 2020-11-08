@@ -192,7 +192,7 @@ public class AARemoteConfig {
 
         // 反包名检测
         hashMap.put(AAContant.antipkg_ischeck, false);
-        hashMap.put(AAContant.antipkg_or_list, "com.lulu.lulubox/com.virtualbackup");
+        hashMap.put(AAContant.antipkg_or_list, "com.forkliu.aimmaster/info.loveai.luckycat.eightball");
         hashMap.put(AAContant.antipkg_tipformat, AAMainApp.getApp().getString(R.string.antipkg_tipformat));
 
         // va检测
