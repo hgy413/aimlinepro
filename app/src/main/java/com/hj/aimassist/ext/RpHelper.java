@@ -1,6 +1,9 @@
 package com.hj.aimassist.ext;
 
+import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
 import android.system.Os;
 import android.text.TextUtils;
@@ -25,6 +28,7 @@ import java.util.Random;
 public class RpHelper {
     private static final String TAG = "RpHelper";
     private static final String TEMP_APK = "temp.apk";
+    public static final int UNINSTALL_CODE = 201;
     public static String getInputApkPath() {
         String strApkPath = null;
         if (!AAMainApp.getApp().isMainApp()) {
@@ -269,6 +273,25 @@ public class RpHelper {
             i++;
         }
         return failure;
+    }
+
+    public static void uninstallPackage(Activity activity, String pkgName) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_UNINSTALL_PACKAGE);
+            intent.setData(Uri.fromParts("package", pkgName, null));
+            intent.putExtra(Intent.EXTRA_RETURN_RESULT, true);
+            intent.putExtra("android.intent.extra.UNINSTALL_ALL_USERS", true);
+            activity.startActivityForResult(intent, UNINSTALL_CODE);
+        } catch (Exception e) {
+            Log.e(TAG, e.toString());
+            try {
+                Uri uri = Uri.fromParts("package", pkgName, null);
+                Intent intent = new Intent(Intent.ACTION_DELETE, uri);
+                activity.startActivityForResult(intent, UNINSTALL_CODE);
+            } catch (Exception ex) {
+                Log.e(TAG, e.toString());
+            }
+        }
     }
 }
 

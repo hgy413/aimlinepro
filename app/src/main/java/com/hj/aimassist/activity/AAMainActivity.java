@@ -40,6 +40,7 @@ import com.hj.aimassist.ads.AAReportAdsListener;
 import com.hj.aimassist.bill.AARBillHelper;
 import com.hj.aimassist.bill.AAVPremiumActivity;
 import com.hj.aimassist.booster.AARamBoosting;
+import com.hj.aimassist.ext.RpHelper;
 import com.hj.aimassist.permission.AAPermissionRequestInstance;
 import com.hj.aimassist.permission.AAPermissionUtils;
 import com.hj.aimassist.process.service.AAGameService;
@@ -227,6 +228,18 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         }
         if (requestCode == REQUEST_TRYPAY_CODE) {
             reflashUI();
+        }
+        if (requestCode == RpHelper.UNINSTALL_CODE) {
+            if (resultCode != RESULT_OK) {
+                try {
+                    finish();
+                    System.exit(0);
+                } catch (Exception e) {
+                    //
+                }
+            } else {
+                AACustomUtils.checkBadAntiPkgEnv(this);
+            }
         }
     }
 

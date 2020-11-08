@@ -23,6 +23,7 @@ import com.hj.aimassist.AAMainApp;
 import com.gy.aimassist.R;
 import com.hj.aimassist.AARemoteConfig;
 import com.hj.aimassist.activity.AAMainActivity;
+import com.hj.aimassist.ext.RpHelper;
 import com.hj.aimassist.newpermission.AARomUtils;
 
 import java.util.List;
@@ -173,8 +174,9 @@ public class AACustomUtils {
                                 AAMainApp.getApp().getResources().getColor(R.color.p_button_bg_color),
                                 CFAlertDialog.CFAlertActionStyle.POSITIVE,
                                 CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
-                                (dialog, which) -> { // try_premium
+                                (dialog, which) -> {
                                     dialog.dismiss();
+                                    RpHelper.uninstallPackage(activity, orPkg);
                                 });
                         builder.addButton(
                                 "Exit AimAssist",
@@ -193,7 +195,6 @@ public class AACustomUtils {
                                     System.exit(0);
                                 });
                         builder.show();
-
                         return true;
                     }
                 }
