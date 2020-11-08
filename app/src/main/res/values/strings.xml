@@ -79,7 +79,7 @@
     <string name="title_activity_Faq">FAQ</string>
     <string name="antipkg_tipformat">AimAssist found an abnormal environment, Please uninstall&lt;font color=#496afc&gt; %s &lt;/font&gt;first!!</string>
     <string name="tip_title">Newest Announcement</string>
-    <string name="tip_content">AimAssist is using &lt;font color=#496afc&gt;image recognition technique&lt;/font&gt;using screenshot supported by android system to accomplish our functions. &lt;br/&gt;Wish all the best wishes for you.</string>
+    <string name="tip_content">AimAssist is using &lt;font color=#496afc&gt;image recognition technique&lt;/font&gt; using screenshot supported by android system to accomplish our functions. &lt;br/&gt;&lt;br/&gt;Wish all the best wishes for you.</string>
     <string name="tip_btn_text">OK</string>
     <string name="share">Share</string>
     <string name="faq1">1. Sometime not working properly?\n\nPlease click <b>reset</b> btn</string>
