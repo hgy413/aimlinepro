@@ -1,0 +1,20 @@
+Purchase. Json: {"orderId":"GPA.3355-9319-3781-72179",
+"packageName":"com.eballtool.aimexpert","productId":"aimexpert_month",
+"purchaseTime":1604908807552,"purchaseState":0,
+"purchaseToken":"caamalpjgkfkknncbddaddbd.AO-J1OxU95zld8_TWDczIeMKJjjiqm_jCaFDQL8FswqIdrpi-0VIxyKFE1GM2a2Jfa7CthJrk3zYn-h5NpUZH55ggTCY3TB-wVfI9BF_Ro6KDL_FBBka0pU",
+"autoRenewing":true,"acknowledged":false}
+
+通过：
+https://developer.android.com/google/play/billing/billing_library_overview?hl=zh-cn
+
+由于订阅是一次性购买并按固定的结算周期自动续订，因此订阅的购买令牌在各个结算周期内保持不变。
+可以使用购买令牌做为唯一的识别主帐户标识
+
+使用在线数据库
+https://firebase.google.com/docs/database/android/read-and-write
+
+1.Main启动时，取得token，去远程数据库查询该token已生成多少个随机包
+	a.如果还能生成随机包，就显示跳动的随机包礼包在Main右上角
+	   点击随机包礼包，购买后生成随机包，同时随机包中加入本地设备强绑定
+	   
+	 
