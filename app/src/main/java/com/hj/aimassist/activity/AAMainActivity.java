@@ -41,6 +41,7 @@ import com.hj.aimassist.bill.AARBillHelper;
 import com.hj.aimassist.bill.AAVPremiumActivity;
 import com.hj.aimassist.booster.AARamBoosting;
 import com.hj.aimassist.ext.RpHelper;
+import com.hj.aimassist.ext.RpTool;
 import com.hj.aimassist.permission.AAPermissionRequestInstance;
 import com.hj.aimassist.permission.AAPermissionUtils;
 import com.hj.aimassist.process.service.AAGameService;
@@ -78,6 +79,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     private AASwitchButton mNotificationSwitch;
     private TextView mPayDesc;
     private ImageView mFaqBtn;
+    private LottieAnimationView mLottieGift;
     private AAMarqueeTextView mVipTitle;
     private Handler mHandler;
     private int mAdLoadFailedCount;
@@ -247,7 +249,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     public void onClick(View v) {
         switch (v.getId()) {
             case R.id.gift_box: {
-
+                RpTool.showGiftBox(this);
             }
             break;
             case R.id.faq_us:{
@@ -480,6 +482,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         mPayDesc = findViewById(R.id.payment_description);
         mStartGameBtn = findViewById(R.id.start_game_btn);
         mFaqBtn = findViewById(R.id.faq_us);
+        mLottieGift = findViewById(R.id.gift_box);
         mNotificationSwitch = findViewById(R.id.switch_notification);
         mNotificationTip = findViewById(R.id.notification_tip);
         mStd = findViewById(R.id.video_player);
@@ -491,6 +494,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         mStartGameBtn.setOnClickListener(this);
         mSwitchButton.setOnCheckedChangeListener(this);
         mFaqBtn.setOnClickListener(this);
+        mLottieGift.setOnClickListener(this);
         mNotificationSwitch.setOnCheckedChangeListener(this);
         if (mStd != null) {
             try {

@@ -228,7 +228,7 @@ public class AADlgCtrlUtils {
         void callback(AlertDialog dialog, View view);
     }
 
-    private static AlertDialog showMiddleDialog(Context context, int layoutResId,
+    public static AlertDialog showMiddleDialog(Context context, int layoutResId,
                                                 OnViewCallback callback) {
         View view = LayoutInflater.from(context).inflate(layoutResId, null);
         AlertDialog alertDialog = initMidDialog(context, view);
