@@ -246,6 +246,10 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     @Override
     public void onClick(View v) {
         switch (v.getId()) {
+            case R.id.gift_box: {
+
+            }
+            break;
             case R.id.faq_us:{
                 AAFaqActivity.start(this);
             }
