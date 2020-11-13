@@ -9,6 +9,7 @@ import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.text.Html;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
@@ -385,4 +386,11 @@ public class AACustomUtils {
            //
         }
     }
+
+    public static String getAndroidId(Context context) {
+        String ANDROID_ID = Settings.System.getString(context.getContentResolver(), Settings.System.ANDROID_ID);
+        AAMLog.e(TAG, "ANDROID_ID:" + ANDROID_ID);
+        return ANDROID_ID;
+    }
 }
+

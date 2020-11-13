@@ -4,8 +4,12 @@ package com.hj.aimassist.ext;
 
 import android.content.Context;
 import android.content.Intent;
-import android.provider.Settings;
-import android.util.Log;
+import android.text.Editable;
+import android.text.TextUtils;
+import android.text.TextWatcher;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
 
 import com.anjlab.android.iab.v3.BillingProcessor;
 import com.anjlab.android.iab.v3.TransactionDetails;
@@ -14,12 +18,12 @@ import com.hj.aimassist.AARemoteConfig;
 import com.hj.aimassist.activity.AAMainActivity;
 import com.hj.aimassist.bill.AARBillHelper;
 import com.hj.aimassist.utils.AAContant;
+import com.hj.aimassist.utils.AACustomUtils;
 import com.hj.aimassist.utils.AADlgCtrlUtils;
 import com.hj.aimassist.utils.AAMLog;
 import com.hj.aimassist.view.AAHighlightRippleButton;
 
 import java.util.List;
-import java.util.Locale;
 
 public class RpTool {
     private static final String TAG = "RpTool";
@@ -35,22 +39,63 @@ public class RpTool {
 
     public static void showGiftBox(AAMainActivity activity) {
         try {
+            final TransactionDetails details = getPayInfo(activity);
+            final String androidId = AACustomUtils.getAndroidId(activity);
+            if (details == null || TextUtils.isEmpty(androidId)) {
+                AADlgCtrlUtils.showToast("Sorry, we did not find the order information!");
+                return;
+            }
             AADlgCtrlUtils.showMiddleDialog(activity, R.layout.aa_giftbox_confirm, (dialog, view) -> {
                 AAHighlightRippleButton btnSendMail = view.findViewById(R.id.btnSendMail);
+                EditText etKey = view.findViewById(R.id.etKey);
+                Button buttonLeft = view.findViewById(R.id.buttonLeft);
+                Button buttonRight = view.findViewById(R.id.buttonRight);
+                buttonLeft.setVisibility(View.VISIBLE);
+                buttonRight.setVisibility(View.GONE);
                 btnSendMail.setOnClickListener(v ->
-                                sendKeyMail(activity)
+                                sendKeyMail(activity, details, androidId)
                         );
+                etKey.addTextChangedListener(new TextWatcher() {
+                    @Override
+                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                    }
+
+                    @Override
+                    public void onTextChanged(CharSequence s, int start, int before, int count) {
+                    }
+
+                    @Override
+                    public void afterTextChanged(Editable editable) {
+                        String originText = editable.toString();
+                        boolean isKeyOk = false;
+                        if (!TextUtils.isEmpty(originText)) {
+                            try {
+                                String matchKey = String.format("%08x", androidId.hashCode());
+                                if (originText.contains(matchKey)) {
+                                    isKeyOk = true;
+                                }
+                            } catch (NumberFormatException e) {
+                                //
+                            }
+                        }
+                        if (isKeyOk) {
+                            buttonRight.setVisibility(View.VISIBLE);
+                        } else {
+                            buttonRight.setVisibility(View.GONE);
+                        }
+                    }
+                });
             });
         } catch (Exception e) {
             //
         }
     }
 
-    private static void sendKeyMail(Context context) {
+    private static void sendKeyMail(Context context, TransactionDetails details, String androidId) {
         Intent intent = new Intent(Intent.ACTION_SEND);
         intent.putExtra(Intent.EXTRA_EMAIL, new String[]{"kguo99469@gmail.com"});
-        intent.putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.giftmail_subject) + getAndroidId(context));
-        intent.putExtra(Intent.EXTRA_TEXT, getMailContent(context));
+        intent.putExtra(Intent.EXTRA_SUBJECT, getMailTitle(context, details, androidId));
+        intent.putExtra(Intent.EXTRA_TEXT, "");
         intent.setType("text/html");
         intent.setPackage("com.google.android.gm");
         try {
@@ -60,22 +105,9 @@ public class RpTool {
         }
     }
 
-    public static String getAndroidId(Context context) {
-        String ANDROID_ID = Settings.System.getString(context.getContentResolver(), Settings.System.ANDROID_ID);
-        Log.e(TAG, "ANDROID_ID:" + ANDROID_ID);
-        return ANDROID_ID;
-    }
-
-    public static String getMailContent(Context context) {
-        TransactionDetails details = getPayInfo(context);
-        if (details != null) {
-            return String.format(Locale.US, "productId:\n%s\npurchased at:\n%s\norderId:\n%s\nToken:\n%s",
-                    details.productId,
-                    details.purchaseTime,
-                    details.orderId,
-                    details.purchaseToken);
-        }
-        return "";
+    private static String getMailTitle(Context context, TransactionDetails details, String androidId) {
+        AAMLog.e(TAG, "[getMailTitle]key:%08x", androidId.hashCode());
+        return context.getString(R.string.giftmail_subject) + String.format("%s-%08x", details.orderId, androidId.hashCode() ^ 654321);
     }
 
     public static TransactionDetails getPayInfo(Context context) {
