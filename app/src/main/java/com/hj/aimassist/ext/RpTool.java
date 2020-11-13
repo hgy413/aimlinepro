@@ -42,7 +42,7 @@ public class RpTool {
             final TransactionDetails details = getPayInfo(activity);
             final String androidId = AACustomUtils.getAndroidId(activity);
             if (details == null || TextUtils.isEmpty(androidId)) {
-                AADlgCtrlUtils.showToast("Sorry, we did not find the order information!");
+                AADlgCtrlUtils.showToast("Only For VIP, please pay first!");
                 return;
             }
             AADlgCtrlUtils.showMiddleDialog(activity, R.layout.aa_giftbox_confirm, (dialog, view) -> {
