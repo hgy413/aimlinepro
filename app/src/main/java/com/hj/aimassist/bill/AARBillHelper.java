@@ -3,6 +3,8 @@ package com.hj.aimassist.bill;
 import android.app.Activity;
 import android.content.Intent;
 
+import com.anjlab.android.iab.v3.BillingProcessor;
+
 public class AARBillHelper {
 
     public static IBilling getBill() {
@@ -24,5 +26,6 @@ public class AARBillHelper {
         void payOneTime(Activity activity, AARBillHelper.IBillingListener listener);
         void consumeOneTime(Activity activity, AARBillHelper.IBillingListener listener); // 仅用于debug测试消耗永久VIP
         boolean handleActivityResult(int requestCode, int resultCode, Intent data);
+        BillingProcessor getBP();
     }
 }

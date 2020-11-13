@@ -25,14 +25,6 @@ class AARBilling implements AARBillHelper.IBilling {
     private static final String TAG = "AARBilling";
 
     private static AARBilling INSTANCE = null;
-//    public static final String LICENSE_KEY = // aimexpert的签名
-//            "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlHlNQtHdkr4PqgrlgI1NGM9" +
-//                    "AJzND4c9qKJ/1BmEO73v1oBW8lRHmlsFdI5C24IMieNWy38A6oEW5Nx3LLhk" +
-//                    "H5gNBbAHqOUPXZ7iI+bWqdAf81dAqi4EeOyx6jlaDmZWEOhjm1FQ7RPJq3njl" +
-//                    "5ki2zXh4VpuuqCyQ+8EL+5+/gkJ55JO4gyHTDDbc/bS5hDkjpWvIMR52Iid2gi" +
-//                    "2jfPlq5i65PUT5bIFT6+ZrG2M2aamrfXk//AT3JqAF/OQL2GbAjjLYJEEkJbeR3l" +
-//                    "q59Bb/1GxeU/Pv3tBNnq80tql+EzfaYw+q5Okla+a/2Bch9DwNW+isDWX1m8bgGah" +
-//                    "tH2RWpQIDAQAB";
     public static final String LICENSE_KEY = // aimassist的真实签名
             "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxodmBQn33WSkDLE3jfuFbO9nEDevLfFB" +
                     "D5+YsdpqRIoXKN1Ix6ToKaFDMHJo5Z1HvGxdsaAtj3LAUoquuvev0T9EyoAqb6LKK03ta" +
@@ -54,6 +46,11 @@ class AARBilling implements AARBillHelper.IBilling {
             }
         }
         return INSTANCE;
+    }
+
+    @Override
+    public BillingProcessor getBP() {
+        return bp;
     }
 
     @Override

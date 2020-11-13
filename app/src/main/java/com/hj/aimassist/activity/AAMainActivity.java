@@ -509,7 +509,6 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
                 AAMLog.e("", e.toString());
             }
         }
-        reflashVipTitle();
     }
 
     private void reflashVipTitle() {
@@ -518,6 +517,14 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             if (AARemoteConfig.getInstance().isTryVip()) {
                 mVipTitle.setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.tryvip_marquee_text)));
             }
+        }
+    }
+
+    private void reflashGiftBox() {
+        if (AACustomUtils.isPay()) {
+            mLottieGift.setVisibility(View.VISIBLE);
+        } else {
+            mLottieGift.setVisibility(View.GONE);
         }
     }
 
@@ -646,6 +653,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             mStartGameBtn.setText(getString(R.string.install_game));
         }
         reflashVipTitle();
+        reflashGiftBox();
     }
 
     @Override

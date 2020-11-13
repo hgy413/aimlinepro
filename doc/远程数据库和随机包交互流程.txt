@@ -17,4 +17,10 @@ https://firebase.google.com/docs/database/android/read-and-write
 	a.如果还能生成随机包，就显示跳动的随机包礼包在Main右上角
 	   点击随机包礼包，购买后生成随机包，同时随机包中加入本地设备强绑定
 	   
-	 
+	   
+识别本phone:
+唯一标识符最佳做法
+https://developer.android.com/training/articles/user-data-ids?hl=zh-cn
+
+判断试用期标识：
+public final boolean haveTrialPeriod;
