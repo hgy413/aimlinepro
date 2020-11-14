@@ -62,11 +62,12 @@ public class AADataBase {
         mAuth.signInAnonymously().addOnCompleteListener(task -> {
             if (task.isSuccessful()) {
                 AAMLog.e(TAG, "signInAnonymously:success");
-                mDatabase = FirebaseDatabase.getInstance().getReference().child(RPData);
                 mDetails = getVipInfo();
                 if (mDetails != null) {
                     if (!TextUtils.isEmpty(mDetails.purchaseToken)) {
-                        initRPData(AAMD5Utils.getMD5String(mDetails.purchaseToken));
+                        String mVipToken = AAMD5Utils.getMD5String(mDetails.purchaseToken);
+                        mDatabase = FirebaseDatabase.getInstance().getReference().child(RPData).child(mVipToken);
+                        initRPData(mVipToken);
                     }
                 }
             } else {
@@ -81,7 +82,7 @@ public class AADataBase {
                 ValueEventListener postListener = new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        mRPData = snapshot.child(vipToken).getValue(AARPData.class);
+                        mRPData = snapshot.getValue(AARPData.class);
                         if (mRPData == null) { // 如果数据库没有，就构建一个新的
                             mRPData = new AARPData();
                             mRPData.mVipToken = vipToken;
@@ -138,8 +139,7 @@ public class AADataBase {
     public boolean trySaveRPData() { // 在随机包整个完成后调用
         if (isValid() && mIsNeedSave) {
             AAMLog.e(TAG, "saveRPData:" + mRPData);
-            mDatabase.removeValue();// 删除其他的mVipToken，很明显，已经无效了
-            mDatabase.child(mRPData.mVipToken).setValue(mRPData).addOnSuccessListener(aVoid -> AAMLog.e(TAG, "setRPData success"));
+            mDatabase.setValue(mRPData).addOnSuccessListener(aVoid -> AAMLog.e(TAG, "setRPData success"));
             return true;
         }
         return false;
