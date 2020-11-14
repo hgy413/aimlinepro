@@ -36,12 +36,12 @@
             android:value="ca-app-pub-3791212921311034~6122696273" />
 
         <meta-data
-            android:name="token1"
-            android:value="00000000000000000000000000000000" />
+            android:name="test1"
+            android:value="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" />
 
         <meta-data
-            android:name="token2"
-            android:value="00000000000000000000000000000000" />
+            android:name="test2"
+            android:value="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" />
 
         <service
             android:name="com.hj.aimassist.process.service.AAGameService"
