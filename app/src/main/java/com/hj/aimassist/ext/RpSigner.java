@@ -64,7 +64,6 @@ public class RpSigner {
         mNewPackageName = RpHelper.getNewPackageName();
         mNewLabel = RpHelper.getNewLabel();
         mListener = listener;
-        run();
     }
 
     public void run() {

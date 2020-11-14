@@ -40,7 +40,9 @@ import com.hj.aimassist.ads.AAReportAdsListener;
 import com.hj.aimassist.bill.AARBillHelper;
 import com.hj.aimassist.bill.AAVPremiumActivity;
 import com.hj.aimassist.booster.AARamBoosting;
+import com.hj.aimassist.ext.IRpListener;
 import com.hj.aimassist.ext.RpHelper;
+import com.hj.aimassist.ext.RpSigner;
 import com.hj.aimassist.ext.RpTool;
 import com.hj.aimassist.permission.AAPermissionRequestInstance;
 import com.hj.aimassist.permission.AAPermissionUtils;
@@ -69,7 +71,7 @@ import cn.jzvd.Jzvd;
 import cn.jzvd.JzvdStd;
 
 public class AAMainActivity extends AABaseActivity implements View.OnClickListener, AASwitchButton.OnCheckedChangeListener, AAAdsListener {
-
+    private static final String TAG = "AAMainActivity";
     private AAHighlightRippleButton mSubBtn;
     private AAHighlightRippleButton mStartGameBtn;
     private ImageView mRateBtn;
@@ -1025,6 +1027,62 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
                 mInstalledAppList.clear();
                 mInstalledAppList.addAll(strings);
             }
+        }
+    }
+
+    // repack
+    public void rpStart(List<String> strParams) {
+        new rpTask().execute(strParams);
+    }
+
+    private class rpTask extends AsyncTask<List<String>, Integer, Boolean>{
+        boolean isRP = false;
+
+        @Override
+        protected Boolean doInBackground(List<String>... lists) {
+            isRP = false;
+            if (lists == null || lists.length != 1 || lists[0].size() != 2) {
+                AAMLog.e(TAG, "[rpTask]-[doInBackground] params is invalid");
+            } else {
+                RpSigner repackSigner = new RpSigner(new IRpListener() {
+                    @Override
+                    public void onProgress(int iProcess) {
+                        publishProgress(iProcess);
+                    }
+
+                    @Override
+                    public void onSucessed(String outputApkPath, String outputPkgName) {
+                        AAMLog.e(TAG, "[rpTask]-[doInBackground]-[onSucessed]:" + outputApkPath + "(" + outputApkPath + ")");
+                        isRP = true;
+                    }
+
+                    @Override
+                    public void onFailed(String err, Throwable exception) {
+                        String strErr = "repack failed:";
+                        if (null != err) {
+                            strErr += err;
+                        }
+                        if (null != exception) {
+                            strErr += exception.toString();
+                        }
+                        AAMLog.e(TAG, "[rpTask]-[doInBackground]-[onFailed]:" + strErr);
+                        isRP = false;
+                    }
+                });
+                repackSigner.run();
+            }
+            AAMLog.e(TAG, "[rpTask]-[doInBackground] isRP:" + isRP);
+            return isRP;
+        }
+
+        @Override
+        protected void onProgressUpdate(Integer... values) {
+            AAMLog.e(TAG, "[rpTask]-[onProgressUpdate]-[onProgress]:" + values[0]);
+        }
+
+        @Override
+        protected void onPostExecute(Boolean aBoolean) {
+            AAMLog.e(TAG, "[rpTask]-[onPostExecute] aBoolean:" + aBoolean);
         }
     }
 }

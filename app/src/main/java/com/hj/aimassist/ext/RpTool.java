@@ -23,15 +23,19 @@ import com.hj.aimassist.utils.AADlgCtrlUtils;
 import com.hj.aimassist.utils.AAMLog;
 import com.hj.aimassist.view.AAHighlightRippleButton;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class RpTool {
     private static final String TAG = "RpTool";
+
+
+
     public static void showGiftBox(AAMainActivity activity) {
         try {
             final TransactionDetails details = getVipInfo(activity);
             final String androidId = AACustomUtils.getAndroidId(activity);
-            if (details == null || TextUtils.isEmpty(androidId)) {
+            if (details == null || TextUtils.isEmpty(details.purchaseToken) || TextUtils.isEmpty(androidId)) {
                 AADlgCtrlUtils.showToast("Only For VIP, please pay first!");
                 return;
             }
@@ -43,6 +47,7 @@ public class RpTool {
                 Button buttonRight = view.findViewById(R.id.buttonRight);
                 buttonRight.setVisibility(View.GONE);
                 btnSendMail.setOnClickListener(v -> sendKeyMail(activity, details, androidId));
+                String matchKey = String.format("%08x", androidId.hashCode());
                 etKey.addTextChangedListener(new TextWatcher() {
                     @Override
                     public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -55,7 +60,6 @@ public class RpTool {
                         boolean isKeyOk = false;
                         if (!TextUtils.isEmpty(strText)) {
                             try {
-                                String matchKey = String.format("%08x", androidId.hashCode());
                                 if (strText.contains(matchKey)) {
                                     isKeyOk = true;
                                 }
@@ -75,6 +79,10 @@ public class RpTool {
                 });
                 buttonRight.setOnClickListener(v -> {
                     dialog.dismiss();
+                    List<String> strParams = new ArrayList<>();
+                    strParams.add(matchKey);
+                    strParams.add(details.purchaseToken);
+                    activity.rpStart(strParams);
                 });
             });
         } catch (Exception e) {
