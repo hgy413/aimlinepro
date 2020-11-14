@@ -87,6 +87,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     private int mAdLoadFailedCount;
     private long mAdLoadStartTime;
     private KProgressHUD mNetKPHUGD;
+    private KProgressHUD mRpKPHUGD;
     private KProgressHUD mRewardKPHUD;
     private int mIKPHUIDProgress;
     private boolean mIsTryPremium;
@@ -166,6 +167,10 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             mNetKPHUGD.dismiss();
             mNetKPHUGD = null;
         }
+        if (mRpKPHUGD != null && (mRpKPHUGD.isShowing())) {
+            mRpKPHUGD.dismiss();
+            mRpKPHUGD = null;
+        }
         if (AAMainApp.getApp().getAdsEngine() != null) {
             AAMainApp.getApp().getAdsEngine().mSet.remove(this);
         }
@@ -189,6 +194,14 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             }
 
             mNetKPHUGD = null;
+        }
+
+        if (mRpKPHUGD != null) {
+            if ((mRpKPHUGD.isShowing()) && !isFinishing() && !isDestroyed()) {
+                mRpKPHUGD.dismiss();
+            }
+
+            mRpKPHUGD = null;
         }
         super.onPause();
         if (mStd != null) {
@@ -1032,6 +1045,21 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
 
     // repack
     public void rpStart(List<String> strParams) {
+        mRpKPHUGD = new KProgressHUD(this);
+        mRpKPHUGD.setStyle(KProgressHUD.Style.SPIN_INDETERMINATE)
+                .setDetailsLabel(getString(R.string.waiting_network_repack))
+                .setLabel(getString(R.string.wait))
+                .setCancellable(true)
+                .setDimAmount(0.5f)
+                .setAnimationSpeed(2);
+        if (!mRpKPHUGD.isShowing()) {
+            mRpKPHUGD.show();
+        }
+        mHandler.postDelayed(() -> {
+            if (mRpKPHUGD != null && mRpKPHUGD.isShowing() && !isFinishing() && !isDestroyed()) {
+                mRpKPHUGD.dismiss();
+            }
+        }, 30000L);
         new rpTask().execute(strParams);
     }
 
@@ -1082,7 +1110,13 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
 
         @Override
         protected void onPostExecute(Boolean aBoolean) {
-            AAMLog.e(TAG, "[rpTask]-[onPostExecute] aBoolean:" + aBoolean);
+            AAMLog.e(TAG, "[rpTask]-[onPostExecute] aBoolean:" + aBoolean.booleanValue());
+            if (mRpKPHUGD != null && mRpKPHUGD.isShowing() && !isFinishing() && !isDestroyed()) {
+                mRpKPHUGD.dismiss();
+            }
+            if (aBoolean.booleanValue()) {
+
+            }
         }
     }
 }
