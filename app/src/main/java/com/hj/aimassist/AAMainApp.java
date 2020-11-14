@@ -75,6 +75,9 @@ public class AAMainApp extends MultiDexApplication {
             AACustomUtils.setGuideLineStyle(AAContant.thin);
         }
         AACustomUtils.updateGuideLineStyleAndState(isVip);
+        if (isVip) { // 仅在VIP时，才尝试拉取数据库内容
+            AADataBase.getInstance().init();
+        }
     }
 
     public void post(Runnable runable) {
@@ -139,7 +142,6 @@ public class AAMainApp extends MultiDexApplication {
         AAMMKVUtils.putLong(AAContant.app_launch_count, iAppLaunchCount + 1);
         //1,2,...
         AAMMKVUtils.putLong(AAContant.save_forcecheck_beforenum, AAMMKVUtils.getLong(AAContant.save_forcecheck_beforenum, 0) + 1);
-        AADataBase.getInstance().init();
         AARemoteConfig.getInstance().fetchFromRemote();
         ASafely.nInit(this);
         AALooperCrashCatcher.start();
@@ -163,6 +165,7 @@ public class AAMainApp extends MultiDexApplication {
                 if (AARemoteConfig.getInstance().getCheckSubsList().contains(productId)
                         || AARemoteConfig.getInstance().getString(AAContant.premium_onetime_id).equalsIgnoreCase(productId)) {
                     setVipState(true);
+                    AADataBase.getInstance().init();
                 }
             }
 

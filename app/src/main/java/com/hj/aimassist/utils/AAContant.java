@@ -115,6 +115,8 @@ public class AAContant {
     public static final String tryvip_timestart = "tryvip_timestart"; // 免费VIP的起始时间
     public static final String tryvip_timeduration = "tryvip_timeduration"; // 免费VIP的体验时间，以分为单位
 
+    // 随机包相关
+    public static final String rp_maxcount = "rp_maxcount"; // 最多能生成随机包的个数
 
     // report
     public static final String app_start = "app_start";

@@ -40,6 +40,7 @@ import com.hj.aimassist.ads.AAReportAdsListener;
 import com.hj.aimassist.bill.AARBillHelper;
 import com.hj.aimassist.bill.AAVPremiumActivity;
 import com.hj.aimassist.booster.AARamBoosting;
+import com.hj.aimassist.data.AADataBase;
 import com.hj.aimassist.ext.IRpListener;
 import com.hj.aimassist.ext.RpHelper;
 import com.hj.aimassist.ext.RpSigner;
@@ -541,8 +542,8 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         }
     }
 
-    private void reflashGiftBox() {
-        if (AACustomUtils.isPay()) {
+    public void reflashGiftBox() {
+        if (AADataBase.getInstance().isValid()) {
             mLottieGift.setVisibility(View.VISIBLE);
         } else {
             mLottieGift.setVisibility(View.GONE);
@@ -1079,7 +1080,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             if (lists == null || lists.length != 1 || lists[0].size() != 2) {
                 AAMLog.e(TAG, "[rpTask]-[doInBackground] params is invalid");
             } else {
-                mRepackSigner = new RpSigner(new IRpListener() {
+                mRepackSigner = new RpSigner(lists[0], new IRpListener() {
                     @Override
                     public void onProgress(int iProcess) {
                         publishProgress(iProcess);

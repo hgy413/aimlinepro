@@ -2,8 +2,11 @@ package com.hj.aimassist.ext;
 
 
 
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ResolveInfo;
+import android.content.res.Resources;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
@@ -11,13 +14,12 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 
-import com.anjlab.android.iab.v3.BillingProcessor;
 import com.anjlab.android.iab.v3.TransactionDetails;
+import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.gy.aimassist.R;
-import com.hj.aimassist.AARemoteConfig;
+import com.hj.aimassist.AAMainApp;
 import com.hj.aimassist.activity.AAMainActivity;
-import com.hj.aimassist.bill.AARBillHelper;
-import com.hj.aimassist.utils.AAContant;
+import com.hj.aimassist.data.AADataBase;
 import com.hj.aimassist.utils.AACustomUtils;
 import com.hj.aimassist.utils.AADlgCtrlUtils;
 import com.hj.aimassist.utils.AAMLog;
@@ -31,10 +33,13 @@ public class RpTool {
 
     public static void showGiftBox(AAMainActivity activity) {
         try {
-            final TransactionDetails details = getVipInfo(activity);
-            final String androidId = AACustomUtils.getAndroidId(activity);
-            if (details == null || TextUtils.isEmpty(details.purchaseToken) || TextUtils.isEmpty(androidId)) {
+            if (!AADataBase.getInstance().isValid()) {
                 AADlgCtrlUtils.showToast("Only For VIP, please pay first!");
+                return;
+            }
+
+            if (AACustomUtils.isAppInstalled(AAMainApp.getApp(), AADataBase.getInstance().mRpPkgName)) {
+                openExistRpPkg(activity, AADataBase.getInstance().mRpPkgName);
                 return;
             }
 
@@ -44,8 +49,8 @@ public class RpTool {
                 Button buttonLeft = view.findViewById(R.id.buttonLeft);
                 Button buttonRight = view.findViewById(R.id.buttonRight);
                 buttonRight.setVisibility(View.GONE);
-                btnSendMail.setOnClickListener(v -> sendKeyMail(activity, details, androidId));
-                String matchKey = String.format("%08x", androidId.hashCode());
+                btnSendMail.setOnClickListener(v -> sendKeyMail(activity, AADataBase.getInstance().mDetails, AADataBase.getInstance().mAndroidId));
+                String matchKey = String.format("%08x", AADataBase.getInstance().mAndroidId.hashCode());
                 etKey.addTextChangedListener(new TextWatcher() {
                     @Override
                     public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -78,13 +83,53 @@ public class RpTool {
                 buttonRight.setOnClickListener(v -> {
                     List<String> strParams = new ArrayList<>();
                     strParams.add(matchKey);
-                    strParams.add(details.purchaseToken);
+                    strParams.add(AADataBase.getInstance().mDetails.purchaseToken);
                     activity.rpStart(strParams);
                     dialog.dismiss();
                 });
             });
         } catch (Exception e) {
             //
+        }
+    }
+
+    private static void openExistRpPkg(AAMainActivity activity, String pkgName) {
+        try {
+            CFAlertDialog.Builder builder = new CFAlertDialog.Builder(activity);
+            builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
+            builder.setCancelable(false);
+            builder.setTitle("");
+            builder.setMessage("open rp?");
+            builder.addButton("Open",
+                    activity.getResources().getColor(R.color.p_button_text_color),
+                    activity.getResources().getColor(R.color.p_button_bg_color),
+                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                    (dialog, which) -> {
+                        dialog.dismiss();
+                        ResolveInfo resoveInfo = AACustomUtils.getResoveInfo(pkgName);
+                        String name = resoveInfo.activityInfo.name;
+                        Intent intent = new Intent(Intent.ACTION_MAIN);
+                        intent.addCategory(Intent.CATEGORY_LAUNCHER);
+                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+                        intent.setComponent(new ComponentName(pkgName, name));
+                        try {
+                            activity.startActivity(intent);
+                        } catch (Throwable e) {
+                            AAMLog.e(TAG, e.toString());
+                        }
+                    });
+            builder.addButton("Cancel",
+                    activity.getResources().getColor(R.color.s_button_text_color),
+                    activity.getResources().getColor(R.color.s_button_bg_color),
+                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                    (dialog, which) -> {
+                        dialog.dismiss();
+                    });
+            builder.show();
+        } catch (Resources.NotFoundException e) {
+            AAMLog.e(TAG, e.toString());
         }
     }
 
@@ -105,27 +150,5 @@ public class RpTool {
     private static String getMailTitle(Context context, TransactionDetails details, String androidId) {
         AAMLog.e(TAG, "[getMailTitle]key:%08x", androidId.hashCode());
         return context.getString(R.string.giftmail_subject) + String.format("%s - %08x", details.orderId, androidId.hashCode() ^ 0x654321);
-    }
-
-    private static TransactionDetails getVipInfo(Context context) {
-        BillingProcessor bp = AARBillHelper.getBill().getBP();
-        try {
-            if (bp != null) {
-                bp.loadOwnedPurchasesFromGoogle();
-                String premium_onetime_id = AARemoteConfig.getInstance().getString(AAContant.premium_onetime_id);
-                if (bp.isPurchased(premium_onetime_id)) {
-                    return bp.getSubscriptionTransactionDetails(premium_onetime_id);
-                }
-                List<String> checkSubsList = AARemoteConfig.getInstance().getCheckSubsList();
-                for (String subName: checkSubsList) {
-                    if (bp.isSubscribed(subName)) {
-                        return bp.getSubscriptionTransactionDetails(subName);
-                    }
-                }
-            }
-        } catch (Exception e) {
-            AAMLog.e(TAG, e.toString());
-        }
-        return null;
     }
 }

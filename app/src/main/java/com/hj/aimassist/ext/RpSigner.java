@@ -4,6 +4,7 @@ import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.gy.aimassist.BuildConfig;
 import com.gy.aimassist.R;
 import com.hj.aimassist.AAMainApp;
+import com.hj.aimassist.data.AADataBase;
 import com.hj.aimassist.ext.zipio.ZioEntry;
 import com.hj.aimassist.ext.zipio.ZipInput;
 import com.hj.aimassist.ext.zipio.ZipOutput;
@@ -81,7 +82,7 @@ public class RpSigner {
         mInputApkPath = RpHelper.getInputApkPath();
         mOutputApkPath = RpHelper.getOutputApkPath();
         // 包名不能写错，全小写，前面最好带个com.
-        mNewPackageName = RpHelper.getNewPackageName();
+        mNewPackageName = AADataBase.getInstance().mRpPkgName;
         mNewLabel = RpHelper.getNewLabel();
         mListener = listener;
     }

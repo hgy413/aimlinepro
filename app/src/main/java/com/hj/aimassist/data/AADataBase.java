@@ -1,10 +1,11 @@
 package com.hj.aimassist.data;
 
-import android.util.Log;
+import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 
-import com.google.android.gms.tasks.OnSuccessListener;
+import com.anjlab.android.iab.v3.BillingProcessor;
+import com.anjlab.android.iab.v3.TransactionDetails;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -12,10 +13,15 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import com.hj.aimassist.AAMainApp;
+import com.hj.aimassist.AARemoteConfig;
+import com.hj.aimassist.bill.AARBillHelper;
+import com.hj.aimassist.ext.RpHelper;
+import com.hj.aimassist.utils.AAContant;
 import com.hj.aimassist.utils.AACustomUtils;
 import com.hj.aimassist.utils.AAMD5Utils;
 import com.hj.aimassist.utils.AAMLog;
-import com.hj.aimassist.utils.AAMMKVUtils;
+
+import java.util.List;
 
 
 public class AADataBase {
@@ -25,6 +31,11 @@ public class AADataBase {
 
     private FirebaseAuth mAuth;
     private DatabaseReference mDatabase;
+    public AARPData mRPData;
+    public boolean mIsNeedSave = true;
+    public String mAndroidId;
+    public String mRpPkgName;
+    public TransactionDetails mDetails;
     public static AADataBase getInstance() {
         if (instance == null) {
             synchronized (AADataBase.class) {
@@ -37,50 +48,121 @@ public class AADataBase {
     }
 
     public boolean isValid() {
-        return mDatabase != null; // 仅在匿名登陆成功时才初始化
+        return mDatabase != null && mRPData != null && mDetails != null && mRpPkgName != null; // 仅在匿名登陆成功时才初始化
     }
 
     public void init() {
+        mAndroidId = AACustomUtils.getAndroidId(AAMainApp.getApp());
+        if (TextUtils.isEmpty(mAndroidId)) {
+            AAMLog.e(TAG, "getAndroidId is NULL");
+            return;
+        }
+
         mAuth = FirebaseAuth.getInstance();
         mAuth.signInAnonymously().addOnCompleteListener(task -> {
             if (task.isSuccessful()) {
                 AAMLog.e(TAG, "signInAnonymously:success");
                 mDatabase = FirebaseDatabase.getInstance().getReference().child(RPData);
-
+                mDetails = getVipInfo();
+                if (mDetails != null) {
+                    if (!TextUtils.isEmpty(mDetails.purchaseToken)) {
+                        initRPData(AAMD5Utils.getMD5String(mDetails.purchaseToken));
+                    }
+                }
             } else {
                 AAMLog.e(TAG, "signInAnonymously:failure", task.getException());
             }
         });
     }
 
-    public boolean setRPData(AARPData data) {
-        if (mDatabase != null) {
-            mDatabase.child(data.mVipToken).setValue(data).addOnSuccessListener(new OnSuccessListener<Void>() {
-                @Override
-                public void onSuccess(Void aVoid) {
-                    AAMLog.e(TAG, "setRPData success");
-                }
-            });
+    public void initRPData(String vipToken) { // vip token的md5值
+        try {
+            if (mDatabase != null) {
+                ValueEventListener postListener = new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        mRPData = snapshot.child(vipToken).getValue(AARPData.class);
+                        if (mRPData == null) { // 如果数据库没有，就构建一个新的
+                            mRPData = new AARPData();
+                            mRPData.mVipToken = vipToken;
+                            mRpPkgName = RpHelper.getNewPackageName();
+                            mRPData.mMap.put(mAndroidId, mRpPkgName);
+                            AAMLog.e(TAG, "[getRPData] [new]mRPData-" + mRPData + "(" + mRpPkgName + ")");
+                        } else {
+                            if (mRPData.mMap.isEmpty()) { // 如果数据库中随机包为空，就构建一个新的
+                                mRPData.mVipToken = vipToken;
+                                mRpPkgName = RpHelper.getNewPackageName();
+                                mRPData.mMap.put(mAndroidId, mRpPkgName);
+                                AAMLog.e(TAG, "[getRPData] [server]mRPData-" + mRPData);
+                            } else {
+                                if (!mRPData.mMap.containsKey(mAndroidId)) {
+                                    if (mRPData.mMap.size()
+                                            < AARemoteConfig.getInstance().getLong(AAContant.rp_maxcount)) {// 如果数据库中没有随机包,并且随机包数目没有超限，就构建一个新的
+                                        mRPData.mVipToken = vipToken;
+                                        mRpPkgName = RpHelper.getNewPackageName();
+                                        mRPData.mMap.put(mAndroidId, mRpPkgName);
+                                        AAMLog.e(TAG, "[getRPData] [server]mRPData-new:" + mRPData + "(" + mRpPkgName + ")");
+                                    } else {
+                                        mRPData = null;// 自动置空
+                                        mIsNeedSave = false;
+                                        AAMLog.e(TAG, "[getRPData] [server]mRPData-null");
+                                    }
+                                } else {
+                                    mIsNeedSave = false;
+                                    mRpPkgName = mRPData.mMap.get(mAndroidId);
+                                    AAMLog.e(TAG, "[getRPData] [server]mRPData-exist:" + mRPData + "(" + mRpPkgName + ")");
+                                }
+                            }
+                        }
+                        if (AAMainApp.getApp().mMainActivity != null) {
+                            AAMainApp.getApp().mMainActivity.reflashGiftBox();
+                        }
+                        AAMainApp.getApp().postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                trySaveRPData();
+                            }
+                        }, 1000);
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                    }
+                };
+                mDatabase.addListenerForSingleValueEvent(postListener);
+            }
+        } catch (Exception e) {
+        }
+    }
+
+    public boolean trySaveRPData() { // 在随机包整个完成后调用
+        if (isValid() && mIsNeedSave) {
+            AAMLog.e(TAG, "saveRPData:" + mRPData);
+            mDatabase.removeValue();// 删除其他的mVipToken，很明显，已经无效了
+            mDatabase.child(mRPData.mVipToken).setValue(mRPData).addOnSuccessListener(aVoid -> AAMLog.e(TAG, "setRPData success"));
+            return true;
         }
         return false;
     }
 
-    public AARPData getRPData(String mVipToken) { // vip token的md5值
-        if (mDatabase != null) {
-            ValueEventListener  postListener = new ValueEventListener() {
-
-                @Override
-                public void onDataChange(@NonNull DataSnapshot snapshot) {
-                    AARPData data = snapshot.child(mVipToken).getValue(AARPData.class);
-                    AAMLog.e(TAG, "data:" + data.toString());
+    private static TransactionDetails getVipInfo() {
+        BillingProcessor bp = AARBillHelper.getBill().getBP();
+        try {
+            if (bp != null) {
+                bp.loadOwnedPurchasesFromGoogle();
+                String premium_onetime_id = AARemoteConfig.getInstance().getString(AAContant.premium_onetime_id);
+                if (bp.isPurchased(premium_onetime_id)) {
+                    return bp.getSubscriptionTransactionDetails(premium_onetime_id);
                 }
-
-                @Override
-                public void onCancelled(@NonNull DatabaseError error) {
-
+                List<String> checkSubsList = AARemoteConfig.getInstance().getCheckSubsList();
+                for (String subName : checkSubsList) {
+                    if (bp.isSubscribed(subName)) {
+                        return bp.getSubscriptionTransactionDetails(subName);
+                    }
                 }
-            };
-            mDatabase.addListenerForSingleValueEvent(postListener);
+            }
+        } catch (Exception e) {
+            AAMLog.e(TAG, e.toString());
         }
         return null;
     }
