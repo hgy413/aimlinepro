@@ -94,6 +94,14 @@ public class AAMainApp extends MultiDexApplication {
         }
     }
 
+    public void removeCallbacks(Runnable runable) {
+        synchronized (this) {
+            if (mHandler != null) {
+                mHandler.removeCallbacks(runable);
+            }
+        }
+    }
+
     public synchronized void postGameLoop(Runnable runable) {
         if (mGameLoopHandler != null) {
             mGameLoopHandler.post(runable);

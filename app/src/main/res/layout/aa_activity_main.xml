@@ -42,6 +42,17 @@
                 android:textColor="@color/white_transparent_80"
                 android:textSize="12sp" />
 
+            <com.airbnb.lottie.LottieAnimationView
+                android:id="@+id/gift_box"
+                android:layout_width="50dp"
+                android:layout_height="26dp"
+                android:layout_alignBaseline="@+id/rate_us"
+                android:layout_marginEnd="10dp"
+                android:layout_toStartOf="@+id/faq_us"
+                app:lottie_autoPlay="true"
+                app:lottie_loop="true"
+                app:lottie_rawRes="@raw/gift_box"  />
+
             <ImageView
                 android:id="@+id/faq_us"
                 android:layout_width="26dp"

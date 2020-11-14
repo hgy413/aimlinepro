@@ -35,6 +35,14 @@
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-3791212921311034~6122696273" />
 
+        <meta-data
+            android:name="token1"
+            android:value="00000000000000000000000000000000" />
+
+        <meta-data
+            android:name="token2"
+            android:value="00000000000000000000000000000000" />
+
         <service
             android:name="com.hj.aimassist.process.service.AAGameService"
             android:enabled="true"

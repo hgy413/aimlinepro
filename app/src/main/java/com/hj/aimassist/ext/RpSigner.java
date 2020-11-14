@@ -90,7 +90,7 @@ public class RpSigner {
             File inFile = new File(mInputApkPath).getCanonicalFile();
             File outFile = new File(mOutputApkPath).getCanonicalFile();
             if (inFile.equals(outFile)) {
-                mListener.onSucessed();
+                mListener.onSucessed(mOutputApkPath, mNewPackageName);
                 return false;
             }
 
@@ -165,20 +165,21 @@ public class RpSigner {
 
             // Everything else
             copyFiles(manifest, zioEntries, zipOutput, timestamp);
-            mListener.onProgress(90);
+            mListener.onProgress(100);
+            mListener.onSucessed(mOutputApkPath, mNewPackageName);
             if (canceled) return;
         } catch (IOException e) {
             e.printStackTrace();
+            mListener.onFailed("failed", e);
         } finally {
             zipOutput.close();
-            mListener.onProgress(100);
-            mListener.onSucessed();
             if (canceled) {
                 try {
                     if (outputZipFilename != null) new File(outputZipFilename).delete();
                 } catch (Throwable t) {
                     Log.e(TAG, t.getClass().getName() + ":" + t.getMessage());
                 }
+                mListener.onFailed("canceled", null);
             }
         }
     }

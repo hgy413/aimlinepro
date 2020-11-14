@@ -27,51 +27,36 @@ import java.util.List;
 
 public class RpTool {
     private static final String TAG = "RpTool";
-    public static void start(IRpListener listener) {
-        repack(listener);
-    }
-
-    public static void repack(IRpListener listener) {
-        new Thread() {
-            RpSigner repackSigner = new RpSigner(listener);
-        }.start();
-    }
-
     public static void showGiftBox(AAMainActivity activity) {
         try {
-            final TransactionDetails details = getPayInfo(activity);
+            final TransactionDetails details = getVipInfo(activity);
             final String androidId = AACustomUtils.getAndroidId(activity);
             if (details == null || TextUtils.isEmpty(androidId)) {
                 AADlgCtrlUtils.showToast("Only For VIP, please pay first!");
                 return;
             }
+
             AADlgCtrlUtils.showMiddleDialog(activity, R.layout.aa_giftbox_confirm, (dialog, view) -> {
                 AAHighlightRippleButton btnSendMail = view.findViewById(R.id.btnSendMail);
                 EditText etKey = view.findViewById(R.id.etKey);
                 Button buttonLeft = view.findViewById(R.id.buttonLeft);
                 Button buttonRight = view.findViewById(R.id.buttonRight);
-                buttonLeft.setVisibility(View.VISIBLE);
                 buttonRight.setVisibility(View.GONE);
-                btnSendMail.setOnClickListener(v ->
-                                sendKeyMail(activity, details, androidId)
-                        );
+                btnSendMail.setOnClickListener(v -> sendKeyMail(activity, details, androidId));
                 etKey.addTextChangedListener(new TextWatcher() {
                     @Override
-                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-                    }
-
+                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
                     @Override
-                    public void onTextChanged(CharSequence s, int start, int before, int count) {
-                    }
+                    public void onTextChanged(CharSequence s, int start, int before, int count) { }
 
                     @Override
                     public void afterTextChanged(Editable editable) {
-                        String originText = editable.toString();
+                        String strText = editable.toString();
                         boolean isKeyOk = false;
-                        if (!TextUtils.isEmpty(originText)) {
+                        if (!TextUtils.isEmpty(strText)) {
                             try {
                                 String matchKey = String.format("%08x", androidId.hashCode());
-                                if (originText.contains(matchKey)) {
+                                if (strText.contains(matchKey)) {
                                     isKeyOk = true;
                                 }
                             } catch (NumberFormatException e) {
@@ -84,6 +69,12 @@ public class RpTool {
                             buttonRight.setVisibility(View.GONE);
                         }
                     }
+                });
+                buttonLeft.setOnClickListener(v -> {
+                    dialog.dismiss();
+                });
+                buttonRight.setOnClickListener(v -> {
+                    dialog.dismiss();
                 });
             });
         } catch (Exception e) {
@@ -110,7 +101,7 @@ public class RpTool {
         return context.getString(R.string.giftmail_subject) + String.format("%s-%08x", details.orderId, androidId.hashCode() ^ 654321);
     }
 
-    public static TransactionDetails getPayInfo(Context context) {
+    private static TransactionDetails getVipInfo(Context context) {
         BillingProcessor bp = AARBillHelper.getBill().getBP();
         try {
             if (bp != null) {
