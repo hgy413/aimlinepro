@@ -152,6 +152,8 @@ dependencies {
     implementation 'com.google.firebase:firebase-crashlytics'
     implementation 'com.google.firebase:firebase-messaging'
     implementation 'com.google.firebase:firebase-config'
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-database'
     implementation 'com.google.android.gms:play-services-ads:19.5.0'
 
     implementation 'com.jaeger.statusbarutil:library:1.5.1'

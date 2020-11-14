@@ -9,6 +9,7 @@ import androidx.multidex.MultiDexApplication;
 import com.gy.aimassist.BuildConfig;
 import com.hj.aimassist.activity.AAMainActivity;
 import com.hj.aimassist.ads.AAAdsEngine;
+import com.hj.aimassist.data.AADataBase;
 import com.hj.aimassist.utils.AAContant;
 import com.hj.aimassist.utils.AACustomUtils;
 import com.hj.aimassist.utils.AADlgCtrlUtils;
@@ -138,6 +139,7 @@ public class AAMainApp extends MultiDexApplication {
         AAMMKVUtils.putLong(AAContant.app_launch_count, iAppLaunchCount + 1);
         //1,2,...
         AAMMKVUtils.putLong(AAContant.save_forcecheck_beforenum, AAMMKVUtils.getLong(AAContant.save_forcecheck_beforenum, 0) + 1);
+        AADataBase.getInstance().init();
         AARemoteConfig.getInstance().fetchFromRemote();
         ASafely.nInit(this);
         AALooperCrashCatcher.start();

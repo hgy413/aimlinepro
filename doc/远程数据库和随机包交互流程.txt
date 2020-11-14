@@ -24,3 +24,30 @@ https://developer.android.com/training/articles/user-data-ids?hl=zh-cn
 
 判断试用期标识：
 public final boolean haveTrialPeriod;
+
+
+重要：
+惊奇的发现随机包可以接受到主包firebase数据下发，可以匿名登陆成功，可以查询数据库，理论上主包的一切firebase都可以给随机包
+
+// 写入的代码，确认可用
+ValueEventListener postListener = new ValueEventListener() {
+	@Override
+	public void onDataChange(@NonNull DataSnapshot snapshot) {
+		AARPData data = snapshot.getValue(AARPData.class);
+		AAMLog.e(TAG, data.toString());
+	}
+
+	@Override
+	public void onCancelled(@NonNull DatabaseError error) {
+
+	}
+};
+mDatabase.addValueEventListener(postListener);
+AARPData data = new AARPData();
+data.mVipToken = AAMD5Utils.getMD5String( "caamalpjgkfkknncbddaddbd.AO-J1OxU95zld8_TWDczIeMKJjjiqm_jCaFDQL8FswqIdrpi-0VIxyKFE1GM2a2Jfa7CthJrk3zYn-h5NpUZH55ggTCY3TB-wVfI9BF_Ro6KDL_FBBka0pU");
+data.mMap.put(AACustomUtils.getAndroidId(AAMainApp.getApp()), "com.cxkkkkk");
+data.mMap.put(AACustomUtils.getAndroidId(AAMainApp.getApp())+"2", AAMainApp.getApp().getPackageName());
+setRPData(data);
+
+
+getRPData(AAMD5Utils.getMD5String("caamalpjgkfkknncbddaddbd.AO-J1OxU95zld8_TWDczIeMKJjjiqm_jCaFDQL8FswqIdrpi-0VIxyKFE1GM2a2Jfa7CthJrk3zYn-h5NpUZH55ggTCY3TB-wVfI9BF_Ro6KDL_FBBka0pU"));
