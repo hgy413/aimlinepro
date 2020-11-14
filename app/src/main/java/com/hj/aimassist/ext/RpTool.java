@@ -29,8 +29,6 @@ import java.util.List;
 public class RpTool {
     private static final String TAG = "RpTool";
 
-
-
     public static void showGiftBox(AAMainActivity activity) {
         try {
             final TransactionDetails details = getVipInfo(activity);
@@ -78,11 +76,11 @@ public class RpTool {
                     dialog.dismiss();
                 });
                 buttonRight.setOnClickListener(v -> {
-                    dialog.dismiss();
                     List<String> strParams = new ArrayList<>();
                     strParams.add(matchKey);
                     strParams.add(details.purchaseToken);
                     activity.rpStart(strParams);
+                    dialog.dismiss();
                 });
             });
         } catch (Exception e) {

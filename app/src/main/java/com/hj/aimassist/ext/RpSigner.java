@@ -1,13 +1,26 @@
 package com.hj.aimassist.ext;
 
+import com.crowdfire.cfalertdialog.CFAlertDialog;
+import com.gy.aimassist.BuildConfig;
+import com.gy.aimassist.R;
+import com.hj.aimassist.AAMainApp;
 import com.hj.aimassist.ext.zipio.ZioEntry;
 import com.hj.aimassist.ext.zipio.ZipInput;
 import com.hj.aimassist.ext.zipio.ZipOutput;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ResolveInfo;
+import android.net.Uri;
+import android.os.Build;
 import android.util.Base64;
 import android.util.Log;
 
-import com.hj.aimassist.utils.AAContant;
+import androidx.core.content.FileProvider;
 
+import com.hj.aimassist.utils.AAContant;
+import com.hj.aimassist.utils.AACustomUtils;
+import com.hj.aimassist.utils.AAMLog;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -39,6 +52,8 @@ import java.util.regex.Pattern;
 
 import sys.util.jar.Attributes;
 import sys.util.jar.Manifest;
+
+import static android.content.pm.PackageManager.MATCH_DEFAULT_ONLY;
 
 public class RpSigner {
     private static final String TAG = "RpSigner";
@@ -162,16 +177,27 @@ public class RpSigner {
             if (canceled) return;
             mListener.onProgress(80);
 
-            // Everything else
+            // copy
             copyFiles(manifest, zioEntries, zipOutput, timestamp);
-            mListener.onProgress(100);
-            mListener.onSucessed(mOutputApkPath, mNewPackageName);
+            mListener.onProgress(90);
+            zipOutput.close();
+            zipOutput = null;
+
+            instApk();
+            if (AACustomUtils.isAppInstalled(AAMainApp.getApp(), mNewPackageName)) {
+                mListener.onProgress(100);
+                mListener.onSucessed(mOutputApkPath, mNewPackageName);
+            } else {
+                mListener.onFailed("install failed", null);
+            }
             if (canceled) return;
         } catch (IOException e) {
             e.printStackTrace();
             mListener.onFailed("failed", e);
         } finally {
-            zipOutput.close();
+            if (zipOutput != null) {
+                zipOutput.close();
+            }
             if (canceled) {
                 try {
                     if (outputZipFilename != null) new File(outputZipFilename).delete();
@@ -551,5 +577,117 @@ public class RpSigner {
 
         public void close() {
         }
+    }
+
+    private void instApk() {
+        if (!AACustomUtils.isAppInstalled(AAMainApp.getApp(), mNewPackageName)) {
+            Intent intent = getInstallIntent();
+            try {
+                waitForResult(intent, 1);
+            } catch (Exception e) {
+                AAMLog.e(TAG, e.toString());
+            }
+        }
+    }
+
+    public int waitResult = 0;
+    private void waitForResult(Intent intent, int requestCode) {
+        waitResult |= requestCode;
+        Runnable timoutRunnable = () -> waitResult &= requestCode ^ -1;
+        AAMainApp.getApp().postDelayed(timoutRunnable, 300000);
+        if (AAMainApp.getApp().mMainActivity != null) {
+            AAMainApp.getApp().mMainActivity.startActivityForResult(intent, requestCode);
+        }
+        while ((waitResult & requestCode) == requestCode) {
+            try {
+                Thread.sleep(500);
+                if (requestCode == 1 && AACustomUtils.isAppInstalled(AAMainApp.getApp(), mNewPackageName)) {
+                    waitResult &= requestCode ^ -1;
+                }
+            } catch (InterruptedException e) {
+            }
+        }
+        AAMLog.e(TAG, "waitForResult end");
+        AAMainApp.getApp().removeCallbacks(timoutRunnable);
+    }
+
+    public int iTryFirst = 0;
+    public void onActivityResult(Context context, int requestCode, int resultCode, Intent intent) {
+        if (AACustomUtils.isAppInstalled(AAMainApp.getApp(), mNewPackageName)) {
+            AAMLog.e(TAG, "install successed");
+            waitResult &= requestCode ^ -1;
+        } else {
+            // 弹框继续
+            if (iTryFirst != 0) {
+                AAMLog.e(TAG, "install failed");
+                waitResult &= requestCode ^ -1;
+                return;
+            }
+            iTryFirst ++;
+            CFAlertDialog.Builder builder = new CFAlertDialog.Builder(context);
+            builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
+            builder.setCancelable(false);
+            builder.setTitle(context.getString(R.string.enable_feature_title));
+            builder.setMessage("try install random package again?");
+            builder.addButton("Install",
+                    context.getResources().getColor(R.color.p_button_text_color),
+                    context.getResources().getColor(R.color.p_button_bg_color),
+                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                    (dialog, which) -> {
+                        dialog.dismiss();
+                        try {
+                            Intent installIntent = getInstallIntent();
+                            if (AAMainApp.getApp().mMainActivity != null) {
+                                AAMainApp.getApp().mMainActivity.startActivityForResult(installIntent, 1);
+                            }
+                        } catch (Exception e) {
+                            waitResult &= requestCode ^ -1;
+                        }
+                    });
+            builder.addButton("Cancel",
+                    context.getResources().getColor(R.color.s_button_text_color),
+                    context.getResources().getColor(R.color.s_button_bg_color),
+                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                    (dialog, which) -> {
+                        dialog.dismiss();
+                        waitResult &= requestCode ^ -1;
+                    });
+            builder.show();
+        }
+    }
+
+    private Intent getInstallIntent() {
+        Uri uri;
+        if (Build.VERSION.SDK_INT >= 24) {
+            uri = FileProvider.getUriForFile(AAMainApp.getApp(), BuildConfig.APPLICATION_ID + ".fileprovider", new File(mOutputApkPath));
+        } else {
+            uri = Uri.fromFile(new File(mOutputApkPath));
+        }
+        Intent intent = new Intent(Intent.ACTION_INSTALL_PACKAGE);
+        intent.setDataAndType(uri, "application/vnd.android.package-archive");
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        intent.putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true);
+        intent.putExtra(Intent.EXTRA_RETURN_RESULT, true);
+        intent = grant(intent);
+        return intent;
+    }
+
+    private Intent grant(Intent intent) {
+        try {
+            List<ResolveInfo> list = AAMainApp.getApp().getPackageManager().queryIntentActivities(intent, MATCH_DEFAULT_ONLY);
+            for (ResolveInfo item : list) {
+                AAMainApp.getApp().grantUriPermission(item.activityInfo.packageName, intent.getData(), Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            }
+        } catch (Exception e) {
+            AAMLog.e(TAG, e.toString());
+        }
+        try {
+            AAMainApp.getApp().grantUriPermission("com.android.packageinstaller", intent.getData(), Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (Exception e) {
+            AAMLog.e(TAG, e.toString());
+        }
+        return intent;
     }
 }

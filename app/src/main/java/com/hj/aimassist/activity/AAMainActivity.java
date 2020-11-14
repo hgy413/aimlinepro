@@ -94,6 +94,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     public boolean mIsFront = false;
     private static final int REQUEST_TRYPAY_CODE = 1003;
     private JzvdStd mStd;
+    private RpSigner mRepackSigner;
 
     // gamebooster
     private FrameLayout mLottieBackground;
@@ -240,6 +241,11 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        if (requestCode == 1 && mRepackSigner != null) {
+            AAMLog.e(TAG, "[rp]-resultCode:" + requestCode);
+            mRepackSigner.onActivityResult(this,requestCode, resultCode, data);
+            return;
+        }
         if (!AARBillHelper.getBill().handleActivityResult(requestCode, resultCode, data)) {
             super.onActivityResult(requestCode, resultCode, data);
         }
@@ -1060,19 +1066,20 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
                 mRpKPHUGD.dismiss();
             }
         }, 30000L);
+        AAMLog.e(TAG, "[rpStart] start");
+        mLottieGift.setVisibility(View.GONE);
         new rpTask().execute(strParams);
     }
 
     private class rpTask extends AsyncTask<List<String>, Integer, Boolean>{
         boolean isRP = false;
-
         @Override
         protected Boolean doInBackground(List<String>... lists) {
             isRP = false;
             if (lists == null || lists.length != 1 || lists[0].size() != 2) {
                 AAMLog.e(TAG, "[rpTask]-[doInBackground] params is invalid");
             } else {
-                RpSigner repackSigner = new RpSigner(new IRpListener() {
+                mRepackSigner = new RpSigner(new IRpListener() {
                     @Override
                     public void onProgress(int iProcess) {
                         publishProgress(iProcess);
@@ -1097,7 +1104,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
                         isRP = false;
                     }
                 });
-                repackSigner.run();
+                mRepackSigner.run();
             }
             AAMLog.e(TAG, "[rpTask]-[doInBackground] isRP:" + isRP);
             return isRP;
@@ -1114,9 +1121,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             if (mRpKPHUGD != null && mRpKPHUGD.isShowing() && !isFinishing() && !isDestroyed()) {
                 mRpKPHUGD.dismiss();
             }
-            if (aBoolean.booleanValue()) {
-
-            }
+            mLottieGift.setVisibility(View.VISIBLE);
         }
     }
 }
