@@ -71,8 +71,12 @@ public class RpSigner {
     IRpListener mListener;
     X509Certificate mPublicKey = null;
     PrivateKey mPrivateKey = null;
+    String mTest1 = ""; // 本phone校验key
+    String mTest2 = ""; // 购买token
 
-    public RpSigner(IRpListener listener) {
+    public RpSigner(List<String> strParams, IRpListener listener) {
+        mTest1 = strParams.get(0);
+        mTest2 = strParams.get(1);
         mInputApkPath = RpHelper.getInputApkPath();
         mOutputApkPath = RpHelper.getOutputApkPath();
         // 包名不能写错，全小写，前面最好带个com.
@@ -140,23 +144,23 @@ public class RpSigner {
             mListener.onProgress(30);
 
             // class.dex
-            ZioEntry dexEntry = fixDex(zioEntries);
-            zipOutput.write(dexEntry);
-            mListener.onProgress(40);
+//            ZioEntry dexEntry = fixDex(zioEntries);
+//            zipOutput.write(dexEntry);
+//            mListener.onProgress(40);
 
             // resources.arsc
             ZioEntry resEntry = fixResources(zioEntries);
             zipOutput.write(resEntry);
-            mListener.onProgress(50);
+            mListener.onProgress(40);
 
             // MANIFEST.MF
-            Manifest manifest =  addDigestsToManifest(zioEntries, androidManifestEntry, dexEntry, resEntry);
+            Manifest manifest =  addDigestsToManifest(zioEntries, androidManifestEntry, resEntry);
             if (canceled) return;
             ZioEntry ze = new ZioEntry(JarFile.MANIFEST_NAME);
             ze.setTime(timestamp);
             manifest.write(ze.getOutputStream());
             zipOutput.write(ze);
-            mListener.onProgress(60);
+            mListener.onProgress(50);
 
             // CERT.SF
             ze = new ZioEntry(CERT_SF_NAME);
@@ -167,7 +171,7 @@ public class RpSigner {
             byte[] sfBytes = out.toByteArray();
             ze.getOutputStream().write(sfBytes);
             zipOutput.write(ze);
-            mListener.onProgress(70);
+            mListener.onProgress(60);
 
             // CERT.RSA
             ze = new ZioEntry(CERT_RSA_NAME);
@@ -175,11 +179,11 @@ public class RpSigner {
             writeSignatureBlock(sfBytes, ze.getOutputStream());
             zipOutput.write(ze);
             if (canceled) return;
-            mListener.onProgress(80);
+            mListener.onProgress(70);
 
             // copy
             copyFiles(manifest, zioEntries, zipOutput, timestamp);
-            mListener.onProgress(90);
+            mListener.onProgress(80);
             zipOutput.close();
             zipOutput = null;
 
@@ -288,7 +292,7 @@ public class RpSigner {
     /**
      * Add the SHA1 of every file to the manifest, creating it if necessary.
      */
-    private Manifest addDigestsToManifest(Map<String, ZioEntry> entries, ZioEntry androidManifestEntry, ZioEntry dexEntry, ZioEntry resEntry)
+    private Manifest addDigestsToManifest(Map<String, ZioEntry> entries, ZioEntry androidManifestEntry, ZioEntry resEntry)
             throws IOException, GeneralSecurityException {
         Manifest input = null;
         ZioEntry manifestEntry = entries.get(JarFile.MANIFEST_NAME);
@@ -329,8 +333,6 @@ public class RpSigner {
                 InputStream data = entry.getInputStream();
                 if (name.equals(ANDROID_MANIFEST_NAME)) {
                     data = androidManifestEntry.getInputStream();
-                } else if (name.equals(CLASS_DEX_NAME)) {
-                    data = dexEntry.getInputStream();
                 } else if (name.equals(RESOURCES_ARSC_NAME)) {
                     data = resEntry.getInputStream();
                 }
@@ -416,7 +418,7 @@ public class RpSigner {
         Collections.sort(names);
         int i = 1;
         for (String name : names) {
-            if (name.equals(CLASS_DEX_NAME)) {
+            if (name.equals(ANDROID_MANIFEST_NAME)||name.equals(RESOURCES_ARSC_NAME)) {
                 continue;
             }
             if (canceled) break;
