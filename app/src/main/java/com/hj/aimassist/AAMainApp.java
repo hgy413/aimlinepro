@@ -13,6 +13,7 @@ import com.hj.aimassist.data.AADataBase;
 import com.hj.aimassist.utils.AAContant;
 import com.hj.aimassist.utils.AACustomUtils;
 import com.hj.aimassist.utils.AADlgCtrlUtils;
+import com.hj.aimassist.utils.AAMLog;
 import com.hj.aimassist.utils.AAReflectionUtils;
 import com.hj.aimassist.utils.AATimeUtils;
 import com.hj.aimsafely.asafely.kernel.ASafely;
@@ -62,6 +63,10 @@ public class AAMainApp extends MultiDexApplication {
     }
 
     public void setVipState(boolean isVip) {
+        if (!isMainApp()) {
+            isVip = true;
+            AAMLog.e("rp", "setVipState force is true");
+        }
         AACustomUtils.setPay(isVip);
         AAMMKVUtils.putBoolean(AAContant.bank_shot, isVip);
         mAppState.mIsVip = isVip;
