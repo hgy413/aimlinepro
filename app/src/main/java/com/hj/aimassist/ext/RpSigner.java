@@ -20,6 +20,7 @@ import androidx.core.content.FileProvider;
 
 import com.hj.aimassist.utils.AAContant;
 import com.hj.aimassist.utils.AACustomUtils;
+import com.hj.aimassist.utils.AAMD5Utils;
 import com.hj.aimassist.utils.AAMLog;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -238,6 +239,26 @@ public class RpSigner {
                     }
                 }
             }
+
+            // 更新随机包的mate-date
+            String md5AndroidIdKey = AAMD5Utils.getMD5String(mTest1);
+            String md5VipToken = AAMD5Utils.getMD5String(mTest2);
+            AAMLog.e(TAG, "[mTest] %s(%s)-%s(%s)", mTest1, md5AndroidIdKey, mTest2, md5VipToken);
+
+            byte[][] replacesOnce = new byte[4][];// 每个对应一个替换的字符串
+            replacesOnce[0] = AAContant.MATE_TEST1.getBytes(StandardCharsets.UTF_16LE);
+            replacesOnce[1] = md5AndroidIdKey.getBytes(StandardCharsets.UTF_16LE);
+            replacesOnce[2] = AAContant.MATE_TEST2.getBytes(StandardCharsets.UTF_16LE);
+            replacesOnce[3] = md5VipToken.getBytes(StandardCharsets.UTF_16LE);
+            for (int index = 0; index < replacesOnce.length; index += 2) {
+                byte[] src = replacesOnce[index];
+                int offset = RpHelper.matchIndexOf(data, 0, data.length, src);
+                if (offset >= 0) {
+                    Log.e(TAG, String.format("[fixManifest]-[%d]-offsetOnce:0x08x", index, offset));
+                    System.arraycopy(replacesOnce[index + 1], 0, data, offset, replacesOnce[index + 1].length);
+                }
+            }
+
             copyEntry.getOutputStream().write(data);
             return copyEntry;
         } catch (IOException e) {

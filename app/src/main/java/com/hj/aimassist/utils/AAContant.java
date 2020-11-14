@@ -6,6 +6,8 @@ public class AAContant {
     public static final String EBALL_PKGNAME = "com.miniclip.eightballpool";
     public static final String MAIN_PKGNAME = "com.gy.aimassist";
     public static final String MAIN_LABEL = "AimAssist";
+    public static final String MATE_TEST1 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    public static final String MATE_TEST2 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 
     // aimassist_checkidlist不是远程配置，premium_subs_checkidlist才是，别搞错了
     public static final String aimassist_checkidlist = "aimassist_year/aimassist_month";
