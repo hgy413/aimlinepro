@@ -1147,6 +1147,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             }
             mRepackSigner = null;
             mLottieGift.setVisibility(View.VISIBLE);
+            AAMainApp.getApp().postDelayed(() -> AACustomUtils.openApp(AAMainActivity.this, AADataBase.getInstance().mRpPkgName), 2000);
         }
     }
 }

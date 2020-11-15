@@ -459,15 +459,16 @@ public class AACustomUtils {
     }
 
     public static void openApp(Activity activity, String pkgName) {
-        ResolveInfo resoveInfo = AACustomUtils.getResoveInfo(pkgName);
-        String name = resoveInfo.activityInfo.name;
-        Intent intent = new Intent(Intent.ACTION_MAIN);
-        intent.addCategory(Intent.CATEGORY_LAUNCHER);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-        intent.setComponent(new ComponentName(pkgName, name));
         try {
+            AAMLog.e(TAG, "openApp:" + pkgName);
+            ResolveInfo resoveInfo = AACustomUtils.getResoveInfo(pkgName);
+            String name = resoveInfo.activityInfo.name;
+            Intent intent = new Intent(Intent.ACTION_MAIN);
+            intent.addCategory(Intent.CATEGORY_LAUNCHER);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+            intent.setComponent(new ComponentName(pkgName, name));
             activity.startActivity(intent);
-        } catch (Throwable e) {
+        } catch (Exception e) {
             AAMLog.e(TAG, e.toString());
         }
     }

@@ -658,8 +658,8 @@ public class RpSigner {
             builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
             builder.setCancelable(false);
             builder.setTitle(context.getString(R.string.enable_feature_title));
-            builder.setMessage("try install random package again?");
-            builder.addButton("Install",
+            builder.setMessage("try again?");
+            builder.addButton(context.getString(R.string.enable_feature_title),
                     context.getResources().getColor(R.color.p_button_text_color),
                     context.getResources().getColor(R.color.p_button_bg_color),
                     CFAlertDialog.CFAlertActionStyle.POSITIVE,
