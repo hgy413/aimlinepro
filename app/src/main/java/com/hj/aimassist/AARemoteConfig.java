@@ -225,6 +225,7 @@ public class AARemoteConfig {
         hashMap.put(AAContant.rp_maxcount, 5);
         hashMap.put(AAContant.rp_check_datebase_isenable, true);
         hashMap.put(AAContant.rp_check_time_net_isenable, true);
+        hashMap.put(AAContant.rp_mainapp_pkgname, "com.gy.aimassist");
 
         firebaseRemoteConfig.setDefaults(hashMap);
     }
