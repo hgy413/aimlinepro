@@ -70,8 +70,31 @@ public class AASplashActivity extends AABaseActivity {
         rp_tvWait = rp_rlWaitChildCheck.findViewById(R.id.rp_tv_wait);
         rp_pbWait = rp_rlWaitChildCheck.findViewById(R.id.rp_pb_wait);
         rp_rlWaitChildCheck.setVisibility(View.VISIBLE);
-        findViewById(R.id.rp_btn_exit).setOnClickListener(v -> finish());
-        new rpCheckTask().execute();
+        findViewById(R.id.rp_btn_exit).setOnClickListener(v -> {
+            finish();
+            System.exit(0);
+        });
+        String mainPkgName = AARemoteConfig.getInstance().getString(AAContant.rp_mainapp_pkgname);
+        if (AACustomUtils.isAppInstalled(this, mainPkgName)) {
+            CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
+            builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
+            builder.setCancelable(false);
+            builder.setTitle(getString(R.string.rp_tip_title));
+            builder.setMessage(Html.fromHtml(getString(R.string.rp_tip_content)));
+            builder.addButton("unInstall",
+                    getResources().getColor(R.color.p_button_text_color),
+                    getResources().getColor(R.color.p_button_bg_color),
+                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                    (dialog, which) -> {
+                        dialog.dismiss();
+                        RpHelper.uninstallPackageForResult(this, mainPkgName, 331);
+                    });
+            builder.show();
+
+        } else {
+            new rpCheckTask().execute();
+        }
     }
 
     public void init() {
@@ -261,7 +284,7 @@ public class AASplashActivity extends AABaseActivity {
                 }
                 break;
                 case DATABASE_ERROR: {
-                    RpHelper.uninstallPackage(AASplashActivity.this, AAMainApp.getApp().getPackageName());
+                    RpHelper.uninstallPackageForResult(AASplashActivity.this, AAMainApp.getApp().getPackageName(), 332);
                 }
                 break;
                 case EXPIRED_ERROR: {
@@ -343,7 +366,14 @@ public class AASplashActivity extends AABaseActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (UNINSTALL_CODE == requestCode) {
+        if (331 == resultCode) {
+            AAMainApp.getApp().postDelayed(() -> {
+                finish();
+                System.exit(0);
+            }, 2000L);
+
+        }
+        if (332 == requestCode) {
             switch (rp_checkState) {
                 case DATABASE_ERROR: {
                     AAMainApp.getApp().postDelayed(() -> {

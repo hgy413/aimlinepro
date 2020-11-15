@@ -276,18 +276,22 @@ public class RpHelper {
     }
 
     public static void uninstallPackage(Activity activity, String pkgName) {
+        uninstallPackageForResult(activity, pkgName, UNINSTALL_CODE);
+    }
+
+    public static void uninstallPackageForResult(Activity activity, String pkgName, int requestCode) {
         try {
             Intent intent = new Intent(Intent.ACTION_UNINSTALL_PACKAGE);
             intent.setData(Uri.fromParts("package", pkgName, null));
             intent.putExtra(Intent.EXTRA_RETURN_RESULT, true);
             intent.putExtra("android.intent.extra.UNINSTALL_ALL_USERS", true);
-            activity.startActivityForResult(intent, UNINSTALL_CODE);
+            activity.startActivityForResult(intent, requestCode);
         } catch (Exception e) {
             Log.e(TAG, e.toString());
             try {
                 Uri uri = Uri.fromParts("package", pkgName, null);
                 Intent intent = new Intent(Intent.ACTION_DELETE, uri);
-                activity.startActivityForResult(intent, UNINSTALL_CODE);
+                activity.startActivityForResult(intent, requestCode);
             } catch (Exception ex) {
                 Log.e(TAG, e.toString());
             }
