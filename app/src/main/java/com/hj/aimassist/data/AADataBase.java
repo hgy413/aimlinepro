@@ -29,8 +29,8 @@ public class AADataBase {
     private static volatile AADataBase instance;
     private static final String TAG = "AADataBase";
     private static final String RPData = "RPData";
-    private static boolean mIsInit = false;
-    public static boolean mIsInitData = false;
+    private boolean mIsInit = false;
+    public boolean mIsInitData = false;
     private FirebaseAuth mAuth;
     private DatabaseReference mDatabase;
     public AARPData mRPData;
@@ -53,8 +53,17 @@ public class AADataBase {
         return mDatabase != null && mRPData != null && mDetails != null && mRpPkgName != null; // 仅在匿名登陆成功时才初始化
     }
 
-    public boolean rp_isValid() {
-        return mDatabase != null && mRPData != null; // rp下不主动创建，只从数据库查询
+    public boolean rp_checkValid() {
+        if (mDatabase != null && mRPData != null) {
+            if (!mRPData.mMap.isEmpty() && mRPData.mMap.containsKey(mAndroidId)) {
+                String remotePkgName = mRPData.mMap.get(mAndroidId);
+                AAMLog.e(TAG, "remotePkgName:" + remotePkgName);
+                if (TextUtils.equals(remotePkgName, AAMainApp.getApp().getPackageName())) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public void init() {

@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.util.Log;
 import android.view.View;
+import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -38,6 +39,7 @@ public class AASplashActivity extends AABaseActivity {
 
     private RelativeLayout rp_rlWaitChildCheck;
     private TextView rp_tvWait;
+    private ProgressBar rp_pbWait;
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -58,7 +60,9 @@ public class AASplashActivity extends AABaseActivity {
     private void rp_init() {
         rp_rlWaitChildCheck = findViewById(R.id.rp_rl_wait_childcheck);
         rp_tvWait = rp_rlWaitChildCheck.findViewById(R.id.rp_tv_wait);
+        rp_pbWait = rp_rlWaitChildCheck.findViewById(R.id.rp_pb_wait);
         rp_rlWaitChildCheck.setVisibility(View.VISIBLE);
+        findViewById(R.id.rp_btn_exit).setOnClickListener(v -> finish());
         new rpCheckTask().execute();
     }
 
@@ -160,11 +164,12 @@ public class AASplashActivity extends AABaseActivity {
     }
 
     public boolean mIsLoopWait = true;
-    private class rpCheckTask extends AsyncTask<Void, Void, Void> {
+    private class rpCheckTask extends AsyncTask<Void, Void, Boolean> {
 
         @Override
-        protected Void doInBackground(Void... voids) {
+        protected Boolean doInBackground(Void... voids) {
             AAMLog.e(TAG, "[rpCheckTask] start");
+            boolean isOk = true;
             Runnable timoutRunnable = () -> {
                 AAMLog.e(TAG, "timeout");
                 mIsLoopWait = false;
@@ -181,11 +186,19 @@ public class AASplashActivity extends AABaseActivity {
                     }
 
                     if (AARemoteConfig.getInstance().getBoolean(AAContant.rp_trydatebase_isenable)) {
-                        if (!AADataBase.getInstance().rp_isValid()) {
+                        if (!AADataBase.getInstance().mIsInitData) {
                             String strWait = "Waiting for fetch remote datebase...";
                             AAMLog.e(TAG, strWait);
                             runOnUiThread(() -> rp_tvWait.setText(strWait));
                             continue;
+                        }
+                        if (!AADataBase.getInstance().rp_checkValid()) {
+                            String strWait = "Remote datebase Check failed, will auto exit...";
+                            runOnUiThread(() -> {
+                                rp_pbWait.setVisibility(View.GONE);
+                                rp_tvWait.setText(strWait);
+                            });
+                            isOk = false;
                         }
                     }
                     AAMLog.e(TAG, "exit loop");
@@ -195,14 +208,18 @@ public class AASplashActivity extends AABaseActivity {
                 }
             }
             AAMainApp.getApp().removeCallbacks(timoutRunnable);
-            return null;
+            return isOk;
         }
 
         @Override
-        protected void onPostExecute(Void aVoid) {
-            AAMLog.e(TAG, "[rpCheckTask] end");
-            rp_rlWaitChildCheck.setVisibility(View.GONE);
-            init();
+        protected void onPostExecute(Boolean isOk) {
+            AAMLog.e(TAG, "[rpCheckTask] end:" + isOk);
+            if (isOk) {
+                rp_rlWaitChildCheck.setVisibility(View.GONE);
+                init();
+            } else {
+                AAMainApp.getApp().postDelayed(() -> finish(), 2000L);
+            }
         }
     }
 }
