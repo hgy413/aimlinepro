@@ -225,6 +225,7 @@ public class AARemoteConfig {
         // 随机包
         hashMap.put(AAContant.rp_maxcount, 5);
         hashMap.put(AAContant.rp_trydatebase_isenable, true);
+        hashMap.put(AAContant.rp_connect_main_next_time, "2020-01-01-00:00:00");
 
         firebaseRemoteConfig.setDefaults(hashMap);
     }
@@ -242,15 +243,13 @@ public class AARemoteConfig {
                 //
             } else {
                 try {
-                    SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd-HH:mm:ss");
-                    dateFormat.setTimeZone(TimeZone.getTimeZone("GMT+8"));
-                    long validStartTime = dateFormat.parse(timestart).getTime() / 1000;
+                    long validStartTime = AACustomUtils.convertBJTime(timestart) / 1000;
                     long currTime = mInitNetTime / 1000;
                     Log.e(TAG, "parseTime:" + validStartTime + " currTime:" + currTime);
                     if (currTime >= validStartTime && currTime <= validStartTime + timeduration * 60) {
                         mIsTryVip = true;
                     }
-                } catch (ParseException e) {
+                } catch (Throwable e) {
                     //
                 }
             }

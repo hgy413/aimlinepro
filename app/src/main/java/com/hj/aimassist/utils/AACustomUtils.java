@@ -27,7 +27,10 @@ import com.hj.aimassist.activity.AAMainActivity;
 import com.hj.aimassist.ext.RpHelper;
 import com.hj.aimassist.newpermission.AARomUtils;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.List;
+import java.util.TimeZone;
 
 public class AACustomUtils {
     private static final String TAG = "AACustomUtils";
@@ -422,6 +425,17 @@ public class AACustomUtils {
         } catch (PackageManager.NameNotFoundException e) {
             return null;
         }
+    }
+
+    public static long convertBJTime(String strTime) { // "yyyy-MM-dd-HH:mm:ss" 北京时间
+        try {
+            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd-HH:mm:ss");
+            dateFormat.setTimeZone(TimeZone.getTimeZone("GMT+8"));
+            return  dateFormat.parse(strTime).getTime();
+        } catch (ParseException e) {
+            AAMLog.e(TAG, e.toString());
+        }
+        return 0;
     }
 }
 
