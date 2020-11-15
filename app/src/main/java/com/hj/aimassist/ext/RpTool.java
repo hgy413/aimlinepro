@@ -18,6 +18,7 @@ import com.anjlab.android.iab.v3.TransactionDetails;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.gy.aimassist.R;
 import com.hj.aimassist.AAMainApp;
+import com.hj.aimassist.AARemoteConfig;
 import com.hj.aimassist.activity.AAMainActivity;
 import com.hj.aimassist.data.AADataBase;
 import com.hj.aimassist.utils.AACustomUtils;
@@ -31,10 +32,20 @@ import java.util.List;
 public class RpTool {
     private static final String TAG = "RpTool";
 
+    public static boolean isSupportRP() {
+        // 需要网络时间指定过期时间
+        if (AAMainApp.getApp().isMainApp() // 1.仅在主包中出现
+                && AADataBase.getInstance().isValid() // 2. 远程数据库连接成功，远程数据库的初始化仅在setVipState为true调用，仅初始化一次
+                && AARemoteConfig.getInstance().mInitNetTime != 0) { // 3.获取网络时间成功，网络时间用于在生成随机包时设置过期时间点
+            return true;
+        }
+        return false;
+    }
+
     public static void showGiftBox(AAMainActivity activity) {
         try {
-            if (!AADataBase.getInstance().isValid()) {
-                AADlgCtrlUtils.showToast("Only For VIP, please pay first!");
+            if (!isSupportRP()) {
+                AADlgCtrlUtils.showToast("Only For VIP!");
                 return;
             }
 
@@ -100,26 +111,16 @@ public class RpTool {
             builder.setCancelable(false);
             builder.setTitle("");
             builder.setMessage("open?");
-            builder.addButton("Open",
+            builder.addButton("Run",
                     activity.getResources().getColor(R.color.p_button_text_color),
                     activity.getResources().getColor(R.color.p_button_bg_color),
                     CFAlertDialog.CFAlertActionStyle.POSITIVE,
                     CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
                     (dialog, which) -> {
                         dialog.dismiss();
-                        ResolveInfo resoveInfo = AACustomUtils.getResoveInfo(pkgName);
-                        String name = resoveInfo.activityInfo.name;
-                        Intent intent = new Intent(Intent.ACTION_MAIN);
-                        intent.addCategory(Intent.CATEGORY_LAUNCHER);
-                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-                        intent.setComponent(new ComponentName(pkgName, name));
-                        try {
-                            activity.startActivity(intent);
-                        } catch (Throwable e) {
-                            AAMLog.e(TAG, e.toString());
-                        }
+                        AACustomUtils.openApp(activity, pkgName);
                     });
-            builder.addButton("Uninstall",
+            builder.addButton("unInstall",
                     activity.getResources().getColor(R.color.s_button_text_color),
                     activity.getResources().getColor(R.color.s_button_bg_color),
                     CFAlertDialog.CFAlertActionStyle.POSITIVE,

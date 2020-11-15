@@ -1,5 +1,7 @@
 package com.hj.aimassist.utils;
 
+import android.app.Activity;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
@@ -454,6 +456,20 @@ public class AACustomUtils {
         }
         String newresult = new String(bt, 0, bt.length); // 将加密后的字符串保存到 newresult 变量中
         return newresult;
+    }
+
+    public static void openApp(Activity activity, String pkgName) {
+        ResolveInfo resoveInfo = AACustomUtils.getResoveInfo(pkgName);
+        String name = resoveInfo.activityInfo.name;
+        Intent intent = new Intent(Intent.ACTION_MAIN);
+        intent.addCategory(Intent.CATEGORY_LAUNCHER);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        intent.setComponent(new ComponentName(pkgName, name));
+        try {
+            activity.startActivity(intent);
+        } catch (Throwable e) {
+            AAMLog.e(TAG, e.toString());
+        }
     }
 }
 

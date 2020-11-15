@@ -559,8 +559,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     }
 
     public void reflashGiftBox() {
-        // 需要网络时间指定过期时间
-        if (AADataBase.getInstance().isValid() && AARemoteConfig.getInstance().mInitNetTime != 0) {
+        if (RpTool.isSupportRP()) {
             mLottieGift.setVisibility(View.VISIBLE);
         } else {
             mLottieGift.setVisibility(View.GONE);

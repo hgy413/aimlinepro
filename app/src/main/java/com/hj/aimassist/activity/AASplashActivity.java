@@ -321,18 +321,7 @@ public class AASplashActivity extends AABaseActivity {
                 (dialog, which) -> {
                     dialog.dismiss();
                     if (isInstallMain) {
-                        ResolveInfo resoveInfo = AACustomUtils.getResoveInfo(mainPkgName);
-                        if (resoveInfo != null) {
-                            String name = resoveInfo.activityInfo.name;
-                            Intent intent = new Intent(Intent.ACTION_MAIN);
-                            intent.addCategory(Intent.CATEGORY_LAUNCHER);
-                            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-                            intent.setComponent(new ComponentName(mainPkgName, name));
-                            try {
-                                startActivity(intent);
-                            } catch (Throwable e) {
-                            }
-                        }
+                       AACustomUtils.openApp(this, mainPkgName);
                     } else {
                         AACustomUtils.launchAppMarketAction(this, mainPkgName, "", "");
                     }
