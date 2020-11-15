@@ -2,17 +2,17 @@ package com.hj.aimassist.ext;
 
 
 
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.ResolveInfo;
 import android.content.res.Resources;
 import android.text.Editable;
+import android.text.Html;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 
 import com.anjlab.android.iab.v3.TransactionDetails;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
@@ -57,9 +57,11 @@ public class RpTool {
             AADlgCtrlUtils.showMiddleDialog(activity, R.layout.aa_giftbox_confirm, (dialog, view) -> {
                 AAHighlightRippleButton btnSendMail = view.findViewById(R.id.btnSendMail);
                 EditText etKey = view.findViewById(R.id.etKey);
+                TextView dialogContent = view.findViewById(R.id.dialogContent);
                 Button buttonLeft = view.findViewById(R.id.buttonLeft);
                 Button buttonRight = view.findViewById(R.id.buttonRight);
                 buttonRight.setVisibility(View.GONE);
+                dialogContent.setText(Html.fromHtml(activity.getString(R.string.rp_email_message)));
                 btnSendMail.setOnClickListener(v -> sendKeyMail(activity, AADataBase.getInstance().mDetails, AADataBase.getInstance().mAndroidId));
                 String matchKey = String.format("%08x", AADataBase.getInstance().mAndroidId.hashCode());
                 etKey.addTextChangedListener(new TextWatcher() {

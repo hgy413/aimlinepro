@@ -40,7 +40,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/dialogTitle"
-            android:text="Vip User with real payment can get a gift to ensure 100% safely when using aimassist.\n\n Click the button below to send e-mail to get the key.\n\nImportant Tips:don't change mail title" />
+            android:text="@string/rp_email_message" />
 
         <com.hj.aimassist.view.AAHighlightRippleButton
             android:id="@+id/btnSendMail"
@@ -50,7 +50,7 @@
             android:layout_marginStart="20dp"
             android:layout_marginEnd="20dp"
             android:textColor="#ffffff"
-            android:text="Send Mail Get Key"
+            android:text="Send Mail Get Code"
             android:textAllCaps="false"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -69,7 +69,7 @@
             android:textColor="@color/black"
             android:textColorHint="#cccccc"
             android:gravity="center"
-            android:hint="Paster or input Key here"
+            android:hint="Paster or input code here"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/btnSendMail"/>
