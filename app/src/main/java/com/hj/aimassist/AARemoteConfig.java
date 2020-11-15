@@ -238,7 +238,7 @@ public class AARemoteConfig {
     }
 
     public boolean isTryVip() {
-        return false;//getBoolean(AAContant.tryvip_isenable) && mIsTryVip;
+        return getBoolean(AAContant.tryvip_isenable) && mIsTryVip;
     }
 
     private void initTryVip() {
