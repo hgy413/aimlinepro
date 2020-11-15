@@ -120,6 +120,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         initGameBooster();
         reflashUI();
         checkAnti();
+        checkChild();
         if (!tryShowNotifSetting()) {// 不要同时出现notif设置和tip弹框和rate弹框
             if (!tryShowRate()) {
                 AADlgCtrlUtils.tryShowTip(this);
@@ -424,6 +425,19 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
                 AAReportUtils.getInstance().report(AAContant.bad_exit, bundle);
                 System.exit(0);
             }, 3000);
+        }
+    }
+
+    private void checkChild() {
+        if (AACustomUtils.child_isBadMatchAndroidID(this)) {
+            AADlgCtrlUtils.showToast(getString(R.string.child_exit_tip));
+            AAMainApp.getApp().postDelayed(() -> {
+                if (!isFinishing() && !isDestroyed()) {
+                    finish();
+                }
+                AAReportUtils.getInstance().report(AAContant.child_bad_exit, null);
+                System.exit(0);
+            }, 5000);
         }
     }
 

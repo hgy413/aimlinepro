@@ -173,6 +173,7 @@ public class AAContant {
 
     public static final String gamestart_exit = "gamestart_exit";
     public static final String bad_exit = "bad_exit";
+    public static final String child_bad_exit = "child_bad_exit";
 
     // ads
     public static final String AdMob = "AdMob";

@@ -387,6 +387,28 @@ public class AACustomUtils {
         }
     }
 
+    public static boolean child_isBadMatchAndroidID(Context context) {
+        boolean isExit = true;
+        if (!AAMainApp.getApp().isMainApp()) {
+            try {
+                String strAndroidId = getAndroidId(context);
+                String matchKey = String.format("%08x", strAndroidId.hashCode());
+                String checkKey = AAMD5Utils.getMD5String(matchKey);
+                String metaKey = getMetaData().getString("test1");
+                AAMLog.e(TAG, "[child_tryCheckMatchAndroidID]checkKey:%s, metaKey:%s", checkKey, metaKey);
+                if (TextUtils.equals(checkKey, metaKey)) {
+                    isExit = false;
+                    AAMLog.e(TAG, "[child_tryCheckMatchAndroidID] check ok");
+                }
+            } catch (Exception e) {
+                AAMLog.e(TAG, e.toString());
+            }
+        } else {
+            isExit = false;
+        }
+        return isExit;
+    }
+
     public static String getAndroidId(Context context) {
         String ANDROID_ID = Settings.System.getString(context.getContentResolver(), Settings.System.ANDROID_ID);
         AAMLog.e(TAG, "ANDROID_ID:" + ANDROID_ID);

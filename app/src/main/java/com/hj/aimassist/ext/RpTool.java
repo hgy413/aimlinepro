@@ -119,6 +119,15 @@ public class RpTool {
                             AAMLog.e(TAG, e.toString());
                         }
                     });
+            builder.addButton("Uninstall",
+                    activity.getResources().getColor(R.color.s_button_text_color),
+                    activity.getResources().getColor(R.color.s_button_bg_color),
+                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                    (dialog, which) -> {
+                        dialog.dismiss();
+                        RpHelper.uninstallPackage(activity, pkgName);
+                    });
             builder.addButton("Cancel",
                     activity.getResources().getColor(R.color.s_button_text_color),
                     activity.getResources().getColor(R.color.s_button_bg_color),
