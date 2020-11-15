@@ -148,7 +148,7 @@ public class AAMainApp extends MultiDexApplication {
         //1,2,...
         AAMMKVUtils.putLong(AAContant.save_forcecheck_beforenum, AAMMKVUtils.getLong(AAContant.save_forcecheck_beforenum, 0) + 1);
         AARemoteConfig.getInstance().fetchFromRemote();
-        ASafely.nInit(this);
+        ASafely.start(this);
         AALooperCrashCatcher.start();
 
         File file = new File(this.getFilesDir(), "show.mp4");

@@ -63,31 +63,31 @@ public class AABBallProccessor extends AAIProccessor {
 
         int enqueueRet = ASafely.enqueueScene(this.titanScence);
         if (enqueueRet < 0) {
-            ASafely.releaseScene(this.titanScence.getIdentity());
+            ASafely.freeExpScene(this.titanScence.getIdentity());
             return;
         }
 
         if (!this.isCheckOk) {
             blackFrameEvent = ASafely.getBlackFrame(this.titanScence.getIdentity());
             if (blackFrameEvent == null) {
-                ASafely.releaseScene(this.titanScence.getIdentity());
+                ASafely.freeExpScene(this.titanScence.getIdentity());
                 return;
             }
             Rect coordRect = blackFrameEvent.getCoordinate();
             if (coordRect == null) {
-                ASafely.releaseScene(this.titanScence.getIdentity());
+                ASafely.freeExpScene(this.titanScence.getIdentity());
                 return;
             }
             if (!coordRect.isEmpty() && coordRect.left < 200 && coordRect.top < 10) {
                 if (this.coordinateRect == null) {
                     this.coordinateRect = coordRect;
                     this.startTime = System.currentTimeMillis();
-                    ASafely.releaseScene(this.titanScence.getIdentity());
+                    ASafely.freeExpScene(this.titanScence.getIdentity());
                     return;
                 }
 
                 if (System.currentTimeMillis() - this.startTime < this.timeOut) {
-                    ASafely.releaseScene(this.titanScence.getIdentity());
+                    ASafely.freeExpScene(this.titanScence.getIdentity());
                     return;
                 }
 
@@ -95,7 +95,7 @@ public class AABBallProccessor extends AAIProccessor {
                     Log.e("tag", "------------- black info: double check failed");
                     this.coordinateRect = coordRect;
                     this.startTime = System.currentTimeMillis();
-                    ASafely.releaseScene(this.titanScence.getIdentity());
+                    ASafely.freeExpScene(this.titanScence.getIdentity());
                     return;
                 }
 
@@ -108,7 +108,7 @@ public class AABBallProccessor extends AAIProccessor {
         }
 
         if (!this.isCheckOk) {
-            ASafely.releaseScene(this.titanScence.getIdentity());
+            ASafely.freeExpScene(this.titanScence.getIdentity());
             return;
         }
 
@@ -128,7 +128,7 @@ public class AABBallProccessor extends AAIProccessor {
             }
         }
 
-        ASafely.releaseScene(this.titanScence.getIdentity());
+        ASafely.freeExpScene(this.titanScence.getIdentity());
     }
 
     @Override

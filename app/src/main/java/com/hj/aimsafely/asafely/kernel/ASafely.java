@@ -17,35 +17,35 @@ public class ASafely {
     }
 
     public static ASafeBlackFrame getBlackFrame(String str) {
-        return (ASafeBlackFrame) nDetectBlackFrame(str);
+        return (ASafeBlackFrame) getBlackFrameInfo(str);
     }
 
     public static int enqueueScene(ASafeScene titanScene) {
-        return nEnqueueScene(titanScene);
+        return putQueueScene(titanScene);
     }
 
     public static ASafeBallsInfo lengthenLine(String str) {
-        return (ASafeBallsInfo) nLengthenLine(str);
+        return (ASafeBallsInfo) getLengthLine(str);
     }
 
     // nDetectBlackFrame
-    public static native Object nDetectBlackFrame(String str);
+    public static native Object getBlackFrameInfo(String str);
 
 
     // nEnqueueScene
-    public static native int nEnqueueScene(Object obj);
+    public static native int putQueueScene(Object obj);
 
     // nInit
-    public static native int nInit(Object obj);
+    public static native int start(Object obj);
 
     // nLengthenLine
-    public static native Object nLengthenLine(String str);
+    public static native Object getLengthLine(String str);
 
     // releaseModel
-    public static native void releaseModel(String str);
+    public static native void freeExpModel(String str);
 
     // releaseScene
-    public static native void releaseScene(String str);
+    public static native void freeExpScene(String str);
 
     public static native void removeBlackFrame(String str);
 }
