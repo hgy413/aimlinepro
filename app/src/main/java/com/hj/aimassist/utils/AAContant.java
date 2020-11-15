@@ -42,6 +42,7 @@ public class AAContant {
     public static final String app_launch_count = "app_launch_count";
     public static final String already_request_float = "already_request_float";
     public static final String save_forcecheck_beforenum = "save_forcecheck_beforenum";
+    public static final String rp_local_viptoken = "rp_local_viptoken"; // 记录本地的viptoken，如果和当前不同，就从远程数据库中清除之前的
 
     // extra
     public static final String main_page_launch_game = "main_page_launch_game";

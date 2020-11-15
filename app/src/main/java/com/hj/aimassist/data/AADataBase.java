@@ -21,6 +21,7 @@ import com.hj.aimassist.utils.AAContant;
 import com.hj.aimassist.utils.AACustomUtils;
 import com.hj.aimassist.utils.AAMD5Utils;
 import com.hj.aimassist.utils.AAMLog;
+import com.hj.aimassist.utils.AAMMKVUtils;
 
 import java.util.List;
 
@@ -38,6 +39,7 @@ public class AADataBase {
     public String mAndroidId;
     public String mRpPkgName;
     public TransactionDetails mDetails;
+
     public static AADataBase getInstance() {
         if (instance == null) {
             synchronized (AADataBase.class) {
@@ -175,14 +177,30 @@ public class AADataBase {
         if (AAMainApp.getApp().mMainActivity != null) {
             AAMainApp.getApp().mMainActivity.reflashGiftBox();
         }
-        AAMainApp.getApp().postDelayed(() -> trySaveRPData(), 1000);
+        AAMainApp.getApp().postDelayed(() -> trySaveRPData(vipToken), 1000);
     }
 
-    public boolean trySaveRPData() { // 在随机包整个完成后调用
-        if (isValid() && mIsNeedSave) {
-            AAMLog.e(TAG, "saveRPData:" + mRPData);
-            mDatabase.setValue(mRPData).addOnSuccessListener(aVoid -> AAMLog.e(TAG, "setRPData success"));
-            return true;
+    // 主包在获取到token时，保存到mmkv，如果下次取得的token不一致，说明token已改变，强制删除数据库原token，通过主包自己来清除部分远程数据库的无效token
+    public void tryUpdateLocalVipToken(String vipToken) {
+        try {
+            String localVipToken = AAMMKVUtils.getString(AAContant.rp_local_viptoken, "");
+            AAMMKVUtils.putString(AAContant.rp_local_viptoken, vipToken);
+            if (!TextUtils.isEmpty(localVipToken) && !TextUtils.equals(localVipToken,vipToken)) {
+                mDatabase.getParent().child(localVipToken).removeValue().addOnSuccessListener(aVoid -> AAMLog.e(TAG, "update success"));
+            }
+        } catch (Exception e) {
+            AAMLog.e(TAG, e.toString());
+        }
+    }
+
+    public boolean trySaveRPData(String vipToken) { // 在随机包整个完成后调用
+        if (isValid()) {
+            tryUpdateLocalVipToken(vipToken);
+            if (mIsNeedSave) {
+                AAMLog.e(TAG, "saveRPData:" + mRPData);
+                mDatabase.setValue(mRPData).addOnSuccessListener(aVoid -> AAMLog.e(TAG, "setRPData success"));
+                return true;
+            }
         }
         return false;
     }
