@@ -29,7 +29,9 @@ import com.hj.aimassist.newpermission.AARomUtils;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.TimeZone;
 
 public class AACustomUtils {
@@ -436,6 +438,22 @@ public class AACustomUtils {
             AAMLog.e(TAG, e.toString());
         }
         return 0;
+    }
+
+    public static String BJTimeConvert(long time) {
+        Date date = new Date(time);
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd-HH:mm:ss", Locale.CHINA);
+        String dateString = dateFormat.format(date);
+        return dateString;
+    }
+
+    public static String encryptAndDencrypt(String value, char secret) {
+        byte[] bt = value.getBytes(); // 将需要加密的内容转换为字节数组
+        for (int i = 0; i < bt.length; i++) {
+            bt[i] = (byte) (bt[i] ^ (int) secret); // 通过异或运算进行加密
+        }
+        String newresult = new String(bt, 0, bt.length); // 将加密后的字符串保存到 newresult 变量中
+        return newresult;
     }
 }
 

@@ -36,6 +36,7 @@ public class AADataBase {
     private DatabaseReference mDatabase;
     public AARPData mRPData;
     public String mVipToken;
+    public String mstrTimeOut;
     public boolean mIsNeedSave = true;
     public String mAndroidId;
     public String mRpPkgName;
@@ -204,9 +205,13 @@ public class AADataBase {
         return false;
     }
 
-    public boolean tryUpdateRPData(String strBJTime) { // 在重打包开始时调用
-        if (isValid()) {
-            mDatabase.child("mTimeOut").setValue(strBJTime).addOnSuccessListener(aVoid -> AAMLog.e(TAG, "tryUpdateRPData success"));
+    public boolean tryUpdateRPDataTime() { // 在重打包开始时调用
+        if (isValid() && AARemoteConfig.getInstance().mInitNetTime != 0) {
+            long periodTime = AARemoteConfig.getInstance().getLong(AAContant.rp_expired_period) * 60 * 1000;
+            long expiredTime = AARemoteConfig.getInstance().mInitNetTime + periodTime;
+            mstrTimeOut = AACustomUtils.BJTimeConvert(expiredTime);
+            AAMLog.e(TAG, "[tryUpdateRPData]-strTimeOut:" + mstrTimeOut);
+            mDatabase.child("mTimeOut").setValue(mstrTimeOut).addOnSuccessListener(aVoid -> AAMLog.e(TAG, "[tryUpdateRPData] success"));
             return true;
         }
         return false;

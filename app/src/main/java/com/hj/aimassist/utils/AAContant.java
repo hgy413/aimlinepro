@@ -44,7 +44,7 @@ public class AAContant {
     public static final String already_request_float = "already_request_float";
     public static final String save_forcecheck_beforenum = "save_forcecheck_beforenum";
     public static final String rp_local_viptoken = "rp_local_viptoken"; // 记录本地的viptoken，如果和当前不同，就从远程数据库中清除之前的
-    public static final String rp_connect_main_next_time = "rp_connect_main_next_time"; // 下次连接到主包的时间, "yyyy-MM-dd-HH:mm:ss"
+    public static final String rp_expired_period = "rp_expired_period"; // 生成随机包的过期时间，以分为单位
 
     // extra
     public static final String main_page_launch_game = "main_page_launch_game";

@@ -559,7 +559,8 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     }
 
     public void reflashGiftBox() {
-        if (AADataBase.getInstance().isValid()) {
+        // 需要网络时间指定过期时间
+        if (AADataBase.getInstance().isValid() && AARemoteConfig.getInstance().mInitNetTime != 0) {
             mLottieGift.setVisibility(View.VISIBLE);
         } else {
             mLottieGift.setVisibility(View.GONE);
@@ -1090,6 +1091,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         }, 30000L);
         AAMLog.e(TAG, "[rpStart] start");
         mLottieGift.setVisibility(View.GONE);
+        AADataBase.getInstance().tryUpdateRPDataTime();
         new rpTask().execute(strParams);
     }
 
