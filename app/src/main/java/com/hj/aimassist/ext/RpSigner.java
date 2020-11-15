@@ -630,7 +630,7 @@ public class RpSigner {
         }
         while ((waitResult & requestCode) == requestCode) {
             try {
-                Thread.sleep(500);
+                Thread.sleep(800);
                 if (requestCode == 1 && AACustomUtils.isAppInstalled(AAMainApp.getApp(), mNewPackageName)) {
                     waitResult &= requestCode ^ -1;
                 }

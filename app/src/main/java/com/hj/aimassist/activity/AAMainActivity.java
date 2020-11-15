@@ -246,7 +246,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         if (requestCode == 1 && mRepackSigner != null) {
             AAMLog.e(TAG, "[rp]-resultCode:" + requestCode);
-            mRepackSigner.onActivityResult(this,requestCode, resultCode, data);
+            mRepackSigner.onActivityResult(this, requestCode, resultCode, data);
             return;
         }
         if (!AARBillHelper.getBill().handleActivityResult(requestCode, resultCode, data)) {
@@ -276,7 +276,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
                 RpTool.showGiftBox(this);
             }
             break;
-            case R.id.faq_us:{
+            case R.id.faq_us: {
                 AAFaqActivity.start(this);
             }
             break;
@@ -1094,8 +1094,9 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         new rpTask().execute(strParams);
     }
 
-    private class rpTask extends AsyncTask<List<String>, Integer, Boolean>{
+    private class rpTask extends AsyncTask<List<String>, Integer, Boolean> {
         boolean isRP = false;
+
         @Override
         protected Boolean doInBackground(List<String>... lists) {
             isRP = false;
@@ -1144,6 +1145,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             if (mRpKPHUGD != null && mRpKPHUGD.isShowing() && !isFinishing() && !isDestroyed()) {
                 mRpKPHUGD.dismiss();
             }
+            mRepackSigner = null;
             mLottieGift.setVisibility(View.VISIBLE);
         }
     }
