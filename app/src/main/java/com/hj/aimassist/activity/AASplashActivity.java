@@ -181,23 +181,28 @@ public class AASplashActivity extends AABaseActivity {
         @Override
         protected rpState doInBackground(Void... voids) {
             AAMLog.e(TAG, "[rpCheckTask] start");
+            // 1.超时30秒自校验未完成主动退出
             Runnable timoutRunnable = () -> {
                 rp_checkState = rpState.TIMOUT;
-                updateWaitInfo( "Waiting Timeout...", true);
+                updateWaitInfo("Self-checking Timeout...", true);
                 isLoopWait = false;
             };
             AAMainApp.getApp().postDelayed(timoutRunnable, 30000); // 30s
+
             while (isLoopWait) {
                 try {
                     Thread.sleep(800);
+
+                    // 2.必须拉取成功远程配置，因为远程配置可以控制随机包强制退出
                     if (!AAMainApp.getApp().getAppState().mIsRemoteLoad) {
                         updateWaitInfo("Waiting for fetch remote config...", false);
                         continue;
                     }
 
+                    // 	3.如果远程配置开启了网络时间校验，则必须拉取到网络时间，未开启就使用本地时间
                     if (AARemoteConfig.getInstance().getBoolean(AAContant.rp_check_time_net_isenable)) {
                         if (!AARemoteConfig.getInstance().isInitNetTime) {
-                            updateWaitInfo("Waiting for fetch remote net time...", false);
+                            updateWaitInfo("Waiting for fetch net time...", false);
                             continue;
                         }
 
@@ -208,6 +213,7 @@ public class AASplashActivity extends AABaseActivity {
                         }
                     }
 
+                    // 4.如果远程配置开启了数据库校验，则必须拉取到远程数据库数据，拉取成功后比较token，包名，android 和远程数据库完全一致
                     if (AARemoteConfig.getInstance().getBoolean(AAContant.rp_check_datebase_isenable)) {
                         if (!AADataBase.getInstance().mIsInitData) {
                             updateWaitInfo("Waiting for fetch remote datebase...", false);
@@ -220,6 +226,7 @@ public class AASplashActivity extends AABaseActivity {
                         }
                     }
 
+                    //	5.校验随机包是否在有效期，优先使用网络时间，优先使用远程数据库的过期时间，否则使用本APP自带的过期时间
                     if (!checkValidTime()) {
                         updateWaitInfo("Expired...", true);
                         rp_checkState = rpState.EXPIRED_ERROR;
@@ -321,7 +328,7 @@ public class AASplashActivity extends AABaseActivity {
                 (dialog, which) -> {
                     dialog.dismiss();
                     if (isInstallMain) {
-                       AACustomUtils.openApp(this, mainPkgName);
+                        AACustomUtils.openApp(this, mainPkgName);
                     } else {
                         AACustomUtils.launchAppMarketAction(this, mainPkgName, "", "");
                     }
