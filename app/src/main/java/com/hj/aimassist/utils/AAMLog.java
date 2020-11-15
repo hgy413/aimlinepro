@@ -6,7 +6,7 @@ import com.gy.aimassist.BuildConfig;
 
 public class AAMLog {
 
-    private static final boolean OPEN_LOG = true;
+    private static final boolean OPEN_LOG = BuildConfig.DEBUG;
 
     private static final String TAG = "AimAssist";
 
