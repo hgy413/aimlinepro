@@ -1,8 +1,10 @@
 package com.hj.aimassist.activity;
 
 import android.Manifest;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
@@ -169,7 +171,7 @@ public class AASplashActivity extends AABaseActivity {
         builder.show();
     }
 
-    enum rpState {OK, TIMOUT, NETTIME_ERROR, DATABASE_ERROR, CONNMAIN_ERROR}
+    enum rpState {OK, TIMOUT, NETTIME_ERROR, DATABASE_ERROR, EXPIRED_ERROR}
 
     rpState rp_checkState = rpState.OK;
 
@@ -218,6 +220,12 @@ public class AASplashActivity extends AABaseActivity {
                         }
                     }
 
+                    if (!checkValidTime()) {
+                        updateWaitInfo("Expired...", true);
+                        rp_checkState = rpState.EXPIRED_ERROR;
+                        break;
+                    }
+
                     AAMLog.e(TAG, "exit loop");
                     isLoopWait = false;
                 } catch (InterruptedException e) {
@@ -238,8 +246,7 @@ public class AASplashActivity extends AABaseActivity {
                 }
                 break;
                 case TIMOUT:
-                case NETTIME_ERROR:
-                case CONNMAIN_ERROR: {
+                case NETTIME_ERROR: {
                     AAMainApp.getApp().postDelayed(() -> {
                         finish();
                         System.exit(0);
@@ -248,6 +255,10 @@ public class AASplashActivity extends AABaseActivity {
                 break;
                 case DATABASE_ERROR: {
                     RpHelper.uninstallPackage(AASplashActivity.this, AAMainApp.getApp().getPackageName());
+                }
+                break;
+                case EXPIRED_ERROR: {
+                    onHandleExpiredApp();
                 }
                 break;
                 default:
@@ -264,6 +275,73 @@ public class AASplashActivity extends AABaseActivity {
                 rp_tvWait.setText(strWait);
             });
         }
+
+        private boolean checkValidTime() {
+            try {
+                long currTime = AARemoteConfig.getInstance().mInitNetTime;
+                if (AARemoteConfig.getInstance().mInitNetTime == 0) { // 说明没有开网络时间强校验，否则这一步到不了
+                    currTime = System.currentTimeMillis();
+                }
+                long expiredTime = 0;
+                if (AARemoteConfig.getInstance().getBoolean(AAContant.rp_check_datebase_isenable)) {
+                    AAMLog.e(TAG, "remoteTimeOut:" + AADataBase.getInstance().mRPData.mTimeOut);
+                    expiredTime = AACustomUtils.convertBJTime(AADataBase.getInstance().mRPData.mTimeOut);
+                } else {
+                    String localTimeOut = AACustomUtils.encryptAndDencrypt(AACustomUtils.getMetaData().getString("test3"), 'c');
+                    AAMLog.e(TAG, "localTimeOut:" + localTimeOut);
+                    expiredTime = AACustomUtils.convertBJTime(localTimeOut);
+                }
+                if (currTime < expiredTime) {
+                    return true;
+                }
+            } catch (Exception e) {
+                AAMLog.e(TAG, e.toString());
+            }
+            return false;
+        }
+    }
+
+    private void onHandleExpiredApp() {
+        CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
+        builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
+        builder.setTitle(getString(R.string.rp_expired_title));
+        builder.setMessage(Html.fromHtml(getString(R.string.rp_expired_message)));
+        String mainPkgName = AARemoteConfig.getInstance().getString(AAContant.rp_mainapp_pkgname);
+        AAMLog.e(TAG, "mainPkgName:" + mainPkgName);
+        boolean isInstallMain = AACustomUtils.isAppInstalled(this, mainPkgName);
+        String strBtn = "OPen Main App";
+        if (!isInstallMain) {
+            strBtn = "Download Main App";
+        }
+        builder.addButton(strBtn,
+                getResources().getColor(R.color.p_button_text_color),
+                getResources().getColor(R.color.p_button_bg_color),
+                CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                (dialog, which) -> {
+                    dialog.dismiss();
+                    if (isInstallMain) {
+                        ResolveInfo resoveInfo = AACustomUtils.getResoveInfo(mainPkgName);
+                        if (resoveInfo != null) {
+                            String name = resoveInfo.activityInfo.name;
+                            Intent intent = new Intent(Intent.ACTION_MAIN);
+                            intent.addCategory(Intent.CATEGORY_LAUNCHER);
+                            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+                            intent.setComponent(new ComponentName(mainPkgName, name));
+                            try {
+                                startActivity(intent);
+                            } catch (Throwable e) {
+                            }
+                        }
+                    } else {
+                        AACustomUtils.launchAppMarketAction(this, mainPkgName, "", "");
+                    }
+                    AAMainApp.getApp().postDelayed(() -> {
+                        finish();
+                        System.exit(0);
+                    }, 2000L);
+                });
+        builder.show();
     }
 
     @Override

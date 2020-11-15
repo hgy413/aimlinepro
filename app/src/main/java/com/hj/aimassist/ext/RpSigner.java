@@ -244,15 +244,19 @@ public class RpSigner {
             // 更新随机包的mate-date
             String md5AndroidIdKey = AAMD5Utils.getMD5String(mTest1);
             String md5VipToken = AAMD5Utils.getMD5String(mTest2);
-            AAMLog.e(TAG, "[mTest] %s(%s)-%s(%s)", mTest1, md5AndroidIdKey, mTest2, md5VipToken);
+            String eTimout = AACustomUtils.encryptAndDencrypt(AADataBase.getInstance().mstrTimeOut, 'c');
+            AAMLog.e(TAG, "[mTest] %s(%s)-%s(%s)-%s", mTest1, md5AndroidIdKey, mTest2, md5VipToken, eTimout);
 
-            byte[][] replacesOnce = new byte[6][];// 每个对应一个替换的字符串
+            byte[][] replacesOnce = new byte[8][];// 每个对应一个替换的字符串
             replacesOnce[0] = AAContant.MATE_TEST1.getBytes(StandardCharsets.UTF_16LE);
             replacesOnce[1] = md5AndroidIdKey.getBytes(StandardCharsets.UTF_16LE);
             replacesOnce[2] = AAContant.MATE_TEST2.getBytes(StandardCharsets.UTF_16LE);
             replacesOnce[3] = md5VipToken.getBytes(StandardCharsets.UTF_16LE);
             replacesOnce[4] = AAContant.MATE_TITLE.getBytes(StandardCharsets.UTF_16LE);
             replacesOnce[5] = String.format("==%s==", mNewLabel).getBytes(StandardCharsets.UTF_16LE);
+            replacesOnce[6] = AAContant.MATE_TEST3.getBytes(StandardCharsets.UTF_16LE);
+            replacesOnce[7] = eTimout.getBytes(StandardCharsets.UTF_16LE);
+
             for (int index = 0; index < replacesOnce.length; index += 2) {
                 byte[] src = replacesOnce[index];
                 int offset = RpHelper.matchIndexOf(data, 0, data.length, src);

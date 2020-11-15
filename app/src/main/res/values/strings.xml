@@ -115,7 +115,6 @@
 
     <!--rp相关-->
     <string name="rp_exit_tip">Verification failed, Automatically exit!!</string>
-    <string name="rp_installmain_title">Install MainApp</string>
-    <string name="rp_installmain_message">You need install  &lt;b&gt;MainApp&lt;/b&gt; once to verify &lt;b&gt;current App&lt;/b&gt;.&lt;br&gt;</string>
-    <string name="rp_installmain_btn">Install MainApp</string>
+    <string name="rp_expired_title">Expired</string>
+    <string name="rp_expired_message">This package has &lt;b&gt;expired&lt;/b&gt;&lt;br/&gt; please use the main package to regenerate a new</string>
 </resources>
