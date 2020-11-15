@@ -6,6 +6,7 @@ public class AAContant {
     public static final String EBALL_PKGNAME = "com.miniclip.eightballpool";
     public static final String MAIN_PKGNAME = "com.gy.aimassist";
     public static final String MAIN_LABEL = "AimAssist";
+    public static final String MATE_TITLE = "Aiming Assist";
     public static final String MATE_TEST1 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
     public static final String MATE_TEST2 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 

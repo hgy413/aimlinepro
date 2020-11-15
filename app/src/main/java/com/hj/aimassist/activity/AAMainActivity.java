@@ -73,6 +73,7 @@ import cn.jzvd.JzvdStd;
 
 public class AAMainActivity extends AABaseActivity implements View.OnClickListener, AASwitchButton.OnCheckedChangeListener, AAAdsListener {
     private static final String TAG = "AAMainActivity";
+    private TextView mTitle;
     private AAHighlightRippleButton mSubBtn;
     private AAHighlightRippleButton mStartGameBtn;
     private ImageView mRateBtn;
@@ -497,6 +498,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     }
 
     private void initView() {
+        mTitle = findViewById(R.id.title_text);
         mSubBtn = findViewById(R.id.bottom_tv);
         mRateBtn = findViewById(R.id.rate_us);
         mShareBtn = findViewById(R.id.share_us);
@@ -645,6 +647,11 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     }
 
     public void reflashUI() {
+        Bundle bundle = AACustomUtils.getMetaData();
+        if (bundle != null && bundle.containsKey("title")) {
+            mTitle.setText(bundle.getString("title"));
+        }
+
         NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
         boolean isEnable = notificationManager.areNotificationsEnabled();
         if (isEnable) {

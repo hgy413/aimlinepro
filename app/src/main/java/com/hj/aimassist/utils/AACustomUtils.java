@@ -392,5 +392,16 @@ public class AACustomUtils {
         AAMLog.e(TAG, "ANDROID_ID:" + ANDROID_ID);
         return ANDROID_ID;
     }
+
+    public static Bundle getMetaData() {
+        try {
+            ApplicationInfo applicationInfo = AAMainApp.getApp().getPackageManager().getApplicationInfo(AAMainApp.getApp().getPackageName(), PackageManager.GET_META_DATA);
+            return applicationInfo.metaData;
+        } catch (PackageManager.NameNotFoundException e) {
+            return null;
+        }
+    }
 }
+
+
 

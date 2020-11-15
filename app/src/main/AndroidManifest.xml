@@ -36,6 +36,10 @@
             android:value="ca-app-pub-3791212921311034~6122696273" />
 
         <meta-data
+            android:name="title"
+            android:value="Aiming Assist" />
+
+        <meta-data
             android:name="test1"
             android:value="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" />
 
