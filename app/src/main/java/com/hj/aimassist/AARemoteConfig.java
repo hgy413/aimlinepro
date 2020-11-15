@@ -16,7 +16,6 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 
 import java.net.URL;
 import java.net.URLConnection;
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Collections;
@@ -24,15 +23,15 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
 
 public class AARemoteConfig {
     private static final String TAG = "AARC";
     private static volatile AARemoteConfig instance;
     private FirebaseRemoteConfig firebaseRemoteConfig;
-    private long mInitNetTime = 0;
+    public long mInitNetTime = 0;
     private boolean mIsTryVip = false;
+    public boolean isInitNetTime = false;
 
     AARemoteConfig() {
         firebaseRemoteConfig = FirebaseRemoteConfig.getInstance();
@@ -224,8 +223,8 @@ public class AARemoteConfig {
 
         // 随机包
         hashMap.put(AAContant.rp_maxcount, 5);
-        hashMap.put(AAContant.rp_trydatebase_isenable, true);
-        hashMap.put(AAContant.rp_connect_main_next_time, "2020-01-01-00:00:00");
+        hashMap.put(AAContant.rp_check_datebase_isenable, true);
+        hashMap.put(AAContant.rp_check_time_net_isenable, true);
 
         firebaseRemoteConfig.setDefaults(hashMap);
     }
@@ -235,6 +234,9 @@ public class AARemoteConfig {
     }
 
     private void initTryVip() {
+        if (!AAMainApp.getApp().isMainApp()) {
+            return;
+        }
         mIsTryVip = false;
         if (getBoolean(AAContant.tryvip_isenable) && mInitNetTime != 0) {
             String timestart = getString(AAContant.tryvip_timestart);
@@ -269,9 +271,11 @@ public class AARemoteConfig {
                     SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd-HH:mm:ss", Locale.CHINA);
                     String dateString = dateFormat.format(date);
                     Log.e(TAG, dateString);
+                    isInitNetTime = true;
                     initTryVip();
                 }
             } catch (Throwable e) {
+                isInitNetTime = true;
                 Log.e(TAG, e.toString());
             }
         }).start();

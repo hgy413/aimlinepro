@@ -40,7 +40,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/dialogTitle"
-            android:text="Vip User with real payment can get a gift package to ensure 100% security when using aimassist.\n\n Click the button below to send e-mail to get the key.\n\nImportant Tips:don't change mail title" />
+            android:text="Vip User with real payment can get a gift to ensure 100% safely when using aimassist.\n\n Click the button below to send e-mail to get the key.\n\nImportant Tips:don't change mail title" />
 
         <com.hj.aimassist.view.AAHighlightRippleButton
             android:id="@+id/btnSendMail"

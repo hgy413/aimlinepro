@@ -166,11 +166,10 @@ public class AASplashActivity extends AABaseActivity {
         builder.show();
     }
 
-    enum rpState { OK, TIMOUT, DATABASE_ERROR}
+    enum rpState { OK, TIMOUT, NETTIME_ERROR, DATABASE_ERROR}
     rpState rp_checkState = rpState.OK;
     private class rpCheckTask extends AsyncTask<Void, Void, rpState> {
         boolean isLoopWait = true;
-
         @Override
         protected rpState doInBackground(Void... voids) {
             AAMLog.e(TAG, "[rpCheckTask] start");            Runnable timoutRunnable = () -> {
@@ -181,13 +180,26 @@ public class AASplashActivity extends AABaseActivity {
             AAMainApp.getApp().postDelayed(timoutRunnable, 30000); // 30s
             while (isLoopWait) {
                 try {
-                    Thread.sleep(500);
+                    Thread.sleep(800);
                     if (!AAMainApp.getApp().getAppState().mIsRemoteLoad) {
                         updateWaitInfo( "Waiting for fetch remote config...", false);
                         continue;
                     }
 
-                    if (AARemoteConfig.getInstance().getBoolean(AAContant.rp_trydatebase_isenable)) {
+                    if (AARemoteConfig.getInstance().getBoolean(AAContant.rp_check_time_net_isenable)) {
+                        if (!AARemoteConfig.getInstance().isInitNetTime) {
+                            updateWaitInfo( "Waiting for fetch remote net time...", false);
+                            continue;
+                        }
+
+                        if (AARemoteConfig.getInstance().mInitNetTime == 0) {
+                            updateWaitInfo( "Please keep network normal..", false);
+                            rp_checkState = rpState.NETTIME_ERROR;
+                            break;
+                        }
+                    }
+
+                    if (AARemoteConfig.getInstance().getBoolean(AAContant.rp_check_datebase_isenable)) {
                         if (!AADataBase.getInstance().mIsInitData) {
                             updateWaitInfo( "Waiting for fetch remote datebase...", false);
                             continue;
@@ -195,6 +207,7 @@ public class AASplashActivity extends AABaseActivity {
                         if (!AADataBase.getInstance().rp_checkValid()) {
                             updateWaitInfo( "Remote datebase Check failed, will auto exit...", true);
                             rp_checkState = rpState.DATABASE_ERROR;
+                            break;
                         }
                     }
                     AAMLog.e(TAG, "exit loop");
@@ -226,7 +239,8 @@ public class AASplashActivity extends AABaseActivity {
                     init();
                 }
                 break;
-                case TIMOUT:{
+                case TIMOUT:
+                case NETTIME_ERROR: {
                     AAMainApp.getApp().postDelayed(() -> finish(), 2000L);
                 }
                 break;

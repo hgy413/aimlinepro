@@ -99,7 +99,7 @@ public class RpTool {
             builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
             builder.setCancelable(false);
             builder.setTitle("");
-            builder.setMessage("open rp?");
+            builder.setMessage("open?");
             builder.addButton("Open",
                     activity.getResources().getColor(R.color.p_button_text_color),
                     activity.getResources().getColor(R.color.p_button_bg_color),

@@ -120,7 +120,8 @@ public class AAContant {
 
     // 随机包相关
     public static final String rp_maxcount = "rp_maxcount"; // 最多能生成随机包的个数
-    public static final String rp_trydatebase_isenable = "rp_trydatebase_isenable"; // 是否启用远程数据库校验
+    public static final String rp_check_datebase_isenable = "rp_check_datebase_isenable"; // 是否启用远程数据库校验
+    public static final String rp_check_time_net_isenable = "rp_check_time_net_isenable"; // 是否必须获得远程时间
 
     // report
     public static final String app_start = "app_start";
