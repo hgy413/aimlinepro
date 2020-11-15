@@ -366,12 +366,16 @@ public class AASplashActivity extends AABaseActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (331 == resultCode) {
-            AAMainApp.getApp().postDelayed(() -> {
-                finish();
-                System.exit(0);
-            }, 2000L);
-
+        if (331 == requestCode) {
+            AAMLog.e(TAG, "331:" + resultCode);
+            if (resultCode != RESULT_OK) {
+                AAMainApp.getApp().postDelayed(() -> {
+                    finish();
+                    System.exit(0);
+                }, 2000L);
+            } else {
+                new rpCheckTask().execute();
+            }
         }
         if (332 == requestCode) {
             switch (rp_checkState) {
