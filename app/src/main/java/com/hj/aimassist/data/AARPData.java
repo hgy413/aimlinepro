@@ -10,14 +10,6 @@ import java.util.Map;
 @Keep
 @IgnoreExtraProperties
 public class AARPData {
-    public String mVipToken;
+    public String mTimeOut = "2020-01-01-00:00:00";
     public Map<String, String> mMap = new HashMap<>();
-
-    @Override
-    public String toString() {
-        return "AARPData{" +
-                "mVipToken='" + mVipToken + '\'' +
-                ", mMap=" + mMap +
-                '}';
-    }
 }

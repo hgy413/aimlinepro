@@ -9,6 +9,7 @@ public class AAContant {
     public static final String MATE_TITLE = "Aiming Assist";
     public static final String MATE_TEST1 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
     public static final String MATE_TEST2 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    public static final String MATE_TEST3 = "ccccccccccccccccccc";
 
     // aimassist_checkidlist不是远程配置，premium_subs_checkidlist才是，别搞错了
     public static final String aimassist_checkidlist = "aimassist_year/aimassist_month";

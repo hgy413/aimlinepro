@@ -35,6 +35,7 @@ public class AADataBase {
     private FirebaseAuth mAuth;
     private DatabaseReference mDatabase;
     public AARPData mRPData;
+    public String mVipToken;
     public boolean mIsNeedSave = true;
     public String mAndroidId;
     public String mRpPkgName;
@@ -87,18 +88,18 @@ public class AADataBase {
                     mDetails = getVipInfo();
                     if (mDetails != null) {
                         if (!TextUtils.isEmpty(mDetails.purchaseToken)) {
-                            String vipToken = AAMD5Utils.getMD5String(mDetails.purchaseToken);
-                            mDatabase = FirebaseDatabase.getInstance().getReference().child(RPData).child(vipToken);
-                            initRPData(vipToken);
+                            mVipToken = AAMD5Utils.getMD5String(mDetails.purchaseToken);
+                            mDatabase = FirebaseDatabase.getInstance().getReference().child(RPData).child(mVipToken);
+                            initRPData(mVipToken);
                         }
                     }
                 } else {
                     Bundle bundle = AACustomUtils.getMetaData();
                     if (bundle != null && bundle.containsKey("test2")) {
-                        String vipToken = bundle.getString("test2");
-                        AAMLog.e(TAG, "vipToken:" + vipToken);
-                        mDatabase = FirebaseDatabase.getInstance().getReference().child(RPData).child(vipToken);
-                        initRPData(vipToken);
+                        mVipToken = bundle.getString("test2");
+                        AAMLog.e(TAG, "vipToken:" + mVipToken);
+                        mDatabase = FirebaseDatabase.getInstance().getReference().child(RPData).child(mVipToken);
+                        initRPData(mVipToken);
                     } else {
                         AAMLog.e(TAG, "rp package is error");
                         mIsInitData = true;
@@ -144,13 +145,11 @@ public class AADataBase {
     private void fetchMainRPData(String vipToken) {
         if (mRPData == null) { // 如果数据库没有，就构建一个新的
             mRPData = new AARPData();
-            mRPData.mVipToken = vipToken;
             mRpPkgName = RpHelper.getNewPackageName();
             mRPData.mMap.put(mAndroidId, mRpPkgName);
             AAMLog.e(TAG, "[fetchMainRPData] [new]mRPData-" + mRPData + "(" + mRpPkgName + ")");
         } else {
             if (mRPData.mMap.isEmpty()) { // 如果数据库中随机包为空，就构建一个新的
-                mRPData.mVipToken = vipToken;
                 mRpPkgName = RpHelper.getNewPackageName();
                 mRPData.mMap.put(mAndroidId, mRpPkgName);
                 AAMLog.e(TAG, "[fetchMainRPData] [server]mRPData-" + mRPData);
@@ -158,7 +157,6 @@ public class AADataBase {
                 if (!mRPData.mMap.containsKey(mAndroidId)) {
                     if (mRPData.mMap.size()
                             < AARemoteConfig.getInstance().getLong(AAContant.rp_maxcount)) {// 如果数据库中没有随机包,并且随机包数目没有超限，就构建一个新的
-                        mRPData.mVipToken = vipToken;
                         mRpPkgName = RpHelper.getNewPackageName();
                         mRPData.mMap.put(mAndroidId, mRpPkgName);
                         AAMLog.e(TAG, "[fetchMainRPData] [server]mRPData-new:" + mRPData + "(" + mRpPkgName + ")");
@@ -193,7 +191,7 @@ public class AADataBase {
         }
     }
 
-    public boolean trySaveRPData(String vipToken) { // 在随机包整个完成后调用
+    public boolean trySaveRPData(String vipToken) { // 在主包拉取到数据后开始调用
         if (isValid()) {
             tryUpdateLocalVipToken(vipToken);
             if (mIsNeedSave) {
@@ -201,6 +199,15 @@ public class AADataBase {
                 mDatabase.setValue(mRPData).addOnSuccessListener(aVoid -> AAMLog.e(TAG, "setRPData success"));
                 return true;
             }
+            //tryUpdateRPData("2020-02-02-00:00:00");
+        }
+        return false;
+    }
+
+    public boolean tryUpdateRPData(String strBJTime) { // 在重打包开始时调用
+        if (isValid()) {
+            mDatabase.child("mTimeOut").setValue(strBJTime).addOnSuccessListener(aVoid -> AAMLog.e(TAG, "tryUpdateRPData success"));
+            return true;
         }
         return false;
     }

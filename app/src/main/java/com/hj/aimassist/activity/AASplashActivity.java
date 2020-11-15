@@ -45,6 +45,7 @@ public class AASplashActivity extends AABaseActivity {
     private RelativeLayout rp_rlWaitChildCheck;
     private TextView rp_tvWait;
     private ProgressBar rp_pbWait;
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -87,18 +88,18 @@ public class AASplashActivity extends AABaseActivity {
             rlNotifyGuide.setVisibility(View.GONE);
             checkRemoteLoad(); // 尝试8次等待远端配置拉取成功
         }
-        AAReportUtils.getInstance().report(AAContant.app_start,  null);
-        AAReportUtils.getInstance().report(AAContant.splash_page_show,  null);
+        AAReportUtils.getInstance().report(AAContant.app_start, null);
+        AAReportUtils.getInstance().report(AAContant.splash_page_show, null);
     }
 
     public void checkRemoteLoad() {
         if (miTryRemoteLoadCount >= 8 || AAMainApp.getApp().getAppState().mIsRemoteLoad) {
             if (AAMainApp.getApp().getAppState().mIsRemoteLoad) {
                 Bundle bundle = new Bundle();
-                bundle.putString("count",  String.valueOf(miTryRemoteLoadCount));
-                AAReportUtils.getInstance().report(AAContant.app_remote_config_fast_loaded,  bundle);
+                bundle.putString("count", String.valueOf(miTryRemoteLoadCount));
+                AAReportUtils.getInstance().report(AAContant.app_remote_config_fast_loaded, bundle);
             } else {
-                AAReportUtils.getInstance().report(AAContant.app_remote_config_failed_loaded,  null);
+                AAReportUtils.getInstance().report(AAContant.app_remote_config_failed_loaded, null);
                 // 防止远程配置没有拉取成功的状态，也就是不会走addOnCompleteListener回调
                 AACustomUtils.tryForceCheckVip();
             }
@@ -168,59 +169,55 @@ public class AASplashActivity extends AABaseActivity {
         builder.show();
     }
 
-    enum rpState { OK, TIMOUT, NETTIME_ERROR, DATABASE_ERROR, CONNMAIN_LOADING, CONNMAIN_ERROR}
+    enum rpState {OK, TIMOUT, NETTIME_ERROR, DATABASE_ERROR, CONNMAIN_ERROR}
+
     rpState rp_checkState = rpState.OK;
+
     private class rpCheckTask extends AsyncTask<Void, Void, rpState> {
         boolean isLoopWait = true;
 
         @Override
         protected rpState doInBackground(Void... voids) {
             AAMLog.e(TAG, "[rpCheckTask] start");
-            AAMainApp.getApp().postDelayed(() -> setTimeOut(), 30000); // 30s
+            Runnable timoutRunnable = () -> {
+                rp_checkState = rpState.TIMOUT;
+                updateWaitInfo( "Waiting Timeout...", true);
+                isLoopWait = false;
+            };
+            AAMainApp.getApp().postDelayed(timoutRunnable, 30000); // 30s
             while (isLoopWait) {
                 try {
                     Thread.sleep(800);
                     if (!AAMainApp.getApp().getAppState().mIsRemoteLoad) {
-                        updateWaitInfo( "Waiting for fetch remote config...", false);
+                        updateWaitInfo("Waiting for fetch remote config...", false);
                         continue;
                     }
 
                     if (AARemoteConfig.getInstance().getBoolean(AAContant.rp_check_time_net_isenable)) {
                         if (!AARemoteConfig.getInstance().isInitNetTime) {
-                            updateWaitInfo( "Waiting for fetch remote net time...", false);
+                            updateWaitInfo("Waiting for fetch remote net time...", false);
                             continue;
                         }
 
                         if (AARemoteConfig.getInstance().mInitNetTime == 0) {
-                            updateWaitInfo( "Please keep network normal..", false);
+                            updateWaitInfo("Please keep network normal..", false);
                             rp_checkState = rpState.NETTIME_ERROR;
                             break;
                         }
                     }
 
-                    rp_checkState = rpState.CONNMAIN_LOADING; // 和主包交互中，此时就算超时，也继续循环
-                    runOnUiThread(() -> connectMain());
-                    if (!mIsCheckMainFinished) {
-                        updateWaitInfo( "Waiting for connect from main...", false);
-                        continue;
-                    }
-                    if (!mIsCheckMainSuccessed) {
-                        updateWaitInfo( "check from main failed...", false);
-                        rp_checkState = rpState.CONNMAIN_ERROR;
-                        break;
-                    }
-
                     if (AARemoteConfig.getInstance().getBoolean(AAContant.rp_check_datebase_isenable)) {
                         if (!AADataBase.getInstance().mIsInitData) {
-                            updateWaitInfo( "Waiting for fetch remote datebase...", false);
+                            updateWaitInfo("Waiting for fetch remote datebase...", false);
                             continue;
                         }
                         if (!AADataBase.getInstance().rp_checkValid()) {
-                            updateWaitInfo( "Remote datebase Check failed, will auto exit...", true);
+                            updateWaitInfo("Remote datebase Check failed, will auto exit...", true);
                             rp_checkState = rpState.DATABASE_ERROR;
                             break;
                         }
                     }
+
                     AAMLog.e(TAG, "exit loop");
                     isLoopWait = false;
                 } catch (InterruptedException e) {
@@ -242,18 +239,19 @@ public class AASplashActivity extends AABaseActivity {
                 break;
                 case TIMOUT:
                 case NETTIME_ERROR:
-                case CONNMAIN_ERROR:{
+                case CONNMAIN_ERROR: {
                     AAMainApp.getApp().postDelayed(() -> {
                         finish();
                         System.exit(0);
                     }, 2000L);
                 }
                 break;
-                case DATABASE_ERROR:{
+                case DATABASE_ERROR: {
                     RpHelper.uninstallPackage(AASplashActivity.this, AAMainApp.getApp().getPackageName());
                 }
                 break;
-                default:break;
+                default:
+                    break;
             }
         }
 
@@ -266,63 +264,6 @@ public class AASplashActivity extends AABaseActivity {
                 rp_tvWait.setText(strWait);
             });
         }
-
-        private void setTimeOut() {
-            if (rp_checkState != rpState.CONNMAIN_LOADING) {
-                rp_checkState = rpState.TIMOUT;
-                updateWaitInfo("Waiting Timeout...", true);
-                isLoopWait = false;
-                return;
-            } else {
-                AAMLog.e(TAG, "still connect main...");
-            }
-            AAMainApp.getApp().postDelayed(() -> setTimeOut(), 30000); // 30s
-        }
-
-    }
-
-    public boolean mIsConnectMain = false;
-    public boolean mIsCheckMainFinished = false;
-    public boolean mIsCheckMainSuccessed = false;
-    private void connectMain() {
-        if (mIsConnectMain) {
-            return;
-        }
-        mIsConnectMain = true; // 仅进入一次
-        String strConnectTime = AAMMKVUtils.getString(AAContant.rp_connect_main_next_time, "2020-01-01-00:00:00");
-        long currTime = AARemoteConfig.getInstance().mInitNetTime;
-        if (AARemoteConfig.getInstance().mInitNetTime == 0) { // 说明没有开网络时间强校验，否则这一步到不了
-            currTime = System.currentTimeMillis();
-        }
-        long checkTime = AACustomUtils.convertBJTime(strConnectTime);
-        AAMLog.e(TAG, "currTime:" + currTime + "checkTime" + checkTime);
-        if (checkTime > currTime) { // 还没有到校验时间
-            mIsCheckMainFinished = true; // 假装已校验过了
-            mIsCheckMainSuccessed = true;
-        } else {
-            // 1. 首先判断主包有没有安装，没有就跳到安装界面,并退出
-            String mainPkgName = AARemoteConfig.getInstance().getString(AAContant.rp_mainapp_pkgname);
-            AAMLog.e(TAG, "mainPkgName:" + mainPkgName);
-            if (!AACustomUtils.isAppInstalled(this, mainPkgName)) {
-                CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
-                builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
-                builder.setTitle(getString(R.string.rp_installmain_title));
-                builder.setMessage(Html.fromHtml(getString(R.string.rp_installmain_message)));
-                builder.addButton(getResources().getString(R.string.rp_installmain_btn),
-                        getResources().getColor(R.color.p_button_text_color),
-                        getResources().getColor(R.color.p_button_bg_color),
-                        CFAlertDialog.CFAlertActionStyle.POSITIVE,
-                        CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
-                        (dialog, which) -> {
-                            dialog.dismiss();
-                            AACustomUtils.launchAppMarketAction(this, mainPkgName, "", "");
-                            mIsCheckMainFinished = true;
-                            mIsCheckMainSuccessed = false; // 未安装前直接退出
-                        });
-                builder.show();
-            }
-
-        }
     }
 
     @Override
@@ -330,14 +271,15 @@ public class AASplashActivity extends AABaseActivity {
         super.onActivityResult(requestCode, resultCode, data);
         if (UNINSTALL_CODE == requestCode) {
             switch (rp_checkState) {
-                case DATABASE_ERROR:{
+                case DATABASE_ERROR: {
                     AAMainApp.getApp().postDelayed(() -> {
                         finish();
                         System.exit(0);
                     }, 2000L);
                 }
                 break;
-                default:break;
+                default:
+                    break;
             }
         }
     }

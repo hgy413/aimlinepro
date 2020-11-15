@@ -20,7 +20,6 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>
 
-
     <application
         android:name="com.hj.aimassist.AAMainApp"
         android:allowBackup="true"
@@ -47,6 +46,10 @@
             android:name="test2"
             android:value="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" />
 
+        <meta-data
+            android:name="test3"
+            android:value="ccccccccccccccccccc" />
+
         <service
             android:name="com.hj.aimassist.process.service.AAGameService"
             android:enabled="true"
@@ -58,7 +61,6 @@
             android:theme="@style/AppTheme.Splash" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
