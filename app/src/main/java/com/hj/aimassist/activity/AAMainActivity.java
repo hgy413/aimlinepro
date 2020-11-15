@@ -121,9 +121,9 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         reflashUI();
         checkAnti();
         rp_check();
-        if (!tryShowNotifSetting()) {// 不要同时出现notif设置和tip弹框和rate弹框
-            if (!tryShowRate()) {
-                AADlgCtrlUtils.tryShowTip(this);
+        if (!AADlgCtrlUtils.tryShowTip(this)) {// tip最重要，放最上面
+            if (!tryShowNotifSetting()) {// 不要同时出现notif设置和tip弹框和rate弹框
+                tryShowRate();
             }
         }
         fcm();

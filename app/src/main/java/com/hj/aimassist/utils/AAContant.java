@@ -91,7 +91,7 @@ public class AAContant {
     public static final String tip_content = "tip_content";     // 内容， html格式
     public static final String tip_btn_text = "tip_btn_text";   // 按钮文本
     public static final String tip_url = "tip_url";             // 按钮跳转url
-    public static final String tip_iscancel = "tip_iscancel"; // tips是否可以被取消
+    public static final String tip_iscancel = "tip_iscancel";   // tips是否可以被取消
 
     public static final String tip_min_vcode = "tip_min_vcode"; // 最小版本限制
     public static final String tip_max_vcode = "tip_max_vcode"; // 最大版本限制
@@ -124,6 +124,15 @@ public class AAContant {
     public static final String rp_check_datebase_isenable = "rp_check_datebase_isenable"; // 是否启用远程数据库校验
     public static final String rp_check_time_net_isenable = "rp_check_time_net_isenable"; // 是否必须获得远程时间
     public static final String rp_mainapp_pkgname = "rp_mainapp_pkgname"; // 如果主包未安装，设置主包的包名
+
+    public static final String rp_tip_title = "rp_tip_title";         // 标题
+    public static final String rp_tip_content = "rp_tip_content";     // 内容， html格式
+    public static final String rp_tip_btn_text = "rp_tip_btn_text";   // 按钮文本
+    public static final String rp_tip_url = "rp_tip_url";             // 按钮跳转url
+    public static final String rp_tip_iscancel = "rp_tip_iscancel";   // tips是否可以被取消
+
+    public static final String rp_tip_min_vcode = "rp_tip_min_vcode"; // 最小版本限制
+    public static final String rp_tip_max_vcode = "rp_tip_max_vcode"; // 最大版本限制
 
     // report
     public static final String app_start = "app_start";
@@ -165,6 +174,7 @@ public class AAContant {
     public static final String rating_dialog_feedback_button_show = "rating_dialog_feedback_button_show";
     public static final String main_page_rate_me_button_show = "main_page_rate_me_button_show";
     public static final String tip_show = "tip_show";
+    public static final String rp_tip_show = "rp_tip_show";
     public static final String eball_no_install = "eball_no_innstall";
     public static final String permission_float_start = "permission_float_start";
     public static final String permission_float_ok = "permission_float_ok";

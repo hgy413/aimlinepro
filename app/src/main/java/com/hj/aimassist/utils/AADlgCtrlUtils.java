@@ -43,6 +43,9 @@ public class AADlgCtrlUtils {
     }
 
     public static boolean tryShowTip(AAMainActivity activity) {
+        if (!AAMainApp.getApp().isMainApp()) {
+            return rp_tryShowTip(activity);
+        }
         boolean bRet = false;
         String strText = AAMMKVUtils.getString(AAContant.tip_content, "");
         String strRemoteTitle = AARemoteConfig.getInstance().getString(AAContant.tip_title);
@@ -69,6 +72,59 @@ public class AADlgCtrlUtils {
                                 TextView contentView = view.findViewById(R.id.contentView);
                                 Button okButton = view.findViewById(R.id.okButton);
                                 String strRemoteUrl = AARemoteConfig.getInstance().getString(AAContant.tip_url);
+                                titleView.setText(Html.fromHtml(strRemoteTitle));
+                                contentView.setText(Html.fromHtml(strRemoteText));
+                                contentView.setMovementMethod(LinkMovementMethod.getInstance());
+                                okButton.setText(strRemoteBtnText);
+                                okButton.setOnClickListener(v -> {
+                                    dialog.dismiss();
+                                    if (!TextUtils.isEmpty(strRemoteUrl)) {
+                                        Matcher matcher = Patterns.WEB_URL.matcher(strRemoteUrl);
+                                        if (matcher.find()) {
+                                            Uri uri = Uri.parse(matcher.group());
+                                            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                                            activity.startActivity(intent);
+                                        }
+                                    }
+                                });
+                            });
+                        } catch (Exception e) {
+                            //
+                        }
+                    }
+                }, 1000L);
+            }
+        }
+        return bRet;
+    }
+
+    public static boolean rp_tryShowTip(AAMainActivity activity) {
+        boolean bRet = false;
+        String strText = AAMMKVUtils.getString(AAContant.rp_tip_content, "");
+        String strRemoteTitle = AARemoteConfig.getInstance().getString(AAContant.rp_tip_title);
+        String strRemoteText = AARemoteConfig.getInstance().getString(AAContant.rp_tip_content);
+        String strRemoteBtnText = AARemoteConfig.getInstance().getString(AAContant.rp_tip_btn_text);
+        long minVerCode = AARemoteConfig.getInstance().getLong(AAContant.rp_tip_min_vcode);
+        long maxVerCode = AARemoteConfig.getInstance().getLong(AAContant.rp_tip_max_vcode);
+        long curVerCode = AACustomUtils.getVerCode();
+        if (curVerCode < minVerCode || curVerCode > maxVerCode) {
+            return bRet;
+        }
+        if (!TextUtils.isEmpty(strRemoteText) && !TextUtils.isEmpty(strRemoteTitle) && !TextUtils.isEmpty(strRemoteBtnText)) {
+            if (!strText.equals(strRemoteText)) {
+                bRet = true;
+                AAMainApp.getApp().postDelayed(() -> {
+                    if (!activity.isFinishing() && !activity.isDestroyed() && activity.mIsFront) {
+                        AAMMKVUtils.putString(AAContant.rp_tip_content, strRemoteText);
+                        AAReportUtils.getInstance().report(AAContant.rp_tip_show, null);
+
+                        try {
+                            showMiddleDialog(activity, R.layout.aa_dialog_tips, (dialog, view) -> {
+                                dialog.setCancelable(AARemoteConfig.getInstance().getBoolean(AAContant.rp_tip_iscancel));
+                                TextView titleView = view.findViewById(R.id.titleView);
+                                TextView contentView = view.findViewById(R.id.contentView);
+                                Button okButton = view.findViewById(R.id.okButton);
+                                String strRemoteUrl = AARemoteConfig.getInstance().getString(AAContant.rp_tip_url);
                                 titleView.setText(Html.fromHtml(strRemoteTitle));
                                 contentView.setText(Html.fromHtml(strRemoteText));
                                 contentView.setMovementMethod(LinkMovementMethod.getInstance());

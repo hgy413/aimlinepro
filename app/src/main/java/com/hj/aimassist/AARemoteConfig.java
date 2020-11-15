@@ -228,6 +228,12 @@ public class AARemoteConfig {
         hashMap.put(AAContant.rp_mainapp_pkgname, "com.gy.aimassist");
         hashMap.put(AAContant.rp_expired_period, 5760L); // 默认为4天有效期
 
+        hashMap.put(AAContant.rp_tip_title, AAMainApp.getApp().getString(R.string.rp_tip_title));
+        hashMap.put(AAContant.rp_tip_content, AAMainApp.getApp().getString(R.string.rp_tip_content));
+        hashMap.put(AAContant.rp_tip_btn_text, AAMainApp.getApp().getString(R.string.rp_tip_btn_text));
+        hashMap.put(AAContant.rp_tip_min_vcode, 0);
+        hashMap.put(AAContant.rp_tip_max_vcode, 0xffffff);
+
         firebaseRemoteConfig.setDefaults(hashMap);
     }
 
