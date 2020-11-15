@@ -23,6 +23,7 @@ import com.hj.aimassist.AAMainApp;
 import com.gy.aimassist.R;
 import com.hj.aimassist.AARemoteConfig;
 import com.hj.aimassist.data.AADataBase;
+import com.hj.aimassist.ext.RpHelper;
 import com.hj.aimassist.utils.AAContant;
 import com.hj.aimassist.utils.AACustomUtils;
 import com.hj.aimassist.utils.AAMLog;
@@ -31,6 +32,8 @@ import com.hj.aimassist.utils.AAReportUtils;
 import com.jaeger.library.StatusBarUtil;
 
 import java.util.ArrayList;
+
+import static com.hj.aimassist.ext.RpHelper.UNINSTALL_CODE;
 
 public class AASplashActivity extends AABaseActivity {
     private static final String TAG = "AASplashActivity";
@@ -163,62 +166,89 @@ public class AASplashActivity extends AABaseActivity {
         builder.show();
     }
 
-    public boolean mIsLoopWait = true;
-    private class rpCheckTask extends AsyncTask<Void, Void, Boolean> {
+    enum rpState { OK, TIMOUT, DATABASE_ERROR}
+    rpState rp_checkState = rpState.OK;
+    private class rpCheckTask extends AsyncTask<Void, Void, rpState> {
+        boolean isLoopWait = true;
 
         @Override
-        protected Boolean doInBackground(Void... voids) {
-            AAMLog.e(TAG, "[rpCheckTask] start");
-            boolean isOk = true;
-            Runnable timoutRunnable = () -> {
-                AAMLog.e(TAG, "timeout");
-                mIsLoopWait = false;
+        protected rpState doInBackground(Void... voids) {
+            AAMLog.e(TAG, "[rpCheckTask] start");            Runnable timoutRunnable = () -> {
+                rp_checkState = rpState.TIMOUT;
+                updateWaitInfo( "Waiting Timeout...", true);
+                isLoopWait = false;
             };
             AAMainApp.getApp().postDelayed(timoutRunnable, 30000); // 30s
-            while (mIsLoopWait) {
+            while (isLoopWait) {
                 try {
                     Thread.sleep(500);
                     if (!AAMainApp.getApp().getAppState().mIsRemoteLoad) {
-                        String strWait = "Waiting for fetch remote config...";
-                        AAMLog.e(TAG, strWait);
-                        runOnUiThread(() -> rp_tvWait.setText(strWait));
+                        updateWaitInfo( "Waiting for fetch remote config...", false);
                         continue;
                     }
 
                     if (AARemoteConfig.getInstance().getBoolean(AAContant.rp_trydatebase_isenable)) {
                         if (!AADataBase.getInstance().mIsInitData) {
-                            String strWait = "Waiting for fetch remote datebase...";
-                            AAMLog.e(TAG, strWait);
-                            runOnUiThread(() -> rp_tvWait.setText(strWait));
+                            updateWaitInfo( "Waiting for fetch remote datebase...", false);
                             continue;
                         }
                         if (!AADataBase.getInstance().rp_checkValid()) {
-                            String strWait = "Remote datebase Check failed, will auto exit...";
-                            runOnUiThread(() -> {
-                                rp_pbWait.setVisibility(View.GONE);
-                                rp_tvWait.setText(strWait);
-                            });
-                            isOk = false;
+                            updateWaitInfo( "Remote datebase Check failed, will auto exit...", true);
+                            rp_checkState = rpState.DATABASE_ERROR;
                         }
                     }
                     AAMLog.e(TAG, "exit loop");
-                    mIsLoopWait = false;
+                    isLoopWait = false;
                 } catch (InterruptedException e) {
                     e.printStackTrace();
                 }
             }
             AAMainApp.getApp().removeCallbacks(timoutRunnable);
-            return isOk;
+            return rp_checkState;
+        }
+
+        private void updateWaitInfo(String strWait, boolean isHidePB) {
+            AAMLog.e(TAG, strWait);
+            runOnUiThread(() -> {
+                if (isHidePB) {
+                    rp_pbWait.setVisibility(View.GONE);
+                }
+                rp_tvWait.setText(strWait);
+            });
         }
 
         @Override
-        protected void onPostExecute(Boolean isOk) {
-            AAMLog.e(TAG, "[rpCheckTask] end:" + isOk);
-            if (isOk) {
-                rp_rlWaitChildCheck.setVisibility(View.GONE);
-                init();
-            } else {
-                AAMainApp.getApp().postDelayed(() -> finish(), 2000L);
+        protected void onPostExecute(rpState iRet) {
+            AAMLog.e(TAG, "[rpCheckTask] end:" + iRet);
+            switch (iRet) {
+                case OK: {
+                    rp_rlWaitChildCheck.setVisibility(View.GONE);
+                    init();
+                }
+                break;
+                case TIMOUT:{
+                    AAMainApp.getApp().postDelayed(() -> finish(), 2000L);
+                }
+                break;
+                case DATABASE_ERROR:{
+                    RpHelper.uninstallPackage(AASplashActivity.this, AAMainApp.getApp().getPackageName());
+                }
+                break;
+                default:break;
+            }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (UNINSTALL_CODE == requestCode) {
+            switch (rp_checkState) {
+                case DATABASE_ERROR:{
+                    AAMainApp.getApp().postDelayed(() -> finish(), 2000L);
+                }
+                break;
+                default:break;
             }
         }
     }
