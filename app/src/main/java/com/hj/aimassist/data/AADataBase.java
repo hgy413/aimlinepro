@@ -1,5 +1,6 @@
 package com.hj.aimassist.data;
 
+import android.os.Bundle;
 import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
@@ -28,7 +29,8 @@ public class AADataBase {
     private static volatile AADataBase instance;
     private static final String TAG = "AADataBase";
     private static final String RPData = "RPData";
-
+    private static boolean mIsInit = false;
+    public static boolean mIsInitData = false;
     private FirebaseAuth mAuth;
     private DatabaseReference mDatabase;
     public AARPData mRPData;
@@ -51,7 +53,15 @@ public class AADataBase {
         return mDatabase != null && mRPData != null && mDetails != null && mRpPkgName != null; // 仅在匿名登陆成功时才初始化
     }
 
+    public boolean rp_isValid() {
+        return mDatabase != null && mRPData != null; // rp下不主动创建，只从数据库查询
+    }
+
     public void init() {
+        if (mIsInit) {
+            return;
+        }
+        mIsInit = true;
         mAndroidId = AACustomUtils.getAndroidId(AAMainApp.getApp());
         if (TextUtils.isEmpty(mAndroidId)) {
             AAMLog.e(TAG, "getAndroidId is NULL");
@@ -62,12 +72,25 @@ public class AADataBase {
         mAuth.signInAnonymously().addOnCompleteListener(task -> {
             if (task.isSuccessful()) {
                 AAMLog.e(TAG, "signInAnonymously:success");
-                mDetails = getVipInfo();
-                if (mDetails != null) {
-                    if (!TextUtils.isEmpty(mDetails.purchaseToken)) {
-                        String mVipToken = AAMD5Utils.getMD5String(mDetails.purchaseToken);
-                        mDatabase = FirebaseDatabase.getInstance().getReference().child(RPData).child(mVipToken);
-                        initRPData(mVipToken);
+                if (AAMainApp.getApp().isMainApp()) {
+                    mDetails = getVipInfo();
+                    if (mDetails != null) {
+                        if (!TextUtils.isEmpty(mDetails.purchaseToken)) {
+                            String vipToken = AAMD5Utils.getMD5String(mDetails.purchaseToken);
+                            mDatabase = FirebaseDatabase.getInstance().getReference().child(RPData).child(vipToken);
+                            initRPData(vipToken);
+                        }
+                    }
+                } else {
+                    Bundle bundle = AACustomUtils.getMetaData();
+                    if (bundle != null && bundle.containsKey("test2")) {
+                        String vipToken = bundle.getString("test2");
+                        AAMLog.e(TAG, "vipToken:" + vipToken);
+                        mDatabase = FirebaseDatabase.getInstance().getReference().child(RPData).child(vipToken);
+                        initRPData(vipToken);
+                    } else {
+                        AAMLog.e(TAG, "rp package is error");
+                        mIsInitData = true;
                     }
                 }
             } else {
@@ -83,47 +106,12 @@ public class AADataBase {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         mRPData = snapshot.getValue(AARPData.class);
-                        if (mRPData == null) { // 如果数据库没有，就构建一个新的
-                            mRPData = new AARPData();
-                            mRPData.mVipToken = vipToken;
-                            mRpPkgName = RpHelper.getNewPackageName();
-                            mRPData.mMap.put(mAndroidId, mRpPkgName);
-                            AAMLog.e(TAG, "[getRPData] [new]mRPData-" + mRPData + "(" + mRpPkgName + ")");
+                        if (AAMainApp.getApp().isMainApp()) {
+                            fetchMainRPData(vipToken);
                         } else {
-                            if (mRPData.mMap.isEmpty()) { // 如果数据库中随机包为空，就构建一个新的
-                                mRPData.mVipToken = vipToken;
-                                mRpPkgName = RpHelper.getNewPackageName();
-                                mRPData.mMap.put(mAndroidId, mRpPkgName);
-                                AAMLog.e(TAG, "[getRPData] [server]mRPData-" + mRPData);
-                            } else {
-                                if (!mRPData.mMap.containsKey(mAndroidId)) {
-                                    if (mRPData.mMap.size()
-                                            < AARemoteConfig.getInstance().getLong(AAContant.rp_maxcount)) {// 如果数据库中没有随机包,并且随机包数目没有超限，就构建一个新的
-                                        mRPData.mVipToken = vipToken;
-                                        mRpPkgName = RpHelper.getNewPackageName();
-                                        mRPData.mMap.put(mAndroidId, mRpPkgName);
-                                        AAMLog.e(TAG, "[getRPData] [server]mRPData-new:" + mRPData + "(" + mRpPkgName + ")");
-                                    } else {
-                                        mRPData = null;// 自动置空
-                                        mIsNeedSave = false;
-                                        AAMLog.e(TAG, "[getRPData] [server]mRPData-null");
-                                    }
-                                } else {
-                                    mIsNeedSave = false;
-                                    mRpPkgName = mRPData.mMap.get(mAndroidId);
-                                    AAMLog.e(TAG, "[getRPData] [server]mRPData-exist:" + mRPData + "(" + mRpPkgName + ")");
-                                }
-                            }
+                            rp_fetchRPData(vipToken);
                         }
-                        if (AAMainApp.getApp().mMainActivity != null) {
-                            AAMainApp.getApp().mMainActivity.reflashGiftBox();
-                        }
-                        AAMainApp.getApp().postDelayed(new Runnable() {
-                            @Override
-                            public void run() {
-                                trySaveRPData();
-                            }
-                        }, 1000);
+                        mIsInitData = true;
                     }
 
                     @Override
@@ -134,6 +122,51 @@ public class AADataBase {
             }
         } catch (Exception e) {
         }
+    }
+
+    private void rp_fetchRPData(String vipToken) {
+        if (mRPData != null) {
+            AAMLog.e(TAG, "[rp_fetchRPData] mRPData-" + mRPData + "(" + mRpPkgName + ")");
+        }
+    }
+
+    private void fetchMainRPData(String vipToken) {
+        if (mRPData == null) { // 如果数据库没有，就构建一个新的
+            mRPData = new AARPData();
+            mRPData.mVipToken = vipToken;
+            mRpPkgName = RpHelper.getNewPackageName();
+            mRPData.mMap.put(mAndroidId, mRpPkgName);
+            AAMLog.e(TAG, "[fetchMainRPData] [new]mRPData-" + mRPData + "(" + mRpPkgName + ")");
+        } else {
+            if (mRPData.mMap.isEmpty()) { // 如果数据库中随机包为空，就构建一个新的
+                mRPData.mVipToken = vipToken;
+                mRpPkgName = RpHelper.getNewPackageName();
+                mRPData.mMap.put(mAndroidId, mRpPkgName);
+                AAMLog.e(TAG, "[fetchMainRPData] [server]mRPData-" + mRPData);
+            } else {
+                if (!mRPData.mMap.containsKey(mAndroidId)) {
+                    if (mRPData.mMap.size()
+                            < AARemoteConfig.getInstance().getLong(AAContant.rp_maxcount)) {// 如果数据库中没有随机包,并且随机包数目没有超限，就构建一个新的
+                        mRPData.mVipToken = vipToken;
+                        mRpPkgName = RpHelper.getNewPackageName();
+                        mRPData.mMap.put(mAndroidId, mRpPkgName);
+                        AAMLog.e(TAG, "[fetchMainRPData] [server]mRPData-new:" + mRPData + "(" + mRpPkgName + ")");
+                    } else {
+                        mRPData = null;// 自动置空
+                        mIsNeedSave = false;
+                        AAMLog.e(TAG, "[fetchMainRPData] [server]mRPData-null");
+                    }
+                } else {
+                    mIsNeedSave = false;
+                    mRpPkgName = mRPData.mMap.get(mAndroidId);
+                    AAMLog.e(TAG, "[fetchMainRPData] [server]mRPData-exist:" + mRPData + "(" + mRpPkgName + ")");
+                }
+            }
+        }
+        if (AAMainApp.getApp().mMainActivity != null) {
+            AAMainApp.getApp().mMainActivity.reflashGiftBox();
+        }
+        AAMainApp.getApp().postDelayed(() -> trySaveRPData(), 1000);
     }
 
     public boolean trySaveRPData() { // 在随机包整个完成后调用

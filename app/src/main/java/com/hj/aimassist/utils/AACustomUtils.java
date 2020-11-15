@@ -387,7 +387,7 @@ public class AACustomUtils {
         }
     }
 
-    public static boolean child_isBadMatchAndroidID(Context context) {
+    public static boolean rp_isBadMatchAndroidID(Context context) {
         boolean isExit = true;
         if (!AAMainApp.getApp().isMainApp()) {
             try {

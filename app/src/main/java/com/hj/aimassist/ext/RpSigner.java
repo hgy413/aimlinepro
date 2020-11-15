@@ -620,7 +620,7 @@ public class RpSigner {
     private void waitForResult(Intent intent, int requestCode) {
         waitResult |= requestCode;
         Runnable timoutRunnable = () -> waitResult &= requestCode ^ -1;
-        AAMainApp.getApp().postDelayed(timoutRunnable, 300000);
+        AAMainApp.getApp().postDelayed(timoutRunnable, 300000); // 5分钟
         if (AAMainApp.getApp().mMainActivity != null) {
             AAMainApp.getApp().mMainActivity.startActivityForResult(intent, requestCode);
         }

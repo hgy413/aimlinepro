@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rp_rl_wait_childcheck"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/aa_bg"
+    android:visibility="gone"
+    tools:visibility="visible">
+
+    <ProgressBar
+        android:id="@+id/rp_pb_wait"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:layout_centerInParent="true"/>
+
+    <TextView
+        android:id="@+id/rp_tv_wait"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:layout_marginTop="10dp"
+        android:text="Self-checking, please wait..."
+        android:textColor="#FF9800"
+        android:textSize="20sp"
+        android:layout_below="@+id/rp_pb_wait"/>
+
+    <Button
+        android:id="@+id/rp_btn_exit"
+        android:layout_width="120dp"
+        android:layout_height="40dp"
+        android:gravity="center"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="30dp"
+        android:layout_below="@+id/rp_tv_wait"
+        android:background="@drawable/aa_notify_btn_bg"
+        android:textColor="#FF9800"
+        android:text="Exit" />
+
+</RelativeLayout>

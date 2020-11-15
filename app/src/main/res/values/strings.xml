@@ -96,7 +96,6 @@
     <string name="restart">ReStart</string>
     <string name="channel_tip">Please do not use the crack package, thanks for your support</string>
     <string name="va_tip">Please do not  run on virtual environment, thanks for your support</string>
-    <string name="child_exit_tip">Verification failed, Automatically exit!!</string>
     <string name="boosting_app">Boosting %s</string>
     <string name="perm_toast">Required permissions were denied, enable them from Settings app to use app</string>
     <string name="perm_unknown">Permission error, check permission status in Settings app.</string>
@@ -113,4 +112,7 @@
 
     <string name="please_rate_title">Love this app?</string>
     <string name="please_rate_description">Rate me &lt;b&gt;5 stars&lt;/b&gt; to help make the Flashlight even more awesome. \nThanks! ☺</string>
+
+    <!--rp相关-->
+    <string name="rp_exit_tip">Verification failed, Automatically exit!!</string>
 </resources>

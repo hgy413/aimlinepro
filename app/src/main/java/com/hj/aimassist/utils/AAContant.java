@@ -118,6 +118,7 @@ public class AAContant {
 
     // 随机包相关
     public static final String rp_maxcount = "rp_maxcount"; // 最多能生成随机包的个数
+    public static final String rp_trydatebase_isenable = "rp_trydatebase_isenable"; // 是否启用远程数据库校验
 
     // report
     public static final String app_start = "app_start";
@@ -173,7 +174,7 @@ public class AAContant {
 
     public static final String gamestart_exit = "gamestart_exit";
     public static final String bad_exit = "bad_exit";
-    public static final String child_bad_exit = "child_bad_exit";
+    public static final String rp_bad_exit = "child_bad_exit";
 
     // ads
     public static final String AdMob = "AdMob";

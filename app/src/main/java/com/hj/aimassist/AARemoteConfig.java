@@ -7,6 +7,7 @@ import androidx.annotation.NonNull;
 
 import com.gy.aimassist.BuildConfig;
 import com.gy.aimassist.R;
+import com.hj.aimassist.data.AADataBase;
 import com.hj.aimassist.utils.AAContant;
 import com.hj.aimassist.utils.AACustomUtils;
 import com.hj.aimassist.utils.AAMMKVUtils;
@@ -66,9 +67,14 @@ public class AARemoteConfig {
             } else {
                 Log.e(TAG, "g-fb-f");
             }
-            AACustomUtils.tryForceCheckVip();
-            initTryVip(); // 尝试初始化一次，但这时网络时间可能没有获取到
-            AAMainApp.getApp().InitBilling();
+            if (AAMainApp.getApp().isMainApp()) {
+                AACustomUtils.tryForceCheckVip();
+                initTryVip(); // 尝试初始化一次，但这时网络时间可能没有获取到
+                AAMainApp.getApp().InitBilling();
+            } else {
+                AAMainApp.getApp().setVipState(true);// 强制设置vip为true
+                AADataBase.getInstance().init(); // rp在远程配置拉取成功后，开始初始化
+            }
         });
     }
 
@@ -215,6 +221,11 @@ public class AARemoteConfig {
         hashMap.put(AAContant.tryvip_marquee_text, AAMainApp.getApp().getString(R.string.premium_feature));
         hashMap.put(AAContant.tryvip_timestart, "2020-01-01-00:00:00");
         hashMap.put(AAContant.tryvip_timeduration, "10");
+
+        // 随机包
+        hashMap.put(AAContant.rp_maxcount, 5);
+        hashMap.put(AAContant.rp_trydatebase_isenable, true);
+
         firebaseRemoteConfig.setDefaults(hashMap);
     }
 

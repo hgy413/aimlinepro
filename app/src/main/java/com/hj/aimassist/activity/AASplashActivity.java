@@ -3,12 +3,14 @@ package com.hj.aimassist.activity;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.util.Log;
 import android.view.View;
 import android.widget.RelativeLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -18,8 +20,11 @@ import androidx.appcompat.app.AlertDialog;
 
 import com.hj.aimassist.AAMainApp;
 import com.gy.aimassist.R;
+import com.hj.aimassist.AARemoteConfig;
+import com.hj.aimassist.data.AADataBase;
 import com.hj.aimassist.utils.AAContant;
 import com.hj.aimassist.utils.AACustomUtils;
+import com.hj.aimassist.utils.AAMLog;
 import com.hj.aimassist.utils.AAMMKVUtils;
 import com.hj.aimassist.utils.AAReportUtils;
 import com.jaeger.library.StatusBarUtil;
@@ -31,17 +36,30 @@ public class AASplashActivity extends AABaseActivity {
     private int miTryRemoteLoadCount = 0;
     private static final int REQUEST_CODE = 3;
 
+    private RelativeLayout rp_rlWaitChildCheck;
+    private TextView rp_tvWait;
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         StatusBarUtil.setTranslucent(this);
         setContentView(R.layout.aa_activity_splash);
         setFullScreenMode(this);
-        if (AAMainApp.getApp().isMainApp() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !checkPermission()) {
-            requestPermission();
+        if (!AAMainApp.getApp().isMainApp()) {
+            rp_init();
         } else {
-            init();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !checkPermission()) {
+                requestPermission(); // 只有主包才需要请求SD卡读写权限
+            } else {
+                init();
+            }
         }
+    }
+
+    private void rp_init() {
+        rp_rlWaitChildCheck = findViewById(R.id.rp_rl_wait_childcheck);
+        rp_tvWait = rp_rlWaitChildCheck.findViewById(R.id.rp_tv_wait);
+        rp_rlWaitChildCheck.setVisibility(View.VISIBLE);
+        new rpCheckTask().execute();
     }
 
     public void init() {
@@ -139,5 +157,52 @@ public class AASplashActivity extends AABaseActivity {
                     Log.w(TAG, "Required permissions were denied!");
                 });
         builder.show();
+    }
+
+    public boolean mIsLoopWait = true;
+    private class rpCheckTask extends AsyncTask<Void, Void, Void> {
+
+        @Override
+        protected Void doInBackground(Void... voids) {
+            AAMLog.e(TAG, "[rpCheckTask] start");
+            Runnable timoutRunnable = () -> {
+                AAMLog.e(TAG, "timeout");
+                mIsLoopWait = false;
+            };
+            AAMainApp.getApp().postDelayed(timoutRunnable, 30000); // 30s
+            while (mIsLoopWait) {
+                try {
+                    Thread.sleep(500);
+                    if (!AAMainApp.getApp().getAppState().mIsRemoteLoad) {
+                        String strWait = "Waiting for fetch remote config...";
+                        AAMLog.e(TAG, strWait);
+                        runOnUiThread(() -> rp_tvWait.setText(strWait));
+                        continue;
+                    }
+
+                    if (AARemoteConfig.getInstance().getBoolean(AAContant.rp_trydatebase_isenable)) {
+                        if (!AADataBase.getInstance().rp_isValid()) {
+                            String strWait = "Waiting for fetch remote datebase...";
+                            AAMLog.e(TAG, strWait);
+                            runOnUiThread(() -> rp_tvWait.setText(strWait));
+                            continue;
+                        }
+                    }
+                    AAMLog.e(TAG, "exit loop");
+                    mIsLoopWait = false;
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+            AAMainApp.getApp().removeCallbacks(timoutRunnable);
+            return null;
+        }
+
+        @Override
+        protected void onPostExecute(Void aVoid) {
+            AAMLog.e(TAG, "[rpCheckTask] end");
+            rp_rlWaitChildCheck.setVisibility(View.GONE);
+            init();
+        }
     }
 }
