@@ -12,9 +12,11 @@ import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
 
+import com.hj.aimassist.AAMainApp;
 import com.hj.aimassist.newpermission.AARomUtils;
 import com.hj.aimassist.process.surface.AAInspectionWindow;
 import com.hj.aimassist.utils.AAContant;
+import com.hj.aimassist.utils.AACustomUtils;
 import com.hj.aimassist.utils.AAMLog;
 import com.hj.aimassist.utils.AAMMKVUtils;
 import com.hj.aimassist.utils.AAReportUtils;
@@ -90,6 +92,11 @@ public class AAScreenLocationManager {
         miRightPix = miRightPreHeiPix = miRightPreWHPix = miRightPreWidPix = -1;
         mHandler = new MyHandler();
         mIsInitInspect = false;
+
+        mContext = AAMainApp.getApp();
+        mWidPixels = AACustomUtils.getWidthPixels(mContext);
+        mHeiPixels = AACustomUtils.getHeightPixels(mContext);
+        mWindowMananger = (WindowManager) mContext.getSystemService(Context.WINDOW_SERVICE);
     }
 
     public AAAnthorResult localDetect(Bitmap bitmap) {
