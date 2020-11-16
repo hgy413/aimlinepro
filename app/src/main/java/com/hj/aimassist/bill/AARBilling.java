@@ -213,12 +213,10 @@ class AARBilling implements AARBillHelper.IBilling {
 
     @Override
     public void consumeOneTime(Activity activity, AARBillHelper.IBillingListener listener) {
-        if (BuildConfig.DEBUG) {
-            if (true == readyToPurchase) {
-                billingListener = listener;
-                bp.consumePurchase(AARemoteConfig.getInstance().getString(AAContant.premium_onetime_id));
-                checkVip();
-            }
+        if (true == readyToPurchase) {
+            billingListener = listener;
+            bp.consumePurchase(AARemoteConfig.getInstance().getString(AAContant.premium_onetime_id));
+            checkVip();
         }
     }
 
