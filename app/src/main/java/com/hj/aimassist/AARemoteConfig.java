@@ -226,6 +226,8 @@ public class AARemoteConfig {
         hashMap.put(AAContant.tryvip_timeduration, "10");
 
         // 随机包
+        hashMap.put(AAContant.rp_giftbox_isenable, false);// 默认不开启，由后台开启
+        hashMap.put(AAContant.rp_giftbox_content, AAMainApp.getApp().getString(R.string.rp_giftbox_content));
         hashMap.put(AAContant.rp_maxcount, 5);
         hashMap.put(AAContant.rp_check_datebase_isenable, true);
         hashMap.put(AAContant.rp_check_time_net_isenable, true);

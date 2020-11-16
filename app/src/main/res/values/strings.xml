@@ -114,7 +114,7 @@
     <string name="please_rate_description">Rate me &lt;b&gt;5 stars&lt;/b&gt; to help make the Flashlight even more awesome. \nThanks! ☺</string>
 
     <!--rp相关-->
-    <string name="rp_email_message">&lt;font color=#496afc>Officially paid VIP users&lt;/font&gt; &lt;br/&gt; can send an email to get &lt;font color=#496afc&gt;invitation code&lt;/font&gt; to ensure 100% security.&lt;br/&gt;&lt;br/&gt; Important Tips:&lt;font color=#ff0000&gt;do not modify the subject line of email&lt;/font&gt;</string>
+    <string name="rp_giftbox_content">&lt;font color=#496afc>Officially paid VIP users&lt;/font&gt; &lt;br/&gt; can send an email to get &lt;font color=#496afc&gt;invitation code&lt;/font&gt; to ensure 100% security.&lt;br/&gt;&lt;br/&gt; Important Tips:&lt;font color=#ff0000&gt;do not modify the subject line of email&lt;/font&gt;</string>
     <string name="rp_exit_tip">Verification failed, Automatically exit!!</string>
     <string name="rp_expired_title">Expired</string>
     <string name="rp_expired_message">This package has &lt;b&gt;expired&lt;/b&gt;&lt;br/&gt; please use the main package to regenerate a new</string>

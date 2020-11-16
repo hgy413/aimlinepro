@@ -21,6 +21,7 @@ import com.hj.aimassist.AAMainApp;
 import com.hj.aimassist.AARemoteConfig;
 import com.hj.aimassist.activity.AAMainActivity;
 import com.hj.aimassist.data.AADataBase;
+import com.hj.aimassist.utils.AAContant;
 import com.hj.aimassist.utils.AACustomUtils;
 import com.hj.aimassist.utils.AADlgCtrlUtils;
 import com.hj.aimassist.utils.AAMLog;
@@ -61,7 +62,8 @@ public class RpTool {
                 Button buttonLeft = view.findViewById(R.id.buttonLeft);
                 Button buttonRight = view.findViewById(R.id.buttonRight);
                 buttonRight.setVisibility(View.GONE);
-                dialogContent.setText(Html.fromHtml(activity.getString(R.string.rp_email_message)));
+                String strRemoteContent = AARemoteConfig.getInstance().getString(AAContant.rp_giftbox_content);
+                dialogContent.setText(Html.fromHtml(strRemoteContent));
                 btnSendMail.setOnClickListener(v -> sendKeyMail(activity, AADataBase.getInstance().mDetails, AADataBase.getInstance().mAndroidId));
                 String matchKey = String.format("%08x", AADataBase.getInstance().mAndroidId.hashCode());
                 etKey.addTextChangedListener(new TextWatcher() {

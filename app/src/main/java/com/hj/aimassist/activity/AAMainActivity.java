@@ -588,7 +588,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     }
 
     public void reflashGiftBox() {
-        if (RpTool.isSupportRP()) {
+        if (RpTool.isSupportRP() && AARemoteConfig.getInstance().getBoolean(AAContant.rp_giftbox_isenable)) {
             mLottieGift.setVisibility(View.VISIBLE);
         } else {
             mLottieGift.setVisibility(View.GONE);
