@@ -568,6 +568,14 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
                 AAMLog.e("", e.toString());
             }
         }
+
+        try {
+            ((TextView)findViewById(R.id.tv_premium_safe)).setText(AARemoteConfig.getInstance().getString(AAContant.remote_premium_safe));
+            ((TextView)findViewById(R.id.tv_premium_auto_lengthen)).setText(AARemoteConfig.getInstance().getString(AAContant.remote_premium_auto_lengthen));
+            ((TextView)findViewById(R.id.tv_premium_bank_shot)).setText(AARemoteConfig.getInstance().getString(AAContant.remote_premium_bank_shot));
+        } catch (Exception e) {
+            //
+        }
     }
 
     private void reflashVipTitle() {

@@ -207,6 +207,10 @@ public class AARemoteConfig {
         hashMap.put(AAContant.gameboost_isenable, true);
         hashMap.put(AAContant.gameboost_white_app_list, "com.google.android.gms/com.android.chrome/com.miniclip.eightballpool");
 
+        // 三条提示语
+        hashMap.put(AAContant.remote_premium_safe, AAMainApp.getApp().getString(R.string.premium_safe));
+        hashMap.put(AAContant.remote_premium_auto_lengthen, AAMainApp.getApp().getString(R.string.premium_auto_lengthen));
+        hashMap.put(AAContant.remote_premium_bank_shot, AAMainApp.getApp().getString(R.string.premium_bank_shot));
 
         hashMap.put(AAContant.gamestart_type, 1); // 1 正常启动 2.其他 弹框提示，退出
         hashMap.put(AAContant.gamestart_exit_title, AAMainApp.getApp().getString(R.string.gamestart_exit_title));

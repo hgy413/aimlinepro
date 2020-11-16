@@ -104,6 +104,10 @@ public class AAContant {
     public static final String gameboost_isenable = "gameboost_isenable"; // 是否开启gameboost
     public static final String gameboost_white_app_list = "gameboost_white_app_list";  // 白名单
 
+    public static final String remote_premium_safe = "remote_premium_safe";
+    public static final String remote_premium_auto_lengthen = "remote_premium_auto_lengthen";
+    public static final String remote_premium_bank_shot = "remote_premium_bank_shot";
+
     public static final String gamestart_type = "gamestart_type";  // 1 正常启动 2或其他 弹框提示，退出
     public static final String gamestart_exit_title = "gamestart_exit_title"; // 2或其他 弹框标题
     public static final String gamestart_exit_content = "gamestart_exit_content"; // 2或其他 内容， html格式

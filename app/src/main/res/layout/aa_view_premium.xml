@@ -96,7 +96,8 @@
                     android:paddingBottom="8dp"
                     android:src="@drawable/aa_dot" />
 
-                <TextView
+                <com.hj.aimassist.view.AAMarqueeTextView
+                    android:id="@+id/tv_premium_safe"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="10dp"
@@ -123,7 +124,8 @@
                     android:paddingBottom="8dp"
                     android:src="@drawable/aa_dot" />
 
-                <TextView
+                <com.hj.aimassist.view.AAMarqueeTextView
+                    android:id="@+id/tv_premium_auto_lengthen"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="10dp"
@@ -150,7 +152,8 @@
                     android:paddingBottom="8dp"
                     android:src="@drawable/aa_dot" />
 
-                <TextView
+                <com.hj.aimassist.view.AAMarqueeTextView
+                    android:id="@+id/tv_premium_bank_shot"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="10dp"
