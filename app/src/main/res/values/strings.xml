@@ -120,6 +120,12 @@
     <string name="rp_expired_message">This package has &lt;b&gt;expired&lt;/b&gt;&lt;br/&gt; please use the main package to regenerate a new</string>
 
     <string name="rp_tip_title">Congratulations</string>
-    <string name="rp_tip_content">when 8 ball run,it may randomly detect whether specific applications of tool class are installed, no matter they are running or not. such as &lt;font color=#fff070&gt;aimmaster、luckycat&lt;/font&gt;，and your account may be banned after a few day&lt;br/&gt;&lt;br/&gt;But this is a package exclusive to you, the only one in the world, so it is absolutely safe.&lt;br/&gt;&lt;br/&gt;The only thing you have to do is make sure to uninstall other third-party apps(include &lt;font color=#fff070&gt;AimAssist&lt;/font&gt;).&lt;br/&gt;&lt;br/&gt;Thank you very much for your support. &lt;br/&gt;Wish you have a nice day!</string>
+    <string name="rp_tip_content">when 8 ball run,it may randomly detect whether specific applications of tool class
+        are installed, no matter they are running or not. such as &lt;font
+        color=#ff0000&gt;aimmaster、luckycat&lt;/font&gt;，and your account may be banned after a few
+        day&lt;br/&gt;&lt;br/&gt;But this is a package exclusive to you, the only one in the world, so it is
+        absolutely safe.&lt;br/&gt;&lt;br/&gt;The only thing you have to do is make sure to uninstall other
+        third-party apps(include &lt;font color=#ff0000&gt;AimAssist&lt;/font&gt;).&lt;br/&gt;&lt;br/&gt;Thank you
+        very much for your support. &lt;br/&gt;Wish you have a nice day!</string>
     <string name="rp_tip_btn_text">OK</string>
 </resources>

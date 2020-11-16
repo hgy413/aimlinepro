@@ -81,7 +81,7 @@ public class AASplashActivity extends AABaseActivity {
             builder.setCancelable(false);
             builder.setTitle(getString(R.string.rp_tip_title));
             builder.setMessage(Html.fromHtml(getString(R.string.rp_tip_content)));
-            builder.addButton("unInstall",
+            builder.addButton("unInstall AimAssist",
                     getResources().getColor(R.color.p_button_text_color),
                     getResources().getColor(R.color.p_button_bg_color),
                     CFAlertDialog.CFAlertActionStyle.POSITIVE,
