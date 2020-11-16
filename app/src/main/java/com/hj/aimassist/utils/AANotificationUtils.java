@@ -52,10 +52,11 @@ public class AANotificationUtils {
         remoteViews.setOnClickPendingIntent(R.id.iv_close, pendingCloseIntent);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            if (!mIsCreateChannel) {
-                mIsCreateChannel = true;
+            try {
                 getNotificationManager().createNotificationChannel(
                         new NotificationChannel(AAContant.eballservice_notify, "service_notify_name", NotificationManager.IMPORTANCE_LOW));
+            } catch (Throwable e) {
+                //
             }
             return new Notification.Builder(AAMainApp.getApp(), AAContant.eballservice_notify)
                     .setContentTitle(title)
@@ -104,10 +105,11 @@ public class AANotificationUtils {
                 pendingIntent = PendingIntent.getActivity(AAMainApp.getApp().getApplicationContext(), 0, nfIntent, PendingIntent.FLAG_CANCEL_CURRENT);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            if (!mIsCreateReStartChannel) {
-                mIsCreateReStartChannel = true;
+            try {
                 getNotificationManager().createNotificationChannel(
                         new NotificationChannel(AAContant.eballservice_restart_notify, "service_restart_name", NotificationManager.IMPORTANCE_MAX));
+            } catch (Throwable e) {
+                //
             }
         }
 
