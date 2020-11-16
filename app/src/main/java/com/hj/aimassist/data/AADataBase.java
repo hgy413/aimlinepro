@@ -224,7 +224,7 @@ public class AADataBase {
                 bp.loadOwnedPurchasesFromGoogle();
                 String premium_onetime_id = AARemoteConfig.getInstance().getString(AAContant.premium_onetime_id);
                 if (bp.isPurchased(premium_onetime_id)) {
-                    return bp.getSubscriptionTransactionDetails(premium_onetime_id);
+                    return bp.getPurchaseTransactionDetails(premium_onetime_id);
                 }
                 List<String> checkSubsList = AARemoteConfig.getInstance().getCheckSubsList();
                 for (String subName : checkSubsList) {
