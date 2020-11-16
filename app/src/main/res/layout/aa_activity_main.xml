@@ -42,6 +42,16 @@
                 android:textColor="@color/white_transparent_80"
                 android:textSize="12sp" />
 
+            <ImageView
+                android:id="@+id/onetime_consume_btn"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_alignBaseline="@+id/rate_us"
+                android:layout_marginEnd="10dp"
+                android:layout_toStartOf="@+id/gift_box"
+                android:src="@drawable/aa_consume"
+                android:visibility="gone"/>
+
             <com.airbnb.lottie.LottieAnimationView
                 android:id="@+id/gift_box"
                 android:layout_width="50dp"

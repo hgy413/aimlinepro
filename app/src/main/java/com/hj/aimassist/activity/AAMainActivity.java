@@ -76,6 +76,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     private TextView mTitle;
     private AAHighlightRippleButton mSubBtn;
     private AAHighlightRippleButton mStartGameBtn;
+    private ImageView mOneTimeConsumeBtn;
     private ImageView mRateBtn;
     private ImageView mShareBtn;
     private AASwitchButton mSwitchButton;
@@ -363,6 +364,24 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
                 }
             }
             break;
+            case R.id.onetime_consume_btn: {
+                AARBillHelper.getBill().consumeOneTime(this, new AARBillHelper.IBillingListener() {
+
+                    @Override
+                    public void onPurchaseSuccessed(String productId) {
+                    }
+
+                    @Override
+                    public void onVipCheck(boolean isVip) {
+                        if (BuildConfig.DEBUG) {
+                            AADlgCtrlUtils.showToast("永久VIP消耗：isVip：" + isVip);
+                        }
+                        AAMainApp.getApp().setVipState(isVip);
+                        reflashUI();
+                    }
+                });
+            }
+            break;
             default:
                 break;
         }
@@ -513,6 +532,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
 
     private void initView() {
         mTitle = findViewById(R.id.title_text);
+        mOneTimeConsumeBtn = findViewById(R.id.onetime_consume_btn);
         mSubBtn = findViewById(R.id.bottom_tv);
         mRateBtn = findViewById(R.id.rate_us);
         mShareBtn = findViewById(R.id.share_us);
@@ -527,6 +547,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         mVipTitle = findViewById(R.id.tv_viptitle);
 
         mSubBtn.setOnClickListener(this);
+        mOneTimeConsumeBtn.setOnClickListener(this);
         mRateBtn.setOnClickListener(this);
         mShareBtn.setOnClickListener(this);
         mStartGameBtn.setOnClickListener(this);
@@ -661,6 +682,13 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     }
 
     public void reflashUI() {
+        if (mOneTimeConsumeBtn != null) {
+            if (BuildConfig.DEBUG) {
+                mOneTimeConsumeBtn.setVisibility(View.VISIBLE);
+            } else {
+                mOneTimeConsumeBtn.setVisibility(View.GONE);
+            }
+        }
         Bundle bundle = AACustomUtils.getMetaData();
         if (bundle != null && bundle.containsKey("title")) {
             mTitle.setText(bundle.getString("title"));
