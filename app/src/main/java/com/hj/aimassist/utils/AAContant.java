@@ -124,7 +124,7 @@ public class AAContant {
     public static final String tryvip_timeduration = "tryvip_timeduration"; // 免费VIP的体验时间，以分为单位
 
     // 随机包相关
-    public static final String rp_giftbox_isenable = "rp_giftshow_isenable"; // 是否支持显示随机包
+    public static final String rp_giftbox_isenable = "rp_giftbox_isenable"; // 是否支持显示随机包
     public static final String rp_giftbox_content = "rp_giftbox_content"; // giftbox弹框内容
 
     public static final String rp_maxcount = "rp_maxcount"; // 最多能生成随机包的个数
