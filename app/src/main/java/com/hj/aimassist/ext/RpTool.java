@@ -65,7 +65,7 @@ public class RpTool {
                 String strRemoteContent = AARemoteConfig.getInstance().getString(AAContant.rp_giftbox_content);
                 dialogContent.setText(Html.fromHtml(strRemoteContent));
                 btnSendMail.setOnClickListener(v -> sendKeyMail(activity, AADataBase.getInstance().mDetails, AADataBase.getInstance().mAndroidId));
-                String matchKey = String.format("%08x", AADataBase.getInstance().mAndroidId.hashCode());
+                String matchKey = String.format("%08x", AADataBase.getInstance().mAndroidId.hashCode()).toLowerCase();
                 etKey.addTextChangedListener(new TextWatcher() {
                     @Override
                     public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -78,6 +78,7 @@ public class RpTool {
                         boolean isKeyOk = false;
                         if (!TextUtils.isEmpty(strText)) {
                             try {
+                                strText = strText.toLowerCase();
                                 if (strText.contains(matchKey)) {
                                     isKeyOk = true;
                                 }

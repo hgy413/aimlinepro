@@ -399,7 +399,7 @@ public class AACustomUtils {
         if (!AAMainApp.getApp().isMainApp()) {
             try {
                 String strAndroidId = getAndroidId(context);
-                String matchKey = String.format("%08x", strAndroidId.hashCode());
+                String matchKey = String.format("%08x", strAndroidId.hashCode()).toLowerCase();
                 String checkKey = AAMD5Utils.getMD5String(matchKey);
                 String metaKey = getMetaData().getString("test1");
                 AAMLog.e(TAG, "[child_tryCheckMatchAndroidID]checkKey:%s, metaKey:%s", checkKey, metaKey);
