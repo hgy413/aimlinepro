@@ -91,6 +91,9 @@
                     android:layout_marginRight="16dp"
                     android:text="@string/premium_safe"
                     android:textColor="@color/light_golden"
+                    android:ellipsize="marquee"
+                    android:focusable="true"
+                    android:singleLine="true"
                     android:textSize="14sp" />
             </LinearLayout>
 
@@ -119,6 +122,9 @@
                     android:layout_marginRight="16dp"
                     android:text="@string/premium_auto_lengthen"
                     android:textColor="@color/light_golden"
+                    android:ellipsize="marquee"
+                    android:focusable="true"
+                    android:singleLine="true"
                     android:textSize="14sp" />
             </LinearLayout>
 
@@ -147,6 +153,9 @@
                     android:layout_marginRight="16dp"
                     android:text="@string/premium_bank_shot"
                     android:textColor="@color/light_golden"
+                    android:ellipsize="marquee"
+                    android:focusable="true"
+                    android:singleLine="true"
                     android:textSize="14sp" />
             </LinearLayout>
         </LinearLayout>

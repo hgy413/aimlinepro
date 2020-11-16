@@ -570,9 +570,9 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         }
 
         try {
-            ((TextView)findViewById(R.id.tv_premium_safe)).setText(AARemoteConfig.getInstance().getString(AAContant.remote_premium_safe));
-            ((TextView)findViewById(R.id.tv_premium_auto_lengthen)).setText(AARemoteConfig.getInstance().getString(AAContant.remote_premium_auto_lengthen));
-            ((TextView)findViewById(R.id.tv_premium_bank_shot)).setText(AARemoteConfig.getInstance().getString(AAContant.remote_premium_bank_shot));
+            ((TextView)findViewById(R.id.tv_premium_safe)).setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.remote_premium_safe)));
+            ((TextView)findViewById(R.id.tv_premium_auto_lengthen)).setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.remote_premium_auto_lengthen)));
+            ((TextView)findViewById(R.id.tv_premium_bank_shot)).setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.remote_premium_bank_shot)));
         } catch (Exception e) {
             //
         }
