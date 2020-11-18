@@ -7,6 +7,14 @@ You can download aimexpert from here:https://eballaimexpert.web.app/  , you can 
 
 
 
+In the past, the AimExpert used a virtual environment to ensure the security of the account, but it could not log in with the Google Play account.
+The latest Aim Assist will provide paid VIP users with an invitation code to generate a random bag with a unique global package name, which is not only safe to use, but also prevents the account from being blocked because the bag name was blacklisted by eight balls. We recommend that you try to download Aim Assist and become a VIP user to experience the latest and safest assistions.
+
+Thank you very much and have a pleasant day!
+
+code的回复模板：
+code:
+Please be sure to save your code, which is bound to the current device. After expiration, you can use this code to regenerate
 
 
 
