@@ -13,10 +13,10 @@ The latest Aim Assist will provide paid VIP users with an invitation code to gen
 Thank you very much and have a pleasant day!
 
 code的回复模板：
-code:
+code:16A52A84  
 Please be sure to save your code, which is bound to the current device. After expiration, you can use this code to regenerate
 
-
+Please excuse us small team and we are trying our best to improve our App. If you like our APP, could you please rate 5 star for us to grow. Thank you very much and have a pleasant day!
 
 长文解释：
 1. How does AimAssist achieve its functions?
