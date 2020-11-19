@@ -15,6 +15,7 @@ import android.os.Handler;
 import android.text.Html;
 import android.text.TextUtils;
 
+import android.text.method.LinkMovementMethod;
 import android.view.Surface;
 import android.view.View;
 import android.view.animation.AlphaAnimation;
@@ -97,6 +98,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     private static final int REQUEST_TRYPAY_CODE = 1003;
     private RpSigner mRepackSigner;
     private Button mResetBtn;
+    private TextView mTips;
 
     // gamebooster
     private FrameLayout mLottieBackground;
@@ -550,6 +552,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         mNotificationTip = findViewById(R.id.notification_tip);
         mVipTitle = findViewById(R.id.tv_viptitle);
         mResetBtn = findViewById(R.id.button_reset);
+        mTips = findViewById(R.id.tvTips);
 
         mSubBtn.setOnClickListener(this);
         mOneTimeConsumeBtn.setOnClickListener(this);
@@ -566,6 +569,8 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             ((TextView)findViewById(R.id.tv_premium_safe)).setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.remote_premium_safe)));
             ((TextView)findViewById(R.id.tv_premium_auto_lengthen)).setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.remote_premium_auto_lengthen)));
             ((TextView)findViewById(R.id.tv_premium_bank_shot)).setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.remote_premium_bank_shot)));
+            mTips.setMovementMethod(LinkMovementMethod.getInstance());
+            mTips.setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.remote_tips)));
         } catch (Exception e) {
             //
         }

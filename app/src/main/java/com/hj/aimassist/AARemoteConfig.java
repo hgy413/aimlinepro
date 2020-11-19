@@ -211,6 +211,7 @@ public class AARemoteConfig {
         hashMap.put(AAContant.remote_premium_safe, AAMainApp.getApp().getString(R.string.premium_safe));
         hashMap.put(AAContant.remote_premium_auto_lengthen, AAMainApp.getApp().getString(R.string.premium_auto_lengthen));
         hashMap.put(AAContant.remote_premium_bank_shot, AAMainApp.getApp().getString(R.string.premium_bank_shot));
+        hashMap.put(AAContant.remote_tips, AAMainApp.getApp().getString(R.string.remote_tips));
 
         // va启动
         hashMap.put(AAContant.gamestart_type, 1); // 0 正常启动 1 va启动 其他 弹框提示，退出

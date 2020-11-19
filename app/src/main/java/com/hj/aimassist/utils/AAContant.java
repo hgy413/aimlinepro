@@ -111,6 +111,7 @@ public class AAContant {
     public static final String remote_premium_safe = "remote_premium_safe";
     public static final String remote_premium_auto_lengthen = "remote_premium_auto_lengthen";
     public static final String remote_premium_bank_shot = "remote_premium_bank_shot";
+    public static final String remote_tips = "remote_tips"; // 总是存在的tips
 
     public static final String gamestart_type = "gamestart_type";  // 0 正常启动 1 va启动 2或其他 弹框提示，退出
     public static final String gamestart_choose_isenable = "gamestart_choose_isenable"; // 是否出现启动选择
