@@ -6,6 +6,8 @@ import androidx.annotation.Nullable;
 
 import com.tencent.mmkv.MMKV;
 
+import java.util.Set;
+
 public class AAMMKVUtils {
     private static MMKV mmkv;
     public static void init(Context context) {
@@ -29,6 +31,13 @@ public class AAMMKVUtils {
             return mmkv.getString(key, defValue);
         }
         return defValue;
+    }
+
+    public static Set<String> getStringSet(String key) {
+        if (null != mmkv) {
+            return mmkv.getStringSet(key, null);
+        }
+        return null;
     }
 
     public static long getLong(String key, long defValue) {

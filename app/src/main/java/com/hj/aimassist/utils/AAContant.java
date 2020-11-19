@@ -87,6 +87,8 @@ public class AAContant {
     public static final String antipkg_or_list = "antipkg_or_list"; // 反包名or列表, 任一个存在，都不启动，包名以/分隔
     public static final String antipkg_tipformat = "antipkg_tipformat"; // 检测到反包名后弹toast提示文本,  需要有一个%s
 
+    public static final String anti_showmsg_list = "anti_showmsg_list"; // 匹配到showMessageBox时，任一个被包含，都直接不弹showMessageBox
+
     public static final String tip_title = "tip_title";         // 标题
     public static final String tip_content = "tip_content";     // 内容， html格式
     public static final String tip_btn_text = "tip_btn_text";   // 按钮文本
@@ -206,4 +208,7 @@ public class AAContant {
     public static final String admob_test_reward_id = "ca-app-pub-3940256099942544/5224354917";
 
     public static final String first_show_video = "first_show_video";
+
+    public static final String showmsg_ret = "showmsg_ret";
+    public static final String showmsg_ret_off = "showmsg_ret_off";
 }

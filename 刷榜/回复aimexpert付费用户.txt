@@ -19,7 +19,11 @@ code的回复模板：
 code:16A52A84  
 Please be sure to save your code, which is bound to the current device. After expiration, you can use this code to regenerate
 
+Aim Assist new feature Introduction：https://youtu.be/A2sVUl9e_c4
+
 Please excuse us small team and we are trying our best to improve our App. If you like our APP, could you please rate 5 star for us to grow. Thank you very much and have a pleasant day!
+
+
 
 长文解释：
 1. How does AimAssist achieve its functions?

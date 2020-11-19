@@ -128,4 +128,16 @@
         third-party apps(include &lt;font color=#ff0000&gt;AimAssist&lt;/font&gt;).&lt;br/&gt;&lt;br/&gt;Thank you
         very much for your support. &lt;br/&gt;Wish you have a nice day!</string>
     <string name="rp_tip_btn_text">OK</string>
+
+    <!--va相关-->
+    <string name="notification_content_title">Faster and Stronger with AimAssist.</string>
+    <string name="error_aim64_eball32">AimAssist is 64-bit app， But 8 ball pool is 32-bit app, please install 64-bit 8 ball pool first.</string>
+    <string name="error_aim32_eball64">AimAssist is 32-bit app， But 8 ball pool is 64-bit app, please install 32-bit 8 ball pool first.</string>
+    <string name="error_exit">Exit.</string>
+
+    <string name="startchoose_title">Start Choose</string>
+    <string name="startchoose_content">You can choose to directly start or virtual start, virtual start will create a new virtual environment, completely isolated from the outside，prevent being detected by 8 ball，but  your guest account will be reset and you will need to log in to Facebook again on first login.</string>
+    <string name="startchoose_outbtn">Direct Start</string>
+    <string name="startchoose_inbtn">Virtual Start</string>
+    <string name="startchoose_cbx">Use current selection, no more prompt</string>
 </resources>

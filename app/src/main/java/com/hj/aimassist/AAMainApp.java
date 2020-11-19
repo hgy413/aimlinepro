@@ -1,15 +1,22 @@
 package com.hj.aimassist;
 
+import android.content.Context;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 
 import androidx.multidex.MultiDexApplication;
 
+import com.aimexpert.engine.client.Reflection;
+import com.aimexpert.engine.client.core.ACore;
 import com.gy.aimassist.BuildConfig;
 import com.hj.aimassist.activity.AAMainActivity;
 import com.hj.aimassist.ads.AAAdsEngine;
 import com.hj.aimassist.data.AADataBase;
+import com.hj.aimassist.engine.VboxCallback;
+import com.hj.aimassist.engine.VboxConfig;
+import com.hj.aimassist.engine.VboxSetting;
 import com.hj.aimassist.utils.AAContant;
 import com.hj.aimassist.utils.AACustomUtils;
 import com.hj.aimassist.utils.AADlgCtrlUtils;
@@ -128,13 +135,64 @@ public class AAMainApp extends MultiDexApplication {
     }
 
     @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+        sApp = this;
+        Reflection.unseal(base);
+        Reflection.closeAndroidPDialog();
+        try {
+            ACore.get().startup(base,  new VboxSetting());
+        } catch (Throwable e) {
+            e.printStackTrace();
+        }
+    }
+
+    @Override
     public void onCreate() {
         super.onCreate();
-        init();
+        initVBox();
+    }
+
+    private void initVBox() {
+        ACore.get().initialize(new ACore.VirtualInitializer() {
+            @Override
+            public void onMainProcess() {
+                ACore.get().waitForEngine();
+                init();
+            }
+
+            @Override
+            public void onVirtualProcess() {
+                ACore.get().setAppCallback(new VboxCallback());
+                Bundle bundle = ACore.get().getInitBundle();
+                if (bundle != null) {
+                    ACore.get().getAppCallback().invokeFromAnyWhere(bundle);
+                }
+            }
+
+            @Override
+            public void onServerProcess() {
+                ACore.get().addVisibleOutsidePackage(ACore.getConfig().getHostPackageName());
+                ACore.get().addVisibleOutsidePackage("com.tencent.mobileqq");
+                ACore.get().addVisibleOutsidePackage("com.tencent.mobileqqi");
+                ACore.get().addVisibleOutsidePackage("com.tencent.minihd.qq");
+                ACore.get().addVisibleOutsidePackage("com.tencent.qqlite");
+                ACore.get().addVisibleOutsidePackage("com.whatsapp");
+                ACore.get().addVisibleOutsidePackage("com.tencent.mm");
+                ACore.get().addVisibleOutsidePackage("com.immomo.momo");
+                ACore.get().addVisibleOutsidePackage("jp.naver.line.android");
+
+                AAMMKVUtils.init(AAMainApp.this);
+                ACore.get().setVirtualEngineCallback(new VboxConfig());
+                Bundle bundle = ACore.get().getInitBundle();
+                if (bundle != null) {
+                    ACore.get().getVirtualEngineCallback().invokeFromAnyWhere(bundle);
+                }
+            }
+        });
     }
 
     private void init() {
-        sApp = this;
         mAppState = new AAAppState();
         mHandler = new Handler(Looper.getMainLooper());
 
