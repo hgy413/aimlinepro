@@ -1,0 +1,26 @@
+package com.aimexpert.engine.client.hook.base;
+
+import java.lang.reflect.Method;
+
+/**
+ *
+ */
+
+public class ResultStaticMethodProxy extends StaticMethodProxy {
+
+	Object mResult;
+
+	public ResultStaticMethodProxy(String name, Object result) {
+		super(name);
+		mResult = result;
+	}
+
+	public Object getResult() {
+		return mResult;
+	}
+
+	@Override
+	public Object call(Object who, Method method, Object... args) throws Throwable {
+		return mResult;
+	}
+}
