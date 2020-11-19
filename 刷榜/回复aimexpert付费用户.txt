@@ -27,3 +27,19 @@ The game official lists similar apps used by a large number of users on the blac
 
 3. How to avoid being blacklisted after the mass dissemination of AimAssist, resulting in the ban?
 We provide exclusive installation package for official VIP users (VIP users in the free trial period are not included in this scope). You only need to click the package in AimAssist to send email, get the invitation code and re-install the personal exclusive installation package according to the prompts, then you can get the exclusive package with unique package name. Since it is unique in the world, it is impossible for the game party to know your APP package name, so it is absolutely safe.The only thing you need to make sure is that you don't install any other apps that could be blacklisted by the game.
+
+
+
+视频说明
+1. Why was Aim banned in the past?
+Aim is using image recognition technique using screenshot supported by android system, AI Image Recognition, No Hack in 8 ball pool, but still be banned, why?
+
+Here is the answer:
+The game official lists similar apps used by a large number of users on the blacklist. When running the game, it detects whether the APP package name in the blacklist exists on your mobile phone. If you install any of these apps, whether you use them or not, you will be banned. So we will help you uninstall all such software on your phone to ensure security.
+
+In the video below, we try to hook the detection point of the game and print out the blacklist list and show you:
+
+2.How to avoid being blacklisted by the game？
+If you have a globally unique package name, the game cannot know it so cannot add it to the blacklist, then you are absolutely safe
+
+This is the absolutely safe way provided by AimAssist
