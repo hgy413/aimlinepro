@@ -88,7 +88,6 @@
                 android:layout_marginEnd="10dp"
                 android:layout_alignParentEnd="true"
                 android:src="@drawable/aa_rate_us" />
-
         </RelativeLayout>
 
         <androidx.constraintlayout.widget.ConstraintLayout
@@ -135,21 +134,6 @@
                 />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-        <ImageView
-            android:layout_width="50dp"
-            android:layout_height="50dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="10dp"
-            android:src="@drawable/aa_logo_8ballpool" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="12dp"
-            android:text="@string/text_8_ball_pool"
-            android:textColor="@android:color/white"
-            android:textSize="18sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -326,18 +310,17 @@
                 android:singleLine="true"
                 android:textSize="12sp" />
         </LinearLayout>
-
-        <cn.jzvd.JzvdStd
-            android:id="@+id/video_player"
+        <Button
+            android:id="@+id/button_reset"
             android:layout_width="match_parent"
-            android:layout_height="200dp"
-            android:layout_marginStart="10dp"
-            android:layout_marginTop="10dp"
-            android:layout_marginEnd="10dp"
-            app:layout_constraintBottom_toTopOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="parent"/>
+            android:layout_height="20dp"
+            android:layout_margin="16dp"
+            android:background="@drawable/aa_white_rect"
+            android:text="reset environment(not clear data)"
+            android:textAllCaps="false"
+            android:textSize="12sp"
+            android:textColor="@color/white"
+            />
     </LinearLayout>
 
     <com.hj.aimassist.view.AAHighlightRippleButton

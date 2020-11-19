@@ -206,7 +206,7 @@ public class AADlgCtrlUtils {
     public static void showStartChooseDlg(AAMainActivity activity) {
         try {
             showMiddleDialog(activity, R.layout.aa_dialog_startchoose, (dialog, view) -> {
-                dialog.setCancelable(false);
+                dialog.setCancelable(true);
                 TextView titleView = view.findViewById(R.id.titleView);
                 TextView contentView = view.findViewById(R.id.contentView);
                 Button outButton = view.findViewById(R.id.outButton);

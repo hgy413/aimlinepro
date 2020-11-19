@@ -18,6 +18,7 @@ import android.text.TextUtils;
 import android.view.Surface;
 import android.view.View;
 import android.view.animation.AlphaAnimation;
+import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -48,6 +49,7 @@ import com.hj.aimassist.ext.RpSigner;
 import com.hj.aimassist.ext.RpTool;
 import com.hj.aimassist.permission.AAPermissionRequestInstance;
 import com.hj.aimassist.permission.AAPermissionUtils;
+import com.hj.aimassist.process.AAScreenLocationManager;
 import com.hj.aimassist.process.service.AAGameService;
 import com.hj.aimassist.utils.AAContant;
 import com.hj.aimassist.utils.AACustomUtils;
@@ -67,10 +69,6 @@ import com.kaopiz.kprogresshud.KProgressHUD;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-
-import cn.jzvd.JZDataSource;
-import cn.jzvd.Jzvd;
-import cn.jzvd.JzvdStd;
 
 public class AAMainActivity extends AABaseActivity implements View.OnClickListener, AASwitchButton.OnCheckedChangeListener, AAAdsListener {
     private static final String TAG = "AAMainActivity";
@@ -97,8 +95,8 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     private boolean mIsTryPremium;
     public boolean mIsFront = false;
     private static final int REQUEST_TRYPAY_CODE = 1003;
-    private JzvdStd mStd;
     private RpSigner mRepackSigner;
+    private Button mResetBtn;
 
     // gamebooster
     private FrameLayout mLottieBackground;
@@ -210,16 +208,10 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             mRpKPHUGD = null;
         }
         super.onPause();
-        if (mStd != null) {
-            Jzvd.releaseAllVideos();
-        }
     }
 
     @Override
     public void onBackPressed() {
-        if (JzvdStd.backPress()) {
-            return;
-        }
         super.onBackPressed();
     }
 
@@ -292,6 +284,18 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             break;
             case R.id.bottom_tv: {
                 payVip();
+            }
+            break;
+            case R.id.button_reset: {
+                try {
+                    AAMMKVUtils.putBoolean(AAContant.startchoose_noprompt, false);
+                    AAScreenLocationManager.getInstance().mIsLocationDetectOk = false;
+                    AAScreenLocationManager.getInstance().mIsNeedRedect = false;
+                    AAMMKVUtils.putString(AAScreenLocationManager.getInstance().formatAnchor(AAMainApp.getApp()), "");
+                    AADlgCtrlUtils.showToast("reset environment successed.(not clear data)");
+                } catch (Exception e) {
+                    //
+                }
             }
             break;
             case R.id.start_game_btn: {
@@ -544,8 +548,8 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         mLottieGift = findViewById(R.id.gift_box);
         mNotificationSwitch = findViewById(R.id.switch_notification);
         mNotificationTip = findViewById(R.id.notification_tip);
-        mStd = findViewById(R.id.video_player);
         mVipTitle = findViewById(R.id.tv_viptitle);
+        mResetBtn = findViewById(R.id.button_reset);
 
         mSubBtn.setOnClickListener(this);
         mOneTimeConsumeBtn.setOnClickListener(this);
@@ -556,19 +560,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         mFaqBtn.setOnClickListener(this);
         mLottieGift.setOnClickListener(this);
         mNotificationSwitch.setOnCheckedChangeListener(this);
-        if (mStd != null) {
-            try {
-                File file = new File(AAMainApp.getApp().getFilesDir(), "show.mp4");
-                JZDataSource jzDataSource = new JZDataSource(file.getAbsolutePath(), "");
-                //jzDataSource.looping = true;
-                mStd.setUp(jzDataSource, Jzvd.SCREEN_NORMAL);
-                mStd.posterImageView.setImageResource(R.drawable.aa_video_cover);
-                mStd.fullscreenButton.setVisibility(View.INVISIBLE);
-                //mStd.startVideo();
-            } catch (Exception e) {
-                AAMLog.e("", e.toString());
-            }
-        }
+        mResetBtn.setOnClickListener(this);
 
         try {
             ((TextView)findViewById(R.id.tv_premium_safe)).setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.remote_premium_safe)));

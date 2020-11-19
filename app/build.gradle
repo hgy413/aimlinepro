@@ -166,9 +166,6 @@ dependencies {
     implementation project(":libSwipeBack")
     implementation project(':engine')
 
-    // video player
-    implementation 'cn.jzvd:jiaozivideoplayer:7.5.0'
-
     // 支付
     implementation 'com.anjlab.android.iab.v3:library:1.1.0'
     //implementation 'com.android.billingclient:billing:3.0.0'

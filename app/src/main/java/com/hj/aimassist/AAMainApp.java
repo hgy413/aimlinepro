@@ -208,11 +208,6 @@ public class AAMainApp extends MultiDexApplication {
         AARemoteConfig.getInstance().fetchFromRemote();
         ASafely.start(this);
         AALooperCrashCatcher.start();
-
-        File file = new File(this.getFilesDir(), "show.mp4");
-        if (!file.exists()) {
-            AAFileUtils.copyAssetToFile(this, "show.mp4", file);
-        }
         AATimeUtils.getInstance().init();
     }
 

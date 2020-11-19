@@ -11,14 +11,9 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.hj.aimassist.AAMainApp;
 import com.gy.aimassist.R;
 import com.hj.aimassist.AARemoteConfig;
 import com.hj.aimassist.utils.AAContant;
-
-import java.io.File;
-
-import cn.jzvd.JzvdStd;
 
 public class AAVIPIntroView extends FrameLayout {
     private AAHighlightRippleButton mSubBtn;
@@ -26,7 +21,6 @@ public class AAVIPIntroView extends FrameLayout {
     private AAHighlightRippleButton mOneTimeBtn;
     private TextView mOneTimePayDesc;
     private VIPCallback mListener;
-    private JzvdStd mStd;
 
     public interface VIPCallback {
         void onPayViClick();
@@ -56,19 +50,6 @@ public class AAVIPIntroView extends FrameLayout {
     private void init() {
         View inflate = LayoutInflater.from(getContext()).inflate(R.layout.aa_view_premium, null);
         addView(inflate);
-
-        mStd = findViewById(R.id.video_player);
-        if (mStd != null) {
-            try {
-                File file = new File(AAMainApp.getApp().getFilesDir(), "show.mp4");
-                mStd.setUp(file.getAbsolutePath(), "");
-                mStd.posterImageView.setImageResource(R.drawable.aa_video_cover);
-                mStd.fullscreenButton.setVisibility(View.INVISIBLE);
-                mStd.startVideo();
-            } catch (Exception e) {
-                //
-            }
-        }
 
         mPayDesc = findViewById(R.id.payment_description);
         mPayDesc.setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.premium_game_description)));
