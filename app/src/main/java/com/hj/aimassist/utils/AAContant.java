@@ -43,6 +43,8 @@ public class AAContant {
     public static final String app_launch_count = "app_launch_count";
     public static final String already_request_float = "already_request_float";
     public static final String save_forcecheck_beforenum = "save_forcecheck_beforenum";
+    public static final String startchoose_noprompt = "startchoose_noprompt"; // 不再提示启动选择
+    public static final String startchoose_gametype = "startchoose_gametype"; // 当前的gametype,只有0，1，2
     public static final String rp_local_viptoken = "rp_local_viptoken"; // 记录本地的viptoken，如果和当前不同，就从远程数据库中清除之前的
     public static final String rp_expired_period = "rp_expired_period"; // 生成随机包的过期时间，以分为单位
 
@@ -110,13 +112,20 @@ public class AAContant {
     public static final String remote_premium_auto_lengthen = "remote_premium_auto_lengthen";
     public static final String remote_premium_bank_shot = "remote_premium_bank_shot";
 
-    public static final String gamestart_type = "gamestart_type";  // 1 正常启动 2或其他 弹框提示，退出
+    public static final String gamestart_type = "gamestart_type";  // 0 正常启动 1 va启动 2或其他 弹框提示，退出
+    public static final String gamestart_choose_isenable = "gamestart_choose_isenable"; // 是否出现启动选择
     public static final String gamestart_exit_title = "gamestart_exit_title"; // 2或其他 弹框标题
     public static final String gamestart_exit_content = "gamestart_exit_content"; // 2或其他 内容， html格式
     public static final String gamestart_exit_btn_text = "gamestart_exit_btn_text"; // 2或其他 内容，按钮文本
     public static final String gamestart_exit_url = "gamestart_exit_url"; // 2或其他 内容，按钮跳转url
     public static final String gamestart_min_vcode = "gamestart_min_vcode"; // 最小版本限制
     public static final String gamestart_max_vcode = "gamestart_max_vcode"; // 最大版本限制
+
+    public static final String startchoose_title = "startchoose_title"; // 启动选择标题
+    public static final String startchoose_content = "startchoose_content"; // 启动选择内容
+    public static final String startchoose_outbtn = "startchoose_outbtn"; // 外部启动按钮内容
+    public static final String startchoose_inbtn = "startchoose_inbtn"; // 内部启动按钮内容
+    public static final String startchoose_cbx = "startchoose_cbx"; // 不再提示内容
 
     // 免费体验时间
     public static final String main_marquee_text = "main_marquee_text"; // 主界面的默认循环提示语
@@ -198,7 +207,12 @@ public class AAContant {
 
     public static final String gamestart_exit = "gamestart_exit";
     public static final String bad_exit = "bad_exit";
+    public static final String vastart_bad_exit = "vastart_bad_exit";
     public static final String rp_bad_exit = "child_bad_exit";
+
+    public static final String gamestart_type0 = "gamestart_type0";
+    public static final String gamestart_type1 = "gamestart_type1";
+    public static final String gamestart_type2 = "gamestart_type2";
 
     // ads
     public static final String AdMob = "AdMob";

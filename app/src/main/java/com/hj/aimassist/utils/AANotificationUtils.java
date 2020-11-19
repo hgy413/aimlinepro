@@ -15,6 +15,7 @@ import androidx.core.app.NotificationCompat;
 import com.hj.aimassist.AAMainApp;
 import com.gy.aimassist.R;
 import com.hj.aimassist.activity.AAReStartActivity;
+import com.hj.aimassist.broadcast.NotificationClickReceiver;
 import com.hj.aimassist.process.service.AAGameService;
 
 import static android.app.Notification.PRIORITY_LOW;
@@ -34,13 +35,13 @@ public class AANotificationUtils {
     }
 
     public static Notification showNotify(String title, String text) {
-        Intent nfIntent = AAMainApp.getApp().getPackageManager().getLaunchIntentForPackage(AAContant.EBALL_PKGNAME);
+        Intent nfIntent = new Intent(AAMainApp.getApp(), NotificationClickReceiver.class);
         if (nfIntent != null) {
             nfIntent.putExtra("from", "foregroundNotification");
         }
         // 最后一个参数可以为PendingIntent.FLAG_CANCEL_CURRENT 或者 PendingIntent.FLAG_UPDATE_CURRENT
         PendingIntent
-                pendingIntent = PendingIntent.getActivity(AAMainApp.getApp().getApplicationContext(), 0, nfIntent, PendingIntent.FLAG_CANCEL_CURRENT);
+                pendingIntent = PendingIntent.getBroadcast(AAMainApp.getApp().getApplicationContext(), 0, nfIntent, PendingIntent.FLAG_CANCEL_CURRENT);
         RemoteViews remoteViews = new RemoteViews(AAMainApp.getApp().getPackageName(), R.layout.aa_notification_custom);
         remoteViews.setTextViewText(R.id.tv_viptitle, title);
         remoteViews.setTextViewText(R.id.tv_content, text);

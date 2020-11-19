@@ -22,6 +22,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.RatingBar;
 import android.widget.TextView;
@@ -195,6 +196,40 @@ public class AADlgCtrlUtils {
                         activity.finish();
                     }
                     System.exit(0);
+                });
+            });
+        } catch (Exception e) {
+            //
+        }
+    }
+
+    public static void showStartChooseDlg(AAMainActivity activity) {
+        try {
+            showMiddleDialog(activity, R.layout.aa_dialog_startchoose, (dialog, view) -> {
+                dialog.setCancelable(false);
+                TextView titleView = view.findViewById(R.id.titleView);
+                TextView contentView = view.findViewById(R.id.contentView);
+                Button outButton = view.findViewById(R.id.outButton);
+                Button inButton = view.findViewById(R.id.inButton);
+                CheckBox checkBox = view.findViewById(R.id.checkbox);
+                titleView.setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.startchoose_title)));
+                contentView.setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.startchoose_content)));
+                outButton.setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.startchoose_outbtn)));
+                inButton.setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.startchoose_inbtn)));
+                checkBox.setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.startchoose_cbx)));
+
+                outButton.setOnClickListener(v -> {
+                    dialog.dismiss();
+                    AAMMKVUtils.putLong(AAContant.startchoose_gametype, 0);
+                    activity.startGameByType(0);
+                });
+                inButton.setOnClickListener(v -> {
+                    dialog.dismiss();
+                    AAMMKVUtils.putLong(AAContant.startchoose_gametype, 1);
+                    activity.startGameByType(1);
+                });
+                checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                    AAMMKVUtils.putBoolean(AAContant.startchoose_noprompt, isChecked);
                 });
             });
         } catch (Exception e) {

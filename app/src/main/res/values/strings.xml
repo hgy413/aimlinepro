@@ -73,6 +73,7 @@
     <string name="waiting_network">Connecting to server</string>
     <string name="waiting_network_repack">waiting for server prepare...</string>
     <string name="waiting_gp_network">Connecting to GP server</string>
+    <string name="waiting_va_environment">Waiting for the first init environment</string>
     <string name="time_invalid">There was a problem connecting to the server. Please try again.</string>
     <string name="app_not_found">Cannot find 8 Ball Pool. Please install it from Google Play firstly.</string>
     <string name="download">DOWNLOAD</string>

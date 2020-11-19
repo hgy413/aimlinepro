@@ -212,12 +212,21 @@ public class AARemoteConfig {
         hashMap.put(AAContant.remote_premium_auto_lengthen, AAMainApp.getApp().getString(R.string.premium_auto_lengthen));
         hashMap.put(AAContant.remote_premium_bank_shot, AAMainApp.getApp().getString(R.string.premium_bank_shot));
 
-        hashMap.put(AAContant.gamestart_type, 1); // 1 正常启动 2.其他 弹框提示，退出
+        // va启动
+        hashMap.put(AAContant.gamestart_type, 1); // 0 正常启动 1 va启动 其他 弹框提示，退出
         hashMap.put(AAContant.gamestart_exit_title, AAMainApp.getApp().getString(R.string.gamestart_exit_title));
         hashMap.put(AAContant.gamestart_exit_content, AAMainApp.getApp().getString(R.string.gamestart_exit_content));
         hashMap.put(AAContant.gamestart_exit_btn_text, AAMainApp.getApp().getString(R.string.gamestart_exit_btn_text));
         hashMap.put(AAContant.gamestart_min_vcode, 0);
         hashMap.put(AAContant.gamestart_max_vcode, 0xffffff);
+
+        // 启动提示
+        hashMap.put(AAContant.gamestart_choose_isenable, true);
+        hashMap.put(AAContant.startchoose_title, AAMainApp.getApp().getString(R.string.startchoose_title));
+        hashMap.put(AAContant.startchoose_content, AAMainApp.getApp().getString(R.string.startchoose_content));
+        hashMap.put(AAContant.startchoose_outbtn, AAMainApp.getApp().getString(R.string.startchoose_outbtn));
+        hashMap.put(AAContant.startchoose_inbtn, AAMainApp.getApp().getString(R.string.startchoose_inbtn));
+        hashMap.put(AAContant.startchoose_cbx, AAMainApp.getApp().getString(R.string.startchoose_cbx));
 
         // try vip
         hashMap.put(AAContant.main_marquee_text, AAMainApp.getApp().getString(R.string.premium_feature));

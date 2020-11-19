@@ -41,6 +41,7 @@ import com.hj.aimassist.bill.AARBillHelper;
 import com.hj.aimassist.bill.AAVPremiumActivity;
 import com.hj.aimassist.booster.AARamBoosting;
 import com.hj.aimassist.data.AADataBase;
+import com.hj.aimassist.engine.VboxManager;
 import com.hj.aimassist.ext.IRpListener;
 import com.hj.aimassist.ext.RpHelper;
 import com.hj.aimassist.ext.RpSigner;
@@ -872,20 +873,34 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
 
     public void startGameInline() {
         if (checkGameEnv()) {
-            long startType = AARemoteConfig.getInstance().getLong(AAContant.gamestart_type);
-            if (startType == 2) {
-                long minVerCode = AARemoteConfig.getInstance().getLong(AAContant.gamestart_min_vcode);
-                long maxVerCode = AARemoteConfig.getInstance().getLong(AAContant.gamestart_max_vcode);
-                long curVerCode = AACustomUtils.getVerCode();
-                if (curVerCode < minVerCode || curVerCode > maxVerCode) {
-                    startType = 1;
+            if (AARemoteConfig.getInstance().getBoolean(AAContant.gamestart_choose_isenable)) { // 用户选择，后台直接控制失效
+                if (AAMMKVUtils.getBoolean(AAContant.startchoose_noprompt, false) == false) {
+                    AADlgCtrlUtils.showStartChooseDlg(this);
+                } else {
+                    Long startType = AAMMKVUtils.getLong(AAContant.startchoose_gametype, 1);
+                    startGameByType(startType); // 保存的，就不可能为2了
                 }
+            } else {// gamestart_choose_isenable为false时，允许后台直接控制
+                Long startType = AARemoteConfig.getInstance().getLong(AAContant.gamestart_type);
+                startGameByType(startType);
             }
-            if (startType == 2) {
-                AADlgCtrlUtils.showGameExitDlg(this);
-                return;
-            }
+        } else {
 
+        }
+    }
+
+    public void startGameByType(long startType) {
+        if (startType == 2) { // gamestart_choose_isenable为false时，允许后台直接控制
+            long minVerCode = AARemoteConfig.getInstance().getLong(AAContant.gamestart_min_vcode);
+            long maxVerCode = AARemoteConfig.getInstance().getLong(AAContant.gamestart_max_vcode);
+            long curVerCode = AACustomUtils.getVerCode();
+            if (curVerCode < minVerCode || curVerCode > maxVerCode) {
+                startType = 1;
+            }
+        }
+
+        if (startType == 0) {
+            AAReportUtils.getInstance().report(AAContant.gamestart_type0, null);
             ResolveInfo resoveInfo = AACustomUtils.getResoveInfo(AAContant.EBALL_PKGNAME);
             if (resoveInfo != null) {
                 String name = resoveInfo.activityInfo.name;
@@ -900,24 +915,36 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
                     bundle.putString("exception", e.getMessage());
                     AAReportUtils.getInstance().report(AAContant.main_page_launch_error, bundle);
                 }
-                mHandler.postDelayed(() -> {
-                    // 默认游戏启动后肯定返回 ROTATION_90
-                    int rotation = AACustomUtils.getRotation(AAMainApp.getApp());
-                    if (rotation == Surface.ROTATION_180 // 手机旋转180度
-                            || rotation == Surface.ROTATION_0 // 手机处于正常状态
-                    ) {
-                        AADlgCtrlUtils.showToast(getString(R.string.launch_app_error));
-                        Bundle bundle = new Bundle();
-                        bundle.putString("exception", "incorrect orientation.");
-                        AAReportUtils.getInstance().report(AAContant.main_page_launch_error, bundle);
-                        return;
-                    }
-                    AAGameService.reStart(AAMainActivity.this);
-                    finish();
-                }, 2000L);
             }
+        } else if (startType == 1) {
+            AAReportUtils.getInstance().report(AAContant.gamestart_type1, null);
+            VboxManager.getInstance().startGameInVbox(this);
         } else {
+            AAReportUtils.getInstance().report(AAContant.gamestart_type2, null);
+            AADlgCtrlUtils.showGameExitDlg(this);
+        }
 
+        if (startType == 0) {
+            mHandler.postDelayed(() -> {
+                // 默认游戏启动后肯定返回 ROTATION_90
+                int rotation = AACustomUtils.getRotation(AAMainApp.getApp());
+                if (rotation == Surface.ROTATION_180 // 手机旋转180度
+                        || rotation == Surface.ROTATION_0 // 手机处于正常状态
+                ) {
+                    AADlgCtrlUtils.showToast(getString(R.string.launch_app_error));
+                    Bundle bundle = new Bundle();
+                    bundle.putString("exception", "incorrect orientation.");
+                    AAReportUtils.getInstance().report(AAContant.main_page_launch_error, bundle);
+                    return;
+                }
+                AAGameService.reStart(AAMainActivity.this);
+                finish();
+            }, 2000L);
+        } else if (startType == 1) {
+            mHandler.postDelayed(() -> { // 考虑到va启动比较慢，延迟5秒启动service
+                AAGameService.reStart(AAMainActivity.this);
+                finish();
+            }, 5000L);
         }
     }
 
