@@ -23,8 +23,14 @@ android {
         targetSdkVersion 29
         versionCode 102
         versionName "1.0.2"
-        ndk {
-            abiFilters "arm64-v8a","armeabi-v7a"
+    }
+
+    splits {
+        abi {
+            enable true
+            universalApk false
+            reset()
+            include "armeabi-v7a", "arm64-v8a"
         }
     }
 
@@ -36,7 +42,7 @@ android {
         }
         release {
             minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro', 'engine-proguard-rules.pro'
             signingConfig signingConfigs.release
         }
     }
@@ -169,4 +175,15 @@ dependencies {
 
     // 加密算法
     implementation 'com.github.megatronking.stringfog:xor:1.1.0'
+}
+
+android.applicationVariants.all { variant ->
+    variant.outputs.each { output ->
+        if (output.name.contains("64")) {
+            int oldVersion = output.versionCodeOverride
+            int newVersion = oldVersion + 1
+            println "setAbiVersionCode c`ontain 64 versionCode+1, oldVersion is: $oldVersion, newVersion: $newVersion"
+            output.versionCodeOverride = newVersion
+        }
+    }
 }
