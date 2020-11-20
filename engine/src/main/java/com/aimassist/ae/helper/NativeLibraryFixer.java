@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.text.TextUtils;
 
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.helper.compat.NativeLibraryHelperCompat;
 import com.aimassist.ae.helper.utils.FileUtils;
 import com.aimassist.ae.helper.utils.VLog;
@@ -16,7 +16,7 @@ public class NativeLibraryFixer {
     public static void checkAndCopySo(String packageName, File libDir) {
         int verCode = getSharedPreferences(packageName).getInt(packageName + "_last_ver", 0);
         try {
-            PackageInfo packageInfo = ACore.get().getUnHookPackageManager().getPackageInfo(packageName, 0);
+            PackageInfo packageInfo = AAEngine.get().getUnHookPackageManager().getPackageInfo(packageName, 0);
             String apkPath = packageInfo.applicationInfo.publicSourceDir;
             if (TextUtils.isEmpty(apkPath)) {
                 apkPath = packageInfo.applicationInfo.sourceDir;
@@ -41,6 +41,6 @@ public class NativeLibraryFixer {
     }
 
     private static SharedPreferences getSharedPreferences(String pkg) {
-        return ACore.get().getContext().getSharedPreferences(pkg + "_plugin", Context.MODE_PRIVATE);
+        return AAEngine.get().getContext().getSharedPreferences(pkg + "_plugin", Context.MODE_PRIVATE);
     }
 }

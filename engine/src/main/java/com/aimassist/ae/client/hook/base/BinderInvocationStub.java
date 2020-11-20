@@ -10,7 +10,7 @@ import android.os.RemoteException;
 import android.util.Log;
 
 import com.aimassist.ae.client.core.ServiceLocalManager;
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 
 import java.io.FileDescriptor;
 import java.lang.reflect.Method;
@@ -92,7 +92,7 @@ public class BinderInvocationStub extends MethodInvocationStub<IInterface> imple
     }
 
     public Context getContext() {
-        return ACore.get().getContext();
+        return AAEngine.get().getContext();
     }
 
     @Override

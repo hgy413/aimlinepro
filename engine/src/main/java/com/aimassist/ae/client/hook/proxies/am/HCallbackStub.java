@@ -7,8 +7,8 @@ import android.os.IBinder;
 import android.os.Message;
 import android.os.RemoteException;
 
-import com.aimassist.ae.client.AClient;
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.AAProcess;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.client.interfaces.IInjector;
 import com.aimassist.ae.client.ipc.VActivityManager;
 import com.aimassist.ae.helper.AvoidRecursive;
@@ -60,7 +60,7 @@ public class HCallbackStub implements Handler.Callback, IInjector {
     }
 
     private static Handler getH() {
-        return ActivityThread.mH.get(ACore.mainThread());
+        return ActivityThread.mH.get(AAEngine.mainThread());
     }
 
     private static Handler.Callback getHCallback() {
@@ -111,14 +111,14 @@ public class HCallbackStub implements Handler.Callback, IInjector {
 
         Object item = activityCallbacks.get(0);
         if (BuildCompat.isQ() && item.getClass() == TopResumedActivityChangeItem.TYPE) {
-            Object activityClientRecord = ActivityThread.mActivities.get(ACore.mainThread()).get(token);
+            Object activityClientRecord = ActivityThread.mActivities.get(AAEngine.mainThread()).get(token);
             if (activityClientRecord != null && TopResumedActivityChangeItem.mOnTop.get(item) ==
                     ActivityThreadQ.ActivityClientRecord.isTopResumedActivity.get(activityClientRecord)) {
                 return false;
             }
         }
 
-        if (ClientTransactionHandler.getActivityClient.call(ACore.mainThread(), token) != null) {
+        if (ClientTransactionHandler.getActivityClient.call(AAEngine.mainThread(), token) != null) {
             return true;
         }
         if (item.getClass() != LaunchActivityItem.TYPE) {
@@ -150,8 +150,8 @@ public class HCallbackStub implements Handler.Callback, IInjector {
         if (info == null) {
             return true;
         }
-        if (AClient.get().getClientConfig() == null) {
-            InstalledAppInfo installedAppInfo = ACore.get().getInstalledAppInfo(info.packageName, 0);
+        if (AAProcess.get().getClientConfig() == null) {
+            InstalledAppInfo installedAppInfo = AAEngine.get().getInstalledAppInfo(info.packageName, 0);
             if (installedAppInfo == null) {
                 return true;
             }
@@ -159,8 +159,8 @@ public class HCallbackStub implements Handler.Callback, IInjector {
             getH().sendMessageAtFrontOfQueue(Message.obtain(msg));
             return false;
         }
-        if (!AClient.get().isAppRunning()) {
-            AClient.get().bindApplication(info.packageName, info.processName);
+        if (!AAProcess.get().isAppRunning()) {
+            AAProcess.get().bindApplication(info.packageName, info.processName);
             getH().sendMessageAtFrontOfQueue(Message.obtain(msg));
             return false;
         }
@@ -178,7 +178,7 @@ public class HCallbackStub implements Handler.Callback, IInjector {
             }
         }
         VActivityManager.get().onActivityCreate(saveInstance.virtualToken, token, taskId);
-        ClassLoader appClassLoader = AClient.get().getClassLoader(info.applicationInfo);
+        ClassLoader appClassLoader = AAProcess.get().getClassLoader(info.applicationInfo);
         intent.setExtrasClassLoader(appClassLoader);
         if (BuildCompat.isPie()) {
             LaunchActivityItem.mIntent.set(r, intent);

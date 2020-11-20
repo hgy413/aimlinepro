@@ -33,7 +33,7 @@ import android.text.TextUtils;
 
 import com.aimassist.ae.BuildConfig;
 import com.aimassist.ae.R;
-import com.aimassist.ae.client.AClient;
+import com.aimassist.ae.client.AAProcess;
 import com.aimassist.ae.client.env.Constants;
 import com.aimassist.ae.client.env.SpecialComponentList;
 import com.aimassist.ae.client.env.VirtualRuntime;
@@ -74,12 +74,12 @@ import mirror.android.app.ActivityThread;
  *
  * @version 3.5
  */
-public final class ACore {
+public final class AAEngine {
 
     public static final int GET_HIDDEN_APP = 0x00000001;
-    private static final String TAG = ACore.class.getSimpleName();
+    private static final String TAG = AAEngine.class.getSimpleName();
     @SuppressLint("StaticFieldLeak")
-    private static ACore gCore = new ACore();
+    private static AAEngine gCore = new AAEngine();
     private final int myUid = Process.myUid();
     /**
      * Client Package Manager
@@ -116,14 +116,14 @@ public final class ACore {
     private SettingConfig mConfig;
     private AppRequestListener mAppRequestListener;
 
-    private ACore() {
+    private AAEngine() {
     }
 
     public static SettingConfig getConfig() {
         return get().mConfig;
     }
 
-    public static ACore get() {
+    public static AAEngine get() {
         return gCore;
     }
 
@@ -201,7 +201,7 @@ public final class ACore {
     }
 
     public void setCrashHandler(CrashHandler handler) {
-        AClient.get().setCrashHandler(handler);
+        AAProcess.get().setCrashHandler(handler);
     }
 
     public TaskDescriptionDelegate getTaskDescriptionDelegate() {
@@ -881,13 +881,13 @@ public final class ACore {
     }
 
     public static void callUiCallback(Intent intent, boolean success) {
-        IUiCallback callback = ACore.getUiCallback(intent);
+        IUiCallback callback = AAEngine.getUiCallback(intent);
         if (callback != null) {
             try {
                 if (success) {
-                    callback.onAppOpened(AClient.get().getCurrentPackage(), VUserHandle.myUserId());
+                    callback.onAppOpened(AAProcess.get().getCurrentPackage(), VUserHandle.myUserId());
                 } else {
-                    callback.onOpenFailed(AClient.get().getCurrentPackage(), VUserHandle.myUserId());
+                    callback.onOpenFailed(AAProcess.get().getCurrentPackage(), VUserHandle.myUserId());
                 }
             } catch (RemoteException e) {
                 e.printStackTrace();

@@ -17,8 +17,8 @@ import android.os.Process;
 import android.os.RemoteException;
 import android.util.Log;
 
-import com.aimassist.ae.client.AClient;
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.AAProcess;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.client.env.VirtualRuntime;
 import com.aimassist.ae.client.hook.secondary.ServiceConnectionDelegate;
 import com.aimassist.ae.client.stub.WindowPreviewActivity;
@@ -70,7 +70,7 @@ public class VActivityManager {
 
     public int startActivity(Intent intent, ActivityInfo info, IBinder resultTo, Bundle options, String resultWho, int requestCode, int userId) {
         if (info == null) {
-            info = ACore.get().resolveActivityInfo(intent, userId);
+            info = AAEngine.get().resolveActivityInfo(intent, userId);
             if (info == null) {
                 return ActivityManagerCompat.START_INTENT_NOT_RESOLVED;
             }
@@ -79,7 +79,7 @@ public class VActivityManager {
             return getService().startActivity(intent, info, resultTo, options, resultWho, requestCode, userId);
         } catch (Exception e) {
             try {
-                ACore.get().waitForEngine();
+                AAEngine.get().waitForEngine();
                 return getService().startActivity(intent, info, resultTo, options, resultWho, requestCode, userId);
             } catch (RemoteException e1) {
                 return VirtualRuntime.crash(e1, 0);
@@ -99,7 +99,7 @@ public class VActivityManager {
         if (userId < 0) {
             return ActivityManagerCompat.START_NOT_CURRENT_USER_ACTIVITY;
         }
-        ActivityInfo info = ACore.get().resolveActivityInfo(intent, userId);
+        ActivityInfo info = AAEngine.get().resolveActivityInfo(intent, userId);
         if (info == null) {
             return ActivityManagerCompat.START_INTENT_NOT_RESOLVED;
         }
@@ -290,7 +290,7 @@ public class VActivityManager {
     public void sendActivityResult(IBinder resultTo, String resultWho, int requestCode, Intent data, int resultCode) {
         Activity activity = findActivityByToken(resultTo);
         if (activity != null) {
-            Object mainThread = ACore.mainThread();
+            Object mainThread = AAEngine.mainThread();
             ActivityThread.sendActivityResult.call(mainThread, resultTo, resultWho, requestCode, data, resultCode);
         }
     }
@@ -320,7 +320,7 @@ public class VActivityManager {
     }
 
     public Activity findActivityByToken(IBinder token) {
-        Object r = ActivityThread.mActivities.get(ACore.mainThread()).get(token);
+        Object r = ActivityThread.mActivities.get(AAEngine.mainThread()).get(token);
         if (r != null) {
             return ActivityThread.ActivityClientRecord.activity.get(r);
         }
@@ -360,7 +360,7 @@ public class VActivityManager {
     }
 
     public int getUid() {
-        return AClient.get().getVUid();
+        return AAProcess.get().getVUid();
     }
 
     public ClientConfig initProcess(String packageName, String processName, int userId) {
@@ -374,7 +374,7 @@ public class VActivityManager {
     public void sendBroadcast(Intent intent, int userId) {
         Intent newIntent = ComponentUtils.redirectBroadcastIntent(intent, userId);
         if (newIntent != null) {
-            ACore.get().getContext().sendBroadcast(newIntent);
+            AAEngine.get().getContext().sendBroadcast(newIntent);
         }
     }
 
@@ -390,13 +390,13 @@ public class VActivityManager {
         try {
             int id = getService().getCallingUidByPid(Process.myPid());
             if (id <= 0) {
-                return AClient.get().getVUid();
+                return AAProcess.get().getVUid();
             }
             return id;
         } catch (RemoteException e) {
             VirtualRuntime.crash(e);
         }
-        return AClient.get().getVUid();
+        return AAProcess.get().getVUid();
     }
 
     public void setAppInactive(String packageName, boolean idle, int userId) {
@@ -420,12 +420,12 @@ public class VActivityManager {
     }
 
     public boolean launchApp(final int userId, String packageName, boolean preview) {
-        if (ACore.get().isRun32BitProcess(packageName)) {
+        if (AAEngine.get().isRun32BitProcess(packageName)) {
             if (!V32BitHelper.has64BitEngineStartPermission()) {
                 return false;
             }
         }
-        Context context = ACore.get().getContext();
+        Context context = AAEngine.get().getContext();
         VPackageManager pm = VPackageManager.get();
         Intent intentToResolve = new Intent(Intent.ACTION_MAIN);
         intentToResolve.addCategory(Intent.CATEGORY_INFO);
@@ -472,7 +472,7 @@ public class VActivityManager {
 
     public int checkPermission(String permission, int pid, int uid) {
         try {
-            return getService().checkPermission(ACore.get().is64BitEngine(), permission, pid, uid);
+            return getService().checkPermission(AAEngine.get().is64BitEngine(), permission, pid, uid);
         } catch (Exception e) {
             return VirtualRuntime.crash(e, 0);
         }

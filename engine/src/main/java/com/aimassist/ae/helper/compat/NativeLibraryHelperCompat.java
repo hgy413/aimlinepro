@@ -5,7 +5,7 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.text.TextUtils;
 
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.client.env.VirtualRuntime;
 import com.aimassist.ae.helper.utils.FileUtils;
 import com.aimassist.ae.helper.utils.Reflect;
@@ -40,7 +40,7 @@ public class NativeLibraryHelperCompat {
         if (libDirFiles == null || libDirFiles.length == 0) {
             String appLibPath = null;
             try {
-                appLibPath = ACore.get().getUnHookPackageManager().getApplicationInfo(packageName, 0).nativeLibraryDir;
+                appLibPath = AAEngine.get().getUnHookPackageManager().getApplicationInfo(packageName, 0).nativeLibraryDir;
             } catch (PackageManager.NameNotFoundException e) {
                 //
             }
@@ -67,7 +67,7 @@ public class NativeLibraryHelperCompat {
             try {
                 String apkPath = null;
                 try {
-                    apkPath = ACore.get().getUnHookPackageManager().getApplicationInfo(packageName, 0).sourceDir;
+                    apkPath = AAEngine.get().getUnHookPackageManager().getApplicationInfo(packageName, 0).sourceDir;
                 } catch (PackageManager.NameNotFoundException e) {
                     //
                 }

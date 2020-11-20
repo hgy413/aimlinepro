@@ -8,7 +8,7 @@ import android.content.Intent;
 import android.content.pm.ResolveInfo;
 import android.os.Bundle;
 
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.client.ipc.VActivityManager;
 import com.aimassist.ae.remote.InstalledAppInfo;
 import com.hj.aimassist.AARemoteConfig;
@@ -47,7 +47,7 @@ public class NotificationClickReceiver extends BroadcastReceiver {
                     }
                 }
             } else if (startType == 1) {
-                InstalledAppInfo installedAppInfo = ACore.get().getInstalledAppInfo(AAContant.EBALL_PKGNAME, 0);
+                InstalledAppInfo installedAppInfo = AAEngine.get().getInstalledAppInfo(AAContant.EBALL_PKGNAME, 0);
                 if (null != installedAppInfo) {
                     VActivityManager.get().launchApp(0, AAContant.EBALL_PKGNAME);
                 }

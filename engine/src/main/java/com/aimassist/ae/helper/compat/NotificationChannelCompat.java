@@ -7,7 +7,7 @@ import android.app.NotificationManager;
 import android.content.Context;
 import android.os.Build;
 
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.client.env.Constants;
 
 public class NotificationChannelCompat {
@@ -16,7 +16,7 @@ public class NotificationChannelCompat {
 
     public static boolean enable(){
         if(android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.O){
-            return ACore.get().getTargetSdkVersion() >= android.os.Build.VERSION_CODES.O;
+            return AAEngine.get().getTargetSdkVersion() >= android.os.Build.VERSION_CODES.O;
         }
         return false;
     }
@@ -43,7 +43,7 @@ public class NotificationChannelCompat {
 
     public static Notification.Builder createBuilder(Context context, String channelId){
         if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                 && ACore.get().getTargetSdkVersion() >= android.os.Build.VERSION_CODES.O) {
+                 && AAEngine.get().getTargetSdkVersion() >= android.os.Build.VERSION_CODES.O) {
             return new Notification.Builder(context, channelId);
         }else{
             return new Notification.Builder(context);

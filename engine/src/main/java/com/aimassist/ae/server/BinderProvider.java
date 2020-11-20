@@ -11,7 +11,7 @@ import android.os.Bundle;
 import android.os.IBinder;
 import android.os.RemoteException;
 
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.client.ipc.ServiceManagerNative;
 import com.aimassist.ae.client.stub.KeepAliveService;
 import com.aimassist.ae.helper.compat.BundleCompat;
@@ -58,7 +58,7 @@ public final class BinderProvider extends ContentProvider {
                 NotificationChannelCompat
                         .checkOrCreateChannel(context, NotificationChannelCompat.DEFAULT_ID, "default");
             }
-            if (ACore.getConfig().isAllowServiceStartKeepAlive()) {
+            if (AAEngine.getConfig().isAllowServiceStartKeepAlive()) {
                 try {
                     context.startService(new Intent(context, KeepAliveService.class));
                 } catch (Exception e) {
@@ -67,7 +67,7 @@ public final class BinderProvider extends ContentProvider {
             }
         }
 
-        if (!ACore.get().isStartup()) {
+        if (!AAEngine.get().isStartup()) {
             return false;
         }
         VPackageManagerService.systemReady();
@@ -107,11 +107,11 @@ public final class BinderProvider extends ContentProvider {
             BundleCompat.putBinder(bundle, "_VA_|_binder_", mServiceFetcher);
             return bundle;
         } else if ("_VA_|_invoke_".equals(method)) {
-            if (ACore.get().isVirtualEngineCallbackEmpty()) {
-                ACore.get().setInitBundle(extras);
+            if (AAEngine.get().isVirtualEngineCallbackEmpty()) {
+                AAEngine.get().setInitBundle(extras);
                 return null;
             }
-            return ACore.get().getVirtualEngineCallback().invokeFromAnyWhere(extras);
+            return AAEngine.get().getVirtualEngineCallback().invokeFromAnyWhere(extras);
         }
         return null;
     }

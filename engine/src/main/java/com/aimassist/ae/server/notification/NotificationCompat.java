@@ -7,7 +7,7 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.widget.RemoteViews;
 
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -74,12 +74,12 @@ public abstract class NotificationCompat {
     }
 
     public Context getHostContext() {
-        return ACore.get().getContext();
+        return AAEngine.get().getContext();
     }
 
     PackageInfo getPackageInfo(String packageName) {
         try {
-            return ACore.get().getUnHookPackageManager().getPackageInfo(packageName, 0);
+            return AAEngine.get().getUnHookPackageManager().getPackageInfo(packageName, 0);
         } catch (PackageManager.NameNotFoundException e) {
             // ignore
         }

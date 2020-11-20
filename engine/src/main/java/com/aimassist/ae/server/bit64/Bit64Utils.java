@@ -4,7 +4,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.text.TextUtils;
 
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.helper.compat.NativeLibraryHelperCompat;
 import com.aimassist.ae.helper.utils.VLog;
 import com.aimassist.ae.server.pm.PackageSetting;
@@ -21,7 +21,7 @@ public class Bit64Utils {
     public static Result getSupportAbi(String packageName, String apkPath) {
         String appLibPath = null;
         try {
-            appLibPath = ACore.get().getUnHookPackageManager().getApplicationInfo(packageName, 0).nativeLibraryDir;
+            appLibPath = AAEngine.get().getUnHookPackageManager().getApplicationInfo(packageName, 0).nativeLibraryDir;
         } catch (PackageManager.NameNotFoundException e) {
             //
         }
@@ -66,7 +66,7 @@ public class Bit64Utils {
 
     public static boolean isRunOn64BitProcess(String packageName) {
         try {
-            PackageInfo packageInfo = ACore.get().getUnHookPackageManager().getPackageInfo(packageName, 0);
+            PackageInfo packageInfo = AAEngine.get().getUnHookPackageManager().getPackageInfo(packageName, 0);
             String apkPath = packageInfo.applicationInfo.publicSourceDir;
             if (apkPath == null || apkPath.isEmpty()) {
                 apkPath = packageInfo.applicationInfo.sourceDir;

@@ -19,7 +19,7 @@ import android.text.TextUtils;
 
 import com.aimassist.ae.GmsSupport;
 import com.aimassist.ae.client.core.SettingConfig;
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.client.env.VirtualRuntime;
 import com.aimassist.ae.client.fixer.ComponentFixer;
 import com.aimassist.ae.helper.collection.ArrayMap;
@@ -239,14 +239,14 @@ public class PackageParserEx {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             ApplicationInfoL.scanSourceDir.set(ai, ai.dataDir);
             ApplicationInfoL.scanPublicSourceDir.set(ai, ai.dataDir);
-            String hostPrimaryCpuAbi = ApplicationInfoL.primaryCpuAbi.get(ACore.get().getContext().getApplicationInfo());
+            String hostPrimaryCpuAbi = ApplicationInfoL.primaryCpuAbi.get(AAEngine.get().getContext().getApplicationInfo());
             ApplicationInfoL.primaryCpuAbi.set(ai, hostPrimaryCpuAbi);
         }
         String[] sharedLibraryFiles = sSharedLibCache.get(ps.packageName);
         if (sharedLibraryFiles == null) {
             List<String> sharedLibraryFileList = new LinkedList<>();
             if (ps.appMode == InstalledAppInfo.MODE_APP_USE_OUTSIDE_APK) {
-                PackageManager hostPM = ACore.get().getUnHookPackageManager();
+                PackageManager hostPM = AAEngine.get().getUnHookPackageManager();
                 try {
                     ApplicationInfo hostInfo = hostPM.getApplicationInfo(ps.packageName, PackageManager.GET_SHARED_LIBRARY_FILES);
                     if (hostInfo.sharedLibraryFiles != null) {
@@ -280,7 +280,7 @@ public class PackageParserEx {
         String apkPath = ps.getApkPath(is32bit);
         ai.publicSourceDir = apkPath;
         ai.sourceDir = apkPath;
-        SettingConfig config = ACore.getConfig();
+        SettingConfig config = AAEngine.getConfig();
         SettingConfig.AppLibConfig libConfig = config.getAppLibConfig(ai.packageName);
         if (is32bit) {
             ai.nativeLibraryDir = VEnvironment.getAppLibDirectory32(ai.packageName).getPath();
@@ -289,7 +289,7 @@ public class PackageParserEx {
         }
         ApplicationInfo outside = null;
         try {
-            outside = ACore.get().getUnHookPackageManager().getApplicationInfo(ai.packageName, 0);
+            outside = AAEngine.get().getUnHookPackageManager().getApplicationInfo(ai.packageName, 0);
         } catch (PackageManager.NameNotFoundException e) {
             // ignore
         }
@@ -464,7 +464,7 @@ public class PackageParserEx {
         if (Build.VERSION.SDK_INT >= 21 && appMode == InstalledAppInfo.MODE_APP_USE_OUTSIDE_APK) {
             PackageInfo outside = null;
             try {
-                outside = ACore.get().getUnHookPackageManager().getPackageInfo(pi.packageName, 0);
+                outside = AAEngine.get().getUnHookPackageManager().getPackageInfo(pi.packageName, 0);
             } catch (PackageManager.NameNotFoundException e) {
                 // ignore
             }
@@ -475,7 +475,7 @@ public class PackageParserEx {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             PackageInfo pkgInfo = null;
             try {
-                pkgInfo = ACore.get().getUnHookPackageManager().getPackageInfo(pi.packageName, PackageManager.GET_SIGNING_CERTIFICATES);
+                pkgInfo = AAEngine.get().getUnHookPackageManager().getPackageInfo(pi.packageName, PackageManager.GET_SIGNING_CERTIFICATES);
             } catch (PackageManager.NameNotFoundException e) {
                 // ignore
             }
@@ -587,7 +587,7 @@ public class PackageParserEx {
                 System.arraycopy(p.mSignatures, 0, pi.signatures, 0, N);
             } else {
                 try {
-                    PackageInfo outInfo = ACore
+                    PackageInfo outInfo = AAEngine
                             .get().getUnHookPackageManager().getPackageInfo(p.packageName, PackageManager.GET_SIGNATURES);
                     pi.signatures = outInfo.signatures;
                 } catch (PackageManager.NameNotFoundException e) {

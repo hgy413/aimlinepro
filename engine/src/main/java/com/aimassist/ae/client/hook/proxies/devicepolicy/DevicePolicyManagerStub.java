@@ -3,7 +3,7 @@ package com.aimassist.ae.client.hook.proxies.devicepolicy;
 import android.content.ComponentName;
 import android.content.Context;
 
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.client.hook.base.BinderInvocationProxy;
 import com.aimassist.ae.client.hook.base.MethodProxy;
 
@@ -48,7 +48,7 @@ public class DevicePolicyManagerStub extends BinderInvocationProxy {
 
         @Override
         public Object call(Object who, Method method, Object... args) throws Throwable {
-            args[0] = ACore.get().getHostPkg();
+            args[0] = AAEngine.get().getHostPkg();
             return method.invoke(who, args);
         }
     }

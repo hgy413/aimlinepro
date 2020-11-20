@@ -12,8 +12,8 @@ import android.os.Build;
 import android.text.TextUtils;
 import android.util.ArraySet;
 
-import com.aimassist.ae.client.AClient;
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.AAProcess;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.client.hook.base.BinderInvocationProxy;
 import com.aimassist.ae.client.hook.base.ReplaceCallingPkgMethodProxy;
 import com.aimassist.ae.helper.compat.ParceledListSliceCompat;
@@ -95,7 +95,7 @@ public class ShortcutServiceStub extends BinderInvocationProxy {
                 if (paramValue instanceof ShortcutInfo) {
                     ShortcutInfo shortcutInfo = (ShortcutInfo) paramValue;
                     args[infoIndex] = wrapper(
-                            AClient.get().getCurrentApplication(), shortcutInfo, getAppPkg(), getAppUserId());
+                            AAProcess.get().getCurrentApplication(), shortcutInfo, getAppPkg(), getAppUserId());
                 } else {
                     List<ShortcutInfo> result = new ArrayList<>();
                     List list;
@@ -110,7 +110,7 @@ public class ShortcutServiceStub extends BinderInvocationProxy {
                             if ((obj instanceof ShortcutInfo)) {
                                 ShortcutInfo info = (ShortcutInfo) obj;
                                 ShortcutInfo target = unWrapper(
-                                        AClient.get().getCurrentApplication(), info, getAppPkg(), getAppUserId());
+                                        AAProcess.get().getCurrentApplication(), info, getAppPkg(), getAppUserId());
                                 if (target != null) {
                                     result.add(target);
                                 }
@@ -147,7 +147,7 @@ public class ShortcutServiceStub extends BinderInvocationProxy {
                         if ((obj instanceof ShortcutInfo)) {
                             ShortcutInfo info = (ShortcutInfo) obj;
                             ShortcutInfo target = unWrapper(
-                                    AClient.get().getCurrentApplication(), info, getAppPkg(), getAppUserId());
+                                    AAProcess.get().getCurrentApplication(), info, getAppPkg(), getAppUserId());
                             if (target != null) {
                                 result.add(target);
                             }
@@ -166,14 +166,14 @@ public class ShortcutServiceStub extends BinderInvocationProxy {
         if (icon != null) {
             bmp = BitmapUtils.drawableToBitmap(icon.loadDrawable(appContext));
         } else {
-            PackageManager pm = ACore.get().getPackageManager();
+            PackageManager pm = AAEngine.get().getPackageManager();
             bmp = BitmapUtils.drawableToBitmap(appContext.getApplicationInfo().loadIcon(pm));
         }
-        Intent proxyIntent = ACore.get().wrapperShortcutIntent(shortcutInfo.getIntent(), null, pkg, userId);
+        Intent proxyIntent = AAEngine.get().wrapperShortcutIntent(shortcutInfo.getIntent(), null, pkg, userId);
         proxyIntent.putExtra("_VA_|categories", setToString(shortcutInfo.getCategories()));
         proxyIntent.putExtra("_VA_|activity", shortcutInfo.getActivity());
 
-        ShortcutInfo.Builder builder = new ShortcutInfo.Builder(ACore.get().getContext(),
+        ShortcutInfo.Builder builder = new ShortcutInfo.Builder(AAEngine.get().getContext(),
                 pkg + "@" + userId + "/" + shortcutInfo.getId());
         if (shortcutInfo.getLongLabel() != null) {
             builder.setLongLabel(shortcutInfo.getLongLabel());

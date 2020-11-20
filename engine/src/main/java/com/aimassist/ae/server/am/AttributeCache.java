@@ -26,7 +26,7 @@ import android.content.res.Resources;
 import android.content.res.TypedArray;
 import android.util.SparseArray;
 
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 
 /**
  * TODO: This should be better integrated into the system so it doesn't need
@@ -80,7 +80,7 @@ public final class AttributeCache {
             } else {
                 Resources res;
                 try {
-                    res = ACore.get().getResources(packageName);
+                    res = AAEngine.get().getResources(packageName);
                 } catch (Throwable e) {
                     return null;
                 }

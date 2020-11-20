@@ -35,11 +35,11 @@
    public *;
 }
 
--keep class com.aimassist.ae.client.AClient{
+-keep class com.aimassist.ae.client.AAProcess{
     public Application getCurrentApplication();
 }
 
--keep class com.aimassist.ae.client.AEngine {
+-keep class com.aimassist.ae.client.AANative {
     public <methods>;
 }
 

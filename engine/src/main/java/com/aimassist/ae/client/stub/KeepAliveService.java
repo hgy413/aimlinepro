@@ -8,7 +8,7 @@ import android.content.Intent;
 import android.os.Build;
 import android.os.IBinder;
 
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.helper.utils.VLog;
 
 public class KeepAliveService extends Service {
@@ -22,7 +22,7 @@ public class KeepAliveService extends Service {
             if (!forceShowNotifacation) {
                 return;
             }
-            if (ACore.get().getVirtualEngineCallback().isShowForegroundNotification()) {
+            if (AAEngine.get().getVirtualEngineCallback().isShowForegroundNotification()) {
                 // 8.0以上一定要显示通知，才能保活
                 try {
                     context.startForegroundService(new Intent(context, KeepAliveService.class));
@@ -67,7 +67,7 @@ public class KeepAliveService extends Service {
                     return START_STICKY;
                 }
             }
-            if (ACore.get().getVirtualEngineCallback().isShowForegroundNotification()) {
+            if (AAEngine.get().getVirtualEngineCallback().isShowForegroundNotification()) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     ForegroundNotificationUtil.startNotificationForService(this, NOTIFY_ID);
                 } else {
@@ -78,9 +78,9 @@ public class KeepAliveService extends Service {
                             .getActivity(getApplicationContext(), 0, nfIntent, PendingIntent.FLAG_CANCEL_CURRENT);
                     //fix bug: android 6.0 will check small icon value, and then throw runtime exception
                     Notification notification = new Notification.Builder(getApplicationContext())
-                            .setSmallIcon(ACore.getConfig().getNotificationIconResId())
-                            .setContentTitle(getString(ACore.getConfig().getNotificationTitleResId()))
-                            .setContentText(getString(ACore.getConfig().getNotificationContentResId()))
+                            .setSmallIcon(AAEngine.getConfig().getNotificationIconResId())
+                            .setContentTitle(getString(AAEngine.getConfig().getNotificationTitleResId()))
+                            .setContentText(getString(AAEngine.getConfig().getNotificationContentResId()))
                             .setContentIntent(pendingIntent)
                             .build();
                     startForeground(NOTIFY_ID, notification);
@@ -105,10 +105,10 @@ public class KeepAliveService extends Service {
                         .getActivity(getApplicationContext(), 0, nfIntent, PendingIntent.FLAG_CANCEL_CURRENT);
                 //fix bug: android 6.0 will check small icon value, and then throw runtime exception
                 Notification notification = new Notification.Builder(getApplicationContext())
-                        .setSmallIcon(ACore.getConfig().getNotificationIconResId())
+                        .setSmallIcon(AAEngine.getConfig().getNotificationIconResId())
                         .setContentIntent(pendingIntent)
-                        .setContentTitle(getString(ACore.getConfig().getNotificationTitleResId()))
-                        .setContentText(getString(ACore.getConfig().getNotificationContentResId()))
+                        .setContentTitle(getString(AAEngine.getConfig().getNotificationTitleResId()))
+                        .setContentText(getString(AAEngine.getConfig().getNotificationContentResId()))
                         .build();
                 startForeground(NOTIFY_ID, notification);
                 stopForeground(true);

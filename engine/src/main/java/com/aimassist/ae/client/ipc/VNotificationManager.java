@@ -3,7 +3,7 @@ package com.aimassist.ae.client.ipc;
 import android.app.Notification;
 import android.os.RemoteException;
 
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.helper.utils.IInterfaceUtils;
 import com.aimassist.ae.server.interfaces.INotificationManager;
 import com.aimassist.ae.server.notification.NotificationCompat;
@@ -41,7 +41,7 @@ public class VNotificationManager {
 
     public boolean dealNotification(int id, Notification notification, String packageName) {
         if (notification == null) return false;
-        return ACore.get().getHostPkg().equals(packageName)
+        return AAEngine.get().getHostPkg().equals(packageName)
                 || mNotificationCompat.dealNotification(id, notification, packageName);
     }
 

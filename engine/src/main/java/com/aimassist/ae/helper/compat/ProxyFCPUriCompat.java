@@ -12,7 +12,7 @@ import android.text.TextUtils;
 import android.util.Base64;
 import android.util.Log;
 
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.client.ipc.ServiceManagerNative;
 import com.aimassist.ae.client.ipc.VPackageManager;
 import com.aimassist.ae.helper.utils.Reflect;
@@ -59,18 +59,18 @@ public class ProxyFCPUriCompat {
 
     public boolean needFake(Intent intent) {
         String str = intent.getPackage();
-        if (str != null && ACore.get().isAppInstalled(str)) {
+        if (str != null && AAEngine.get().isAppInstalled(str)) {
             return false;
         }
         ComponentName component = intent.getComponent();
-        if (component == null || !ACore.get().isAppInstalled(component.getPackageName())) {
+        if (component == null || !AAEngine.get().isAppInstalled(component.getPackageName())) {
             return true;
         }
         return false;
     }
 
     public String getAuthority() {
-        return ACore.getConfig().getProxyFileContentProviderAuthority();
+        return AAEngine.getConfig().getProxyFileContentProviderAuthority();
     }
 
     private String encode(String str) throws UnsupportedEncodingException {

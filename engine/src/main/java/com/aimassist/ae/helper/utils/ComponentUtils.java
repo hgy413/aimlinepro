@@ -13,7 +13,7 @@ import android.os.Process;
 import android.text.TextUtils;
 
 import com.aimassist.ae.GmsSupport;
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.client.env.SpecialComponentList;
 import com.aimassist.ae.client.stub.ContentProviderProxy;
 import com.aimassist.ae.client.stub.ShadowPendingActivity;
@@ -178,7 +178,7 @@ public class ComponentUtils {
         }
         newIntent.setDataAndType(newIntent.getData(), newType);
 
-        String packageName32bit = ACore.getConfig().getHostPackageName();
+        String packageName32bit = AAEngine.getConfig().getHostPackageName();
         switch (type) {
             case ActivityManagerCompat.INTENT_SENDER_ACTIVITY: {
                 newIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -280,7 +280,7 @@ public class ComponentUtils {
         if (authority == null) {
             return uri;
         }
-        ProviderInfo info = ACore.get().getUnHookPackageManager().resolveContentProvider(authority, 0);
+        ProviderInfo info = AAEngine.get().getUnHookPackageManager().resolveContentProvider(authority, 0);
         if (info == null) {
             return uri;
         }

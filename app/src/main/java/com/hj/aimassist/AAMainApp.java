@@ -9,7 +9,7 @@ import android.os.Looper;
 import androidx.multidex.MultiDexApplication;
 
 import com.aimassist.ae.client.Reflection;
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 import com.gy.aimassist.BuildConfig;
 import com.hj.aimassist.activity.AAMainActivity;
 import com.hj.aimassist.ads.AAAdsEngine;
@@ -138,7 +138,7 @@ public class AAMainApp extends MultiDexApplication {
         Reflection.unseal(base);
         Reflection.closeAndroidPDialog();
         try {
-            ACore.get().startup(base,  new AESetting());
+            AAEngine.get().startup(base,  new AESetting());
         } catch (Throwable e) {
             e.printStackTrace();
         }
@@ -151,39 +151,39 @@ public class AAMainApp extends MultiDexApplication {
     }
 
     private void initVBox() {
-        ACore.get().initialize(new ACore.VirtualInitializer() {
+        AAEngine.get().initialize(new AAEngine.VirtualInitializer() {
             @Override
             public void onMainProcess() {
-                ACore.get().waitForEngine();
+                AAEngine.get().waitForEngine();
                 init();
             }
 
             @Override
             public void onVirtualProcess() {
-                ACore.get().setAppCallback(new AECallback());
-                Bundle bundle = ACore.get().getInitBundle();
+                AAEngine.get().setAppCallback(new AECallback());
+                Bundle bundle = AAEngine.get().getInitBundle();
                 if (bundle != null) {
-                    ACore.get().getAppCallback().invokeFromAnyWhere(bundle);
+                    AAEngine.get().getAppCallback().invokeFromAnyWhere(bundle);
                 }
             }
 
             @Override
             public void onServerProcess() {
-                ACore.get().addVisibleOutsidePackage(ACore.getConfig().getHostPackageName());
-                ACore.get().addVisibleOutsidePackage("com.tencent.mobileqq");
-                ACore.get().addVisibleOutsidePackage("com.tencent.mobileqqi");
-                ACore.get().addVisibleOutsidePackage("com.tencent.minihd.qq");
-                ACore.get().addVisibleOutsidePackage("com.tencent.qqlite");
-                ACore.get().addVisibleOutsidePackage("com.whatsapp");
-                ACore.get().addVisibleOutsidePackage("com.tencent.mm");
-                ACore.get().addVisibleOutsidePackage("com.immomo.momo");
-                ACore.get().addVisibleOutsidePackage("jp.naver.line.android");
+                AAEngine.get().addVisibleOutsidePackage(AAEngine.getConfig().getHostPackageName());
+                AAEngine.get().addVisibleOutsidePackage("com.tencent.mobileqq");
+                AAEngine.get().addVisibleOutsidePackage("com.tencent.mobileqqi");
+                AAEngine.get().addVisibleOutsidePackage("com.tencent.minihd.qq");
+                AAEngine.get().addVisibleOutsidePackage("com.tencent.qqlite");
+                AAEngine.get().addVisibleOutsidePackage("com.whatsapp");
+                AAEngine.get().addVisibleOutsidePackage("com.tencent.mm");
+                AAEngine.get().addVisibleOutsidePackage("com.immomo.momo");
+                AAEngine.get().addVisibleOutsidePackage("jp.naver.line.android");
 
                 AAMMKVUtils.init(AAMainApp.this);
-                ACore.get().setVirtualEngineCallback(new AEConfig());
-                Bundle bundle = ACore.get().getInitBundle();
+                AAEngine.get().setVirtualEngineCallback(new AEConfig());
+                Bundle bundle = AAEngine.get().getInitBundle();
                 if (bundle != null) {
-                    ACore.get().getVirtualEngineCallback().invokeFromAnyWhere(bundle);
+                    AAEngine.get().getVirtualEngineCallback().invokeFromAnyWhere(bundle);
                 }
             }
         });

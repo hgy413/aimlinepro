@@ -4,7 +4,7 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.text.TextUtils;
 
-import com.aimassist.ae.client.AClient;
+import com.aimassist.ae.client.AAProcess;
 import com.aimassist.ae.client.core.AppCallback;
 import com.aimassist.ae.helper.utils.Reflect;
 import com.hj.aimassist.utils.AAContant;
@@ -14,7 +14,7 @@ public class AECallback extends AppCallback.EmptyCallbackDelegate {
     @Override
     public void beforeActivityCreate(Activity activity) {
         super.beforeActivityCreate(activity);
-        if (AClient.get().getCurrentApplication().getPackageName().equals(AAContant.EBALL_PKGNAME)) {
+        if (AAProcess.get().getCurrentApplication().getPackageName().equals(AAContant.EBALL_PKGNAME)) {
             if (activity.getClass().getCanonicalName().equals("com.facebook.FacebookActivity")) {
                 try {
                     Bundle bundle = activity.getIntent().getBundleExtra("com.facebook.LoginFragment:Request");
@@ -26,7 +26,7 @@ public class AECallback extends AppCallback.EmptyCallbackDelegate {
                 }
             }
             if (activity.getClass().getCanonicalName().equals("com.miniclip.eightballpool.EightBallPoolActivity")) {
-                AEHelper.AimHook(AClient.get().getClassLoader());
+                AEHelper.AimHook(AAProcess.get().getClassLoader());
             }
         }
         AAActivityBindServiceHook.bindEngineService(activity);

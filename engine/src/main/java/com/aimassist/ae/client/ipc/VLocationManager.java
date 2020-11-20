@@ -9,8 +9,8 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.util.Log;
 
-import com.aimassist.ae.client.AClient;
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.AAProcess;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.client.hook.proxies.location.MockLocationHelper;
 import com.aimassist.ae.client.hook.utils.MethodParameterUtils;
 import com.aimassist.ae.helper.utils.Reflect;
@@ -38,7 +38,7 @@ public class VLocationManager {
     private static VLocationManager sVLocationManager = new VLocationManager();
 
     private VLocationManager() {
-        LocationManager locationManager = (LocationManager) ACore.get().getContext().getSystemService(Context.LOCATION_SERVICE);
+        LocationManager locationManager = (LocationManager) AAEngine.get().getContext().getSystemService(Context.LOCATION_SERVICE);
         MockLocationHelper.fakeGpsStatus(locationManager);
     }
 
@@ -108,7 +108,7 @@ public class VLocationManager {
     }
 
     public VLocation getCurAppLocation() {
-        return getVirtualLocation(AClient.get().getCurrentPackage(), null, VUserHandle.myUserId());
+        return getVirtualLocation(AAProcess.get().getCurrentPackage(), null, VUserHandle.myUserId());
     }
 
     public VLocation getVirtualLocation(String packageName, Location loc, int userId) {
@@ -125,7 +125,7 @@ public class VLocationManager {
     }
 
     public String getPackageName() {
-        return AClient.get().getCurrentPackage();
+        return AAProcess.get().getCurrentPackage();
     }
 
     public void removeGpsStatusListener(final Object[] args) {

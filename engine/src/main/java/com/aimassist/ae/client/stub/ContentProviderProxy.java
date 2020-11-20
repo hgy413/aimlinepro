@@ -14,7 +14,7 @@ import android.os.IInterface;
 import android.os.ParcelFileDescriptor;
 import android.os.RemoteException;
 
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.client.ipc.VActivityManager;
 import com.aimassist.ae.client.ipc.VPackageManager;
 
@@ -50,7 +50,7 @@ public class ContentProviderProxy extends ContentProvider {
 
 
     private TargetProviderInfo getProviderProviderInfo(Uri uri) {
-        if (!ACore.get().isEngineLaunched()) {
+        if (!AAEngine.get().isEngineLaunched()) {
             return null;
         }
         List<String> segments = uri.getPathSegments();

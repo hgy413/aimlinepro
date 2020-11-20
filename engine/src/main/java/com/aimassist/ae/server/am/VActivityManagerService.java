@@ -29,7 +29,7 @@ import android.os.SystemClock;
 import android.text.TextUtils;
 
 import com.aimassist.ae.client.IVClient;
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.client.env.Constants;
 import com.aimassist.ae.client.env.SpecialComponentList;
 import com.aimassist.ae.client.ipc.ProviderCall;
@@ -91,7 +91,7 @@ public class VActivityManagerService extends IActivityManager.Stub {
     private final ActivityStack mActivityStack = new ActivityStack(this);
     private final ProcessMap<ProcessRecord> mProcessNames = new ProcessMap<>();
     private final Map<IBinder, IntentSenderData> mIntentSenderMap = new HashMap<>();
-    private NotificationManager nm = (NotificationManager) ACore.get().getContext()
+    private NotificationManager nm = (NotificationManager) AAEngine.get().getContext()
             .getSystemService(Context.NOTIFICATION_SERVICE);
     private final Map<String, Boolean> sIdeMap = new HashMap<>();
     private final Set<ServiceRecord> mHistory = new HashSet<>();
@@ -121,7 +121,7 @@ public class VActivityManagerService extends IActivityManager.Stub {
         synchronized (this) {
             ActivityInfo[] infos = new ActivityInfo[intents.length];
             for (int i = 0; i < intents.length; i++) {
-                ActivityInfo ai = ACore.get().resolveActivityInfo(intents[i], userId);
+                ActivityInfo ai = AAEngine.get().resolveActivityInfo(intents[i], userId);
                 if (ai == null) {
                     return ActivityManagerCompat.START_INTENT_NOT_RESOLVED;
                 }
@@ -154,7 +154,7 @@ public class VActivityManagerService extends IActivityManager.Stub {
         }
         ActivityRecord activityRecord = (ActivityRecord) record;
         if (activityRecord != null) {
-            ACore.get().getVirtualEngineCallback().onActivityCreated(activityRecord.component);
+            AAEngine.get().getVirtualEngineCallback().onActivityCreated(activityRecord.component);
         }
     }
 
@@ -167,7 +167,7 @@ public class VActivityManagerService extends IActivityManager.Stub {
     public boolean onActivityDestroyed(int userId, IBinder token) {
         ActivityRecord r = mActivityStack.onActivityDestroyed(userId, token);
         if (r != null) {
-            ACore.get().getVirtualEngineCallback().onActivityDestroyed(r.component);
+            AAEngine.get().getVirtualEngineCallback().onActivityDestroyed(r.component);
         }
         return r != null;
     }
@@ -305,7 +305,7 @@ public class VActivityManagerService extends IActivityManager.Stub {
 
     private ComponentName startServiceCommonLocked(Intent service,
                                                    boolean scheduleServiceArgs, int userId) {
-        ServiceInfo serviceInfo = ACore.get().resolveServiceInfo(service, userId);
+        ServiceInfo serviceInfo = AAEngine.get().resolveServiceInfo(service, userId);
         if (serviceInfo == null) {
             return null;
         }
@@ -353,7 +353,7 @@ public class VActivityManagerService extends IActivityManager.Stub {
         Intent intent = new Intent();
         intent.setClassName(StubManifest.getStubPackageName(app.is32bit), serviceName);
         try {
-            ACore.get().getContext().bindService(intent, app.conn, Context.BIND_AUTO_CREATE);
+            AAEngine.get().getContext().bindService(intent, app.conn, Context.BIND_AUTO_CREATE);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -362,7 +362,7 @@ public class VActivityManagerService extends IActivityManager.Stub {
     @Override
     public int stopService(IBinder caller, Intent service, String resolvedType, int userId) {
         synchronized (this) {
-            ServiceInfo serviceInfo = ACore.get().resolveServiceInfo(service, userId);
+            ServiceInfo serviceInfo = AAEngine.get().resolveServiceInfo(service, userId);
             if (serviceInfo == null) {
                 return 0;
             }
@@ -430,7 +430,7 @@ public class VActivityManagerService extends IActivityManager.Stub {
     public int bindService(IBinder caller, IBinder token, Intent service, String resolvedType,
                            IServiceConnection connection, int flags, int userId) {
         synchronized (this) {
-            ServiceInfo serviceInfo = ACore.get().resolveServiceInfo(service, userId);
+            ServiceInfo serviceInfo = AAEngine.get().resolveServiceInfo(service, userId);
             if (serviceInfo == null) {
                 return 0;
             }
@@ -559,7 +559,7 @@ public class VActivityManagerService extends IActivityManager.Stub {
     @Override
     public IBinder peekService(Intent service, String resolvedType, int userId) {
         synchronized (this) {
-            ServiceInfo serviceInfo = ACore.get().resolveServiceInfo(service, userId);
+            ServiceInfo serviceInfo = AAEngine.get().resolveServiceInfo(service, userId);
             if (serviceInfo == null) {
                 return null;
             }
@@ -717,7 +717,7 @@ public class VActivityManagerService extends IActivityManager.Stub {
         } else if (stubProcessName.startsWith(StubManifest.PACKAGE_NAME_32BIT)) {
             prefix = StubManifest.PACKAGE_NAME_32BIT + ":p";
         } else if (stubProcessName.startsWith(StubManifest.PACKAGE_NAME)) {
-            prefix = ACore.get().getHostPkg() + ":p";
+            prefix = AAEngine.get().getHostPkg() + ":p";
         } else {
             return -1;
         }
@@ -733,7 +733,7 @@ public class VActivityManagerService extends IActivityManager.Stub {
 
 
     private String getProcessName(int pid) {
-        for (ActivityManager.RunningAppProcessInfo info : ACore.get().getRunningAppProcessesEx()) {
+        for (ActivityManager.RunningAppProcessInfo info : AAEngine.get().getRunningAppProcessesEx()) {
             if (info.pid == pid) {
                 return info.processName;
             }
@@ -776,7 +776,7 @@ public class VActivityManagerService extends IActivityManager.Stub {
         processDied(record);
 
         boolean isRestart = record.isRestart;
-        if (ACore.getConfig().isRestartForCrash(record.info.packageName) && !isRestart) {
+        if (AAEngine.getConfig().isRestartForCrash(record.info.packageName) && !isRestart) {
             try {
                 File file = VEnvironment.getLastCrashPidFile();
                 String pid = FileUtils.readToString(file.getAbsolutePath());
@@ -789,7 +789,7 @@ public class VActivityManagerService extends IActivityManager.Stub {
             }
         }
 
-        ACore.get().getVirtualEngineCallback().onProcessDied(record.info.packageName, record.processName);
+        AAEngine.get().getVirtualEngineCallback().onProcessDied(record.info.packageName, record.processName);
 
         if (isRestart) {
             record.isRestart = false;
@@ -882,7 +882,7 @@ public class VActivityManagerService extends IActivityManager.Stub {
             mProcessNames.put(app.processName, app.vuid, app);
             mPidsSelfLocked.add(app);
             if (initProcess(app)) {
-                ACore.get().getVirtualEngineCallback().onProcessCreate(app.info.packageName, app.processName);
+                AAEngine.get().getVirtualEngineCallback().onProcessCreate(app.info.packageName, app.processName);
                 return app;
             } else {
                 return null;
@@ -936,7 +936,7 @@ public class VActivityManagerService extends IActivityManager.Stub {
     private void startRequestPermissions(boolean is64bit, String[] permissions,
                                          final ConditionVariable permissionLock) {
 
-        PermissionCompat.startRequestPermissions(ACore.get().getContext(), is64bit, permissions, new PermissionCompat.CallBack() {
+        PermissionCompat.startRequestPermissions(AAEngine.get().getContext(), is64bit, permissions, new PermissionCompat.CallBack() {
             @Override
             public boolean onResult(int requestCode, String[] permissions, int[] grantResults) {
                 try {
@@ -989,7 +989,7 @@ public class VActivityManagerService extends IActivityManager.Stub {
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         intent.setComponent(componentName);
         try {
-            ACore.get().getContext().startActivity(intent);
+            AAEngine.get().getContext().startActivity(intent);
         } catch (Throwable ignore) {
             //
         }
@@ -1121,9 +1121,9 @@ public class VActivityManagerService extends IActivityManager.Stub {
     }
 
     private void realRestartApp(ProcessRecord processRecord) {
-        Intent intent = ACore.get().getLaunchIntent(processRecord.info.packageName, 0);
+        Intent intent = AAEngine.get().getLaunchIntent(processRecord.info.packageName, 0);
         intent.putExtra("reStart", true);
-        ActivityInfo info = ACore.get().resolveActivityInfo(intent, 0);
+        ActivityInfo info = AAEngine.get().resolveActivityInfo(intent, 0);
         startActivity(intent, info, null, null, null, 0, 0);
 
         VLog.e(TAG, "realRestartApp:" + processRecord.info.packageName);
@@ -1266,7 +1266,7 @@ public class VActivityManagerService extends IActivityManager.Stub {
     public void sendOrderedBroadcastAsUser(Intent intent, VUserHandle user, String receiverPermission,
                                            BroadcastReceiver resultReceiver, Handler scheduler, int initialCode,
                                            String initialData, Bundle initialExtras) {
-        Context context = ACore.get().getContext();
+        Context context = AAEngine.get().getContext();
         if (user != null) {
             intent.putExtra("_VA_|_user_id_", user.getIdentifier());
         }
@@ -1276,7 +1276,7 @@ public class VActivityManagerService extends IActivityManager.Stub {
 
     public void sendBroadcastAsUser(Intent intent, VUserHandle user) {
         SpecialComponentList.protectIntent(intent);
-        Context context = ACore.get().getContext();
+        Context context = AAEngine.get().getContext();
         if (user != null) {
             intent.putExtra("_VA_|_user_id_", user.getIdentifier());
         }
@@ -1288,12 +1288,12 @@ public class VActivityManagerService extends IActivityManager.Stub {
         if (user != null) {
             service.putExtra("_VA_|_user_id_", user.getIdentifier());
         }
-        return ACore.get().getContext().bindService(service, connection, flags);
+        return AAEngine.get().getContext().bindService(service, connection, flags);
     }
 
     public void sendBroadcastAsUser(Intent intent, VUserHandle user, String permission) {
         SpecialComponentList.protectIntent(intent);
-        Context context = ACore.get().getContext();
+        Context context = AAEngine.get().getContext();
         if (user != null) {
             intent.putExtra("_VA_|_user_id_", user.getIdentifier());
         }
@@ -1307,7 +1307,7 @@ public class VActivityManagerService extends IActivityManager.Stub {
         intent.putExtra("userId", info.userId);
         intent.putExtra("packageName", info.packageName);
         intent.putExtra("badgerCount", info.badgerCount);
-        ACore.get().getContext().sendBroadcast(intent);
+        AAEngine.get().getContext().sendBroadcast(intent);
     }
 
     @Override
@@ -1342,7 +1342,7 @@ public class VActivityManagerService extends IActivityManager.Stub {
         intent.setPackage(null);
         intent.setComponent(null);
         Intent send = ComponentUtils.redirectBroadcastIntent(intent, VUserHandle.USER_ALL);
-        ACore.get().getContext().sendBroadcast(send);
+        AAEngine.get().getContext().sendBroadcast(send);
     }
 
     public void beforeProcessKilled(ProcessRecord processRecord) {

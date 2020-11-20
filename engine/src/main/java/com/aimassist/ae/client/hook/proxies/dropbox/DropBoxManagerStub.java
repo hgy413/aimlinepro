@@ -3,7 +3,7 @@ package com.aimassist.ae.client.hook.proxies.dropbox;
 import android.content.Context;
 import android.os.DropBoxManager;
 
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.client.hook.base.BinderInvocationProxy;
 import com.aimassist.ae.client.hook.base.ResultStaticMethodProxy;
 
@@ -20,7 +20,7 @@ public class DropBoxManagerStub extends BinderInvocationProxy {
     @Override
     public void inject() throws Throwable {
         super.inject();
-        DropBoxManager dm = (DropBoxManager) ACore.get().getContext().getSystemService(Context.DROPBOX_SERVICE);
+        DropBoxManager dm = (DropBoxManager) AAEngine.get().getContext().getSystemService(Context.DROPBOX_SERVICE);
         try {
             mirror.android.os.DropBoxManager.mService.set(dm, getInvocationStub().getProxyInterface());
         } catch (Exception e) {

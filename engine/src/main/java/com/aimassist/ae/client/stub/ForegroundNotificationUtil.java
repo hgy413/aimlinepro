@@ -16,7 +16,7 @@ import android.graphics.drawable.Icon;
 import android.os.Build;
 
 import com.aimassist.ae.R;
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 
 import static android.content.Context.NOTIFICATION_SERVICE;
 
@@ -43,8 +43,8 @@ public class ForegroundNotificationUtil {
             }
             Notification notification = new Notification.Builder(service.getApplicationContext(), NOTIFICATION_CHANNEL_ID)
                     .setContentIntent(pendingIntent)  // 设置点击跳转界面
-                    .setContentTitle(service.getString(ACore.getConfig().getNotificationTitleResId())) // 设置下拉列表里的标题
-                    .setContentText(service.getString(ACore.getConfig().getNotificationContentResId())) // 设置详细内容
+                    .setContentTitle(service.getString(AAEngine.getConfig().getNotificationTitleResId())) // 设置下拉列表里的标题
+                    .setContentText(service.getString(AAEngine.getConfig().getNotificationContentResId())) // 设置详细内容
                     .setSmallIcon(Icon.createWithBitmap(iconBitmap))
                     .setLargeIcon(iconBitmap)
                     .build();
@@ -54,7 +54,7 @@ public class ForegroundNotificationUtil {
 
     private static Drawable getIcon(Context context) {
         return context.getResources().getDrawable(
-                ACore.getConfig().getNotificationIconResId(),
+                AAEngine.getConfig().getNotificationIconResId(),
                 context.getTheme()
         );
     }

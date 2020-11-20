@@ -3,7 +3,7 @@ package com.aimassist.ae.client.hook.base;
 import android.text.TextUtils;
 import android.util.Log;
 
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.client.hook.annotations.LogInvocation;
 import com.aimassist.ae.client.hook.utils.MethodParameterUtils;
 import com.aimassist.ae.helper.utils.VLog;
@@ -164,7 +164,7 @@ public class MethodInvocationStub<T> {
         @Override
         public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
             MethodProxy methodProxy = getMethodProxy(method.getName());
-            boolean useProxy = ACore.get().isStartup() && methodProxy != null && methodProxy.isEnable();
+            boolean useProxy = AAEngine.get().isStartup() && methodProxy != null && methodProxy.isEnable();
             boolean mightLog = (mInvocationLoggingCondition != LogInvocation.Condition.NEVER) ||
                     (methodProxy != null && methodProxy.getInvocationLoggingCondition() != LogInvocation.Condition.NEVER);
 

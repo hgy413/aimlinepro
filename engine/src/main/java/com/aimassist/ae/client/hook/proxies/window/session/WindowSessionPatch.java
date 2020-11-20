@@ -2,7 +2,7 @@ package com.aimassist.ae.client.hook.proxies.window.session;
 
 import android.os.IInterface;
 
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.client.hook.base.MethodInvocationProxy;
 import com.aimassist.ae.client.hook.base.MethodInvocationStub;
 
@@ -27,7 +27,7 @@ public class WindowSessionPatch extends MethodInvocationProxy<MethodInvocationSt
         addMethodProxy(new BaseMethodProxy("addToDisplay") {
             @Override
             public Object call(Object who, Method method, Object... args) throws Throwable {
-                if (isDrawOverlays() && ACore.getConfig().isDisableDrawOverlays(getAppPkg())) {
+                if (isDrawOverlays() && AAEngine.getConfig().isDisableDrawOverlays(getAppPkg())) {
                     return ADD_PERMISSION_DENIED;
                 }
                 return super.call(who, method, args);

@@ -6,7 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.Process;
 
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.client.ipc.ServiceManagerNative;
 import com.aimassist.ae.helper.utils.VLog;
 
@@ -76,7 +76,7 @@ public class VirtualRuntime {
     }
 
     public static void exit() {
-        VLog.d(VirtualRuntime.class.getSimpleName(), "Exit process : %s (%s).", getProcessName(), ACore.get().getProcessName());
+        VLog.d(VirtualRuntime.class.getSimpleName(), "Exit process : %s (%s).", getProcessName(), AAEngine.get().getProcessName());
         Process.killProcess(android.os.Process.myPid());
     }
 

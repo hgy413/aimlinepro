@@ -69,7 +69,7 @@ public class ANRWatchDog extends Thread {
             setStackTrace(mainThread.getStackTrace());
         }
         private static String getAnrDesc() {
-            return ACore.get().isVAppProcess() ? VirtualRuntime.getProcessName() : ACore.get().getProcessName();
+            return AAEngine.get().isVAppProcess() ? VirtualRuntime.getProcessName() : AAEngine.get().getProcessName();
         }
     }
 }  

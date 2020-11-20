@@ -7,7 +7,7 @@ import android.os.Bundle;
 import android.os.ConditionVariable;
 import android.text.Html;
 
-import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.client.env.VirtualRuntime;
 import com.aimassist.ae.client.ipc.VActivityManager;
 import com.aimassist.ae.remote.InstallOptions;
@@ -50,7 +50,7 @@ public class AEManager {
 
     private boolean installGameInVbox(AAMainActivity activity) {
         Context context = AAMainApp.getApp();
-        InstalledAppInfo installedAppInfo = ACore.get().getInstalledAppInfo(AAContant.EBALL_PKGNAME, 0);
+        InstalledAppInfo installedAppInfo = AAEngine.get().getInstalledAppInfo(AAContant.EBALL_PKGNAME, 0);
         if (null != installedAppInfo) {
             return true;
         }
@@ -102,7 +102,7 @@ public class AEManager {
         AtomicBoolean isInstall = new AtomicBoolean(false);
         ConditionVariable condition = new ConditionVariable();
         new Thread(() -> {
-            isInstall.set(ACore.get().installPackageSync(path, options).isSuccess);
+            isInstall.set(AAEngine.get().installPackageSync(path, options).isSuccess);
             AAMLog.e(TAG, "condition.open");
             condition.open();
         }).start();

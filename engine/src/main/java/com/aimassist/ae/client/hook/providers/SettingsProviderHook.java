@@ -3,7 +3,7 @@ package com.aimassist.ae.client.hook.providers;
 import android.os.Build;
 import android.os.Bundle;
 
-import com.aimassist.ae.client.AClient;
+import com.aimassist.ae.client.AAProcess;
 import com.aimassist.ae.client.hook.base.MethodBox;
 import com.aimassist.ae.remote.VDeviceConfig;
 
@@ -52,7 +52,7 @@ public class SettingsProviderHook extends ExternalProviderHook {
 
     @Override
     public Bundle call(MethodBox methodBox, String method, String arg, Bundle extras) throws InvocationTargetException {
-        if (!AClient.get().isAppRunning()) {
+        if (!AAProcess.get().isAppRunning()) {
             return methodBox.call();
         }
         int methodType = getMethodType(method);
@@ -62,7 +62,7 @@ public class SettingsProviderHook extends ExternalProviderHook {
                 return wrapBundle(arg, presetValue);
             }
             if ("android_id".equals(arg)) {
-                VDeviceConfig config = AClient.get().getDeviceConfig();
+                VDeviceConfig config = AAProcess.get().getDeviceConfig();
                 if (config.enable && config.androidId != null) {
                     return wrapBundle("android_id", config.androidId);
                 }
