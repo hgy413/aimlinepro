@@ -16,6 +16,7 @@
 #include <Foundation/SandboxFs.h>
 #include "Aim.h"
 #include "AimInfo.h"
+#include "VAJni.h"
 
 
 AimInfo *plug = 0;
@@ -75,9 +76,10 @@ HOOK_DEF(jobject, CallObjectMethodV_xx, JNIEnv * env , jclass java_class, jmetho
     ret = orig_CallObjectMethodV_xx(env, java_class, mID, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10,a11);
     if (mID == plug->g_getAbsolutePath_Mid) {
         jstring xx = (jstring) ret;
-        char *virturlpath = strstr((char *) (env->GetStringUTFChars(xx, 0)),"/data/data/com.gy.aimassist/virtual");
+        std::string strPath = "/data/data/" + g_hostPkgName + "/virtual";
+        char *virturlpath = strstr((char *) (env->GetStringUTFChars(xx, 0)),strPath.c_str());
         if (virturlpath) {
-            ret = env->NewStringUTF(&(virturlpath[strlen("/data/data/com.gy.aimassist/virtual")]));
+            ret = env->NewStringUTF(&(virturlpath[strlen(strPath.c_str())]));
         }
         ALOGE("[g_getAbsolutePath_Mid]%s,%s", __FUNCTION__, env->GetStringUTFChars(xx, 0));
         // return env->NewStringUTF("/data/user/0/com.miniclip.eightballpool/files/");
@@ -114,9 +116,10 @@ HOOK_DEF(jobject, CallStaticObjectMethodV_xx, JNIEnv* env, jclass java_class, jm
 
     if (plug->g_pathForSaveFile_Mid && mID == plug->g_pathForSaveFile_Mid) {
         jstring xx = (jstring) ret;
-        char *virturlpath = strstr((char *) (env->GetStringUTFChars(xx, 0)),"/data/data/com.gy.aimassist/virtual");
+        std::string strPath = "/data/data/" + g_hostPkgName + "/virtual";
+        char *virturlpath = strstr((char *) (env->GetStringUTFChars(xx, 0)),strPath.c_str());
         if (virturlpath) {
-            ret = env->NewStringUTF(&(virturlpath[strlen("/data/data/com.gy.aimassist/virtual")]));
+            ret = env->NewStringUTF(&(virturlpath[strlen(strPath.c_str())]));
         }
         ALOGE("[g_pathForSaveFile_Mid]%s,%s", __FUNCTION__, env->GetStringUTFChars(xx, 0));
     }
@@ -212,7 +215,7 @@ HOOK_DEF(struct dirent*,readdir,DIR* __dir)
     struct dirent *ret = orig_readdir(__dir);
     if(ret)
     {
-        while(ret && (strstr(ret->d_name,"com.gy.aimassist")||strstr(ret->d_name,"app_webview_p0_lulu")||strstr(ret->d_name,"app_xposed_plugin_dex")))
+        while(ret && (strstr(ret->d_name, g_hostPkgName.c_str())||strstr(ret->d_name,"app_webview_p0_lulu")||strstr(ret->d_name,"app_xposed_plugin_dex")))
         {
             ret = orig_readdir(__dir);
         }
@@ -224,7 +227,7 @@ HOOK_DEF(ssize_t,readlink,const char* p1, char* p2, size_t p3)
 {
     ssize_t ret = orig_readlink(p1, p2, p3);
     if (ret != -1) {
-        if (strstr(p2, "com.gy.aimassist")) {
+        if (strstr(p2, g_hostPkgName.c_str())) {
             return -1;
         }
     } else {

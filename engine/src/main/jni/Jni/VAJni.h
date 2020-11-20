@@ -15,6 +15,7 @@
 
 #define JNI_CLASS_NAME "com/aimassist/ae/client/AANative"
 
+extern std::string g_hostPkgName;
 extern jclass nativeEngineClass;
 extern JavaVM * vm;
 
