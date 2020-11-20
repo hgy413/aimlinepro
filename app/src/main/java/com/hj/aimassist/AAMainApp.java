@@ -14,9 +14,9 @@ import com.gy.aimassist.BuildConfig;
 import com.hj.aimassist.activity.AAMainActivity;
 import com.hj.aimassist.ads.AAAdsEngine;
 import com.hj.aimassist.data.AADataBase;
-import com.hj.aimassist.engine.VboxCallback;
-import com.hj.aimassist.engine.VboxConfig;
-import com.hj.aimassist.engine.VboxSetting;
+import com.hj.aimassist.engine.AECallback;
+import com.hj.aimassist.engine.AEConfig;
+import com.hj.aimassist.engine.AESetting;
 import com.hj.aimassist.utils.AAContant;
 import com.hj.aimassist.utils.AACustomUtils;
 import com.hj.aimassist.utils.AADlgCtrlUtils;
@@ -25,11 +25,8 @@ import com.hj.aimassist.utils.AAReflectionUtils;
 import com.hj.aimassist.utils.AATimeUtils;
 import com.hj.aimsafely.asafely.kernel.ASafely;
 import com.hj.aimassist.bill.AARBillHelper;
-import com.hj.aimassist.utils.AAFileUtils;
 import com.hj.aimassist.utils.AALooperCrashCatcher;
 import com.hj.aimassist.utils.AAMMKVUtils;
-
-import java.io.File;
 
 public class AAMainApp extends MultiDexApplication {
     private static volatile AAMainApp sApp;
@@ -141,7 +138,7 @@ public class AAMainApp extends MultiDexApplication {
         Reflection.unseal(base);
         Reflection.closeAndroidPDialog();
         try {
-            ACore.get().startup(base,  new VboxSetting());
+            ACore.get().startup(base,  new AESetting());
         } catch (Throwable e) {
             e.printStackTrace();
         }
@@ -163,7 +160,7 @@ public class AAMainApp extends MultiDexApplication {
 
             @Override
             public void onVirtualProcess() {
-                ACore.get().setAppCallback(new VboxCallback());
+                ACore.get().setAppCallback(new AECallback());
                 Bundle bundle = ACore.get().getInitBundle();
                 if (bundle != null) {
                     ACore.get().getAppCallback().invokeFromAnyWhere(bundle);
@@ -183,7 +180,7 @@ public class AAMainApp extends MultiDexApplication {
                 ACore.get().addVisibleOutsidePackage("jp.naver.line.android");
 
                 AAMMKVUtils.init(AAMainApp.this);
-                ACore.get().setVirtualEngineCallback(new VboxConfig());
+                ACore.get().setVirtualEngineCallback(new AEConfig());
                 Bundle bundle = ACore.get().getInitBundle();
                 if (bundle != null) {
                     ACore.get().getVirtualEngineCallback().invokeFromAnyWhere(bundle);

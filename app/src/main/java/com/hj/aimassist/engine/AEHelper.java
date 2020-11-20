@@ -13,8 +13,8 @@ import com.hj.aimassist.AAMainApp;
 import com.hj.aimassist.utils.AAMLog;
 
 @Keep
-public class VBoxHelper {
-    private static final String TAG = "VBoxHelper";
+public class AEHelper {
+    private static final String TAG = "AEHelper";
 
     static boolean isInitHook = false;
     public static void AimHook(ClassLoader classLoader) {

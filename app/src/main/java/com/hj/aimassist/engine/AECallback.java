@@ -9,7 +9,7 @@ import com.aimexpert.engine.client.core.AppCallback;
 import com.aimexpert.engine.helper.utils.Reflect;
 import com.hj.aimassist.utils.AAContant;
 
-public class VboxCallback extends AppCallback.EmptyCallbackDelegate {
+public class AECallback extends AppCallback.EmptyCallbackDelegate {
 
     @Override
     public void beforeActivityCreate(Activity activity) {
@@ -26,10 +26,10 @@ public class VboxCallback extends AppCallback.EmptyCallbackDelegate {
                 }
             }
             if (activity.getClass().getCanonicalName().equals("com.miniclip.eightballpool.EightBallPoolActivity")) {
-                VBoxHelper.AimHook(AClient.get().getClassLoader());
+                AEHelper.AimHook(AClient.get().getClassLoader());
             }
         }
-        ActivityBindServiceHook.bindEngineService(activity);
+        AAActivityBindServiceHook.bindEngineService(activity);
     }
 
     @Override

@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
-public class VboxConfig extends  VirtualEngineCallback.EmptyDelegate {
+public class AEConfig extends  VirtualEngineCallback.EmptyDelegate {
     @Override
     public Bundle invokeFromAnyWhere(Bundle param) {
         String method = param.getString("method");

@@ -13,9 +13,9 @@ import com.hj.aimassist.AAMainApp;
 import com.hj.aimassist.process.service.AAGameService;
 import com.hj.aimassist.utils.AAMLog;
 
-public class ActivityBindServiceHook {
+public class AAActivityBindServiceHook {
 
-    private static final String TAG = ActivityBindServiceHook.class.getSimpleName();
+    private static final String TAG = AAActivityBindServiceHook.class.getSimpleName();
 
     private static final ServiceConnection conn = new ServiceConnection() {
         @Override

@@ -4,10 +4,10 @@ include $(CLEAR_VARS)
 
 ifeq ($(TARGET_ARCH_ABI),arm64-v8a)
 LOCAL_MODULE := aim64
-LOCAL_CFLAGS := -DCORE_SO_NAME=\"libaim64.so\"
+LOCAL_CFLAGS := -DCORE_SO_NAME=\"libae64.so\"
 else
 LOCAL_MODULE := aim
-LOCAL_CFLAGS := -DCORE_SO_NAME=\"libaim.so\"
+LOCAL_CFLAGS := -DCORE_SO_NAME=\"libae.so\"
 endif
 
 LOCAL_CFLAGS += -Wno-error=format-security -fpermissive -O2

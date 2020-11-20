@@ -6,7 +6,7 @@ import com.aimexpert.engine.client.core.SettingConfig;
 import com.gy.aimassist.BuildConfig;
 import com.gy.aimassist.R;
 
-public class VboxSetting extends SettingConfig {
+public class AESetting extends SettingConfig {
 
     @Override
     public boolean isRestartForCrash(String packageName) {
@@ -61,9 +61,9 @@ public class VboxSetting extends SettingConfig {
     @Override
     public String getLibName(boolean bit64) {
         if (bit64) {
-            return "aim64";
+            return "ae64";
         } else {
-            return "aim";
+            return "ae";
         }
     }
 }

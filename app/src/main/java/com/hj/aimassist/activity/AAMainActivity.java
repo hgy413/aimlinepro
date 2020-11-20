@@ -43,7 +43,7 @@ import com.hj.aimassist.bill.AARBillHelper;
 import com.hj.aimassist.bill.AAVPremiumActivity;
 import com.hj.aimassist.booster.AARamBoosting;
 import com.hj.aimassist.data.AADataBase;
-import com.hj.aimassist.engine.VboxManager;
+import com.hj.aimassist.engine.AEManager;
 import com.hj.aimassist.ext.IRpListener;
 import com.hj.aimassist.ext.RpHelper;
 import com.hj.aimassist.ext.RpSigner;
@@ -67,7 +67,6 @@ import com.google.firebase.iid.FirebaseInstanceId;
 import com.jaeger.library.StatusBarUtil;
 import com.kaopiz.kprogresshud.KProgressHUD;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -915,7 +914,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             }
         } else if (startType == 1) {
             AAReportUtils.getInstance().report(AAContant.gamestart_type1, null);
-            VboxManager.getInstance().startGameInVbox(this);
+            AEManager.getInstance().startGameInVbox(this);
         } else {
             AAReportUtils.getInstance().report(AAContant.gamestart_type2, null);
             AADlgCtrlUtils.showGameExitDlg(this);

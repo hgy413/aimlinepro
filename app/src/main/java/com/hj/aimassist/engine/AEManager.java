@@ -25,14 +25,14 @@ import com.kaopiz.kprogresshud.KProgressHUD;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public class VboxManager {
-    private static final String TAG = "VboxManager";
-    private static volatile VboxManager instance;
-    public static VboxManager getInstance() {
+public class AEManager {
+    private static final String TAG = "AEManager";
+    private static volatile AEManager instance;
+    public static AEManager getInstance() {
         if (instance == null) {
-            synchronized (VboxManager.class) {
+            synchronized (AEManager.class) {
                 if (instance == null) {
-                    instance = new VboxManager();
+                    instance = new AEManager();
                 }
             }
         }
