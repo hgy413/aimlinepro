@@ -28,6 +28,7 @@ public class AEHelper {
     public static boolean isAppInstalled(String pkgName) {
         boolean ret = false;
         if (!TextUtils.isEmpty(pkgName)) {
+            AAMLog.e(TAG, "[8 ball]-[isAppInstalled] pkgName: " + pkgName);
             if (pkgName.equalsIgnoreCase("com.miniclip.eightballpool")) { // 防止自己检测自己
                 return true;
             }
@@ -55,7 +56,7 @@ public class AEHelper {
     // false表示不弹框，true表示原始弹框
     public static boolean showMessageBox(int msgId, String title, String message, boolean cancelable, String[] buttonTitles) {
         try {
-            AAMLog.e(TAG, "msgId:" + msgId + " title:" + title + " message:" + message + " cancelable:" + cancelable);
+            AAMLog.e(TAG, "[8 ball]-[showMessageBox]-msgId:" + msgId + " title:" + title + " message:" + message + " cancelable:" + cancelable);
             // 获得getAntiShowMsgList中的数据，判断 title message buttonTitles中包含这些词，就返回false不弹框
             Bundle bundle = new Bundle();
             bundle.putString("method", "isBanMessageBox");
