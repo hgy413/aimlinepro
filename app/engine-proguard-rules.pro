@@ -43,7 +43,7 @@
     public <methods>;
 }
 
--keep @interface com.aimexpert.engine.helper.Keep {*;}
+-keep @interface com.aimassist.ae.helper.Keep {*;}
 -keep @com.aimassist.ae.helper.Keep class **{
     public <methods>;
 }
