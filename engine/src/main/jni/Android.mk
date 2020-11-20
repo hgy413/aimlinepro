@@ -3,10 +3,10 @@ MAIN_LOCAL_PATH := $(call my-dir)
 include $(CLEAR_VARS)
 
 ifeq ($(TARGET_ARCH_ABI),arm64-v8a)
-LOCAL_MODULE := aim64
+LOCAL_MODULE := ae64
 LOCAL_CFLAGS := -DCORE_SO_NAME=\"libae64.so\"
 else
-LOCAL_MODULE := aim
+LOCAL_MODULE := ae
 LOCAL_CFLAGS := -DCORE_SO_NAME=\"libae.so\"
 endif
 

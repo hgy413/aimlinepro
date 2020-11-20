@@ -245,9 +245,9 @@ HOOK_DEF(u_long ,dladdr,const void* __addr, Dl_info* __info)
 {
     u_long ret = orig_dladdr(__addr, __info);
     if (ret) {
-        if (strstr(__info->dli_fname, "libaexpert.so")
-            || strstr(__info->dli_fname, "libaim64.so")
-            || strstr(__info->dli_fname, "libaim.so")
+        if (strstr(__info->dli_fname, "libasafely.so")
+            || strstr(__info->dli_fname, "libae64.so")
+            || strstr(__info->dli_fname, "libae.so")
             || strstr(__info->dli_fname, "libmmkv.so")
             ) {
             return 0;
