@@ -7,12 +7,12 @@ import android.os.Bundle;
 import android.os.ConditionVariable;
 import android.text.Html;
 
-import com.aimexpert.engine.client.core.ACore;
-import com.aimexpert.engine.client.env.VirtualRuntime;
-import com.aimexpert.engine.client.ipc.VActivityManager;
-import com.aimexpert.engine.remote.InstallOptions;
-import com.aimexpert.engine.remote.InstalledAppInfo;
-import com.aimexpert.engine.server.bit64.Bit64Utils;
+import com.aimassist.ae.client.core.ACore;
+import com.aimassist.ae.client.env.VirtualRuntime;
+import com.aimassist.ae.client.ipc.VActivityManager;
+import com.aimassist.ae.remote.InstallOptions;
+import com.aimassist.ae.remote.InstalledAppInfo;
+import com.aimassist.ae.server.bit64.Bit64Utils;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.gy.aimassist.R;
 import com.hj.aimassist.AAMainApp;

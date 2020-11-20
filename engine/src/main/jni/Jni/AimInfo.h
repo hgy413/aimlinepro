@@ -2,8 +2,8 @@
 // Created by hgy413 on 2020-09-17.
 //
 
-#ifndef EBALLAIMEXPERT_AIMINFO_H
-#define EBALLAIMEXPERT_AIMINFO_H
+#ifndef EBALLAIMASSIST_AIMINFO_H
+#define EBALLAIMASSIST_AIMINFO_H
 
 #include <jni.h>
 #include <stdlib.h>
@@ -35,4 +35,4 @@ public:
     std::set<jmethodID> g_isAppInstalled_Mid_old;
 };
 
-#endif //EBALLAIMEXPERT_AIMINFO_H
+#endif //EBALLAIMASSIST_AIMINFO_H

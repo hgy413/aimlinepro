@@ -13,7 +13,7 @@
 #include "Foundation/VMHook.h"
 #include "../Foundation/IORelocator.h"
 
-#define JNI_CLASS_NAME "com/aimexpert/engine/client/AEngine"
+#define JNI_CLASS_NAME "com/aimassist/ae/client/AEngine"
 
 extern jclass nativeEngineClass;
 extern JavaVM * vm;

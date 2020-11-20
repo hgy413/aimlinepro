@@ -8,8 +8,8 @@ import android.os.Looper;
 
 import androidx.multidex.MultiDexApplication;
 
-import com.aimexpert.engine.client.Reflection;
-import com.aimexpert.engine.client.core.ACore;
+import com.aimassist.ae.client.Reflection;
+import com.aimassist.ae.client.core.ACore;
 import com.gy.aimassist.BuildConfig;
 import com.hj.aimassist.activity.AAMainActivity;
 import com.hj.aimassist.ads.AAAdsEngine;

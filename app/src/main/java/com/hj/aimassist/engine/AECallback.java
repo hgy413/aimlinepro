@@ -4,9 +4,9 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.text.TextUtils;
 
-import com.aimexpert.engine.client.AClient;
-import com.aimexpert.engine.client.core.AppCallback;
-import com.aimexpert.engine.helper.utils.Reflect;
+import com.aimassist.ae.client.AClient;
+import com.aimassist.ae.client.core.AppCallback;
+import com.aimassist.ae.helper.utils.Reflect;
 import com.hj.aimassist.utils.AAContant;
 
 public class AECallback extends AppCallback.EmptyCallbackDelegate {

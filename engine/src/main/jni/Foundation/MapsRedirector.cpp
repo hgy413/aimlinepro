@@ -36,7 +36,7 @@ static char *match_maps_item(char *line) {
 }
 
 static bool match_host_pkg(const char *path) {
-    return strstr(path, "com.eballtool.aimexpert") != NULL;
+    return strstr(path, "com.gy.aimassist") != NULL;
 }
 
 static void redirect_proc_maps_internal(const int fd, const int fake_fd) {

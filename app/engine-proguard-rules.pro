@@ -21,7 +21,7 @@
     public <methods>;
 }
 
--keep @interface com.aimexpert.engine.client.hook.annotations.** {*;}
+-keep @interface com.aimassist.ae.client.hook.annotations.** {*;}
 
 -keepclasseswithmembernames class * {
     native <methods>;
@@ -35,16 +35,16 @@
    public *;
 }
 
--keep class com.aimexpert.engine.client.AClient{
+-keep class com.aimassist.ae.client.AClient{
     public Application getCurrentApplication();
 }
 
--keep class com.aimexpert.engine.client.AEngine {
+-keep class com.aimassist.ae.client.AEngine {
     public <methods>;
 }
 
 -keep @interface com.aimexpert.engine.helper.Keep {*;}
--keep @com.aimexpert.engine.helper.Keep class **{
+-keep @com.aimassist.ae.helper.Keep class **{
     public <methods>;
 }
 

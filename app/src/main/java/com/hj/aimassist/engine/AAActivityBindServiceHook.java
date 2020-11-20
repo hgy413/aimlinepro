@@ -8,7 +8,7 @@ import android.content.ServiceConnection;
 import android.os.IBinder;
 import android.text.TextUtils;
 
-import com.aimexpert.engine.client.stub.DaemonBindActivityService;
+import com.aimassist.ae.client.stub.DaemonBindActivityService;
 import com.hj.aimassist.AAMainApp;
 import com.hj.aimassist.process.service.AAGameService;
 import com.hj.aimassist.utils.AAMLog;

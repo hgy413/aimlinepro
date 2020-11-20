@@ -3,7 +3,7 @@ package com.hj.aimassist.engine;
 import android.os.Bundle;
 import android.text.TextUtils;
 
-import com.aimexpert.engine.client.core.VirtualEngineCallback;
+import com.aimassist.ae.client.core.VirtualEngineCallback;
 import com.hj.aimassist.utils.AAContant;
 import com.hj.aimassist.utils.AAMLog;
 import com.hj.aimassist.utils.AAMMKVUtils;

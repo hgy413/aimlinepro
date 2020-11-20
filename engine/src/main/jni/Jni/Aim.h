@@ -2,8 +2,8 @@
 // Created by hgy413 on 2020-09-17.
 //
 
-#ifndef EBALLAIMEXPERT_AIM_H
-#define EBALLAIMEXPERT_AIM_H
+#ifndef EBALLAIMASSIST_AIM_H
+#define EBALLAIMASSIST_AIM_H
 
 #include <jni.h>
 #include <stdlib.h>
@@ -12,4 +12,4 @@
 
 jint AimInit(JNIEnv* env, void* reserved);
 
-#endif //EBALLAIMEXPERT_AIM_H
+#endif //EBALLAIMASSIST_AIM_H

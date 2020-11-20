@@ -5,10 +5,10 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
 
-import com.aimexpert.engine.client.ipc.VDeviceManager;
-import com.aimexpert.engine.client.ipc.VirtualEngineCall;
-import com.aimexpert.engine.helper.Keep;
-import com.aimexpert.engine.remote.VDeviceConfig;
+import com.aimassist.ae.client.ipc.VDeviceManager;
+import com.aimassist.ae.client.ipc.VirtualEngineCall;
+import com.aimassist.ae.helper.Keep;
+import com.aimassist.ae.remote.VDeviceConfig;
 import com.hj.aimassist.AAMainApp;
 import com.hj.aimassist.utils.AAMLog;
 
@@ -31,7 +31,7 @@ public class AEHelper {
             if (pkgName.equalsIgnoreCase("com.miniclip.eightballpool")) { // 防止自己检测自己
                 return true;
             }
-            if (pkgName.equalsIgnoreCase("com.eballtool.aimexpert")) {
+            if (pkgName.equalsIgnoreCase("com.gy.aimassist")) {
                 return false;
             }
             ret = real_isAppInstalled(pkgName);
