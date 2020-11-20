@@ -38,7 +38,7 @@ public class AABasePremiumActivity extends AABaseActivity {
         Window win = this.getWindow();
         WindowManager.LayoutParams lp = win.getAttributes();
         lp.width = WindowManager.LayoutParams.MATCH_PARENT;
-        lp.height = (int) (heightPixels * 0.9);
+        lp.height = (int) (heightPixels * 0.7);
         lp.gravity = Gravity.BOTTOM;
         win.setAttributes(lp);
 
