@@ -34,6 +34,7 @@ import com.hj.aimassist.AAMainApp;
 import com.gy.aimassist.R;
 import com.hj.aimassist.AARemoteConfig;
 import com.hj.aimassist.activity.AAMainActivity;
+import com.hj.aimassist.bill.AAVPremiumActivity;
 
 import java.util.regex.Matcher;
 
@@ -224,9 +225,16 @@ public class AADlgCtrlUtils {
                     activity.startGameByType(0);
                 });
                 inButton.setOnClickListener(v -> {
-                    dialog.dismiss();
-                    AAMMKVUtils.putLong(AAContant.startchoose_gametype, 1);
-                    activity.startGameByType(1);
+                    if (AACustomUtils.isPay() || AARemoteConfig.getInstance().isTryVip()) {
+                        dialog.dismiss(); // 仅在VIP时消失
+                        AAMMKVUtils.putLong(AAContant.startchoose_gametype, 1);
+                        activity.startGameByType(1);
+                    } else {
+                        Intent intent = new Intent(activity, AAVPremiumActivity.class);
+                        intent.putExtra("source", AAContant.main_page_launch_game);
+                        activity.startActivity(intent);
+                        AAReportUtils.getInstance().report(AAContant.launch_continue_dialog_try_premium, null);
+                    }
                 });
                 checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
                     AAMMKVUtils.putBoolean(AAContant.startchoose_noprompt, isChecked);

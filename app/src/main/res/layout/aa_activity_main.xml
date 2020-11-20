@@ -321,7 +321,7 @@
             android:layout_marginRight="10dp"
             android:layout_marginTop="2dp"
             android:background="@drawable/aa_white_rect"
-            android:text="reset environment(not clear data)"
+            android:text="reset line(clear startchoose save selection)"
             android:textAllCaps="false"
             android:textSize="12sp"
             android:textColor="@color/white"

@@ -873,7 +873,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
                 if (AAMMKVUtils.getBoolean(AAContant.startchoose_noprompt, false) == false) {
                     AADlgCtrlUtils.showStartChooseDlg(this);
                 } else {
-                    Long startType = AAMMKVUtils.getLong(AAContant.startchoose_gametype, 1);
+                    Long startType = AAMMKVUtils.getLong(AAContant.startchoose_gametype, 0);
                     startGameByType(startType); // 保存的，就不可能为2了
                 }
             } else {// gamestart_choose_isenable为false时，允许后台直接控制
@@ -893,6 +893,12 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             if (curVerCode < minVerCode || curVerCode > maxVerCode) {
                 startType = 1;
             }
+        }
+
+        if (AACustomUtils.isPay() || AARemoteConfig.getInstance().isTryVip()) {
+            // 仅在vip时才支持虚拟化运行
+        } else {
+            startType = 0; // 仅在vip时才支持虚拟化运行
         }
 
         if (startType == 0) {
