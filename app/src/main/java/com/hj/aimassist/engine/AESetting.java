@@ -3,8 +3,8 @@ package com.hj.aimassist.engine;
 import android.content.Intent;
 
 import com.aimassist.ae.client.core.SettingConfig;
-import com.gy.aimassist.BuildConfig;
 import com.gy.aimassist.R;
+import com.hj.aimassist.AAMainApp;
 
 public class AESetting extends SettingConfig {
 
@@ -15,7 +15,8 @@ public class AESetting extends SettingConfig {
 
     @Override
     public String getHostPackageName() {
-        return BuildConfig.APPLICATION_ID;
+        //return BuildConfig.APPLICATION_ID;
+        return AAMainApp.getApp().getPackageName(); // 这里不能使用BuildConfig.APPLICATION_ID，因为会被写成一个固定字符
     }
 
     @Override

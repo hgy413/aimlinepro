@@ -1,0 +1,25 @@
+ServiceManagerNative: GetService(app) return null.
+public static final String APP = "app";
+	
+ java.lang.NullPointerException: Attempt to invoke interface method 'void com.aimassist.ae.server.interfaces.IAppManager.installPackage(java.lang.String, com.aimassist.ae.remote.InstallOptions, android.os.ResultReceiver)' on a null object reference
+        at com.aimassist.ae.client.core.AAEngine.installPackage(AAEngine.java:625)
+        at com.aimassist.ae.client.core.AAEngine.installPackageSync(AAEngine.java:592)
+        at com.hj.aimassist.engine.AEManager.lambda$installGameInVbox$62(AEManager.java:105)
+		
+--->ServiceManagerNative 中取得 IAppManager 失败了
+
+
+-->确认下addService有没有调用
+--->砍认BinderProvider没有被调用，查看原因
+
+public String getHostPackageName() {
+	//return BuildConfig.APPLICATION_ID;
+	return AAMainApp.getApp().getPackageName(); // 这里不能使用BuildConfig.APPLICATION_ID，因为会被写成一个固定字符
+}
+
+--->上面改了后，出现虚拟化了，但线条没有画出来，如下错误
+2020-11-20 22:17:43.773 29219-1347/com.whcynxqjyarb E/BufferQueueProducer: [ImageReader-2160x1080f1m1-29219-1] dequeueBuffer: BufferQueue has been abandoned
+2020-11-20 22:17:43.773 666-666/? E/CompositionEngine: ANativeWindow::dequeueBuffer failed for display [screen-mirror] with error: -19
+
+
+--->没改代码时突然好了，先放着

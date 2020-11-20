@@ -21,8 +21,8 @@ android {
         applicationId "com.gy.aimassist"
         minSdkVersion 21
         targetSdkVersion 29
-        versionCode 102
-        versionName "1.0.2"
+        versionCode 103
+        versionName "1.0.3"
     }
 
     splits {
