@@ -55,8 +55,8 @@
     <Button
         android:id="@+id/outButton"
         android:layout_width="0dp"
-        android:layout_height="52dp"
-        android:background="@drawable/aa_blue_bg_round_corner"
+        android:layout_height="46dp"
+        android:background="@drawable/aa_gray_bg_round_corner"
         android:fontFamily="sans-serif"
         android:textColor="#ffffff"
         android:textSize="17sp"
@@ -81,7 +81,7 @@
     <Button
         android:id="@+id/inButton"
         android:layout_width="0dp"
-        android:layout_height="52dp"
+        android:layout_height="46dp"
         android:background="@drawable/aa_blue_bg_round_corner"
         android:fontFamily="sans-serif"
         android:textColor="#ffffff"
@@ -92,7 +92,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/view4"
-        tools:text="virtual start 8-ball"/>
+        tools:text="virtual start(VIP)"/>
 
     <CheckBox
         android:id="@+id/checkbox"

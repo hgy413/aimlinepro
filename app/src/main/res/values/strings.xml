@@ -138,8 +138,8 @@
     <string name="error_exit">Exit.</string>
 
     <string name="startchoose_title">Start Choose</string>
-    <string name="startchoose_content">You can choose to directly start or virtual start, virtual start will create a new virtual environment, completely isolated from the outside，prevent being detected by 8 ball，but  your guest account will be reset and you will need to log in to Facebook again on first login.</string>
+    <string name="startchoose_content">You can choose to &lt;font color=#ff0000&gt;directly start&lt;/font&gt; or &lt;font color=#ff0000&gt;virtual start(only vip)&lt;/font&gt;&lt;br/&gt;&lt;br/&gt;&lt;font color=#ff0000&gt;virtual start(only vip)&lt;/font&gt; will create a new virtual environment&lt;br/&gt;completely isolated from the outside，prevent being detected by 8 ball&lt;br/&gt;&lt;br/&gt;but  your guest account will be reset &lt;br/&gt;and you will need to log in to Facebook again on &lt;font color=#ff0000&gt;first login&lt;/font&gt;.</string>
     <string name="startchoose_outbtn">Direct Start</string>
-    <string name="startchoose_inbtn">Virtual Start</string>
+    <string name="startchoose_inbtn">Virtual Start(VIP)</string>
     <string name="startchoose_cbx">Use current selection, no more prompt</string>
 </resources>
