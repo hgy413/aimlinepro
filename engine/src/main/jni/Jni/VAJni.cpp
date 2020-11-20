@@ -10,10 +10,15 @@
 #include "Aim.h"
 #include<sys/prctl.h>
 
+std::string g_hostPkgName;
 static void jni_nativeLaunchEngine(JNIEnv *env, jclass clazz, jobjectArray javaMethods,
                                    jstring packageName,
                                    jboolean isArt, jint apiLevel, jint cameraMethodType,
                                    jint audioRecordMethodType) {
+    g_hostPkgName = env->GetStringUTFChars(packageName,NULL);
+    if (!g_hostPkgName.empty()) {
+        LOGE("g_hostPkgName:%s", g_hostPkgName.c_str());
+    }
 //    hookAndroidVM(env, javaMethods, packageName, isArt, apiLevel, cameraMethodType,
 //                  audioRecordMethodType);
 }

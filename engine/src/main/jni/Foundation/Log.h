@@ -22,4 +22,7 @@
 #define ALOGE(...) NULL
 #endif
 
+// 总是显示
+#define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, TAG ,__VA_ARGS__)
+
 #endif //VIRTUALAPP_LOG_H

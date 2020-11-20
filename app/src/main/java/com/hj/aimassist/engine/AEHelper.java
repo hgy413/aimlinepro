@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
 
+import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.client.ipc.VDeviceManager;
 import com.aimassist.ae.client.ipc.VirtualEngineCall;
 import com.aimassist.ae.helper.Keep;
@@ -27,18 +28,24 @@ public class AEHelper {
     // -----------------------------------------------
     public static boolean isAppInstalled(String pkgName) {
         boolean ret = false;
-        if (!TextUtils.isEmpty(pkgName)) {
-            AAMLog.e(TAG, "[8 ball]-[isAppInstalled] pkgName: " + pkgName);
-            if (pkgName.equalsIgnoreCase("com.miniclip.eightballpool")) { // 防止自己检测自己
-                return true;
+        try {
+            if (!TextUtils.isEmpty(pkgName)) {
+                AAMLog.e(TAG, "[8 ball]-[isAppInstalled] pkgName: " + pkgName);
+                if (pkgName.equalsIgnoreCase("com.miniclip.eightballpool")) { // 防止自己检测自己
+                    return true;
+                }
+                String hostPkgName = AAEngine.get().getHostPkg();
+                AAMLog.e(TAG, "[8 ball]-[isAppInstalled] hostPkgName: " + hostPkgName);
+                if (pkgName.equalsIgnoreCase(hostPkgName)) {
+                    return false;
+                }
+                ret = real_isAppInstalled(pkgName);
+                if (ret == true) {
+                    AAMLog.e(TAG, "[8 ball]-[isAppInstalled] pkgName: " + pkgName + " isAppInstalled");
+                }
             }
-            if (pkgName.equalsIgnoreCase("com.gy.aimassist")) {
-                return false;
-            }
-            ret = real_isAppInstalled(pkgName);
-            if (ret == true) {
-                AAMLog.e(TAG, "pkgName: " + pkgName + " isAppInstalled");
-            }
+        } catch (Exception e) {
+            AAMLog.e(TAG, e.toString());
         }
         return ret;
     }
