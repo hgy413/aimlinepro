@@ -565,11 +565,19 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         mResetBtn.setOnClickListener(this);
 
         try {
-            ((TextView)findViewById(R.id.tv_premium_safe)).setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.remote_premium_safe)));
-            ((TextView)findViewById(R.id.tv_premium_auto_lengthen)).setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.remote_premium_auto_lengthen)));
-            ((TextView)findViewById(R.id.tv_premium_bank_shot)).setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.remote_premium_bank_shot)));
-            mTips.setMovementMethod(LinkMovementMethod.getInstance());
-            mTips.setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.remote_tips)));
+            if (AAMainApp.getApp().isMainApp()) {
+                ((TextView)findViewById(R.id.tv_premium_safe)).setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.remote_premium_safe)));
+                ((TextView)findViewById(R.id.tv_premium_auto_lengthen)).setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.remote_premium_auto_lengthen)));
+                ((TextView)findViewById(R.id.tv_premium_bank_shot)).setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.remote_premium_bank_shot)));
+                mTips.setMovementMethod(LinkMovementMethod.getInstance());
+                mTips.setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.remote_tips)));
+            } else {
+                ((TextView)findViewById(R.id.tv_premium_safe)).setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.rp_remote_premium_safe)));
+                ((TextView)findViewById(R.id.tv_premium_auto_lengthen)).setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.rp_remote_premium_auto_lengthen)));
+                ((TextView)findViewById(R.id.tv_premium_bank_shot)).setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.rp_remote_premium_bank_shot)));
+                mTips.setMovementMethod(LinkMovementMethod.getInstance());
+                mTips.setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.rp_remote_tips)));
+            }
         } catch (Exception e) {
             //
         }

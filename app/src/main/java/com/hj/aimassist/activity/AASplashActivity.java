@@ -91,7 +91,6 @@ public class AASplashActivity extends AABaseActivity {
                         RpHelper.uninstallPackageForResult(this, mainPkgName, 331);
                     });
             builder.show();
-
         } else {
             new rpCheckTask().execute();
         }

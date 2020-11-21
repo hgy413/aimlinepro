@@ -153,6 +153,11 @@ public class AAContant {
     public static final String rp_tip_min_vcode = "rp_tip_min_vcode"; // 最小版本限制
     public static final String rp_tip_max_vcode = "rp_tip_max_vcode"; // 最大版本限制
 
+    public static final String rp_remote_premium_safe = "rp_remote_premium_safe"; // 随机包的三条提示语
+    public static final String rp_remote_premium_auto_lengthen = "rp_remote_premium_auto_lengthen";// 随机包的三条提示语
+    public static final String rp_remote_premium_bank_shot = "rp_remote_premium_bank_shot";// 随机包的三条提示语
+    public static final String rp_remote_tips = "rp_remote_tips"; // 总是存在的tips
+
     // report
     public static final String app_start = "app_start";
     public static final String splash_page_show = "splash_page_show";
