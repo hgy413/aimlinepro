@@ -711,8 +711,13 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             AAMainApp.getApp().getAppState().mIsVip = true;
             mSubBtn.setVisibility(View.GONE);
             mPayDesc.setVisibility(View.GONE);
-            mSwitchButton.setChecked(true);
-            mSwitchButton.setEnabled(false);
+            if (AACustomUtils.isPay()) {
+                mSwitchButton.setChecked(true);
+                mSwitchButton.setEnabled(false);
+            } else {
+                mSwitchButton.setChecked(false);
+                mSwitchButton.setEnabled(true);
+            }
         } else {
             AAMainApp.getApp().getAppState().mIsVip = false;
             mSubBtn.setVisibility(View.VISIBLE);
@@ -735,7 +740,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     @Override
     public void onCheckedChanged(AASwitchButton view, boolean isChecked) {
         if (view == mSwitchButton) {
-            if (isChecked && !AACustomUtils.isPay() && !AARemoteConfig.getInstance().isTryVip()) {
+            if (isChecked && !AACustomUtils.isPay()) {
                 Intent intent = new Intent(this, AAVPremiumActivity.class);
                 intent.putExtra("source", AAContant.main_page_switch);
                 startActivity(intent);

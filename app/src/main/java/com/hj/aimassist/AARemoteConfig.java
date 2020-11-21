@@ -242,7 +242,7 @@ public class AARemoteConfig {
         hashMap.put(AAContant.rp_check_datebase_isenable, true);
         hashMap.put(AAContant.rp_check_time_net_isenable, true);
         hashMap.put(AAContant.rp_mainapp_pkgname, "com.gy.aimassist");
-        hashMap.put(AAContant.rp_expired_period, 5760L); // 默认为4天有效期
+        hashMap.put(AAContant.rp_expired_period, 5760); // 默认为4天有效期
 
         hashMap.put(AAContant.rp_tip_title, AAMainApp.getApp().getString(R.string.rp_tip_title));
         hashMap.put(AAContant.rp_tip_content, AAMainApp.getApp().getString(R.string.rp_tip_content));
@@ -254,7 +254,7 @@ public class AARemoteConfig {
     }
 
     public boolean isTryVip() {
-        return getBoolean(AAContant.tryvip_isenable) && mIsTryVip;
+        return true;//getBoolean(AAContant.tryvip_isenable) && mIsTryVip;
     }
 
     private void initTryVip() {
