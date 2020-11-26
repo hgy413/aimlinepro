@@ -517,6 +517,9 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     }
 
     private void initAds() {
+        if (!AAMainApp.getApp().isMainApp()) {
+            return;
+        }
         if (AAMainApp.getApp().getAdsEngine() == null) {
             if (AARemoteConfig.getInstance().getString(AAContant.ads_engine).equalsIgnoreCase(AAContant.AdMob)) {
                 AAMainApp.getApp().setAdsEngine(new AAAdMobAdsEngine(this));
