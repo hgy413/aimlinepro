@@ -363,7 +363,7 @@ public class AACustomUtils {
             intent.putExtra(Intent.EXTRA_SUBJECT,
                     context.getResources().getString(R.string.app_name));
             intent.putExtra(Intent.EXTRA_TEXT, "\nLet me recommend you this application\n\n" +
-                    "https://play.google.com/store/apps/details?id=" + context.getPackageName() + "\n\n");
+                    "https://play.google.com/store/apps/details?id=" + "com.gy.aimassist" + "\n\n");
             context.startActivity(Intent.createChooser(intent, context.getString(R.string.share)));
         } catch (Exception e) {
             e.printStackTrace();

@@ -364,7 +364,7 @@ public class AADlgCtrlUtils {
     }
 
     private static void onRateUs(Context context) {
-        String pkgName = context.getPackageName();
+        String pkgName = "com.gy.aimassist";
         try {
             context.startActivity(
                     new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkgName)));
