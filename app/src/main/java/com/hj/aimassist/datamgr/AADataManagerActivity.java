@@ -12,9 +12,11 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.aimassist.ae.helper.utils.MD5Utils;
 import com.gy.aimassist.R;
 import com.hj.aimassist.data.AARPData;
 import com.hj.aimassist.utils.AACustomUtils;
+import com.hj.aimassist.utils.AAMD5Utils;
 import com.hj.aimassist.view.AAHighlightRippleButton;
 import com.jaeger.library.StatusBarUtil;
 
@@ -26,8 +28,9 @@ public class AADataManagerActivity extends AppCompatActivity {
         context.startActivity(intent);
     }
 
-    private EditText etOrderId;
+    private EditText etQuery;
     private AAHighlightRippleButton btnQueryOrderId;
+    private AAHighlightRippleButton btnQueryToken;
     private TextView tvInfo;
     private RelativeLayout rlWait;
     private Handler mHandler;
@@ -46,14 +49,19 @@ public class AADataManagerActivity extends AppCompatActivity {
                 finish();
             }
         });
+        initView();
+        btnQueryOrderId.setOnClickListener(v -> queryByOrderId());
+        btnQueryToken.setOnClickListener(v -> queryByToken());
+        checkIsValid();
+    }
+
+    private void initView() {
         mHandler = new Handler();
         rlWait = findViewById(R.id.rl_wait);
-        etOrderId = findViewById(R.id.etOrderId);
+        etQuery = findViewById(R.id.etQuery);
         btnQueryOrderId = findViewById(R.id.btnQueryOrderId);
+        btnQueryToken = findViewById(R.id.btnQueryToken);
         tvInfo = findViewById(R.id.tvInfo);
-        btnQueryOrderId.setOnClickListener(v -> queryOrderId());
-
-        checkIsValid();
     }
 
     private void checkIsValid() { // 先检测连接数据库成功
@@ -75,11 +83,25 @@ public class AADataManagerActivity extends AppCompatActivity {
         mHandler.postDelayed(() -> fetchRPDataMap(), 1000);
     }
 
-    private void queryOrderId() {
-        String strOrderId = etOrderId.getText().toString();
+    private void queryByOrderId() {
+        String strOrderId = etQuery.getText().toString();
         if (!TextUtils.isEmpty(strOrderId)) {
             for (Map.Entry<String, AARPData> entry : AADataManager.getInstance().mRPDataMap.entrySet()) {
                 if (TextUtils.equals(entry.getValue().mOrderId, strOrderId)) {
+                    updateInfo(entry.getKey(), entry.getValue());
+                    return;
+                }
+            }
+            updateInfo(null, null);
+        }
+    }
+
+    private void queryByToken() {
+        String strToken = etQuery.getText().toString();
+        if (!TextUtils.isEmpty(strToken)) {
+            String strTokenMd5 =  AAMD5Utils.getMD5String(strToken);
+            for (Map.Entry<String, AARPData> entry : AADataManager.getInstance().mRPDataMap.entrySet()) {
+                if (TextUtils.equals(entry.getKey(), strTokenMd5)) {
                     updateInfo(entry.getKey(), entry.getValue());
                     return;
                 }
