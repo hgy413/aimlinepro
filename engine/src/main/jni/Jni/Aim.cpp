@@ -323,6 +323,38 @@ int HookDladdr() {
 
 #endif
 
+#define JNI_EHLPER_CLASS_NAME "com/aimassist/ae/norecord/NativeHelper"
+
+jstring JNI_Get_1BallA_1BallB(JNIEnv *env, jobject instance, jfloat screenWidth,
+                                           jfloat screenheight) {
+    char *hello = "";
+    if(help && help->handleandroid && help->tmpdata && help->size_data)
+    {
+        float BallA[4] = {0.0f,0.0f,0.0f,0.0f};
+        float BallB[4] = {0.0f,0.0f,0.0f,0.0f};
+        float Rebound[4] = {0.0f,0.0f,0.0f,0.0f};
+        float BallBRebound[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+        help->Get_BallA_BallB(BallA, BallB,BallBRebound, screenWidth, screenheight);
+        help->Get_Rebound_line(Rebound,screenWidth,screenheight);
+
+        snprintf(help->tmpdata, help->size_data,
+                 "{\"Ball\":{\"A\":{\"x1\":%f,\"y1\":%f,\"x2\":%f,\"y2\":%f},\"B\":{"
+                 "\"x1\":%f,\"y1\":%f,\"x2\":%f,\"y2\":%f},\"Rebound\":{\"x1\":%f,"
+                 "\"y1\":%f,\"x2\":%f,\"y2\":%f},\"BallBRebound\":{\"x1\":%f,"
+                 "\"y1\":%f,\"x2\":%f,\"y2\":%f}}}",
+                 BallA[0], BallA[1], BallA[2], BallA[3],
+                 BallB[0], BallB[1], BallB[2], BallB[3],
+                 Rebound[0], Rebound[1], Rebound[2], Rebound[3],
+                 BallBRebound[0], BallBRebound[1], BallBRebound[2], BallBRebound[3]
+        );
+//        env->SetFloatArrayRegion(BallA_,0,4,BallA);
+//        env->SetFloatArrayRegion(BallB_,0,4,BallB);
+        hello = help->tmpdata;
+    }
+    return env->NewStringUTF(hello);
+}
+
+
 jint AimInit(JNIEnv* env, void* reserved) {
     ALOGE("AimInit start");
     if(plug == 0) {
@@ -330,6 +362,14 @@ jint AimInit(JNIEnv* env, void* reserved) {
     }
     if (help == 0) {
         help = new EBallHelper();
+    }
+
+    JNINativeMethod getMethods[] = {
+            {"getABBallPos","(FF)Ljava/lang/String;",(void*)(JNI_Get_1BallA_1BallB)},
+    };
+    jclass nativeEngineClass1 = (jclass) env->NewGlobalRef(env->FindClass(JNI_EHLPER_CLASS_NAME));
+    if (env->RegisterNatives(nativeEngineClass1, getMethods, 1) < 0) {
+        return JNI_ERR;
     }
 
     HookEnv(env);
@@ -343,5 +383,6 @@ jint AimInit(JNIEnv* env, void* reserved) {
 #endif
     return JNI_VERSION_1_6;
 }
+
 
 
