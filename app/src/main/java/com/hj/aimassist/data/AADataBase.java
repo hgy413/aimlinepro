@@ -177,7 +177,6 @@ public class AADataBase {
         if (AAMainApp.getApp().mMainActivity != null) {
             AAMainApp.getApp().mMainActivity.reflashGiftBox();
         }
-        //AAMainApp.getApp().postDelayed(() -> trySaveRPData(vipToken), 1000);
     }
 
     // 主包在获取到token时，保存到mmkv，如果下次取得的token不一致，说明token已改变，强制删除数据库原token，通过主包自己来清除部分远程数据库的无效token
@@ -191,31 +190,6 @@ public class AADataBase {
         } catch (Exception e) {
             AAMLog.e(TAG, e.toString());
         }
-    }
-
-    public boolean trySaveRPData(String vipToken) { // 在主包拉取到数据后开始调用
-        if (isValid()) {
-            tryUpdateLocalVipToken(vipToken);
-            if (mIsNeedSave) {
-                AAMLog.e(TAG, "saveRPData:" + mRPData);
-                mDatabase.setValue(mRPData).addOnSuccessListener(aVoid -> AAMLog.e(TAG, "setRPData success"));
-                return true;
-            }
-            //tryUpdateRPData("2020-02-02-00:00:00");
-        }
-        return false;
-    }
-
-    public boolean tryUpdateRPDataTime() { // 在重打包开始时调用
-        if (isValid() && AARemoteConfig.getInstance().mInitNetTime != 0) {
-            long periodTime = AARemoteConfig.getInstance().getLong(AAContant.rp_expired_period) * 60 * 1000;
-            long expiredTime = AARemoteConfig.getInstance().mInitNetTime + periodTime;
-            mstrTimeOut = AACustomUtils.BJTimeConvert(expiredTime);
-            AAMLog.e(TAG, "[tryUpdateRPData]-strTimeOut:" + mstrTimeOut);
-            mDatabase.child("mTimeOut").setValue(mstrTimeOut).addOnSuccessListener(aVoid -> AAMLog.e(TAG, "[tryUpdateRPData] success"));
-            return true;
-        }
-        return false;
     }
 
     public AtomicBoolean mIsSaveSuccessed = new AtomicBoolean(false);
