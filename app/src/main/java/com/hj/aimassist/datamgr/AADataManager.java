@@ -58,7 +58,7 @@ public class AADataManager {
         return mIsInitData;
     }
 
-    public void fetchRPData() {
+    public void fetchRPDataList() {
         try {
             mIsInitData = false;
             if (mDataMgr != null) {

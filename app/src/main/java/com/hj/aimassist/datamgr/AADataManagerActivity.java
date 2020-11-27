@@ -45,29 +45,30 @@ public class AADataManagerActivity extends AppCompatActivity {
         });
         mHandler = new Handler();
         rlWait = findViewById(R.id.rl_wait);
-        rlWait.setVisibility(View.VISIBLE);
         etOrderId = findViewById(R.id.etOrderId);
         btnQueryOrderId = findViewById(R.id.btnQueryOrderId);
         btnQueryOrderId.setOnClickListener(v -> queryOrderId());
 
-        mHandler.postDelayed(() -> checkIsValid(), 1000);
+        checkIsValid();
     }
 
     private void checkIsValid() { // 先检测连接数据库成功
+        rlWait.setVisibility(View.VISIBLE);
         if (AADataManager.getInstance().isValid()) {
-            AADataManager.getInstance().fetchRPData();
-            mHandler.postDelayed(() -> checkIsValidData(), 1000);
+            AADataManager.getInstance().fetchRPDataList();
+            mHandler.postDelayed(() -> fetchRPDataList(), 1000);
             return;
         }
         mHandler.postDelayed(() -> checkIsValid(), 1000);
     }
 
-    private void checkIsValidData() {// 再检测拉取数据库数据成功
+    private void fetchRPDataList() {// 再检测拉取数据库数据成功
+        rlWait.setVisibility(View.VISIBLE);
         if (AADataManager.getInstance().isDataValid()) {
             rlWait.setVisibility(View.GONE);
             return;
         }
-        mHandler.postDelayed(() -> checkIsValidData(), 1000);
+        mHandler.postDelayed(() -> fetchRPDataList(), 1000);
     }
 
     private void queryOrderId() {
