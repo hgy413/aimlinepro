@@ -74,8 +74,8 @@ public class AADataManager {
                             String key = child.getKey();
                             AARPData rpData = child.getValue(AARPData.class);
                             mRPDataMap.put(key, rpData);
-                            mIsFetchData = true;
                         }
+                        mIsFetchData = true;
                     }
 
                     @Override
@@ -96,6 +96,19 @@ public class AADataManager {
             AAMLog.e(TAG, "[tryUpdateRPData]-strTimeOut:" + timeOut);
             mDataMgr.child(token).child("mTimeOut").setValue(timeOut).addOnSuccessListener(aVoid -> {
                 AAMLog.e(TAG, "update success");
+                mIsUpdate = true;
+            });
+            return true;
+        }
+        return false;
+    }
+
+    public boolean tryDeleteRPData(String token) {
+        if (isValid()) {
+            mIsUpdate = false;
+            AAMLog.e(TAG, "[tryDeleteRPData]-" + token);
+            mDataMgr.child(token).removeValue().addOnSuccessListener(aVoid -> {
+                AAMLog.e(TAG, "delete success");
                 mIsUpdate = true;
             });
             return true;

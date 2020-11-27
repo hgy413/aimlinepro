@@ -12,6 +12,7 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.gy.aimassist.R;
 import com.hj.aimassist.data.AARPData;
 import com.hj.aimassist.utils.AACustomUtils;
@@ -34,6 +35,7 @@ public class AADataManagerActivity extends AppCompatActivity {
     private TextView tvInfo;
     private EditText etTimeout;
     private AAHighlightRippleButton btnSaveTimeOut;
+    private AAHighlightRippleButton btnDelete;
     private RelativeLayout rlWait;
     private Handler mHandler;
     private String mCurrentToken;
@@ -56,6 +58,7 @@ public class AADataManagerActivity extends AppCompatActivity {
         btnQueryOrderId.setOnClickListener(v -> queryByOrderId());
         btnQueryToken.setOnClickListener(v -> queryByToken());
         btnSaveTimeOut.setOnClickListener(v -> updateTimeout());
+        btnDelete.setOnClickListener(v -> deleteRPData());
         checkIsValid();
     }
 
@@ -65,6 +68,7 @@ public class AADataManagerActivity extends AppCompatActivity {
         etQuery = findViewById(R.id.etQuery);
         btnQueryOrderId = findViewById(R.id.btnQueryOrderId);
         btnQueryToken = findViewById(R.id.btnQueryToken);
+        btnDelete = findViewById(R.id.btnDelete);
         tvInfo = findViewById(R.id.tvInfo);
         etTimeout = findViewById(R.id.etTimeout);
         btnSaveTimeOut = findViewById(R.id.btnSaveTimeOut);
@@ -136,6 +140,35 @@ public class AADataManagerActivity extends AppCompatActivity {
         }
     }
 
+    private void deleteRPData() {
+        if (!TextUtils.isEmpty(mCurrentToken) && null != mCurrentRPData) {
+            CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
+            builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
+            builder.setCancelable(true);
+            String strInfo = String.format("delete:" + mCurrentToken);
+            builder.setTitle(strInfo);
+            builder.addButton(getResources().getString(R.string.ok),
+                    getResources().getColor(R.color.p_button_text_color),
+                    getResources().getColor(R.color.p_button_bg_color),
+                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                    (dialog, which) -> {
+                        dialog.dismiss();
+                        AADataManager.getInstance().tryDeleteRPData(mCurrentToken);
+                        checkIsUpdateFinish();
+                    });
+            builder.addButton(getResources().getString(R.string.cancel),
+                    getResources().getColor(R.color.p_button_text_color),
+                    getResources().getColor(R.color.light_gray),
+                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                    (dialog, which) -> {
+                        dialog.dismiss();
+                    });
+            builder.show();
+        }
+    }
+
     private void updateInfo(String token, AARPData rpData) {
         if (rpData != null) {
             mCurrentToken = token;
@@ -147,12 +180,14 @@ public class AADataManagerActivity extends AppCompatActivity {
             etTimeout.setText(rpData.mTimeOut);
             etTimeout.setVisibility(View.VISIBLE);
             btnSaveTimeOut.setVisibility(View.VISIBLE);
+            btnDelete.setVisibility(View.VISIBLE);
         } else {
             mCurrentToken = null;
             mCurrentRPData = null;
             tvInfo.setText("no find!!");
             etTimeout.setVisibility(View.GONE);
             btnSaveTimeOut.setVisibility(View.GONE);
+            btnDelete.setVisibility(View.GONE);
         }
     }
 }
