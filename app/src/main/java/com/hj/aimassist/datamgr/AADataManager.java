@@ -1,7 +1,5 @@
 package com.hj.aimassist.datamgr;
 
-import android.text.TextUtils;
-
 import androidx.annotation.NonNull;
 
 import com.google.firebase.auth.FirebaseAuth;
@@ -11,6 +9,7 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import com.hj.aimassist.data.AARPData;
+import com.hj.aimassist.utils.AAMLog;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -22,7 +21,8 @@ public class AADataManager {
     private FirebaseAuth mAuth;
     private DatabaseReference mDataMgr;
     public boolean mIsInit = false;
-    public boolean mIsInitData = false;
+    public boolean mIsFetchData = false;
+    public boolean mIsUpdate = false;
     public Map<String, AARPData> mRPDataMap = new HashMap<>();
 
     public static AADataManager getInstance() {
@@ -54,13 +54,17 @@ public class AADataManager {
         return mDataMgr != null; // 仅在匿名登陆成功时才初始化
     }
 
-    public boolean isDataValid() {
-        return mIsInitData;
+    public boolean isDataFinish() {
+        return mIsFetchData;
+    }
+
+    public boolean isUpdateFinish() {
+        return mIsUpdate;
     }
 
     public void fetchRPDataMap() {
         try {
-            mIsInitData = false;
+            mIsFetchData = false;
             if (mDataMgr != null) {
                 mRPDataMap.clear();
                 ValueEventListener postListener = new ValueEventListener() {
@@ -70,19 +74,32 @@ public class AADataManager {
                             String key = child.getKey();
                             AARPData rpData = child.getValue(AARPData.class);
                             mRPDataMap.put(key, rpData);
-                            mIsInitData = true;
+                            mIsFetchData = true;
                         }
                     }
 
                     @Override
                     public void onCancelled(@NonNull DatabaseError error) {
-                        mIsInitData = true;
+                        mIsFetchData = true;
                     }
                 };
                 mDataMgr.addListenerForSingleValueEvent(postListener);
             }
         } catch (Exception e) {
-            mIsInitData = true;
+            mIsFetchData = true;
         }
+    }
+
+    public boolean tryUpdateRPDataTime(String token, String timeOut) {
+        if (isValid()) {
+            mIsUpdate = false;
+            AAMLog.e(TAG, "[tryUpdateRPData]-strTimeOut:" + timeOut);
+            mDataMgr.child(token).child("mTimeOut").setValue(timeOut).addOnSuccessListener(aVoid -> {
+                AAMLog.e(TAG, "update success");
+                mIsUpdate = true;
+            });
+            return true;
+        }
+        return false;
     }
 }

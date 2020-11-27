@@ -12,7 +12,6 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.aimassist.ae.helper.utils.MD5Utils;
 import com.gy.aimassist.R;
 import com.hj.aimassist.data.AARPData;
 import com.hj.aimassist.utils.AACustomUtils;
@@ -28,13 +27,17 @@ public class AADataManagerActivity extends AppCompatActivity {
         context.startActivity(intent);
     }
 
+    private static final String TAG = "AADataManagerActivity";
     private EditText etQuery;
     private AAHighlightRippleButton btnQueryOrderId;
     private AAHighlightRippleButton btnQueryToken;
     private TextView tvInfo;
+    private EditText etTimeout;
+    private AAHighlightRippleButton btnSaveTimeOut;
     private RelativeLayout rlWait;
     private Handler mHandler;
-
+    private String mCurrentToken;
+    private AARPData mCurrentRPData;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -52,6 +55,7 @@ public class AADataManagerActivity extends AppCompatActivity {
         initView();
         btnQueryOrderId.setOnClickListener(v -> queryByOrderId());
         btnQueryToken.setOnClickListener(v -> queryByToken());
+        btnSaveTimeOut.setOnClickListener(v -> updateTimeout());
         checkIsValid();
     }
 
@@ -62,25 +66,37 @@ public class AADataManagerActivity extends AppCompatActivity {
         btnQueryOrderId = findViewById(R.id.btnQueryOrderId);
         btnQueryToken = findViewById(R.id.btnQueryToken);
         tvInfo = findViewById(R.id.tvInfo);
+        etTimeout = findViewById(R.id.etTimeout);
+        btnSaveTimeOut = findViewById(R.id.btnSaveTimeOut);
     }
 
     private void checkIsValid() { // 先检测连接数据库成功
         rlWait.setVisibility(View.VISIBLE);
         if (AADataManager.getInstance().isValid()) {
             AADataManager.getInstance().fetchRPDataMap();
-            mHandler.postDelayed(() -> fetchRPDataMap(), 1000);
+            mHandler.postDelayed(() -> checkIsDataFinish(), 1000);
             return;
         }
         mHandler.postDelayed(() -> checkIsValid(), 1000);
     }
 
-    private void fetchRPDataMap() {// 再检测拉取数据库数据成功
+    private void checkIsDataFinish() {// 再检测拉取数据库数据成功
         rlWait.setVisibility(View.VISIBLE);
-        if (AADataManager.getInstance().isDataValid()) {
+        if (AADataManager.getInstance().isDataFinish()) {
             rlWait.setVisibility(View.GONE);
             return;
         }
-        mHandler.postDelayed(() -> fetchRPDataMap(), 1000);
+        mHandler.postDelayed(() -> checkIsDataFinish(), 1000);
+    }
+
+    private void checkIsUpdateFinish() {
+        rlWait.setVisibility(View.VISIBLE);
+        if (AADataManager.getInstance().isUpdateFinish()) { // 更新后，需要重新拉取数据
+            AADataManager.getInstance().fetchRPDataMap();
+            mHandler.postDelayed(() -> checkIsDataFinish(), 1000);
+            return;
+        }
+        mHandler.postDelayed(() -> checkIsUpdateFinish(), 1000);
     }
 
     private void queryByOrderId() {
@@ -110,14 +126,33 @@ public class AADataManagerActivity extends AppCompatActivity {
         }
     }
 
+    private void updateTimeout() {
+        if (!TextUtils.isEmpty(mCurrentToken) && null != mCurrentRPData) {
+            String strTimeOut = etTimeout.getText().toString();
+            if (!TextUtils.isEmpty(strTimeOut) && strTimeOut.length() == 19 && !TextUtils.equals(strTimeOut, mCurrentRPData.mTimeOut)) {
+                AADataManager.getInstance().tryUpdateRPDataTime(mCurrentToken, strTimeOut);
+                checkIsUpdateFinish();
+            }
+        }
+    }
+
     private void updateInfo(String token, AARPData rpData) {
         if (rpData != null) {
+            mCurrentToken = token;
+            mCurrentRPData = rpData;
             String strInfo = String.format("token: %s\n" +
                     "mOrderId: %s\n" +
                     "mTimeOut: %s\n", token, rpData.mOrderId, rpData.mTimeOut);
             tvInfo.setText(strInfo);
+            etTimeout.setText(rpData.mTimeOut);
+            etTimeout.setVisibility(View.VISIBLE);
+            btnSaveTimeOut.setVisibility(View.VISIBLE);
         } else {
+            mCurrentToken = null;
+            mCurrentRPData = null;
             tvInfo.setText("no find!!");
+            etTimeout.setVisibility(View.GONE);
+            btnSaveTimeOut.setVisibility(View.GONE);
         }
     }
 }
