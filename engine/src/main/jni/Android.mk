@@ -23,6 +23,9 @@ LOCAL_C_INCLUDES += $(MAIN_LOCAL_PATH)/Foundation
 LOCAL_C_INCLUDES += $(MAIN_LOCAL_PATH)/Jni
 
 LOCAL_SRC_FILES := Jni/VAJni.cpp \
+                   Jni/memInfo.cpp \
+                   Jni/yp_dlfunc.cpp \
+                   Jni/EBallHelper.cpp \
                    Jni/Aim.cpp \
                    Jni/AimInfo.cpp \
 				   Jni/Helper.cpp \

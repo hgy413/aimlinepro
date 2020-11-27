@@ -15,3 +15,17 @@
 
 胡俊:
 ScreenShotUtils  然后截图主要是这个类，上面那些是拦截工作
+
+黄国友 11-27 19:06:18
+想想哪个开源库，当时是什么关键词
+
+胡俊(37F-B054) 11-27 19:15:05
+gl 截图
+
+胡俊(37F-B054) 11-27 19:15:25
+glsurfaceview截图
+
+ private final WindowManagerGlobal mGlobal = WindowManagerGlobal.getInstance();\
+ private final ArrayList<ViewRootImpl> mRoots = new ArrayList<ViewRootImpl>();
+ private final ArrayList<WindowManager.LayoutParams> mParams =
+            new ArrayList<WindowManager.LayoutParams>();

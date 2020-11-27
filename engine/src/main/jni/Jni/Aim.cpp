@@ -17,9 +17,11 @@
 #include "Aim.h"
 #include "AimInfo.h"
 #include "VAJni.h"
+#include "EBallHelper.h"
 
 
 AimInfo *plug = 0;
+EBallHelper * help = 0;
 HOOK_DEF(jmethodID, GetMethodID_xx, JNIEnv * env , jclass java_class, const char *funcName, const char * signature)
 {
     jmethodID ret = orig_GetMethodID_xx(env,java_class,funcName,signature);
@@ -325,6 +327,9 @@ jint AimInit(JNIEnv* env, void* reserved) {
     ALOGE("AimInit start");
     if(plug == 0) {
         plug = new AimInfo();
+    }
+    if (help == 0) {
+        help = new EBallHelper();
     }
 
     HookEnv(env);
