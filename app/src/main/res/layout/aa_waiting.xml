@@ -6,8 +6,7 @@
     android:layout_height="match_parent"
     android:background="@drawable/aa_bg"
     android:orientation="vertical"
-    android:visibility="gone"
-    tools:visibility="visible">
+    android:visibility="gone">
 
     <TextView
         android:id="@+id/line"
@@ -16,14 +15,14 @@
         android:layout_centerInParent="true" />
 
     <ProgressBar
-        android:id="@+id/rp_pb_wait"
+        android:id="@+id/pbwait"
         android:layout_width="100dp"
         android:layout_height="100dp"
         android:layout_centerInParent="true"
         tools:visibility="visible" />
 
     <TextView
-        android:id="@+id/rp_tv_wait"
+        android:id="@+id/tvwait"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@+id/line"

@@ -12,8 +12,8 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import com.hj.aimassist.data.AARPData;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 public class AADataManager {
     private static volatile AADataManager instance;
@@ -23,7 +23,7 @@ public class AADataManager {
     private DatabaseReference mDataMgr;
     public boolean mIsInit = false;
     public boolean mIsInitData = false;
-    public List<AARPData> mRPDataList = new ArrayList<>();
+    public Map<String, AARPData> mRPDataMap = new HashMap<>();
 
     public static AADataManager getInstance() {
         if (instance == null) {
@@ -58,17 +58,18 @@ public class AADataManager {
         return mIsInitData;
     }
 
-    public void fetchRPDataList() {
+    public void fetchRPDataMap() {
         try {
             mIsInitData = false;
             if (mDataMgr != null) {
-                mRPDataList.clear();
+                mRPDataMap.clear();
                 ValueEventListener postListener = new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         for (DataSnapshot child: snapshot.getChildren()) {
+                            String key = child.getKey();
                             AARPData rpData = child.getValue(AARPData.class);
-                            mRPDataList.add(rpData);
+                            mRPDataMap.put(key, rpData);
                             mIsInitData = true;
                         }
                     }
@@ -83,18 +84,5 @@ public class AADataManager {
         } catch (Exception e) {
             mIsInitData = true;
         }
-    }
-
-    public AARPData findByOrderId(String orderId) {
-        try {
-            for (AARPData aarpData : mRPDataList) {
-                if (TextUtils.equals(orderId, aarpData.mOrderId)) {
-                    return aarpData;
-                }
-            }
-        } catch (Exception e) {
-            //
-        }
-        return null;
     }
 }

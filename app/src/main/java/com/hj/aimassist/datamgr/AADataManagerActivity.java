@@ -18,6 +18,8 @@ import com.hj.aimassist.utils.AACustomUtils;
 import com.hj.aimassist.view.AAHighlightRippleButton;
 import com.jaeger.library.StatusBarUtil;
 
+import java.util.Map;
+
 public class AADataManagerActivity extends AppCompatActivity {
     public static void start(Context context) {
         Intent intent = new Intent(context, AADataManagerActivity.class);
@@ -26,6 +28,7 @@ public class AADataManagerActivity extends AppCompatActivity {
 
     private EditText etOrderId;
     private AAHighlightRippleButton btnQueryOrderId;
+    private TextView tvInfo;
     private RelativeLayout rlWait;
     private Handler mHandler;
 
@@ -47,6 +50,7 @@ public class AADataManagerActivity extends AppCompatActivity {
         rlWait = findViewById(R.id.rl_wait);
         etOrderId = findViewById(R.id.etOrderId);
         btnQueryOrderId = findViewById(R.id.btnQueryOrderId);
+        tvInfo = findViewById(R.id.tvInfo);
         btnQueryOrderId.setOnClickListener(v -> queryOrderId());
 
         checkIsValid();
@@ -55,29 +59,43 @@ public class AADataManagerActivity extends AppCompatActivity {
     private void checkIsValid() { // 先检测连接数据库成功
         rlWait.setVisibility(View.VISIBLE);
         if (AADataManager.getInstance().isValid()) {
-            AADataManager.getInstance().fetchRPDataList();
-            mHandler.postDelayed(() -> fetchRPDataList(), 1000);
+            AADataManager.getInstance().fetchRPDataMap();
+            mHandler.postDelayed(() -> fetchRPDataMap(), 1000);
             return;
         }
         mHandler.postDelayed(() -> checkIsValid(), 1000);
     }
 
-    private void fetchRPDataList() {// 再检测拉取数据库数据成功
+    private void fetchRPDataMap() {// 再检测拉取数据库数据成功
         rlWait.setVisibility(View.VISIBLE);
         if (AADataManager.getInstance().isDataValid()) {
             rlWait.setVisibility(View.GONE);
             return;
         }
-        mHandler.postDelayed(() -> fetchRPDataList(), 1000);
+        mHandler.postDelayed(() -> fetchRPDataMap(), 1000);
     }
 
     private void queryOrderId() {
         String strOrderId = etOrderId.getText().toString();
         if (!TextUtils.isEmpty(strOrderId)) {
-            AARPData find = AADataManager.getInstance().findByOrderId(strOrderId);
-            if (find != null) {
-
+            for (Map.Entry<String, AARPData> entry : AADataManager.getInstance().mRPDataMap.entrySet()) {
+                if (TextUtils.equals(entry.getValue().mOrderId, strOrderId)) {
+                    updateInfo(entry.getKey(), entry.getValue());
+                    return;
+                }
             }
+            updateInfo(null, null);
+        }
+    }
+
+    private void updateInfo(String token, AARPData rpData) {
+        if (rpData != null) {
+            String strInfo = String.format("token: %s\n" +
+                    "mOrderId: %s\n" +
+                    "mTimeOut: %s\n", token, rpData.mOrderId, rpData.mTimeOut);
+            tvInfo.setText(strInfo);
+        } else {
+            tvInfo.setText("no find!!");
         }
     }
 }
