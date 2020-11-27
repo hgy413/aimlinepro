@@ -11,5 +11,6 @@ import java.util.Map;
 @IgnoreExtraProperties
 public class AARPData {
     public String mTimeOut = "2020-01-01-00:00:00";
+    public String mOrderId = "";
     public Map<String, String> mMap = new HashMap<>();
 }

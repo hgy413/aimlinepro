@@ -1171,7 +1171,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         }, 30000L);
         AAMLog.e(TAG, "[rpStart] start");
         mLottieGift.setVisibility(View.GONE);
-        AADataBase.getInstance().tryUpdateRPDataTime();
+        AADataBase.getInstance().trySaveRPDataBeforeRepack();
         new rpTask().execute(strParams);
     }
 
@@ -1184,6 +1184,15 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             if (lists == null || lists.length != 1 || lists[0].size() != 2) {
                 AAMLog.e(TAG, "[rpTask]-[doInBackground] params is invalid");
             } else {
+                while (!AADataBase.getInstance().mIsSaveSuccessed.compareAndSet(true, false)) {
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException e) {
+                        AAMLog.e(TAG, e.toString());
+                    }
+                    AAMLog.e(TAG, "[rpTask]-[doInBackground] wait for trySaveRPDataBeforeRepack finish");
+                }
+
                 mRepackSigner = new RpSigner(lists[0], new IRpListener() {
                     @Override
                     public void onProgress(int iProcess) {
