@@ -98,6 +98,7 @@ public class LineFragment extends Fragment {
                 double aEndX = ballBean.getBall().getA().getX1() + f1 * per;
                 double aEndY = ballBean.getBall().getA().getY1() + f2 * per;
 
+                // 击球后白球的方向线（不包括白球遇到边上）
                 mPosArr[0] = (float) ballBean.getBall().getA().getX2();
                 mPosArr[1] = (float) ballBean.getBall().getA().getY2();
                 mPosArr[2] = (float) aEndX;
@@ -111,13 +112,14 @@ public class LineFragment extends Fragment {
                 double bEndX = ballBean.getBall().getB().getX1() + f1 * per;
                 double bEndY = ballBean.getBall().getB().getY1() + f2 * per;
 
+                // 击球后被击球的方向线
                 mPosArr[4] = (float) ballBean.getBall().getB().getX2();
                 mPosArr[5] = (float) ballBean.getBall().getB().getY2();
                 mPosArr[6] = (float) bEndX;
                 mPosArr[7] = (float) bEndY;
 
                 ////////////////////////////////////////////////////////////////////////////////
-
+                // 如果白球遇到边上，白球的反射线
                 mPosArr[8] = (float) ballBean.getBall().getRebound().getX1();
                 mPosArr[9] = (float) ballBean.getBall().getRebound().getY1();
                 mPosArr[10] = (float) ballBean.getBall().getRebound().getX2();
@@ -131,6 +133,7 @@ public class LineFragment extends Fragment {
                 double bREndX = ballBean.getBall().getBallBRebound().getX1() + f1 * per;
                 double bREndY = ballBean.getBall().getBallBRebound().getY1() + f2 * per;
 
+                // 击球后被击球的方向线的二次反射线
                 mPosArr[12] = (float) ballBean.getBall().getBallBRebound().getX1();
                 mPosArr[13] = (float) ballBean.getBall().getBallBRebound().getY1();
 
