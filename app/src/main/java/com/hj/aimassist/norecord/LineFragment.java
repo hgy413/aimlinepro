@@ -18,10 +18,12 @@ import com.aimassist.ae.R;
 import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.norecord.EBallDataNative;
 import com.alibaba.fastjson.JSON;
+import com.hj.aimassist.utils.AAMLog;
 
 public class LineFragment extends Fragment {
 
     private LineView mLineView;
+    private View mView;
     private int mScreenWidth;
     private int mScreenHeight;
     private float[] mPosArr = new float[16];
@@ -39,12 +41,7 @@ public class LineFragment extends Fragment {
     @Override
     public void onViewCreated(View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
-        mLineView = new LineView(getActivity());
-        ViewGroup.LayoutParams layoutParams =
-                new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        ((ViewGroup) view).addView(mLineView, layoutParams);
-
+        mView = view;
         Context context = AAEngine.get().getContext();
 
         WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
@@ -117,6 +114,16 @@ public class LineFragment extends Fragment {
                 mPosArr[5] = (float) ballBean.getBall().getB().getY2();
                 mPosArr[6] = (float) bEndX;
                 mPosArr[7] = (float) bEndY;
+                if (mLineView == null) {
+                    if (mPosArr[4] == mPosArr[6] && mPosArr[5] == mPosArr[7]) {
+                    } else {
+                        mLineView = new LineView(getActivity());
+                        ViewGroup.LayoutParams layoutParams =
+                                new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                                        ViewGroup.LayoutParams.MATCH_PARENT);
+                        ((ViewGroup) mView).addView(mLineView, layoutParams);
+                    }
+                }
 
                 ////////////////////////////////////////////////////////////////////////////////
                 // 如果白球遇到边上，白球的反射线
@@ -142,12 +149,23 @@ public class LineFragment extends Fragment {
 
                 ////////////////////////////////////////////////////////////////////////////////
 
-                mLineView.clearLinePts();
-                mLineView.setLinePts(mPosArr);
-                mLineView.invalidate();
+                if (mLineView != null) {
+                    mLineView.clearLinePts();
+                    mLineView.setLinePts(mPosArr);
+                    mLineView.invalidate();
+                }
+            } else {
+                if (mLineView != null) {
+                    mLineView.clearLinePts();
+                    mLineView.invalidate();
+                }
             }
         } catch (Throwable e) {
-            Log.e("MyTest", "json:", e);
+            AAMLog.e("", e.toString());
+            if (mLineView != null) {
+                mLineView.clearLinePts();
+                mLineView.invalidate();
+            }
         }
 
         getView().postDelayed(new Runnable() {
