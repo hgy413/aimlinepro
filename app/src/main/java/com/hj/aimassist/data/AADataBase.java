@@ -83,6 +83,7 @@ public class AADataBase {
         mEBallVersionName = AACustomUtils.getEBallVersionName(AAMainApp.getApp());
         if (!TextUtils.isEmpty(mEBallVersionName)) {
             Log.e(TAG, "mEBallVersionName:" + mEBallVersionName);
+            AAMMKVUtils.putString(AAContant.eball_curversion, mEBallVersionName); // 保存当前版本号，再根据版本号取json
             mEBallNoRecordJson = AAMMKVUtils.getString(mEBallVersionName, ""); // 尝试从MMKV取
         }
         mAndroidId = AACustomUtils.getAndroidId(AAMainApp.getApp());

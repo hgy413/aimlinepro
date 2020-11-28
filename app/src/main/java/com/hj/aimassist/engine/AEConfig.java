@@ -46,6 +46,12 @@ public class AEConfig extends  VirtualEngineCallback.EmptyDelegate {
             } else {
                 bundle.putInt(AAContant.guideline_style, 2);
             }
+            if (param.getBoolean("json")) {
+                String eBallVersionName = AAMMKVUtils.getString(AAContant.eball_curversion, "");
+                if (!TextUtils.isEmpty(eBallVersionName)) {
+                    bundle.putString("json", AAMMKVUtils.getString(eBallVersionName, ""));
+                }
+            }
         } catch (Exception e) {
             //
         }

@@ -36,6 +36,7 @@ public class LineFragment extends Fragment {
     private boolean mIsEnableTraceline = true;
     private boolean mIsSupportRefect = true;
     private int miLineStyle; // 0为thin 1为normal 2为bold
+    private String mEBallNoRecordJson; // 取得一次后就不再获取
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -190,12 +191,18 @@ public class LineFragment extends Fragment {
     private void reflashCtrl() {
         try {
             Bundle bundle = new Bundle();
+            if (TextUtils.isEmpty(mEBallNoRecordJson)) {
+                bundle.putBoolean("json", true); // 需要json
+            }
             bundle.putString("method", "getNoRecordCtrl");
             Bundle ret = VirtualEngineCall.invoke(bundle);
             mIsFullMode = ret.getBoolean(AAContant.vafullmode_lines);
             mIsEnableTraceline = ret.getBoolean(AAContant.lengthen_trackline);
             mIsSupportRefect = ret.getBoolean(AAContant.bank_shot);
             miLineStyle = ret.getInt(AAContant.guideline_style);
+            if (TextUtils.isEmpty(mEBallNoRecordJson)) {
+                mEBallNoRecordJson = ret.getString("json"); // 尝试去取，对面也只尝试传一次过来
+            }
             if (mLineView != null) {
                 mLineView.setLineWidth(miLineStyle);
                 if (!mIsEnableTraceline || !mIsFullMode) { // 清一次
