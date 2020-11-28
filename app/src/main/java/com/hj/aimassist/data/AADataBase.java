@@ -2,6 +2,7 @@ package com.hj.aimassist.data;
 
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 
@@ -31,6 +32,7 @@ public class AADataBase {
     private static volatile AADataBase instance;
     private static final String TAG = "AADataBase";
     private static final String RPData = "RPData1";
+    private static final String NRData = "NRData";
     private boolean mIsInit = false;
     public boolean mIsInitData = false;
     private FirebaseAuth mAuth;
@@ -42,6 +44,8 @@ public class AADataBase {
     public String mAndroidId;
     public String mRpPkgName;
     public TransactionDetails mDetails;
+    public String mEBallVersionName;
+    public String mEBallNoRecordJson = "";
 
     public static AADataBase getInstance() {
         if (instance == null) {
@@ -76,6 +80,11 @@ public class AADataBase {
             return;
         }
         mIsInit = true;
+        mEBallVersionName = AACustomUtils.getEBallVersionName(AAMainApp.getApp());
+        if (!TextUtils.isEmpty(mEBallVersionName)) {
+            Log.e(TAG, "mEBallVersionName:" + mEBallVersionName);
+            mEBallNoRecordJson = AAMMKVUtils.getString(mEBallVersionName, ""); // 尝试从MMKV取
+        }
         mAndroidId = AACustomUtils.getAndroidId(AAMainApp.getApp());
         if (TextUtils.isEmpty(mAndroidId)) {
             AAMLog.e(TAG, "getAndroidId is NULL");
@@ -107,6 +116,7 @@ public class AADataBase {
                         mIsInitData = true;
                     }
                 }
+                tryFetchNRData(); // 主包和随机包都拉取
             } else {
                 AAMLog.e(TAG, "signInAnonymously:failure", task.getException());
             }
@@ -238,5 +248,28 @@ public class AADataBase {
             AAMLog.e(TAG, e.toString());
         }
         return null;
+    }
+
+    private void tryFetchNRData() {
+        if (!TextUtils.isEmpty(mEBallVersionName)
+            && TextUtils.isEmpty(mEBallNoRecordJson)) {
+            DatabaseReference nrDataMgr = FirebaseDatabase.getInstance().getReference().child(NRData).child(mEBallVersionName);
+            if (nrDataMgr != null) {
+                ValueEventListener postListener = new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        mEBallNoRecordJson = snapshot.getValue(String.class);
+                        AAMMKVUtils.putString(mEBallVersionName, mEBallNoRecordJson);
+                        // AANoRecordDataEmpty data = JSON.parseObject(strJson, AANoRecordDataEmpty.class); // 此处可打开自测数据是否正确
+                        AAMLog.e(TAG, "[tryFetchNRData] success");
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                    }
+                };
+                nrDataMgr.addListenerForSingleValueEvent(postListener);
+            }
+        }
     }
 }
