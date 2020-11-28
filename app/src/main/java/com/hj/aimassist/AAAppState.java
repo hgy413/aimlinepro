@@ -16,6 +16,8 @@ public class AAAppState extends AABaseObservable {
     public boolean mIsDrawGuideLine;
     public boolean mIsDrawGuideLineOk;
     public boolean mIsRemoteLoad;
+    public boolean mIsUseAI; // 是否使用AI识别，在虚拟化，并开了fullmode时不使用AI识别
+    public int miCurrentStartType; // 当前正在使用的启动方式
 
     public AAAppState() {
         mIsScreenshotState = false;
@@ -28,6 +30,8 @@ public class AAAppState extends AABaseObservable {
         mIsDrawGuideLine = false;
         mIsDrawGuideLineOk = false;
         mIsRemoteLoad = false;
+        mIsUseAI = true;
+        miCurrentStartType = 0;
     }
 
     public boolean setRotation(int rotation) {

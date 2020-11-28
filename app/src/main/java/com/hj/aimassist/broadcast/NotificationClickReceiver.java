@@ -11,11 +11,10 @@ import android.os.Bundle;
 import com.aimassist.ae.client.core.AAEngine;
 import com.aimassist.ae.client.ipc.VActivityManager;
 import com.aimassist.ae.remote.InstalledAppInfo;
-import com.hj.aimassist.AARemoteConfig;
+import com.hj.aimassist.AAMainApp;
 import com.hj.aimassist.utils.AAContant;
 import com.hj.aimassist.utils.AACustomUtils;
 import com.hj.aimassist.utils.AAMLog;
-import com.hj.aimassist.utils.AAMMKVUtils;
 import com.hj.aimassist.utils.AAReportUtils;
 
 public class NotificationClickReceiver extends BroadcastReceiver {
@@ -24,12 +23,7 @@ public class NotificationClickReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent0) {
         AAMLog.e("", "click Notify");
         try {
-            long startType = 1;
-            if (AARemoteConfig.getInstance().getBoolean(AAContant.gamestart_choose_isenable)) { // 用户选择，后台直接控制失效
-                startType = AAMMKVUtils.getLong(AAContant.startchoose_gametype, 0);
-            } else {// gamestart_choose_isenable为false时，允许后台直接控制
-                startType = AARemoteConfig.getInstance().getLong(AAContant.gamestart_type);
-            }
+            long startType = AAMainApp.getApp().getAppState().miCurrentStartType;
             if (startType == 0) {
                 ResolveInfo resoveInfo = AACustomUtils.getResoveInfo(AAContant.EBALL_PKGNAME);
                 if (resoveInfo != null) {

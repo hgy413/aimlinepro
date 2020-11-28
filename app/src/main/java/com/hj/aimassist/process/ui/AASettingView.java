@@ -89,6 +89,17 @@ public class AASettingView extends AABaseFloatingView implements View.OnClickLis
         }
 
         mThreeLinesSwitch.setOnCheckedChangeListener(this);
+
+        if (mAppState.miCurrentStartType == 1) {
+            if (AAMMKVUtils.getBoolean(AAContant.vafullmode_lines, false)) {
+                mVAFullModeSwitch.setChecked(true);
+            } else {
+                mVAFullModeSwitch.setChecked(false);
+            }
+        } else {
+            AAMMKVUtils.putBoolean(AAContant.vafullmode_lines, false);
+            mVAFullModeSwitch.setChecked(false);
+        }
         mVAFullModeSwitch.setOnCheckedChangeListener(this);
 
         if (mAppState.miLineStyle == 2) {
@@ -143,9 +154,21 @@ public class AASettingView extends AABaseFloatingView implements View.OnClickLis
             mThreeLinesSwitch.setChecked(false);
         }
         mThreeLinesSwitch.setOnCheckedChangeListener(this);
-
         setWidgetGuidelineStyle(AACustomUtils.getGuideLineStyle());
         setTip();
+
+        mVAFullModeSwitch.setOnCheckedChangeListener(null);
+        if (mAppState.miCurrentStartType == 1) {
+            if (AAMMKVUtils.getBoolean(AAContant.vafullmode_lines, false)) {
+                mVAFullModeSwitch.setChecked(true);
+            } else {
+                mVAFullModeSwitch.setChecked(false);
+            }
+        } else {
+            AAMMKVUtils.putBoolean(AAContant.vafullmode_lines, false);
+            mVAFullModeSwitch.setChecked(false);
+        }
+        mVAFullModeSwitch.setOnCheckedChangeListener(this);
     }
 
     @Override
@@ -297,12 +320,22 @@ public class AASettingView extends AABaseFloatingView implements View.OnClickLis
                 }
             }
             break;
-            case R.id.vafullmode_switch:
-            {
-                if (isChecked) {
-                    AAMMKVUtils.putBoolean(AAContant.vafullmode_lines, true);
+            case R.id.vafullmode_switch: {
+                if (mAppState.miCurrentStartType != 1) {
+                    mVAFullModeSwitch.setOnCheckedChangeListener(null);
+                    mVAFullModeSwitch.setChecked(false);
+                    mVAFullModeSwitch.setOnCheckedChangeListener(this);
+                    mAppState.mIsUseAI = true;
+                    AADlgCtrlUtils.showToast("only for virtual start");
+                    return;
                 } else {
-                    AAMMKVUtils.putBoolean(AAContant.vafullmode_lines, false);
+                    if (isChecked) {
+                        AAMMKVUtils.putBoolean(AAContant.vafullmode_lines, true);
+                        mAppState.mIsUseAI = false;
+                    } else {
+                        AAMMKVUtils.putBoolean(AAContant.vafullmode_lines, false);
+                        mAppState.mIsUseAI = true;
+                    }
                 }
             }
             break;

@@ -185,6 +185,9 @@ public class AAGameCaptureHandler extends Handler {
 
     // 转成bitmap并调用callback
     public synchronized void handleCapture(Image image) {
+        if (!mAppState.mIsUseAI) {
+            return;
+        }
         int width = image.getWidth();
         int height = image.getHeight();
         Image.Plane[] planes = image.getPlanes();

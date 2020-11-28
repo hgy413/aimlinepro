@@ -927,6 +927,8 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
                 intent.setComponent(new ComponentName(AAContant.EBALL_PKGNAME, name));
                 try {
+                    AAMainApp.getApp().getAppState().miCurrentStartType = 0;
+                    AAMainApp.getApp().getAppState().mIsUseAI = true;
                     startActivity(intent);
                 } catch (Throwable e) {
                     Bundle bundle = new Bundle();
@@ -936,6 +938,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             }
         } else if (startType == 1) {
             AAReportUtils.getInstance().report(AAContant.gamestart_type1, null);
+            AAMainApp.getApp().getAppState().miCurrentStartType = 1;
             AEManager.getInstance().startGameInVbox(this);
         } else {
             AAReportUtils.getInstance().report(AAContant.gamestart_type2, null);
