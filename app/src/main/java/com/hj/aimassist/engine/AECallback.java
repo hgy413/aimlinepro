@@ -7,7 +7,7 @@ import android.text.TextUtils;
 import com.aimassist.ae.client.AAProcess;
 import com.aimassist.ae.client.core.AppCallback;
 import com.aimassist.ae.helper.utils.Reflect;
-import com.aimassist.ae.norecord.GuideFragment;
+import com.aimassist.ae.norecord.LineFragment;
 import com.hj.aimassist.utils.AAContant;
 
 public class AECallback extends AppCallback.EmptyCallbackDelegate {
@@ -38,7 +38,7 @@ public class AECallback extends AppCallback.EmptyCallbackDelegate {
         super.afterActivityCreate(activity);
         activity.getFragmentManager()
                 .beginTransaction().add(android.R.id.content,
-                new GuideFragment(), "GuideFragment").commitAllowingStateLoss();
+                new LineFragment(), "LineFragment").commitAllowingStateLoss();
     }
 
     @Override

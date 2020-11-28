@@ -19,7 +19,7 @@ import com.aimassist.ae.client.core.AAEngine;
 import com.alibaba.fastjson.JSON;
 
 
-public class GuideFragment extends Fragment {
+public class LineFragment extends Fragment {
 
     private LineView mLineView;
     private int mScreenWidth;
@@ -85,12 +85,12 @@ public class GuideFragment extends Fragment {
     }
 
     private void refreshLine() {
-        String json = NativeHelper.getEBallPos((float) mScreenWidth, (float) mScreenHeight);
+        String json = EBallDataNative.getEBallPos((float) mScreenWidth, (float) mScreenHeight);
         try {
             if (!TextUtils.isEmpty(json)) {
                 //Log.e("MyTest", "json:" + json);
                 final int per = 100000;
-                ABBallBean ballBean = JSON.parseObject(json, ABBallBean.class);
+                EBallData ballBean = JSON.parseObject(json, EBallData.class);
 
                 double f1 = ballBean.getBall().getA().getX2() - ballBean.getBall().getA().getX1();
                 double f2 = ballBean.getBall().getA().getY2() - ballBean.getBall().getA().getY1();

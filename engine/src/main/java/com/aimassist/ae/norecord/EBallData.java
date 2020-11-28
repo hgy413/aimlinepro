@@ -1,9 +1,10 @@
 package com.aimassist.ae.norecord;
 
+import com.aimassist.ae.helper.Keep;
 import com.alibaba.fastjson.annotation.JSONField;
 
-
-public class ABBallBean {
+@Keep
+public class EBallData {
 
     /**
      * {"Ball":{"A":{"x1":%f,"y1":%f,"x2":%f,"y2":%f},"B":{"x1":%f,"y1":%f,"x2":%f,"y2":%f},
@@ -21,6 +22,7 @@ public class ABBallBean {
         this.ball = ball;
     }
 
+    @Keep
     public static class BallBean {
         @JSONField(name = "A")
         private LineBean a;
@@ -64,6 +66,7 @@ public class ABBallBean {
         }
 
 
+        @Keep
         public static class LineBean {
             private double x1;
             private double y1;
