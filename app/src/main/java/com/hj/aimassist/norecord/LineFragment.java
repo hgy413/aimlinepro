@@ -9,7 +9,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -33,6 +32,7 @@ public class LineFragment extends Fragment {
     private float[] mPosArr = new float[16];
 
     private Handler mHandler;
+    private boolean mIsFullMode = false; // 默认不开启
     private boolean mIsEnableTraceline = true;
     private boolean mIsSupportRefect = true;
     private int miLineStyle; // 0为thin 1为normal 2为bold
@@ -93,7 +93,7 @@ public class LineFragment extends Fragment {
     }
 
     private void refreshLine() {
-        if (mIsEnableTraceline) {
+        if (mIsFullMode && mIsEnableTraceline) {
             for (int i=0; i<16; i++) {
                 mPosArr[i] = 0;
             }
@@ -192,16 +192,17 @@ public class LineFragment extends Fragment {
             Bundle bundle = new Bundle();
             bundle.putString("method", "getNoRecordCtrl");
             Bundle ret = VirtualEngineCall.invoke(bundle);
+            mIsFullMode = ret.getBoolean(AAContant.vafullmode_lines);
             mIsEnableTraceline = ret.getBoolean(AAContant.lengthen_trackline);
             mIsSupportRefect = ret.getBoolean(AAContant.bank_shot);
             miLineStyle = ret.getInt(AAContant.guideline_style);
             if (mLineView != null) {
                 mLineView.setLineWidth(miLineStyle);
-                if (!mIsEnableTraceline) { // 清一次
+                if (!mIsEnableTraceline || !mIsFullMode) { // 清一次
                     mLineView.postDelayed(() -> {
                         mLineView.clearLinePts();
                         mLineView.invalidate();
-                    },100);
+                    }, 100);
                 }
             }
         } catch (Exception e) {

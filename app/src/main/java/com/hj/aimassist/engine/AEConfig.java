@@ -35,6 +35,7 @@ public class AEConfig extends  VirtualEngineCallback.EmptyDelegate {
     private Bundle getNoRecordCtrl(Bundle param) {
         Bundle bundle = new Bundle();
         try {
+            bundle.putBoolean(AAContant.vafullmode_lines, AAMMKVUtils.getBoolean(AAContant.vafullmode_lines, false));
             bundle.putBoolean(AAContant.lengthen_trackline, AAMMKVUtils.getBoolean(AAContant.lengthen_trackline, false));
             bundle.putBoolean(AAContant.bank_shot, AAMMKVUtils.getBoolean(AAContant.bank_shot, false));
             String style = AACustomUtils.getGuideLineStyle();
