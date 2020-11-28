@@ -2,6 +2,7 @@ package com.aimassist.ae.norecord;
 
 import com.alibaba.fastjson.annotation.JSONField;
 
+
 public class ABBallBean {
 
     /**

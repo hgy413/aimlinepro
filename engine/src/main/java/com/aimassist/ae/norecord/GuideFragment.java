@@ -85,7 +85,7 @@ public class GuideFragment extends Fragment {
     }
 
     private void refreshLine() {
-        String json = NativeHelper.getABBallPos((float) mScreenWidth, (float) mScreenHeight);
+        String json = NativeHelper.getEBallPos((float) mScreenWidth, (float) mScreenHeight);
         try {
             if (!TextUtils.isEmpty(json)) {
                 //Log.e("MyTest", "json:" + json);

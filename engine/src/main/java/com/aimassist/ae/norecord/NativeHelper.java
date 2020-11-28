@@ -1,5 +1,5 @@
 package com.aimassist.ae.norecord;
 
 public class NativeHelper {
-    public static native String getABBallPos(float screenWidth, float screenHeight);
+    public static native String getEBallPos(float screenWidth, float screenHeight);
 }

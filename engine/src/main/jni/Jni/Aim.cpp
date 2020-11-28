@@ -324,9 +324,8 @@ int HookDladdr() {
 #endif
 
 #define JNI_EHLPER_CLASS_NAME "com/aimassist/ae/norecord/NativeHelper"
-
-jstring JNI_Get_1BallA_1BallB(JNIEnv *env, jobject instance, jfloat screenWidth,
-                                           jfloat screenheight) {
+jstring jni_getEBallPos(JNIEnv *env, jclass instance, jfloat screenWidth,
+                        jfloat screenheight) {
     char *hello = "";
     if(help && help->handleandroid && help->tmpdata && help->size_data)
     {
@@ -347,8 +346,6 @@ jstring JNI_Get_1BallA_1BallB(JNIEnv *env, jobject instance, jfloat screenWidth,
                  Rebound[0], Rebound[1], Rebound[2], Rebound[3],
                  BallBRebound[0], BallBRebound[1], BallBRebound[2], BallBRebound[3]
         );
-//        env->SetFloatArrayRegion(BallA_,0,4,BallA);
-//        env->SetFloatArrayRegion(BallB_,0,4,BallB);
         hello = help->tmpdata;
     }
     return env->NewStringUTF(hello);
@@ -364,9 +361,7 @@ jint AimInit(JNIEnv* env, void* reserved) {
         help = new EBallHelper();
     }
 
-    JNINativeMethod getMethods[] = {
-            {"getABBallPos","(FF)Ljava/lang/String;",(void*)(JNI_Get_1BallA_1BallB)},
-    };
+    JNINativeMethod getMethods[] = {{"getEBallPos","(FF)Ljava/lang/String;",(void*)(jni_getEBallPos)},};
     jclass nativeEngineClass1 = (jclass) env->NewGlobalRef(env->FindClass(JNI_EHLPER_CLASS_NAME));
     if (env->RegisterNatives(nativeEngineClass1, getMethods, 1) < 0) {
         return JNI_ERR;

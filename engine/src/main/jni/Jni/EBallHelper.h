@@ -91,20 +91,6 @@ public:
     char * tmpdata = 0;
     u_long virtureCueBall = 0;
     int virtureCueBall_size = 0;
-    jclass NativeHelperClass;
-    jmethodID g_showMessageBox_Mid = 0;
-    jmethodID g_showMessageBox_Mid_old = 0;
-    jmethodID g_getAPKSigningSignature_Mid_old = 0;
-    jmethodID g_deviceID_Mid = 0;
-    jmethodID g_deviceID_Mid_old = 0;
-    jmethodID g_isAppInstalled_Mid = 0;
-    jmethodID g_getAbsolutePath_Mid = 0;
-    jmethodID g_pathForSaveFile_Mid = 0;
-    jmethodID g_isDeviceRooted_Mid_old = 0;
-    std::set<jmethodID> g_isAppInstalled_Mid_old;
-    jmethodID g_enableCrashReporting = 0;
-
-    char * (*getResourcePath)();
 
     ~EBallHelper();
     EBallHelper();
@@ -121,9 +107,4 @@ public:
     void  Get_Rebound_line(float * Get_Rebound_line,float width ,float height);
     static void *  worker_V_16_176(void*);
 };
-//__attribute__ ((visibility ("default"))) void on_dlopen(const char *name, void *handle);
-//__attribute__ ((visibility ("default"))) int plugin_init(CPluginParam *p);
-//__attribute__ ((visibility ("default"))) char* plugin_invoke(const char *jsonParam);
-
-
 #endif// EBALLAIMASSIST_EBALLHELPER_H

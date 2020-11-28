@@ -20,11 +20,6 @@
 
 #define HOOK_ADD(add, func) MSHookFunction((void *) (add), (void *) new_##func,(void **) &orig_##func);
 
-int My_CInMemoryBoosterData_Get_count(u_long th_s)
-{
-    return 100;
-}
-
 EBallHelper::~EBallHelper()
 {
     if(tmpdata) free(tmpdata);
@@ -42,7 +37,6 @@ EBallHelper::EBallHelper()
     virtureCueBall = (u_long)malloc(virtureCueBall_size);
     memset((void*)virtureCueBall,0,virtureCueBall_size);
 
-    getResourcePath = 0;
     pthread_t th[10];
     pthread_create(&th[0], 0, worker_V_16_176, (void *) this);
 
@@ -1737,52 +1731,6 @@ void  *  EBallHelper::worker_V_16_176(void *MyClase)
     }
     LOGPOS;
     point->init_dataBase();
-
-    *(u_long*)(&(point->getResourcePath)) = (u_long)yp_dlsym(point->handleandroid,"getResourcePath");
-/**
- * Hook方案逻辑
-#if defined(__LP64__)
-    *(double*)(point->handleandroid->base + 0x4D38A78) = 8;
-
-//    unsigned char ByteCode[12] ={0xF4,0x4F,0x02,0xA9,0xFD,0x7B,0x03,0xA9,0xFD,0xC3,0x00,0x91};
-//    unsigned char *pCode = (unsigned char *) (point->handleandroid->base + 0x2CEE9C0);
-//    if (memcmp(pCode, ByteCode, sizeof(ByteCode)) == 0) {
-//        #define Get_baes_2C7901C_off_def 0x2C7901C
-//        #define GetClass_25EDF00_off_def 0x25EDF00
-//        #define ZTIN4pool8services17IOwnedCuesServiceE_add_off_def 0x3D43A20
-//        #define old_getAimForCue_def 0x2609E38
-//
-//    }
-#else
-    *(double*)(point->handleandroid->base + 0x2F94A08) = 8;
-//  *(double*)(handleandroid->base + 0x2F94A08) = 8;
-//    unsigned char ByteCode[12] ={0xE9,0xD5,0x11,0xEB,0x00,0x20,0xA0,0xE1,0x05,0x00,0xA0,0xE1};
-//    unsigned char *pCode = (unsigned char *) (point->handleandroid->base + 0x18DDB10);
-//    if (memcmp(pCode, ByteCode, sizeof(ByteCode)) == 0) {
-//        #define Get_baes_2C7901C_off_def 0x1857264
-//        #define GetClass_25EDF00_off_def 0x10D2D38
-//        #define ZTIN4pool8services17IOwnedCuesServiceE_add_off_def 0x2772FCC
-//        #define old_getAimForCue_def 0x010F31D0
-//    }
-#endif
-
-//    while (myNew_Hook(
-//            point->handleandroid,
-//            Get_baes_2C7901C_off_def,
-//            GetClass_25EDF00_off_def,
-//            ZTIN4pool8services17IOwnedCuesServiceE_add_off_def,
-//            old_getAimForCue_def
-//    ) == 0)
-//    {
-//
-//        sleep(1);
-//    }
-
-    yp_dlclose(point->handleandroid);
-    point->handleandroid = 0;
-    */
-
-
     return 0;
 }
 
