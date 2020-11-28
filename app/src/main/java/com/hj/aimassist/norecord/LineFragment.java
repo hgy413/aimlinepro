@@ -35,6 +35,8 @@ public class LineFragment extends Fragment {
     private Handler mHandler;
     private boolean mIsEnableTraceline = true;
     private boolean mIsSupportRefect = true;
+    private int miLineStyle; // 0为thin 1为normal 2为bold
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         final XmlResourceParser parser = AAEngine.get().getContext().getResources().getLayout(R.layout.guide);
@@ -92,6 +94,9 @@ public class LineFragment extends Fragment {
 
     private void refreshLine() {
         if (mIsEnableTraceline) {
+            for (int i=0; i<16; i++) {
+                mPosArr[i] = 0;
+            }
             String json = EBallDataNative.getEBallPos((float) mScreenWidth, (float) mScreenHeight);
             try {
                 if (!TextUtils.isEmpty(json)) {
@@ -189,6 +194,16 @@ public class LineFragment extends Fragment {
             Bundle ret = VirtualEngineCall.invoke(bundle);
             mIsEnableTraceline = ret.getBoolean(AAContant.lengthen_trackline);
             mIsSupportRefect = ret.getBoolean(AAContant.bank_shot);
+            miLineStyle = ret.getInt(AAContant.guideline_style);
+            if (mLineView != null) {
+                mLineView.setLineWidth(miLineStyle);
+                if (!mIsEnableTraceline) { // 清一次
+                    mLineView.postDelayed(() -> {
+                        mLineView.clearLinePts();
+                        mLineView.invalidate();
+                    },100);
+                }
+            }
         } catch (Exception e) {
             //
         }

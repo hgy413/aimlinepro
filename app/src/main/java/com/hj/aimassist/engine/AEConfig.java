@@ -5,6 +5,7 @@ import android.text.TextUtils;
 
 import com.aimassist.ae.client.core.VirtualEngineCallback;
 import com.hj.aimassist.utils.AAContant;
+import com.hj.aimassist.utils.AACustomUtils;
 import com.hj.aimassist.utils.AAMLog;
 import com.hj.aimassist.utils.AAMMKVUtils;
 
@@ -24,7 +25,30 @@ public class AEConfig extends  VirtualEngineCallback.EmptyDelegate {
             Bundle bundle = isBanMessageBox(param);
             if (bundle != null) return bundle;
         }
+        if (method.equals("getNoRecordCtrl")) {
+            Bundle bundle = getNoRecordCtrl(param);
+            if (bundle != null) return bundle;
+        }
         return super.invokeFromAnyWhere(param);
+    }
+
+    private Bundle getNoRecordCtrl(Bundle param) {
+        Bundle bundle = new Bundle();
+        try {
+            bundle.putBoolean(AAContant.lengthen_trackline, AAMMKVUtils.getBoolean(AAContant.lengthen_trackline, false));
+            bundle.putBoolean(AAContant.bank_shot, AAMMKVUtils.getBoolean(AAContant.bank_shot, false));
+            String style = AACustomUtils.getGuideLineStyle();
+            if (style.equalsIgnoreCase(AAContant.thin)) {
+                bundle.putInt(AAContant.guideline_style, 0); // bundle传int，不是mmkv
+            } else if (style.equalsIgnoreCase(AAContant.normal)) {
+                bundle.putInt(AAContant.guideline_style, 1);
+            } else {
+                bundle.putInt(AAContant.guideline_style, 2);
+            }
+        } catch (Exception e) {
+            //
+        }
+        return bundle;
     }
 
     private Bundle isBanMessageBox(Bundle param) {

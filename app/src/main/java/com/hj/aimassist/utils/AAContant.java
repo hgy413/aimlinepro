@@ -34,6 +34,7 @@ public class AAContant {
     public static final String bank_shot = "bank_shot";
     public static final String three_lines = "three_lines";
     public static final String lengthen_trackline = "lengthen_trackline";
+    public static final String guideline_style = "guideline_style";
     public static final String reward_timestamp = "reward_timestamp";
     public static final String time_last_bubble = "time_last_bubble";
     public static final String saved_location = "saved_location";

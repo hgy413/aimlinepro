@@ -63,7 +63,7 @@ public class AACustomUtils {
     }
 
     public static void setGuideLineStyle(String style) {
-        AAMMKVUtils.putString("guideline_style", style);
+        AAMMKVUtils.putString(AAContant.guideline_style, style);
     }
 
     public static void updateGuideLineStyleAndState(boolean isVip) {
@@ -88,7 +88,7 @@ public class AACustomUtils {
     }
 
     public static String getGuideLineStyle() {
-        return AAMMKVUtils.getString("guideline_style", AAContant.thin);
+        return AAMMKVUtils.getString(AAContant.guideline_style, AAContant.thin);
     }
 
     public static int getWidthPixels(Context context) {
