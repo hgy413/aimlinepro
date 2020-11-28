@@ -1,4 +1,4 @@
-package com.aimassist.ae.norecord;
+package com.hj.aimassist.norecord;
 
 import android.app.Activity;
 import android.app.Fragment;
@@ -16,8 +16,8 @@ import android.view.WindowManager;
 
 import com.aimassist.ae.R;
 import com.aimassist.ae.client.core.AAEngine;
+import com.aimassist.ae.norecord.EBallDataNative;
 import com.alibaba.fastjson.JSON;
-
 
 public class LineFragment extends Fragment {
 

@@ -1,4 +1,4 @@
-package com.aimassist.ae.norecord;
+package com.hj.aimassist.norecord;
 
 import android.content.Context;
 import android.graphics.Canvas;

@@ -1,4 +1,4 @@
-package com.aimassist.ae.norecord;
+package com.hj.aimassist.norecord;
 
 import com.aimassist.ae.helper.Keep;
 import com.alibaba.fastjson.annotation.JSONField;
