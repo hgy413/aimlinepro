@@ -162,10 +162,6 @@ public class LineFragment extends Fragment {
             }
         } catch (Throwable e) {
             AAMLog.e("", e.toString());
-            if (mLineView != null) {
-                mLineView.clearLinePts();
-                mLineView.invalidate();
-            }
         }
 
         getView().postDelayed(new Runnable() {
