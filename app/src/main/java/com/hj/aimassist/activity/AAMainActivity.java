@@ -293,6 +293,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
                     AAScreenLocationManager.getInstance().mIsLocationDetectOk = false;
                     AAScreenLocationManager.getInstance().mIsNeedRedect = false;
                     AAMMKVUtils.putString(AAScreenLocationManager.getInstance().formatAnchor(AAMainApp.getApp()), "");
+                    AAMMKVUtils.putString(AACustomUtils.getEBallVersionName(AAMainApp.getApp()), ""); // 清空当前版本保存的eball norecord json
                     AADlgCtrlUtils.showToast("reset environment successed.(not clear data)");
                 } catch (Exception e) {
                     //

@@ -3,7 +3,8 @@ package com.hj.aimassist.datamgr;
 
 public class AANoRecordDataEmpty{
     public String strVersion;
-    public char[] ByteCode;//5.2.2 2336
+    public String soname;
+    public String ByteCode;//5.2.2 2336
     public int GameManager_add_offs;
     public int Get_Global_Class_func;
     public int get_class_Func;

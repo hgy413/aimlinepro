@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -24,7 +25,7 @@ import com.hj.aimassist.utils.AAContant;
 import com.hj.aimassist.utils.AAMLog;
 
 public class LineFragment extends Fragment {
-
+    private static final String TAG = "LineFragment";
     private LineView mLineView;
     private View mView;
     private int mScreenWidth;
@@ -202,6 +203,7 @@ public class LineFragment extends Fragment {
             miLineStyle = ret.getInt(AAContant.guideline_style);
             if (TextUtils.isEmpty(mEBallNoRecordJson)) {
                 mEBallNoRecordJson = ret.getString("json"); // 尝试去取，对面也只尝试传一次过来
+                Log.e(TAG, mEBallNoRecordJson);
             }
             if (mLineView != null) {
                 mLineView.setLineWidth(miLineStyle);

@@ -22,6 +22,7 @@ import com.gy.aimassist.R;
 import com.hj.aimassist.data.AARPData;
 import com.hj.aimassist.utils.AACustomUtils;
 import com.hj.aimassist.utils.AAMD5Utils;
+import com.hj.aimassist.utils.AAMLog;
 import com.hj.aimassist.view.AAHighlightRippleButton;
 import com.jaeger.library.StatusBarUtil;
 
@@ -218,6 +219,7 @@ public class AADataManagerActivity extends AppCompatActivity {
                             String key = child.getKey();//5_2_2
                             String strJson = child.getValue(String.class);
                             AANoRecordDataEmpty data1 = JSON.parseObject(strJson, AANoRecordDataEmpty.class);
+                            AAMLog.e(TAG, strJson);
                         }
                     }
 

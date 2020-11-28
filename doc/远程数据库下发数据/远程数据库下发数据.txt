@@ -1,0 +1,15 @@
+注意，数据库类要使用public，不然变量无法识别到
+AANoRecordData data = new AANoRecordData();
+String strJson = JSON.toJSONString(data);
+AANoRecordDataEmpty data1 = JSON.parseObject(strJson, AANoRecordDataEmpty.class);
+
+简单流程如下：
+1.使用json把AANoRecordData转换，然后保存到远程数据库的NRData下，以版本号区分
+因为版本号的.不能保存，所以转换成_，如5_2_2;
+
+2.AADataBase初始化时，取得8球版本号，判断本地有没有缓存，没有，就从数据库拉取，并缓存起来
+为了安全起见，在reset中可以清除
+
+3.虚拟化启动后，从service进程传递给virtual进程
+
+4.test的vs工程中使用了virtual进程拿到的json，并做了解析，数据正确
