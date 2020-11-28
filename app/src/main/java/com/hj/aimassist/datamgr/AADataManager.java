@@ -2,6 +2,8 @@ package com.hj.aimassist.datamgr;
 
 import androidx.annotation.NonNull;
 
+import com.alibaba.fastjson.JSON;
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -9,6 +11,7 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import com.hj.aimassist.data.AARPData;
+import com.hj.aimassist.utils.AADlgCtrlUtils;
 import com.hj.aimassist.utils.AAMLog;
 
 import java.util.HashMap;
@@ -18,8 +21,10 @@ public class AADataManager {
     private static volatile AADataManager instance;
     private static final String TAG = "AADataManager";
     private static final String RPData = "RPData1";
+    private static final String NRData = "NRData";
     private FirebaseAuth mAuth;
-    private DatabaseReference mDataMgr;
+    private DatabaseReference mRPDataMgr;
+    public DatabaseReference mNRDataMgr;
     public boolean mIsInit = false;
     public boolean mIsFetchData = false;
     public boolean mIsUpdate = false;
@@ -43,7 +48,8 @@ public class AADataManager {
         mAuth = FirebaseAuth.getInstance();
         mAuth.signInAnonymously().addOnCompleteListener(task -> {
             if (task.isSuccessful()) {
-                mDataMgr = FirebaseDatabase.getInstance().getReference().child(RPData);
+                mRPDataMgr = FirebaseDatabase.getInstance().getReference().child(RPData);
+                mNRDataMgr = FirebaseDatabase.getInstance().getReference().child(NRData);
                 mIsInit = true;
             } else {
             }
@@ -51,7 +57,7 @@ public class AADataManager {
     }
 
     public boolean isValid() {
-        return mDataMgr != null; // 仅在匿名登陆成功时才初始化
+        return mRPDataMgr != null && mNRDataMgr != null; // 仅在匿名登陆成功时才初始化
     }
 
     public boolean isDataFinish() {
@@ -65,7 +71,7 @@ public class AADataManager {
     public void fetchRPDataMap() {
         try {
             mIsFetchData = false;
-            if (mDataMgr != null) {
+            if (mRPDataMgr != null) {
                 mRPDataMap.clear();
                 ValueEventListener postListener = new ValueEventListener() {
                     @Override
@@ -83,7 +89,7 @@ public class AADataManager {
                         mIsFetchData = true;
                     }
                 };
-                mDataMgr.addListenerForSingleValueEvent(postListener);
+                mRPDataMgr.addListenerForSingleValueEvent(postListener);
             }
         } catch (Exception e) {
             mIsFetchData = true;
@@ -94,7 +100,7 @@ public class AADataManager {
         if (isValid()) {
             mIsUpdate = false;
             AAMLog.e(TAG, "[tryUpdateRPData]-strTimeOut:" + timeOut);
-            mDataMgr.child(token).child("mTimeOut").setValue(timeOut).addOnSuccessListener(aVoid -> {
+            mRPDataMgr.child(token).child("mTimeOut").setValue(timeOut).addOnSuccessListener(aVoid -> {
                 AAMLog.e(TAG, "update success");
                 mIsUpdate = true;
             });
@@ -107,12 +113,24 @@ public class AADataManager {
         if (isValid()) {
             mIsUpdate = false;
             AAMLog.e(TAG, "[tryDeleteRPData]-" + token);
-            mDataMgr.child(token).removeValue().addOnSuccessListener(aVoid -> {
+            mRPDataMgr.child(token).removeValue().addOnSuccessListener(aVoid -> {
                 AAMLog.e(TAG, "delete success");
                 mIsUpdate = true;
             });
             return true;
         }
         return false;
+    }
+
+    public void trySaveNRData(AANoRecordData noRecordData) {
+        if (isValid()) {
+            AAMLog.e(TAG, "[trySaveNRData]");
+            String strVersion = noRecordData.strVersion.replace('.', '_');
+            String strJson = JSON.toJSONString(noRecordData);
+            mNRDataMgr.child(strVersion).setValue(strJson).addOnSuccessListener(aVoid -> {
+                AAMLog.e(TAG, "[trySaveNRData] success");
+                AADlgCtrlUtils.showToast("[trySaveNRData] success");
+            });
+        }
     }
 }

@@ -10,9 +10,14 @@ import android.widget.EditText;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.alibaba.fastjson.JSON;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.ValueEventListener;
 import com.gy.aimassist.R;
 import com.hj.aimassist.data.AARPData;
 import com.hj.aimassist.utils.AACustomUtils;
@@ -40,6 +45,9 @@ public class AADataManagerActivity extends AppCompatActivity {
     private Handler mHandler;
     private String mCurrentToken;
     private AARPData mCurrentRPData;
+    private AAHighlightRippleButton btnSaveNoRecord;
+    private AAHighlightRippleButton btnQueryRecord;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -59,6 +67,8 @@ public class AADataManagerActivity extends AppCompatActivity {
         btnQueryToken.setOnClickListener(v -> queryByToken());
         btnSaveTimeOut.setOnClickListener(v -> updateTimeout());
         btnDelete.setOnClickListener(v -> deleteRPData());
+        btnSaveNoRecord.setOnClickListener(v -> saveNRData());
+        btnQueryRecord.setOnClickListener(v -> queryNRData());
         checkIsValid();
     }
 
@@ -72,6 +82,8 @@ public class AADataManagerActivity extends AppCompatActivity {
         tvInfo = findViewById(R.id.tvInfo);
         etTimeout = findViewById(R.id.etTimeout);
         btnSaveTimeOut = findViewById(R.id.btnSaveTimeOut);
+        btnSaveNoRecord = findViewById(R.id.btnSaveNoRecord);
+        btnQueryRecord = findViewById(R.id.btnQueryRecord);
     }
 
     private void checkIsValid() { // 先检测连接数据库成功
@@ -188,6 +200,34 @@ public class AADataManagerActivity extends AppCompatActivity {
             etTimeout.setVisibility(View.GONE);
             btnSaveTimeOut.setVisibility(View.GONE);
             btnDelete.setVisibility(View.GONE);
+        }
+    }
+
+    private void saveNRData() {
+        AANoRecordData data = new AANoRecordData();
+        AADataManager.getInstance().trySaveNRData(data);
+    }
+
+    private void queryNRData() {
+        try {
+            if (AADataManager.getInstance().mNRDataMgr != null) {
+                ValueEventListener postListener = new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        for (DataSnapshot child: snapshot.getChildren()) {
+                            String key = child.getKey();//5_2_2
+                            String strJson = child.getValue(String.class);
+                            AANoRecordDataEmpty data1 = JSON.parseObject(strJson, AANoRecordDataEmpty.class);
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                    }
+                };
+                AADataManager.getInstance().mNRDataMgr.addListenerForSingleValueEvent(postListener);
+            }
+        } catch (Exception e) {
         }
     }
 }
