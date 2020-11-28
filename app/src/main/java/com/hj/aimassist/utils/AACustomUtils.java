@@ -356,6 +356,14 @@ public class AACustomUtils {
         return "";
     }
 
+    public static String getEBallVersionName(Context context) {
+        PackageInfo packageInfo = findAppInstalled(context, AAContant.EBALL_PKGNAME);
+        if (packageInfo != null) {
+            return packageInfo.versionName.replace('.', '_'); //5_2_2
+        }
+        return "";
+    }
+
     public static void onShare(Context context) {
         try {
             Intent intent = new Intent(Intent.ACTION_SEND);
