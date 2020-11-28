@@ -35,6 +35,7 @@ public class AASettingView extends AABaseFloatingView implements View.OnClickLis
     private Switch mAimSwitch;
     private Switch mRefectionSwitch;
     public Switch mThreeLinesSwitch;
+    public Switch mVAFullModeSwitch;
     private TextView mTvTip;
     private RadioButton mThinBtn;
     private RadioButton mNormalBtn;
@@ -49,6 +50,7 @@ public class AASettingView extends AABaseFloatingView implements View.OnClickLis
         mAimSwitch = inflate.findViewById(R.id.aim_switch);
         mRefectionSwitch = inflate.findViewById(R.id.refection_switch);
         mThreeLinesSwitch = inflate.findViewById(R.id.three_lines_switch);
+        mVAFullModeSwitch = inflate.findViewById(R.id.vafullmode_switch);
         mTvTip = findViewById(R.id.tip);
         mThinBtn = inflate.findViewById(R.id.setting_thin);
         mNormalBtn = inflate.findViewById(R.id.setting_normal);
@@ -87,6 +89,7 @@ public class AASettingView extends AABaseFloatingView implements View.OnClickLis
         }
 
         mThreeLinesSwitch.setOnCheckedChangeListener(this);
+        mVAFullModeSwitch.setOnCheckedChangeListener(this);
 
         if (mAppState.miLineStyle == 2) {
             mThinBtn.setChecked(false);
@@ -291,6 +294,15 @@ public class AASettingView extends AABaseFloatingView implements View.OnClickLis
                     mAppState.setGamePauseState();
                     // 跳转到付款页面
                     goPay();
+                }
+            }
+            break;
+            case R.id.vafullmode_switch:
+            {
+                if (isChecked) {
+                    AAMMKVUtils.putBoolean(AAContant.vafullmode_lines, true);
+                } else {
+                    AAMMKVUtils.putBoolean(AAContant.vafullmode_lines, false);
                 }
             }
             break;

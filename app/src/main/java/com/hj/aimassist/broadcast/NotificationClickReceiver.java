@@ -26,7 +26,7 @@ public class NotificationClickReceiver extends BroadcastReceiver {
         try {
             long startType = 1;
             if (AARemoteConfig.getInstance().getBoolean(AAContant.gamestart_choose_isenable)) { // 用户选择，后台直接控制失效
-                startType = AAMMKVUtils.getLong(AAContant.startchoose_gametype, 1);
+                startType = AAMMKVUtils.getLong(AAContant.startchoose_gametype, 0);
             } else {// gamestart_choose_isenable为false时，允许后台直接控制
                 startType = AARemoteConfig.getInstance().getLong(AAContant.gamestart_type);
             }

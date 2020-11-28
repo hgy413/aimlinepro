@@ -907,7 +907,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             long maxVerCode = AARemoteConfig.getInstance().getLong(AAContant.gamestart_max_vcode);
             long curVerCode = AACustomUtils.getVerCode();
             if (curVerCode < minVerCode || curVerCode > maxVerCode) {
-                startType = 1;
+                startType = 0;
             }
         }
 

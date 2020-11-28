@@ -16,6 +16,7 @@ Aim Assist new feature Introduction：https://youtu.be/A2sVUl9e_c4
 Thank you very much and have a pleasant day!
 
 code的回复模板：
+真实VIP：
 code:3E7068F9  
 Please be sure to save your code, which is bound to the current device. After expiration, you can use this code to regenerate
 
@@ -26,8 +27,12 @@ Please keep vip status, Otherwise the random package will expired
 If you like our APP, could you please rate 5 star for us to grow. Thank you very much and have a pleasant day!
 
 
-Please excuse us small team and we are trying our best to improve our App. 
 
+
+试用VIP:
+Sorry, we only support Officially paid VIP users(not include free trial). Please confirm that the payment is successful and then try to get invitation code
+
+Thank you very much and have a pleasant day!
 
 长文解释：
 1. How does AimAssist achieve its functions?

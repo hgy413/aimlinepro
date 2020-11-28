@@ -33,6 +33,7 @@ public class AAContant {
     public static final String pay_status = "pay_status";
     public static final String bank_shot = "bank_shot";
     public static final String three_lines = "three_lines";
+    public static final String vafullmode_lines = "vafullmode_lines";
     public static final String lengthen_trackline = "lengthen_trackline";
     public static final String guideline_style = "guideline_style";
     public static final String reward_timestamp = "reward_timestamp";
