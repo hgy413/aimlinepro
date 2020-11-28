@@ -75,7 +75,7 @@ public class AECallback extends AppCallback.EmptyCallbackDelegate {
                 }
 
                 @Override
-                public void onActivitySaveInstanceState(@NonNull Activity activity, @NonNull Bundle outState) {
+                public void onActivitySaveInstanceState(@NonNull Activity activity, @NonNull Bundle bundle) {
                     // 修复恢复Activity时，界面显示异常问题
                     if (bundle != null) {
                         bundle.remove("android:fragments");
