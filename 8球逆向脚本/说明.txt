@@ -1,0 +1,7 @@
+0.IDA只能使用2.7的python，安装后会自动识别
+
+1.8球的libgame-BPM-GooglePlay-Gold-Release-Module so解析完成
+2.32位直接运行脚本
+3.64位需要先搜索 FindmVisualCue的字节码 6D 4F 70 70 6F 6E 65 6E 74 43 
+  找到后，按a转换成字符串mVisualCue
+  再执行脚本
