@@ -240,7 +240,11 @@ public class AARemoteConfig {
         hashMap.put(AAContant.tryvip_timestart, "2020-01-01-00:00:00");
         hashMap.put(AAContant.tryvip_timeduration, "10");
 
+        // full mode
+        hashMap.put(AAContant.vafullmode_isenable, false); // 主包默认不开启
+
         // 随机包
+        hashMap.put(AAContant.rp_vafullmode_isenable, true); // 随机包默认开启
         hashMap.put(AAContant.rp_giftbox_isenable, false);// 默认不开启，由后台开启
         hashMap.put(AAContant.rp_giftbox_content, AAMainApp.getApp().getString(R.string.rp_giftbox_content));
         hashMap.put(AAContant.rp_maxcount, 5);

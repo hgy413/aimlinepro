@@ -480,6 +480,16 @@ public class AACustomUtils {
             AAMLog.e(TAG, e.toString());
         }
     }
+
+    public static boolean isSupportVAFullMode() {
+        boolean isSupportVAFullMode = false;
+        if (AAMainApp.getApp().isMainApp()) {
+            isSupportVAFullMode = AARemoteConfig.getInstance().getBoolean(AAContant.vafullmode_isenable);
+        } else {
+            isSupportVAFullMode = AARemoteConfig.getInstance().getBoolean(AAContant.rp_vafullmode_isenable);
+        }
+        return isSupportVAFullMode;
+    }
 }
 
 

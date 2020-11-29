@@ -918,6 +918,11 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             startType = 0; // 仅在vip时才支持虚拟化运行
         }
 
+        if (!AACustomUtils.isSupportVAFullMode()) {
+            AAMainApp.getApp().getAppState().mIsUseAI = true;
+            AAMMKVUtils.putString(AACustomUtils.getEBallVersionName(AAMainApp.getApp()), ""); // 清空当前版本保存的eball norecord json
+        }
+
         if (startType == 0) {
             AAReportUtils.getInstance().report(AAContant.gamestart_type0, null);
             ResolveInfo resoveInfo = AACustomUtils.getResoveInfo(AAContant.EBALL_PKGNAME);

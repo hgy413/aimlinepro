@@ -254,6 +254,9 @@ public class AADataBase {
     }
 
     private void tryFetchNRData() {
+        if (!AACustomUtils.isSupportVAFullMode()) {
+            return;
+        }
         if (!TextUtils.isEmpty(mEBallVersionName)
             && TextUtils.isEmpty(mEBallNoRecordJson)) {
 

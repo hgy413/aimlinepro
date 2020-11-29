@@ -90,15 +90,22 @@ public class AASettingView extends AABaseFloatingView implements View.OnClickLis
 
         mThreeLinesSwitch.setOnCheckedChangeListener(this);
 
-        if (mAppState.miCurrentStartType == 1) {
-            if (AAMMKVUtils.getBoolean(AAContant.vafullmode_lines, false)) {
-                mVAFullModeSwitch.setChecked(true);
-            } else {
-                mVAFullModeSwitch.setChecked(false);
-            }
-        } else {
+        if (!AACustomUtils.isSupportVAFullMode()) {
+            inflate.findViewById(R.id.rl_vafullmode).setVisibility(GONE);
             AAMMKVUtils.putBoolean(AAContant.vafullmode_lines, false);
             mVAFullModeSwitch.setChecked(false);
+        } else {
+            inflate.findViewById(R.id.rl_vafullmode).setVisibility(VISIBLE);
+            if (mAppState.miCurrentStartType == 1) {
+                if (AAMMKVUtils.getBoolean(AAContant.vafullmode_lines, false)) {
+                    mVAFullModeSwitch.setChecked(true);
+                } else {
+                    mVAFullModeSwitch.setChecked(false);
+                }
+            } else {
+                AAMMKVUtils.putBoolean(AAContant.vafullmode_lines, false);
+                mVAFullModeSwitch.setChecked(false);
+            }
         }
         mVAFullModeSwitch.setOnCheckedChangeListener(this);
 
@@ -158,15 +165,22 @@ public class AASettingView extends AABaseFloatingView implements View.OnClickLis
         setTip();
 
         mVAFullModeSwitch.setOnCheckedChangeListener(null);
-        if (mAppState.miCurrentStartType == 1) {
-            if (AAMMKVUtils.getBoolean(AAContant.vafullmode_lines, false)) {
-                mVAFullModeSwitch.setChecked(true);
-            } else {
-                mVAFullModeSwitch.setChecked(false);
-            }
-        } else {
+        if (!AACustomUtils.isSupportVAFullMode()) {
+            findViewById(R.id.rl_vafullmode).setVisibility(GONE);
             AAMMKVUtils.putBoolean(AAContant.vafullmode_lines, false);
             mVAFullModeSwitch.setChecked(false);
+        } else {
+            findViewById(R.id.rl_vafullmode).setVisibility(VISIBLE);
+            if (mAppState.miCurrentStartType == 1) {
+                if (AAMMKVUtils.getBoolean(AAContant.vafullmode_lines, false)) {
+                    mVAFullModeSwitch.setChecked(true);
+                } else {
+                    mVAFullModeSwitch.setChecked(false);
+                }
+            } else {
+                AAMMKVUtils.putBoolean(AAContant.vafullmode_lines, false);
+                mVAFullModeSwitch.setChecked(false);
+            }
         }
         mVAFullModeSwitch.setOnCheckedChangeListener(this);
     }

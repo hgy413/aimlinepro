@@ -138,7 +138,11 @@ public class AAContant {
     public static final String tryvip_timestart = "tryvip_timestart"; // 免费VIP的起始时间
     public static final String tryvip_timeduration = "tryvip_timeduration"; // 免费VIP的体验时间，以分为单位
 
+    // full mode
+    public static final String vafullmode_isenable = "vafullmode_isenable"; // 主包是否支持va full mode
+
     // 随机包相关
+    public static final String rp_vafullmode_isenable = "rp_vafullmode_isenable"; // 随机包是否支持va full mode
     public static final String rp_giftbox_isenable = "rp_giftbox_isenable"; // 是否支持显示随机包
     public static final String rp_giftbox_content = "rp_giftbox_content"; // giftbox弹框内容
 

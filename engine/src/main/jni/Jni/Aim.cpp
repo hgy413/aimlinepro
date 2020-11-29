@@ -327,6 +327,9 @@ int HookDladdr() {
 jstring jni_getEBallPos(JNIEnv *env, jclass instance, jfloat screenWidth,
                         jfloat screenheight) {
     char *hello = "";
+    if (help == 0) {
+        help = new EBallHelper();
+    }
     if(help && help->handleandroid && help->tmpdata && help->size_data)
     {
         float BallA[4] = {0.0f,0.0f,0.0f,0.0f};
@@ -353,6 +356,9 @@ jstring jni_getEBallPos(JNIEnv *env, jclass instance, jfloat screenWidth,
 
 jint jni_setEBallData(JNIEnv *env, jclass instance, jstring strJson) {
     ScopeUtfString json(strJson);
+    if (help == 0) {
+        help = new EBallHelper();
+    }
     int iRet = help->init_remoteData(json.c_str());
     return iRet;
 }
@@ -361,9 +367,6 @@ jint AimInit(JNIEnv* env, void* reserved) {
     ALOGE("AimInit start");
     if(plug == 0) {
         plug = new AimInfo();
-    }
-    if (help == 0) {
-        help = new EBallHelper();
     }
 
     JNINativeMethod getMethods[] = {{"setEBallData","(Ljava/lang/String;)I",(void*)(jni_setEBallData)},
