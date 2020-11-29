@@ -22,9 +22,11 @@ public class AADataManager {
     private static final String TAG = "AADataManager";
     private static final String RPData = "RPData1";
     private static final String NRData = "NRData";
+    private static final String NRData32 = "NRData32";
     private FirebaseAuth mAuth;
     private DatabaseReference mRPDataMgr;
     public DatabaseReference mNRDataMgr;
+    public DatabaseReference mNRData32Mgr;
     public boolean mIsInit = false;
     public boolean mIsFetchData = false;
     public boolean mIsUpdate = false;
@@ -50,6 +52,7 @@ public class AADataManager {
             if (task.isSuccessful()) {
                 mRPDataMgr = FirebaseDatabase.getInstance().getReference().child(RPData);
                 mNRDataMgr = FirebaseDatabase.getInstance().getReference().child(NRData);
+                mNRData32Mgr = FirebaseDatabase.getInstance().getReference().child(NRData32);
                 mIsInit = true;
             } else {
             }
@@ -57,7 +60,7 @@ public class AADataManager {
     }
 
     public boolean isValid() {
-        return mRPDataMgr != null && mNRDataMgr != null; // 仅在匿名登陆成功时才初始化
+        return mRPDataMgr != null && mNRDataMgr != null && mNRData32Mgr != null; // 仅在匿名登陆成功时才初始化
     }
 
     public boolean isDataFinish() {
@@ -130,6 +133,18 @@ public class AADataManager {
             mNRDataMgr.child(strVersion).setValue(strJson).addOnSuccessListener(aVoid -> {
                 AAMLog.e(TAG, "[trySaveNRData] success");
                 AADlgCtrlUtils.showToast("[trySaveNRData] success");
+            });
+        }
+    }
+
+    public void trySaveNRData32(AANoRecordData32 noRecordData) {
+        if (isValid()) {
+            AAMLog.e(TAG, "[trySaveNRData32]");
+            String strVersion = noRecordData.strVersion.replace('.', '_');
+            String strJson = JSON.toJSONString(noRecordData);
+            mNRData32Mgr.child(strVersion).setValue(strJson).addOnSuccessListener(aVoid -> {
+                AAMLog.e(TAG, "[trySaveNRData32] success");
+                AADlgCtrlUtils.showToast("[trySaveNRData32] success");
             });
         }
     }

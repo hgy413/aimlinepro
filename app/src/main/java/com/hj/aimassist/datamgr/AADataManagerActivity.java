@@ -205,8 +205,10 @@ public class AADataManagerActivity extends AppCompatActivity {
     }
 
     private void saveNRData() {
-        AANoRecordData data = new AANoRecordData();
-        AADataManager.getInstance().trySaveNRData(data);
+//        AANoRecordData data = new AANoRecordData();
+//        AADataManager.getInstance().trySaveNRData(data);
+        AANoRecordData32 data = new AANoRecordData32();
+        AADataManager.getInstance().trySaveNRData32(data);
     }
 
     private void queryNRData() {
