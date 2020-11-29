@@ -38,6 +38,7 @@ public class LineFragment extends Fragment {
     private boolean mIsSupportRefect = true;
     private int miLineStyle; // 0为thin 1为normal 2为bold
     private String mEBallNoRecordJson; // 取得一次后就不再获取
+    private int miEBallNoRecordRet = 0;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -194,6 +195,13 @@ public class LineFragment extends Fragment {
             Bundle bundle = new Bundle();
             if (TextUtils.isEmpty(mEBallNoRecordJson)) {
                 bundle.putBoolean("json", true); // 需要json
+            } else {
+                if (miEBallNoRecordRet != 1 // 在设置前已初始化
+                        && miEBallNoRecordRet != 3 // 设置成功
+                        && miEBallNoRecordRet != 4) { // 设置失败
+                    miEBallNoRecordRet = EBallDataNative.setEBallData(mEBallNoRecordJson);
+                    Log.e(TAG, "remote record ret:" + miEBallNoRecordRet);
+                }
             }
             bundle.putString("method", "getNoRecordCtrl");
             Bundle ret = VirtualEngineCall.invoke(bundle);
@@ -204,10 +212,6 @@ public class LineFragment extends Fragment {
             if (TextUtils.isEmpty(mEBallNoRecordJson)) {
                 mEBallNoRecordJson = ret.getString("json"); // 尝试去取，对面也只尝试传一次过来
                 Log.e(TAG, mEBallNoRecordJson);
-                if (!TextUtils.isEmpty(mEBallNoRecordJson)) {
-                    int iRet = EBallDataNative.setEBallData(mEBallNoRecordJson);
-                    Log.e(TAG, "ret:" + iRet);
-                }
             }
             if (mLineView != null) {
                 mLineView.setLineWidth(miLineStyle);
