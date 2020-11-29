@@ -122,7 +122,7 @@
     <string name="rp_giftbox_content">&lt;font color=#496afc&gt;Officially paid VIP users&lt;/font&gt; &lt;br/&gt; can send an email to get &lt;font color=#496afc&gt;invitation code&lt;/font&gt; to ensure 100% security.&lt;br/&gt;&lt;br/&gt; Important Tips:&lt;font color=#ff0000&gt;do not modify the subject line of email&lt;/font&gt;</string>
     <string name="rp_exit_tip">Verification failed, Automatically exit!!</string>
     <string name="rp_expired_title">Expired</string>
-    <string name="rp_expired_message">This package has &lt;b&gt;expired&lt;/b&gt;&lt;br/&gt; please use the main package to regenerate a new</string>
+    <string name="rp_expired_message">This package has &lt;b&gt;expired&lt;/b&gt;&lt;br/&gt; &lt;br/&gt;if you are still &lt;font color=#ff0000&gt;VIP.&lt;/font&gt;&lt;br/&gt;you can use the  &lt;font color=#ff0000&gt;original code&lt;/font&gt; to generate a new one.&lt;br/&gt;</string>
 
     <string name="rp_tip_title">Congratulations</string>
     <string name="rp_tip_content">when 8 ball run,it may randomly detect whether specific applications of tool class

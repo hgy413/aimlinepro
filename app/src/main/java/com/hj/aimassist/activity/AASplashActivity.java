@@ -74,26 +74,7 @@ public class AASplashActivity extends AABaseActivity {
             finish();
             System.exit(0);
         });
-        String mainPkgName = AARemoteConfig.getInstance().getString(AAContant.rp_mainapp_pkgname);
-        if (AACustomUtils.isAppInstalled(this, mainPkgName)) {
-            CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
-            builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
-            builder.setCancelable(false);
-            builder.setTitle(getString(R.string.rp_tip_title));
-            builder.setMessage(Html.fromHtml(getString(R.string.rp_tip_content)));
-            builder.addButton("unInstall AimAssist",
-                    getResources().getColor(R.color.p_button_text_color),
-                    getResources().getColor(R.color.p_button_bg_color),
-                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
-                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
-                    (dialog, which) -> {
-                        dialog.dismiss();
-                        RpHelper.uninstallPackageForResult(this, mainPkgName, 331);
-                    });
-            builder.show();
-        } else {
-            new rpCheckTask().execute();
-        }
+        new rpCheckTask().execute();
     }
 
     public void init() {
@@ -338,9 +319,9 @@ public class AASplashActivity extends AABaseActivity {
         String mainPkgName = AARemoteConfig.getInstance().getString(AAContant.rp_mainapp_pkgname);
         AAMLog.e(TAG, "mainPkgName:" + mainPkgName);
         boolean isInstallMain = AACustomUtils.isAppInstalled(this, mainPkgName);
-        String strBtn = "OPen Main App";
+        String strBtn = "OPen MainApp to generate";
         if (!isInstallMain) {
-            strBtn = "Download Main App";
+            strBtn = "Download MainApp to generate";
         }
         builder.addButton(strBtn,
                 getResources().getColor(R.color.p_button_text_color),
@@ -355,6 +336,7 @@ public class AASplashActivity extends AABaseActivity {
                         AACustomUtils.launchAppMarketAction(this, mainPkgName, "", "");
                     }
                     AAMainApp.getApp().postDelayed(() -> {
+                        RpHelper.uninstallPackageForResult(AASplashActivity.this, AAMainApp.getApp().getPackageName(), 335);
                         finish();
                         System.exit(0);
                     }, 2000L);
@@ -365,17 +347,6 @@ public class AASplashActivity extends AABaseActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (331 == requestCode) {
-            AAMLog.e(TAG, "331:" + resultCode);
-            if (resultCode != RESULT_OK) {
-                AAMainApp.getApp().postDelayed(() -> {
-                    finish();
-                    System.exit(0);
-                }, 2000L);
-            } else {
-                new rpCheckTask().execute();
-            }
-        }
         if (332 == requestCode) {
             switch (rp_checkState) {
                 case DATABASE_ERROR: {
