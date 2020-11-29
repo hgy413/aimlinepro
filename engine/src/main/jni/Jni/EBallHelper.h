@@ -106,5 +106,6 @@ public:
     void  Table_Positon_2_GL_Position(float * GL_x,float * GL_y, double Table_X , double Table_Y,float Origin_x,float Origin_y);
     void  Get_Rebound_line(float * Get_Rebound_line,float width ,float height);
     static void *  worker_V_16_176(void*);
+    int  init_remoteData(std::string strJson);
 };
 #endif// EBALLAIMASSIST_EBALLHELPER_H

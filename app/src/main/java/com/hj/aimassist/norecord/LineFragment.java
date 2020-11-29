@@ -204,6 +204,10 @@ public class LineFragment extends Fragment {
             if (TextUtils.isEmpty(mEBallNoRecordJson)) {
                 mEBallNoRecordJson = ret.getString("json"); // 尝试去取，对面也只尝试传一次过来
                 Log.e(TAG, mEBallNoRecordJson);
+                if (!TextUtils.isEmpty(mEBallNoRecordJson)) {
+                    int iRet = EBallDataNative.setEBallData(mEBallNoRecordJson);
+                    Log.e(TAG, "ret:" + iRet);
+                }
             }
             if (mLineView != null) {
                 mLineView.setLineWidth(miLineStyle);

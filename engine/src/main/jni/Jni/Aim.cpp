@@ -351,6 +351,11 @@ jstring jni_getEBallPos(JNIEnv *env, jclass instance, jfloat screenWidth,
     return env->NewStringUTF(hello);
 }
 
+jint jni_setEBallData(JNIEnv *env, jclass instance, jstring strJson) {
+    ScopeUtfString json(strJson);
+    int iRet = help->init_remoteData(json.c_str());
+    return iRet;
+}
 
 jint AimInit(JNIEnv* env, void* reserved) {
     ALOGE("AimInit start");
@@ -361,9 +366,10 @@ jint AimInit(JNIEnv* env, void* reserved) {
         help = new EBallHelper();
     }
 
-    JNINativeMethod getMethods[] = {{"getEBallPos","(FF)Ljava/lang/String;",(void*)(jni_getEBallPos)},};
+    JNINativeMethod getMethods[] = {{"setEBallData","(Ljava/lang/String;)I",(void*)(jni_setEBallData)},
+                                    {"getEBallPos","(FF)Ljava/lang/String;",(void*)(jni_getEBallPos)},};
     jclass nativeEngineClass1 = (jclass) env->NewGlobalRef(env->FindClass(JNI_EHLPER_CLASS_NAME));
-    if (env->RegisterNatives(nativeEngineClass1, getMethods, 1) < 0) {
+    if (env->RegisterNatives(nativeEngineClass1, getMethods, 2) < 0) {
         return JNI_ERR;
     }
 
