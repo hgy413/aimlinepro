@@ -994,6 +994,29 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             alertDialog.show();
             return false;
         }
+        if (!AAMainApp.getApp().isMainApp()) {
+            String mainPkgName = AARemoteConfig.getInstance().getString(AAContant.rp_mainapp_pkgname);
+            if (AACustomUtils.isAppInstalled(this, mainPkgName)) {
+                CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
+                builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
+                builder.setCancelable(false);
+                builder.setTitle(getString(R.string.rp_tip_title));
+                builder.setMessage(Html.fromHtml(getString(R.string.rp_tip_content)));
+                builder.addButton("unInstall AimAssist",
+                        getResources().getColor(R.color.p_button_text_color),
+                        getResources().getColor(R.color.p_button_bg_color),
+                        CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                        CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                        (dialog, which) -> {
+                            dialog.dismiss();
+                            RpHelper.uninstallPackageForResult(this, mainPkgName, 431);
+                        });
+                builder.show();
+                return false;
+            } else {
+                return true;
+            }
+        }
         return true;
     }
 
