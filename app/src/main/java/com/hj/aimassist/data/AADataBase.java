@@ -6,6 +6,7 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
+import com.aimassist.ae.client.env.VirtualRuntime;
 import com.anjlab.android.iab.v3.BillingProcessor;
 import com.anjlab.android.iab.v3.TransactionDetails;
 import com.google.firebase.auth.FirebaseAuth;
@@ -33,6 +34,7 @@ public class AADataBase {
     private static final String TAG = "AADataBase";
     private static final String RPData = "RPData1";
     private static final String NRData = "NRData";
+    private static final String NRData32 = "NRData32";
     private boolean mIsInit = false;
     public boolean mIsInitData = false;
     private FirebaseAuth mAuth;
@@ -254,7 +256,13 @@ public class AADataBase {
     private void tryFetchNRData() {
         if (!TextUtils.isEmpty(mEBallVersionName)
             && TextUtils.isEmpty(mEBallNoRecordJson)) {
-            DatabaseReference nrDataMgr = FirebaseDatabase.getInstance().getReference().child(NRData).child(mEBallVersionName);
+
+            DatabaseReference nrDataMgr = null;
+            if (VirtualRuntime.is64bit()) {
+                nrDataMgr = FirebaseDatabase.getInstance().getReference().child(NRData).child(mEBallVersionName);
+            } else {
+                nrDataMgr = FirebaseDatabase.getInstance().getReference().child(NRData32).child(mEBallVersionName);
+            }
             if (nrDataMgr != null) {
                 ValueEventListener postListener = new ValueEventListener() {
                     @Override

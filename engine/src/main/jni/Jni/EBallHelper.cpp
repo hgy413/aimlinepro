@@ -2761,10 +2761,6 @@ int hexStrToByte(const char s[],unsigned char bits[]) {
 }
 
 int EBallHelper::init_remoteData(std::string strJson) {
-#if defined(__LP64__)
-#else
-    return 1; // 32位暂时不处理
-#endif
 
     if (inited) {
         return 1;
@@ -2776,6 +2772,8 @@ int EBallHelper::init_remoteData(std::string strJson) {
     unsigned char *pCode = 0;
 #if defined(__LP64__)
     pCode = (unsigned char *)(handleandroid->base + 0x2A8BE50);
+#else
+    pCode = (unsigned char *) (handleandroid->base + 0x1612660);
 #endif
 
     cJSONRootcustom = cJSON_Parse(strJson.c_str());
