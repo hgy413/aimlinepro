@@ -197,20 +197,6 @@
                 app:sb_uncheckcircle_width="0dp" />
         </RelativeLayout>
 
-        <TextView
-            android:id="@+id/payment_description"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="16dp"
-            android:layout_marginTop="4dp"
-            android:layout_marginRight="16dp"
-            android:layout_marginBottom="10dp"
-            android:paddingBottom="6dp"
-            android:text="@string/premium_description"
-            android:textAlignment="center"
-            android:textColor="@color/white"
-            android:textSize="11sp" />
-
         <com.hj.aimassist.view.AAHighlightRippleButton
             android:id="@+id/bottom_tv"
             android:layout_width="242dp"
@@ -224,6 +210,20 @@
             android:textStyle="bold"
             app:ripple_background="@drawable/aa_try_premium_button_bg"
             app:ripple_corner_radius="25dp" />
+
+        <TextView
+            android:id="@+id/payment_description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="16dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginRight="16dp"
+            android:layout_marginBottom="10dp"
+            android:paddingBottom="6dp"
+            android:text="@string/premium_description"
+            android:textAlignment="textStart"
+            android:textColor="@color/white"
+            android:textSize="11sp" />
 
         <LinearLayout
             android:layout_width="match_parent"

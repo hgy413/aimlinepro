@@ -719,6 +719,9 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             mNotificationTip.setVisibility(View.VISIBLE);
             mNotificationSwitch.setChecked(false);
         }
+
+        mPayDesc.setLinksClickable(true);
+        mPayDesc.setMovementMethod(LinkMovementMethod.getInstance());
         if (AACustomUtils.isPay() || AARemoteConfig.getInstance().isTryVip()) { // 支付成功
             AAMainApp.getApp().getAppState().mIsVip = true;
             mSubBtn.setVisibility(View.GONE);

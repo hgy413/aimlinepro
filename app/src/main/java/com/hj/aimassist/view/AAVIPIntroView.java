@@ -2,6 +2,7 @@ package com.hj.aimassist.view;
 
 import android.content.Context;
 import android.text.Html;
+import android.text.method.LinkMovementMethod;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -52,6 +53,8 @@ public class AAVIPIntroView extends FrameLayout {
         addView(inflate);
 
         mPayDesc = findViewById(R.id.payment_description);
+        mPayDesc.setLinksClickable(true);
+        mPayDesc.setMovementMethod(LinkMovementMethod.getInstance());
         mPayDesc.setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.premium_game_description)));
         mSubBtn = inflate.findViewById(R.id.try_btn);
         mSubBtn.setText(Html.fromHtml(AARemoteConfig.getInstance().getString(AAContant.premium_game_button_text)));

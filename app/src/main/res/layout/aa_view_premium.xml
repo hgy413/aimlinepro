@@ -208,8 +208,8 @@
                 android:layout_marginTop="16dp"
                 android:layout_marginRight="16dp"
                 android:layout_marginBottom="36dp"
-                android:text="@string/premium_description"
-                android:textAlignment="center"
+                android:text="@string/premium_game_description"
+                android:textAlignment="textStart"
                 android:textColor="@color/light_golden"
                 android:textSize="11sp" />
         </LinearLayout>

@@ -14,12 +14,19 @@
     <string name="title_text">Aiming Assist</string>
     <string name="rate_us">RATE US</string>
     <string name="text_8_ball_pool">8 Ball Pool</string>
-    <string name="onetime_premium_description">Only USD $59.9 for a permanent membership</string>
-    <string name="premium_description">3-day free trial, then USD $39.9 per year. Cancel anytime.</string>
-    <string name="premium_game_description">3-day free trial, then USD $6.6 per month. Cancel anytime.</string>
+    <string name="onetime_premium_description">Only USD $64.99 for a permanent membership</string>
+
+    <string name="premium_button_text">3-DAY FREE TRIAL</string>
+    <string name="premium_description">3-day free trial, then $46.99/year. Cancel anytime.&lt;br/&gt;Automatically extends to an annual subscription for $46.99/year(only $0.13 per day)&lt;br/&gt;&lt;br/&gt;
+        After subscription you will get access to all features in our app, including such as 3 line, virtual mode, etc. If you do not subscribe, you can only get access to the main screen&lt;br/&gt;&lt;br/&gt;
+        During or after the free trial you can cancel the subscription by following this &lt;a href=\'https://support.google.com/googleplay/answer/7018481?co=GENIE.Platform%3DAndroid\'&gt;guideline&lt;/a&gt;</string>
+
+    <string name="premium_game_button_text">3-DAY FREE TRIAL</string>
+    <string name="premium_game_description">3-day free trial, then $6.6/month. Cancel anytime.&lt;br/&gt;Automatically extends to an annual subscription for $6.6/month(only $0.22 per day)&lt;br/&gt;&lt;br/&gt;
+        After subscription you will get access to all features in our app, including such as 3 line, virtual mode, etc. If you do not subscribe, you can only get access to the main screen&lt;br/&gt;&lt;br/&gt;
+        During or after the free trial you can cancel the subscription by following this &lt;a href=\'https://support.google.com/googleplay/answer/7018481?co=GENIE.Platform%3DAndroid\'&gt;guideline&lt;/a&gt;</string>
     <string name="onetime_premium_button_text">ONE-TIME PURCHASE</string>
-    <string name="premium_button_text">TRY FOR FREE</string>
-    <string name="premium_game_button_text">TRY FOR AimAssist FREE</string>
+
     <string name="start_game">START GAME</string>
     <string name="start_gamebooster">START GAMEBOOSTER</string>
     <string name="install_game">INSALL 8 BALL POOL</string>
