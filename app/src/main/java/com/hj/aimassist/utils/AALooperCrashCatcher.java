@@ -34,7 +34,8 @@ public class AALooperCrashCatcher {
                                     e.getMessage()
                                             .contains("reportSizeConfigurations: ActivityRecord not found for:")||
                                     e.getMessage().contains("IWindowSession.performDeferredDestroy")||
-                                    e.getMessage().contains("android.app.RemoteServiceException")) {
+                                    e.getMessage().contains("android.app.RemoteServiceException") ||
+                                    e.getMessage().contains("com.google.android.gms")) {
                                 continue;
                             }
                         }
