@@ -25,30 +25,34 @@ public class ForegroundNotificationUtil {
     public static final String NOTIFICATION_CHANNEL_ID = "foreground_channel_id_2";
 
     public static void startNotificationForService(Service service, int notificationId) {
-        // 设置点击通知跳转的Intent
-        Intent nfIntent = service.getPackageManager().getLaunchIntentForPackage(service.getPackageName());
-        // 最后一个参数可以为PendingIntent.FLAG_CANCEL_CURRENT 或者 PendingIntent.FLAG_UPDATE_CURRENT
-        PendingIntent pendingIntent = PendingIntent.getActivity(service.getApplicationContext(), 0, nfIntent, PendingIntent.FLAG_CANCEL_CURRENT);
-        Drawable icon = getIcon(service);
-        Bitmap iconBitmap = drawableToBitmap(icon);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel channel = new NotificationChannel(NOTIFICATION_CHANNEL_ID, service.getString(R.string.notification_channel_name), NotificationManager.IMPORTANCE_LOW);
-            channel.setDescription(service.getString(R.string.notification_channel_des));
-            channel.enableLights(false);
-            channel.enableVibration(false);
-            channel.setShowBadge(false);
-            NotificationManager nm = ((NotificationManager) service.getSystemService(NOTIFICATION_SERVICE));
-            if (nm != null) {
-                nm.createNotificationChannel(channel);
+        try {
+            // 设置点击通知跳转的Intent
+            Intent nfIntent = service.getPackageManager().getLaunchIntentForPackage(service.getPackageName());
+            // 最后一个参数可以为PendingIntent.FLAG_CANCEL_CURRENT 或者 PendingIntent.FLAG_UPDATE_CURRENT
+            PendingIntent pendingIntent = PendingIntent.getActivity(service.getApplicationContext(), 0, nfIntent, PendingIntent.FLAG_CANCEL_CURRENT);
+            Drawable icon = getIcon(service);
+            Bitmap iconBitmap = drawableToBitmap(icon);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                NotificationChannel channel = new NotificationChannel(NOTIFICATION_CHANNEL_ID, service.getString(R.string.notification_channel_name), NotificationManager.IMPORTANCE_LOW);
+                channel.setDescription(service.getString(R.string.notification_channel_des));
+                channel.enableLights(false);
+                channel.enableVibration(false);
+                channel.setShowBadge(false);
+                NotificationManager nm = ((NotificationManager) service.getSystemService(NOTIFICATION_SERVICE));
+                if (nm != null) {
+                    nm.createNotificationChannel(channel);
+                }
+                Notification notification = new Notification.Builder(service.getApplicationContext(), NOTIFICATION_CHANNEL_ID)
+                        .setContentIntent(pendingIntent)  // 设置点击跳转界面
+                        .setContentTitle(service.getString(AAEngine.getConfig().getNotificationTitleResId())) // 设置下拉列表里的标题
+                        .setContentText(service.getString(AAEngine.getConfig().getNotificationContentResId())) // 设置详细内容
+                        .setSmallIcon(Icon.createWithBitmap(iconBitmap))
+                        .setLargeIcon(iconBitmap)
+                        .build();
+                service.startForeground(notificationId, notification);
             }
-            Notification notification = new Notification.Builder(service.getApplicationContext(), NOTIFICATION_CHANNEL_ID)
-                    .setContentIntent(pendingIntent)  // 设置点击跳转界面
-                    .setContentTitle(service.getString(AAEngine.getConfig().getNotificationTitleResId())) // 设置下拉列表里的标题
-                    .setContentText(service.getString(AAEngine.getConfig().getNotificationContentResId())) // 设置详细内容
-                    .setSmallIcon(Icon.createWithBitmap(iconBitmap))
-                    .setLargeIcon(iconBitmap)
-                    .build();
-            service.startForeground(notificationId, notification);
+        } catch (Throwable e) {
+            //
         }
     }
 

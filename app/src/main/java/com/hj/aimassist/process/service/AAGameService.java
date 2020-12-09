@@ -28,12 +28,16 @@ public class AAGameService extends Service implements AAGameCaptureHandler.Captu
     private Notification mNotification;
 
     public static void reStart(Context context) {
-        Intent intent = new Intent(context, AAGameService.class);
-        context.stopService(intent);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            context.startForegroundService(intent);
-        } else {
-            context.startService(intent);
+        try {
+            Intent intent = new Intent(context, AAGameService.class);
+            context.stopService(intent);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent);
+            } else {
+                context.startService(intent);
+            }
+        } catch (Exception e) {
+            //
         }
     }
 

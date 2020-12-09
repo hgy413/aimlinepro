@@ -14,25 +14,29 @@ public class HiddenForeNotification extends Service {
     private static final int ID = 2781;
 
     public static void bindForeground(Service service) {
-        Intent nfIntent = service.getPackageManager().getLaunchIntentForPackage(service.getPackageName());
-        // 最后一个参数可以为PendingIntent.FLAG_CANCEL_CURRENT 或者 PendingIntent.FLAG_UPDATE_CURRENT
-        PendingIntent pendingIntent = PendingIntent.getActivity(service.getApplicationContext(), 0, nfIntent, PendingIntent.FLAG_CANCEL_CURRENT);
-        Builder builder = NotificationChannelCompat.createBuilder(service.getApplicationContext(),
-                NotificationChannelCompat.DAEMON_ID);
-        builder.setSmallIcon(android.R.drawable.ic_dialog_dialer);
-        if (VERSION.SDK_INT > 24) {
-            builder.setContentTitle(service.getString(R.string.keep_service_damon_noti_title_v24));
-            builder.setContentText(service.getString(R.string.keep_service_damon_noti_text_v24));
-            builder.setContentIntent(pendingIntent);
-        } else {
-            builder.setContentTitle(service.getString(R.string.keep_service_damon_noti_title));
-            builder.setContentText(service.getString(R.string.keep_service_damon_noti_text));
-            builder.setContentIntent(PendingIntent.getService(service, 0, new Intent(service, HiddenForeNotification.class), 0));
-        }
-        builder.setSound(null);
-        service.startForeground(ID, builder.getNotification());
-        if (VERSION.SDK_INT <= 24) {
-            service.startService(new Intent(service, HiddenForeNotification.class));
+        try {
+            Intent nfIntent = service.getPackageManager().getLaunchIntentForPackage(service.getPackageName());
+            // 最后一个参数可以为PendingIntent.FLAG_CANCEL_CURRENT 或者 PendingIntent.FLAG_UPDATE_CURRENT
+            PendingIntent pendingIntent = PendingIntent.getActivity(service.getApplicationContext(), 0, nfIntent, PendingIntent.FLAG_CANCEL_CURRENT);
+            Builder builder = NotificationChannelCompat.createBuilder(service.getApplicationContext(),
+                    NotificationChannelCompat.DAEMON_ID);
+            builder.setSmallIcon(android.R.drawable.ic_dialog_dialer);
+            if (VERSION.SDK_INT > 24) {
+                builder.setContentTitle(service.getString(R.string.keep_service_damon_noti_title_v24));
+                builder.setContentText(service.getString(R.string.keep_service_damon_noti_text_v24));
+                builder.setContentIntent(pendingIntent);
+            } else {
+                builder.setContentTitle(service.getString(R.string.keep_service_damon_noti_title));
+                builder.setContentText(service.getString(R.string.keep_service_damon_noti_text));
+                builder.setContentIntent(PendingIntent.getService(service, 0, new Intent(service, HiddenForeNotification.class), 0));
+            }
+            builder.setSound(null);
+            service.startForeground(ID, builder.getNotification());
+            if (VERSION.SDK_INT <= 24) {
+                service.startService(new Intent(service, HiddenForeNotification.class));
+            }
+        } catch (Throwable e) {
+            //
         }
     }
 
