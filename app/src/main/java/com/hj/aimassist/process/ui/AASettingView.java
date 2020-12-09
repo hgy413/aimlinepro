@@ -93,17 +93,21 @@ public class AASettingView extends AABaseFloatingView implements View.OnClickLis
         if (!AACustomUtils.isSupportVAFullMode()) {
             inflate.findViewById(R.id.rl_vafullmode).setVisibility(GONE);
             AAMMKVUtils.putBoolean(AAContant.vafullmode_lines, false);
+            mAppState.mIsUseAI = true;
             mVAFullModeSwitch.setChecked(false);
         } else {
             inflate.findViewById(R.id.rl_vafullmode).setVisibility(VISIBLE);
             if (mAppState.miCurrentStartType == 1) {
                 if (AAMMKVUtils.getBoolean(AAContant.vafullmode_lines, false)) {
+                    mAppState.mIsUseAI = false;
                     mVAFullModeSwitch.setChecked(true);
                 } else {
+                    mAppState.mIsUseAI = true;
                     mVAFullModeSwitch.setChecked(false);
                 }
             } else {
                 AAMMKVUtils.putBoolean(AAContant.vafullmode_lines, false);
+                mAppState.mIsUseAI = true;
                 mVAFullModeSwitch.setChecked(false);
             }
         }
@@ -168,17 +172,21 @@ public class AASettingView extends AABaseFloatingView implements View.OnClickLis
         if (!AACustomUtils.isSupportVAFullMode()) {
             findViewById(R.id.rl_vafullmode).setVisibility(GONE);
             AAMMKVUtils.putBoolean(AAContant.vafullmode_lines, false);
+            mAppState.mIsUseAI = true;
             mVAFullModeSwitch.setChecked(false);
         } else {
             findViewById(R.id.rl_vafullmode).setVisibility(VISIBLE);
             if (mAppState.miCurrentStartType == 1) {
                 if (AAMMKVUtils.getBoolean(AAContant.vafullmode_lines, false)) {
+                    mAppState.mIsUseAI = false;
                     mVAFullModeSwitch.setChecked(true);
                 } else {
+                    mAppState.mIsUseAI = true;
                     mVAFullModeSwitch.setChecked(false);
                 }
             } else {
                 AAMMKVUtils.putBoolean(AAContant.vafullmode_lines, false);
+                mAppState.mIsUseAI = true;
                 mVAFullModeSwitch.setChecked(false);
             }
         }
@@ -340,6 +348,7 @@ public class AASettingView extends AABaseFloatingView implements View.OnClickLis
                     mVAFullModeSwitch.setChecked(false);
                     mVAFullModeSwitch.setOnCheckedChangeListener(this);
                     mAppState.mIsUseAI = true;
+                    AAMMKVUtils.putBoolean(AAContant.vafullmode_lines, false);
                     AADlgCtrlUtils.showToast("only for virtual start");
                     return;
                 } else {

@@ -922,6 +922,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         }
 
         if (!AACustomUtils.isSupportVAFullMode()) {
+            AAMMKVUtils.putBoolean(AAContant.vafullmode_lines, false);
             AAMainApp.getApp().getAppState().mIsUseAI = true;
             AAMMKVUtils.putString(AACustomUtils.getEBallVersionName(AAMainApp.getApp()), ""); // 清空当前版本保存的eball norecord json
         }
@@ -937,6 +938,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
                 intent.setComponent(new ComponentName(AAContant.EBALL_PKGNAME, name));
                 try {
                     AAMainApp.getApp().getAppState().miCurrentStartType = 0;
+                    AAMMKVUtils.putBoolean(AAContant.vafullmode_lines, false);
                     AAMainApp.getApp().getAppState().mIsUseAI = true;
                     startActivity(intent);
                 } catch (Throwable e) {
