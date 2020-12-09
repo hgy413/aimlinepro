@@ -17,6 +17,7 @@ import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.gy.aimassist.R;
 import com.hj.aimassist.AAMainApp;
 import com.hj.aimassist.activity.AAMainActivity;
+import com.hj.aimassist.data.AADataBase;
 import com.hj.aimassist.utils.AAContant;
 import com.hj.aimassist.utils.AACustomUtils;
 import com.hj.aimassist.utils.AAMLog;
@@ -41,6 +42,7 @@ public class AEManager {
 
     public void startGameInVbox(AAMainActivity activity) {
         if (installGameInVbox(activity)) {
+            AADataBase.getInstance().tryFetchNRData();
             VActivityManager.get().launchApp(0, AAContant.EBALL_PKGNAME);
             Bundle bundle = new Bundle();
             bundle.putString("method", "initParam");

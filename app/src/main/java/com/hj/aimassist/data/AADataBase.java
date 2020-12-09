@@ -253,34 +253,37 @@ public class AADataBase {
         return null;
     }
 
-    private void tryFetchNRData() {
+    public void tryFetchNRData() {
         if (!AACustomUtils.isSupportVAFullMode()) {
             return;
         }
         if (!TextUtils.isEmpty(mEBallVersionName)
             && TextUtils.isEmpty(mEBallNoRecordJson)) {
+            try {
+                DatabaseReference nrDataMgr = null;
+                if (VirtualRuntime.is64bit()) {
+                    nrDataMgr = FirebaseDatabase.getInstance().getReference().child(NRData).child(mEBallVersionName);
+                } else {
+                    nrDataMgr = FirebaseDatabase.getInstance().getReference().child(NRData32).child(mEBallVersionName);
+                }
+                if (nrDataMgr != null) {
+                    ValueEventListener postListener = new ValueEventListener() {
+                        @Override
+                        public void onDataChange(@NonNull DataSnapshot snapshot) {
+                            mEBallNoRecordJson = snapshot.getValue(String.class);
+                            AAMMKVUtils.putString(mEBallVersionName, mEBallNoRecordJson);
+                            // AANoRecordDataEmpty data = JSON.parseObject(strJson, AANoRecordDataEmpty.class); // 此处可打开自测数据是否正确
+                            AAMLog.e(TAG, "[tryFetchNRData] success");
+                        }
 
-            DatabaseReference nrDataMgr = null;
-            if (VirtualRuntime.is64bit()) {
-                nrDataMgr = FirebaseDatabase.getInstance().getReference().child(NRData).child(mEBallVersionName);
-            } else {
-                nrDataMgr = FirebaseDatabase.getInstance().getReference().child(NRData32).child(mEBallVersionName);
-            }
-            if (nrDataMgr != null) {
-                ValueEventListener postListener = new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        mEBallNoRecordJson = snapshot.getValue(String.class);
-                        AAMMKVUtils.putString(mEBallVersionName, mEBallNoRecordJson);
-                        // AANoRecordDataEmpty data = JSON.parseObject(strJson, AANoRecordDataEmpty.class); // 此处可打开自测数据是否正确
-                        AAMLog.e(TAG, "[tryFetchNRData] success");
-                    }
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-                    }
-                };
-                nrDataMgr.addListenerForSingleValueEvent(postListener);
+                        @Override
+                        public void onCancelled(@NonNull DatabaseError error) {
+                        }
+                    };
+                    nrDataMgr.addListenerForSingleValueEvent(postListener);
+                }
+            } catch (Exception e) {
+                AAMLog.e(TAG, e.toString());
             }
         }
     }
