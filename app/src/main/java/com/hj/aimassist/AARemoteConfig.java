@@ -156,7 +156,7 @@ public class AARemoteConfig {
         hashMap.put(AAContant.reward_btn_text, AAMainApp.getApp().getString(R.string.ad_watch_a_video));
         hashMap.put(AAContant.reward_valid_period, 900000L); // 900000/60000 = 15分钟
         hashMap.put(AAContant.reward_invalid_remind_duration, 120000L);  // 最后2分钟弹toast提醒
-        hashMap.put(AAContant.support_reward_video, true);
+        hashMap.put(AAContant.support_reward_video, false);
         hashMap.put(AAContant.reward_ad_quota, 4);
         hashMap.put(AAContant.reward_ad_id, AAContant.admob_reward_id);
         hashMap.put(AAContant.reward_ad_second_id, AAContant.admob_reward_second_id);
