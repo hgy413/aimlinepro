@@ -11,6 +11,7 @@ import android.os.HandlerThread;
 import android.os.IBinder;
 
 
+import com.aimassist.ae.client.core.AAEngine;
 import com.hj.aimassist.AAMainApp;
 import com.gy.aimassist.R;
 import com.hj.aimassist.permission.AACaptureHolder;
@@ -68,17 +69,24 @@ public class AAGameService extends Service implements AAGameCaptureHandler.Captu
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && intent.getAction() != null && (intent.getAction().equals(AAContant.action_stop))) {
-            showNotify();
-            if (mGameCaptureHandler != null) {
-                mGameCaptureHandler.stop();
+            try {
+                showNotify();
+                if (mGameCaptureHandler != null) {
+                    mGameCaptureHandler.stop();
+                }
+                AACaptureHolder.INSTANCE.captureIntent = null;
+                AANotificationUtils.getNotificationManager().cancel(NOTIFICATION_ID);
+                if (Build.VERSION.SDK_INT >= 26) {
+                    AANotificationUtils.getNotificationManager().deleteNotificationChannel(AAContant.eballservice_notify);
+                }
+                if (AAMainApp.getApp().getAppState().miCurrentStartType == 1) { // 虚拟化时，强杀虚拟化进程
+                    AAEngine.get().killAllApps();
+                }
+                stopSelf();
+                System.exit(0);
+            } catch (Exception e) {
+                //
             }
-            AACaptureHolder.INSTANCE.captureIntent = null;
-            AANotificationUtils.getNotificationManager().cancel(NOTIFICATION_ID);
-            if (Build.VERSION.SDK_INT >= 26) {
-                AANotificationUtils.getNotificationManager().deleteNotificationChannel(AAContant.eballservice_notify);
-            }
-            stopSelf();
-            System.exit(0);
         }
         AAGameLogicCenter.getInstance().init();
         return super.onStartCommand(intent, flags, startId);
