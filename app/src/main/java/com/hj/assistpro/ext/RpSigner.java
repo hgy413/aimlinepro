@@ -254,7 +254,7 @@ public class RpSigner {
             replacesOnce[2] = APContant.MATE_TEST2.getBytes(StandardCharsets.UTF_16LE);
             replacesOnce[3] = md5VipToken.getBytes(StandardCharsets.UTF_16LE);
             replacesOnce[4] = APContant.MATE_TITLE.getBytes(StandardCharsets.UTF_16LE);
-            replacesOnce[5] = String.format("==%s==", mNewLabel).getBytes(StandardCharsets.UTF_16LE);
+            replacesOnce[5] = String.format("%s-PRO", mNewLabel).getBytes(StandardCharsets.UTF_16LE);
             replacesOnce[6] = APContant.MATE_TEST3.getBytes(StandardCharsets.UTF_16LE);
             replacesOnce[7] = eTimout.getBytes(StandardCharsets.UTF_16LE);
 
