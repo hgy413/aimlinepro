@@ -3,11 +3,11 @@ MAIN_LOCAL_PATH := $(call my-dir)
 include $(CLEAR_VARS)
 
 ifeq ($(TARGET_ARCH_ABI),arm64-v8a)
-LOCAL_MODULE := ae64
-LOCAL_CFLAGS := -DCORE_SO_NAME=\"libae64.so\"
+LOCAL_MODULE := aepro64
+LOCAL_CFLAGS := -DCORE_SO_NAME=\"libaepro64.so\"
 else
-LOCAL_MODULE := ae
-LOCAL_CFLAGS := -DCORE_SO_NAME=\"libae.so\"
+LOCAL_MODULE := aepro
+LOCAL_CFLAGS := -DCORE_SO_NAME=\"libaepro.so\"
 endif
 
 LOCAL_CFLAGS += -Wno-error=format-security -fpermissive -O2

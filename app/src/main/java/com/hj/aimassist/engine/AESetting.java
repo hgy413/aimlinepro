@@ -62,9 +62,9 @@ public class AESetting extends SettingConfig {
     @Override
     public String getLibName(boolean bit64) {
         if (bit64) {
-            return "ae64";
+            return "aepro64";
         } else {
-            return "ae";
+            return "aepro";
         }
     }
 }
