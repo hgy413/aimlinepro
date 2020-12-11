@@ -9,17 +9,11 @@ android {
     buildToolsVersion "29.0.3"
 
     signingConfigs {
-//        release {
-//            storeFile file("./keystore/aimassistpro.keystore")
-//            storePassword 'proaimassist'
-//            keyAlias 'aimassistpro'
-//            keyPassword 'proaimassist'
-//        }
         release {
-            storeFile file("./keystore/aimassist.keystore")
-            storePassword 'assistaim'
-            keyAlias 'aimassist'
-            keyPassword 'assistaim'
+            storeFile file("./keystore/aimassistpro.keystore")
+            storePassword 'proaimassist'
+            keyAlias 'aimassistpro'
+            keyPassword 'proaimassist'
         }
     }
 
