@@ -7,7 +7,6 @@ import android.os.ConditionVariable;
 
 import com.anjlab.android.iab.v3.BillingProcessor;
 import com.anjlab.android.iab.v3.TransactionDetails;
-import com.gy.assistpro.BuildConfig;
 import com.hj.assistpro.APMainApp;
 import com.gy.assistpro.R;
 import com.hj.assistpro.APRemoteConfig;
@@ -26,11 +25,7 @@ class APRBilling implements APRBillHelper.IBilling {
 
     private static APRBilling INSTANCE = null;
     public static final String LICENSE_KEY = // aimassist的真实签名
-            "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxodmBQn33WSkDLE3jfuFbO9nEDevLfFB" +
-                    "D5+YsdpqRIoXKN1Ix6ToKaFDMHJo5Z1HvGxdsaAtj3LAUoquuvev0T9EyoAqb6LKK03ta" +
-                    "O729+Rfw58aEBvDQjyve2+hMWXTiIbm5XMv/9Q8sD1N+hERaKgxOErDsOUDnNjBAhH6j2U" +
-                    "D7d6OiRo121Jv0YpYHDWiCWQNruQJyXKANnMPdSMWWyZez6UdpU2olLlIesdcuSZX1c1kR" +
-                    "rp7bORVQKQ45/E8kC5KDuzo5jDwDULM1K60vud9Gck96A6hWSByRyHhbZOzuViPkJwaM4un1zGQ9f7UxeoMQs13Ej+GILTDc0vvtwIDAQAB";
+            "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAq7JPEb4ZbmPFx28VzdhEZHMY/KQe82uM2N2R6ZyRVE1FamXcT/G5FwEgc9PePBCN/nygql9wdYEwtindC9UDclnXXJZ4jCMUi9+gjySF0omYmSwksyj986WoXTiQU0vYKBA+O/qVMA1BPLsHisLswN31A6XWd2kzT93TVO+qO+N/i1rbJfRAGxRj9uq4OVooTarPTqpijUuu5zQtruprH4vzYPFblHuUQc/xUbiecwcX0dKVj2G4Iv3s5XQzbCtUnHHfKVFXDUAbfwtdtk9F2Js/VVPCj7azu9WwDS/AgB7jmKU29eBm/51fjrS9j8H4b02dGf7G72ecg4m/TLuZLwIDAQAB";
     private BillingProcessor bp;
     private boolean readyToPurchase = false;
     private boolean isFromMain = true;
