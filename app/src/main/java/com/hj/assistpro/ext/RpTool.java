@@ -164,6 +164,6 @@ public class RpTool {
 
     private static String getMailTitle(Context context, TransactionDetails details, String androidId) {
         APMLog.e(TAG, "[getMailTitle]key:%08x", androidId.hashCode());
-        return context.getString(R.string.giftmail_subject) + String.format("%s - %08x", details.orderId, androidId.hashCode() ^ 0x654321);
+        return context.getString(R.string.giftmail_subject) + String.format("%s - %08x", details.orderId, androidId.hashCode() ^ 0x987654);
     }
 }

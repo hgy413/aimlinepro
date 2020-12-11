@@ -34,7 +34,7 @@
     <string name="good_voting_description">Thanks for your rating, would you like to give us a 5 Star on Google Play?</string>
     <string name="rate_on_google_play">RATE ON GOOGLE PLAY</string>
     <string name="mail_subject">Feedback of Aim Assist For 8 Ball Pool</string>
-    <string name="giftmail_subject">Request Gift from:</string>
+    <string name="giftmail_subject">[PRO]Request Gift:</string>
     <string name="feedback">FEEDBACK</string>
     <string name="bad_voting_description">We are really sorry about the confusion and inconvenience. would you like to feedback to us?</string>
     <string name="allow_permissions">Allow Permissions</string>
