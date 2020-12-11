@@ -1,34 +1,33 @@
 {
   "project_info": {
-    "project_number": "608913805365",
-    "firebase_url": "https://aimassist-c79ef.firebaseio.com",
-    "project_id": "aimassist-c79ef",
-    "storage_bucket": "aimassist-c79ef.appspot.com"
+    "project_number": "322618156435",
+    "project_id": "aimassistpro-cd2c6",
+    "storage_bucket": "aimassistpro-cd2c6.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:608913805365:android:8e411f5966bc00a477617c",
+        "mobilesdk_app_id": "1:322618156435:android:6b168a0985f1bc06d2f466",
         "android_client_info": {
-          "package_name": "com.gy.aimassist"
+          "package_name": "com.gy.assist.pro"
         }
       },
       "oauth_client": [
         {
-          "client_id": "608913805365-5n99n3247paun42ea8cs9pnbjri4oj2r.apps.googleusercontent.com",
+          "client_id": "322618156435-l2frsimt940pbdorg061fo6o6bkd0ddi.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyAu495rGXl8ITuI-4Cqmsu5MVamLsfgi44"
+          "current_key": "AIzaSyCW800ezSh4tBb0DCVUtQPOz3BgJj4NQZM"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "608913805365-5n99n3247paun42ea8cs9pnbjri4oj2r.apps.googleusercontent.com",
+              "client_id": "322618156435-l2frsimt940pbdorg061fo6o6bkd0ddi.apps.googleusercontent.com",
               "client_type": 3
             }
           ]
