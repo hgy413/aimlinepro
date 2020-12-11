@@ -63,7 +63,7 @@ stringfog {
     key 'aimassist'
     enable true
     implementation 'com.github.megatronking.stringfog.xor.StringFogImpl'
-    fogPackages = ['com.hj.aimassist']
+    fogPackages = ['com.hj.assistpro']
 }
 
 andResGuard {

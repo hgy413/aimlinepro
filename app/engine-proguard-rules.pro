@@ -48,6 +48,6 @@
     public <methods>;
 }
 
--repackageclasses com.hj.aimassist
+-repackageclasses com.hj.assistpro
 
 #-keepattributes SourceFile,LineNumberTable

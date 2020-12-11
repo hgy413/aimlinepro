@@ -5,7 +5,7 @@
     android:orientation="vertical"
     >
 
-    <com.hj.aimassist.view.AAVIPIntroView
+    <com.hj.assistpro.view.APVIPIntroView
         android:id="@+id/vip_parent_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />

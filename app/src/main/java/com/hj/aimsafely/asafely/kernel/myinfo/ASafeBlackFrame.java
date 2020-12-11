@@ -4,7 +4,7 @@ import android.graphics.Rect;
 
 import androidx.annotation.Keep;
 
-import com.hj.aimassist.utils.AACustomUtils;
+import com.hj.assistpro.utils.APCustomUtils;
 
 // BlackFrameEvent
 @Keep
@@ -38,7 +38,7 @@ public class ASafeBlackFrame extends ASafeBaseTask {
     }
 
     public String toString() {
-        StringBuilder a2 = AACustomUtils.append("ASafeBlackFrame{coordinate=");
+        StringBuilder a2 = APCustomUtils.append("ASafeBlackFrame{coordinate=");
         a2.append(this.coordinate);
         a2.append(", imageWidth=");
         a2.append(this.imageWidth);

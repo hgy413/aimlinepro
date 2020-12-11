@@ -26,7 +26,7 @@
 package sys.util.jar;
 
 
-import com.hj.aimassist.ext.util.ASCIICaseInsensitiveComparator;
+import com.hj.assistpro.ext.util.ASCIICaseInsensitiveComparator;
 
 import java.io.DataOutputStream;
 import java.io.IOException;

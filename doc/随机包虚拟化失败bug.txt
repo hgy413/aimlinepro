@@ -4,7 +4,7 @@ public static final String APP = "app";
  java.lang.NullPointerException: Attempt to invoke interface method 'void com.aimassist.pro.server.interfaces.IAppManager.installPackage(java.lang.String, com.aimassist.pro.remote.InstallOptions, android.os.ResultReceiver)' on a null object reference
         at com.aimassist.pro.client.core.AAEngine.installPackage(AAEngine.java:625)
         at com.aimassist.pro.client.core.AAEngine.installPackageSync(AAEngine.java:592)
-        at com.hj.aimassist.engine.AEManager.lambda$installGameInVbox$62(AEManager.java:105)
+        at com.hj.assistpro.engine.APManager.lambda$installGameInVbox$62(AEManager.java:105)
 		
 --->ServiceManagerNative 中取得 IAppManager 失败了
 
