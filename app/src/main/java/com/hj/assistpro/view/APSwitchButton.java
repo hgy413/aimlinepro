@@ -17,7 +17,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Checkable;
 
-import com.gy.aimassist.R;
+import com.gy.assistpro.R;
 
 
 /**

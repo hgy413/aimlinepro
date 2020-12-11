@@ -10,7 +10,7 @@ import android.util.AttributeSet;
 import androidx.appcompat.widget.AppCompatButton;
 import androidx.core.content.ContextCompat;
 
-import com.gy.aimassist.R;
+import com.gy.assistpro.R;
 
 public class APHighlightRippleButton extends AppCompatButton {
     public float fRadius;

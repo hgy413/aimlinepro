@@ -9,9 +9,9 @@ import android.view.WindowManager;
 import androidx.annotation.Nullable;
 
 import com.hj.assistpro.APAppState;
-import com.gy.aimassist.BuildConfig;
+import com.gy.assistpro.BuildConfig;
 import com.hj.assistpro.APMainApp;
-import com.gy.aimassist.R;
+import com.gy.assistpro.R;
 import com.hj.assistpro.APRemoteConfig;
 import com.hj.assistpro.activity.APBaseActivity;
 import com.hj.assistpro.utils.APContant;

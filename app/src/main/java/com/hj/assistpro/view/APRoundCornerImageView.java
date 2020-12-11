@@ -20,7 +20,7 @@ import android.widget.ImageView;
 
 import androidx.appcompat.widget.AppCompatImageView;
 
-import com.gy.aimassist.R;
+import com.gy.assistpro.R;
 
 public class APRoundCornerImageView extends AppCompatImageView {
     private static final String TAG = "RoundCornerImageView";

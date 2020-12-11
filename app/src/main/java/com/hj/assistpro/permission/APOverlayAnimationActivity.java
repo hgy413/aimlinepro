@@ -9,7 +9,7 @@ import android.view.WindowManager;
 
 import androidx.annotation.Nullable;
 
-import com.gy.aimassist.R;
+import com.gy.assistpro.R;
 import com.hj.assistpro.activity.APBaseActivity;
 
 public class APOverlayAnimationActivity extends APBaseActivity {

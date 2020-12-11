@@ -10,7 +10,7 @@ import androidx.multidex.MultiDexApplication;
 
 import com.aimassist.pro.client.Reflection;
 import com.aimassist.pro.client.core.AAEngine;
-import com.gy.aimassist.BuildConfig;
+import com.gy.assistpro.BuildConfig;
 import com.hj.assistpro.activity.APMainActivity;
 import com.hj.assistpro.data.APDataBase;
 import com.hj.assistpro.engine.APCallback;

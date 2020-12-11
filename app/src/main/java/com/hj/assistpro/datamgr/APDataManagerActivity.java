@@ -18,7 +18,7 @@ import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.ValueEventListener;
-import com.gy.aimassist.R;
+import com.gy.assistpro.R;
 import com.hj.assistpro.data.APRPData;
 import com.hj.assistpro.utils.APCustomUtils;
 import com.hj.assistpro.utils.APMD5Utils;

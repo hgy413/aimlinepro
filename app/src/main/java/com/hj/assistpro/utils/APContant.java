@@ -213,8 +213,6 @@ public class APContant {
     public static final String gamestart_type1 = "gamestart_type1";
     public static final String gamestart_type2 = "gamestart_type2";
 
-    public static final String first_show_video = "first_show_video";
-
     public static final String showmsg_ret = "showmsg_ret";
     public static final String showmsg_ret_off = "showmsg_ret_off";
 }

@@ -13,7 +13,7 @@ import android.os.IBinder;
 
 import com.aimassist.pro.client.core.AAEngine;
 import com.hj.assistpro.APMainApp;
-import com.gy.aimassist.R;
+import com.gy.assistpro.R;
 import com.hj.assistpro.permission.APCaptureHolder;
 import com.hj.assistpro.utils.APContant;
 import com.hj.assistpro.utils.APMLog;

@@ -5,8 +5,8 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
-import com.gy.aimassist.BuildConfig;
-import com.gy.aimassist.R;
+import com.gy.assistpro.BuildConfig;
+import com.gy.assistpro.R;
 import com.hj.assistpro.data.APDataBase;
 import com.hj.assistpro.utils.APContant;
 import com.hj.assistpro.utils.APCustomUtils;

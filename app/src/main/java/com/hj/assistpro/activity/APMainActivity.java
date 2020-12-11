@@ -24,9 +24,9 @@ import androidx.core.app.NotificationManagerCompat;
 import com.airbnb.lottie.LottieAnimationView;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.hj.assistpro.APAppState;
-import com.gy.aimassist.BuildConfig;
+import com.gy.assistpro.BuildConfig;
 import com.hj.assistpro.APMainApp;
-import com.gy.aimassist.R;
+import com.gy.assistpro.R;
 import com.hj.assistpro.APRemoteConfig;
 import com.hj.assistpro.bill.APRBillHelper;
 import com.hj.assistpro.bill.APVPremiumActivity;
@@ -97,14 +97,6 @@ public class APMainActivity extends APBaseActivity implements View.OnClickListen
         if (!APDlgCtrlUtils.tryShowTip(this)) {// tip最重要，放最上面
             if (!tryShowNotifSetting()) {// 不要同时出现notif设置和tip弹框和rate弹框
                 tryShowRate();
-            }
-        }
-        if (APMMKVUtils.getBoolean(APContant.first_show_video, true)) {
-            if (!APCustomUtils.isPay() && !APRemoteConfig.getInstance().isTryVip()) {
-                APMMKVUtils.putBoolean(APContant.first_show_video, false);
-                Intent intent = new Intent(this, APVPremiumActivity.class);
-                intent.putExtra("source", APContant.first_show_video);
-                startActivityForResult(intent, REQUEST_TRYPAY_CODE);
             }
         }
 

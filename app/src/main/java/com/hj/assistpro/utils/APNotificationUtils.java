@@ -13,7 +13,7 @@ import android.widget.RemoteViews;
 import androidx.core.app.NotificationCompat;
 
 import com.hj.assistpro.APMainApp;
-import com.gy.aimassist.R;
+import com.gy.assistpro.R;
 import com.hj.assistpro.activity.APReStartActivity;
 import com.hj.assistpro.broadcast.NotificationClickReceiver;
 import com.hj.assistpro.process.service.APGameService;

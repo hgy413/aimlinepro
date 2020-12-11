@@ -351,7 +351,7 @@
         android:layout_marginTop="20dp"
         android:layout_marginBottom="20dp"
         android:text="@string/start_game"
-        android:textColor="@android:color/white"
+        android:textColor="@color/light_golden"
         android:textSize="16sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

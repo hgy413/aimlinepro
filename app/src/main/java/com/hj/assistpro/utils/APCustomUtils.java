@@ -21,9 +21,9 @@ import android.view.WindowManager;
 
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.hj.assistpro.APAppState;
-import com.gy.aimassist.BuildConfig;
+import com.gy.assistpro.BuildConfig;
 import com.hj.assistpro.APMainApp;
-import com.gy.aimassist.R;
+import com.gy.assistpro.R;
 import com.hj.assistpro.APRemoteConfig;
 import com.hj.assistpro.activity.APMainActivity;
 import com.hj.assistpro.ext.RpHelper;
@@ -371,7 +371,7 @@ public class APCustomUtils {
             intent.putExtra(Intent.EXTRA_SUBJECT,
                     context.getResources().getString(R.string.app_name));
             intent.putExtra(Intent.EXTRA_TEXT, "\nLet me recommend you this application\n\n" +
-                    "https://play.google.com/store/apps/details?id=" + "com.gy.aimassist" + "\n\n");
+                    "https://play.google.com/store/apps/details?id=" + "com.gy.assistpro" + "\n\n");
             context.startActivity(Intent.createChooser(intent, context.getString(R.string.share)));
         } catch (Exception e) {
             e.printStackTrace();

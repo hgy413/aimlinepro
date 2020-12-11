@@ -8,7 +8,7 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.gy.aimassist.R;
+import com.gy.assistpro.R;
 import com.hj.assistpro.utils.APCustomUtils;
 import com.jaeger.library.StatusBarUtil;
 

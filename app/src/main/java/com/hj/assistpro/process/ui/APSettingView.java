@@ -17,7 +17,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 
 import com.hj.assistpro.APMainApp;
-import com.gy.aimassist.R;
+import com.gy.assistpro.R;
 import com.hj.assistpro.APAppState;
 import com.hj.assistpro.APRemoteConfig;
 import com.hj.assistpro.bill.APHPremiumActivity;

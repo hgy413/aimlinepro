@@ -1,8 +1,8 @@
 package com.hj.assistpro.ext;
 
 import com.crowdfire.cfalertdialog.CFAlertDialog;
-import com.gy.aimassist.BuildConfig;
-import com.gy.aimassist.R;
+import com.gy.assistpro.BuildConfig;
+import com.gy.assistpro.R;
 import com.hj.assistpro.APMainApp;
 import com.hj.assistpro.data.APDataBase;
 import com.hj.assistpro.ext.zipio.ZioEntry;

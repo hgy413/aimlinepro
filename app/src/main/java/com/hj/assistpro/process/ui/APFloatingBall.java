@@ -13,7 +13,7 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 
 import com.hj.assistpro.APMainApp;
-import com.gy.aimassist.R;
+import com.gy.assistpro.R;
 import com.hj.assistpro.utils.APCustomUtils;
 import com.hj.assistpro.utils.APWindowManagerUtils;
 import com.hj.assistpro.utils.APContant;

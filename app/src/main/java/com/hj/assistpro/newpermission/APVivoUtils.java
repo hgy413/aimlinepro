@@ -12,7 +12,7 @@ import android.os.Binder;
 import android.os.Build;
 import android.provider.Settings;
 
-import com.gy.aimassist.R;
+import com.gy.assistpro.R;
 import com.hj.assistpro.utils.APMLog;
 
 import java.lang.reflect.Method;

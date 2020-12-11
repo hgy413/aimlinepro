@@ -16,7 +16,7 @@ import android.widget.TextView;
 
 import com.anjlab.android.iab.v3.TransactionDetails;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
-import com.gy.aimassist.R;
+import com.gy.assistpro.R;
 import com.hj.assistpro.APMainApp;
 import com.hj.assistpro.APRemoteConfig;
 import com.hj.assistpro.activity.APMainActivity;

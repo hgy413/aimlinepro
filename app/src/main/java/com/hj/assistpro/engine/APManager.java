@@ -14,7 +14,7 @@ import com.aimassist.pro.remote.InstallOptions;
 import com.aimassist.pro.remote.InstalledAppInfo;
 import com.aimassist.pro.server.bit64.Bit64Utils;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
-import com.gy.aimassist.R;
+import com.gy.assistpro.R;
 import com.hj.assistpro.APMainApp;
 import com.hj.assistpro.activity.APMainActivity;
 import com.hj.assistpro.data.APDataBase;

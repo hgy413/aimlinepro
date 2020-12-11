@@ -2,7 +2,7 @@ package com.hj.assistpro.utils;
 
 import android.util.Log;
 
-import com.gy.aimassist.BuildConfig;
+import com.gy.assistpro.BuildConfig;
 
 public class APMLog {
 

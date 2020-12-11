@@ -18,7 +18,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.gy.aimassist.R;
+import com.gy.assistpro.R;
 import com.hj.assistpro.utils.APCustomUtils;
 
 public class APPermissionBottomAnimView extends FrameLayout {

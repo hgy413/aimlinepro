@@ -31,7 +31,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 
 import com.hj.assistpro.APMainApp;
-import com.gy.aimassist.R;
+import com.gy.assistpro.R;
 import com.hj.assistpro.APRemoteConfig;
 import com.hj.assistpro.activity.APMainActivity;
 import com.hj.assistpro.bill.APVPremiumActivity;
@@ -364,7 +364,7 @@ public class APDlgCtrlUtils {
     }
 
     private static void onRateUs(Context context) {
-        String pkgName = "com.gy.aimassist";
+        String pkgName = "com.gy.assistpro";
         try {
             context.startActivity(
                     new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkgName)));

@@ -22,7 +22,7 @@ import androidx.appcompat.app.AlertDialog;
 
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.hj.assistpro.APMainApp;
-import com.gy.aimassist.R;
+import com.gy.assistpro.R;
 import com.hj.assistpro.APRemoteConfig;
 import com.hj.assistpro.data.APDataBase;
 import com.hj.assistpro.ext.RpHelper;

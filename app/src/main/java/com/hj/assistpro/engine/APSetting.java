@@ -3,7 +3,7 @@ package com.hj.assistpro.engine;
 import android.content.Intent;
 
 import com.aimassist.pro.client.core.SettingConfig;
-import com.gy.aimassist.R;
+import com.gy.assistpro.R;
 import com.hj.assistpro.APMainApp;
 
 public class APSetting extends SettingConfig {
