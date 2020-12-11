@@ -222,7 +222,7 @@ public class AARemoteConfig {
         hashMap.put(AAContant.rp_maxcount, 5);
         hashMap.put(AAContant.rp_check_datebase_isenable, true);
         hashMap.put(AAContant.rp_check_time_net_isenable, true);
-        hashMap.put(AAContant.rp_mainapp_pkgname, "com.gy.aimassist");
+        hashMap.put(AAContant.rp_mainapp_pkgname, "com.gy.assistpro");
         hashMap.put(AAContant.rp_expired_period, 5760); // 默认为4天有效期
 
         hashMap.put(AAContant.rp_tip_title, AAMainApp.getApp().getString(R.string.rp_tip_title));

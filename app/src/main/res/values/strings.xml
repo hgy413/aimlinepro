@@ -28,7 +28,6 @@
     <string name="onetime_premium_button_text">ONE-TIME PURCHASE</string>
 
     <string name="start_game">START GAME</string>
-    <string name="start_gamebooster">START GAMEBOOSTER</string>
     <string name="install_game">INSALL 8 BALL POOL</string>
     <string name="premium_tip">3-day free trial, then %s per year. Cancel anytime.</string>
     <string name="rate_content">Enjoying AimAssist?&lt;br/&gt;Rate me &lt;b&gt;5 stars&lt;/b&gt; to help make the Flashlight even more awesome. \nThanks! ☺</string>
@@ -143,8 +142,8 @@
 
     <!--va相关-->
     <string name="notification_content_title">Faster and Stronger with AimAssist.</string>
-    <string name="error_aim64_eball32">AimAssist is 64-bit app， But 8 ball pool is 32-bit app, please install 64-bit 8 ball pool first.</string>
-    <string name="error_aim32_eball64">AimAssist is 32-bit app， But 8 ball pool is 64-bit app, please install 32-bit 8 ball pool first.</string>
+    <string name="error_aim64_eball32">AimAssistPro is 64-bit app， But 8 ball pool is 32-bit app, please install 64-bit 8 ball pool first.</string>
+    <string name="error_aim32_eball64">AimAssistPro is 32-bit app， But 8 ball pool is 64-bit app, please install 32-bit 8 ball pool first.</string>
     <string name="error_exit">Exit.</string>
 
     <string name="startchoose_title">Start Choose</string>
