@@ -488,32 +488,32 @@ public class RpSigner {
 
     private PrivateKey getPrivateKey() throws GeneralSecurityException {
         if (null == mPrivateKey) { // 从pem中直接提取的，不知道可不可以
-            String privateKeyString = "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCn5V7YB7YE6nKO\n" +
-                    "XYjM9ufIBAmGRbDDFVikibq50H6JGAszLWRrahsDNUOim2kkuDq2xd38021RG6Ou\n" +
-                    "F8SUSggifynAic9MK/GpE3zseLSNVIKMdqd04R8i3FLlhdS5N6x/ZsWai4lz0aYq\n" +
-                    "xCkbM2S38+YIut7a+64wU6ZQxBTGGYA2IBy08oih1sFA6VcHhKs6JfQA6tNZclxg\n" +
-                    "fDsdJI8nDwtldl7EXsAYQoHHmMGl+OibINij7/xCzRwdc+YVN6EOiqGjLOMuJBjG\n" +
-                    "P3/+fTrwSPotWYSZHuXlDTCVlyrHD7H3mRvq6oe9VTTckyor8ZF2QVgq0zaY63vr\n" +
-                    "EBJdSfslAgMBAAECggEBAIThb6Aw8imP2Jy+gJAf9jACqfsgWxb7ZQ3MiAGadxtP\n" +
-                    "8UVO7sRo1PpEBMTElYHfYXDYx6nbOBDSfEhEPWxT735GAKiHKY8S1I/Jgbyyh8u3\n" +
-                    "kB9VpZFGv1ra360Sr9rrqlWm5Ew9lcsZqZb9a79AfL1uhqhwJgNQ4HsVKXOQzRQ/\n" +
-                    "PJ4i7g4NkVB9ibjAsVgY2w21Xymwf7EJcYgYw4wUp3Ir1vKk77PT6SmaT1iwmFYH\n" +
-                    "FDcyODMM6nFZ8d6oWdJL9DODe9FtEgAXUCQMopzU7hMQRgXA5xjWSp9HtAiLqj9i\n" +
-                    "kQaiN0lsZUwTZ/xE+D1DToJ8CzP/qZgRFoEC2me4MIECgYEA8Tm5Pp6+n0cS4PVJ\n" +
-                    "FyJ1oxG9bnPv7QaRUqvK+mcMOZXfjVaQSJ7X9jqU38MSft1UFZPL+RpO0Z3MDDlc\n" +
-                    "P1QiGgq+gyJtWNW7cz3XnPs4IxxhSUWyffw0jKHvuHkuPCvfjEbHRttx24OVu33w\n" +
-                    "8yyaQC8BW6aP7AVMp9FuefpzAqECgYEAsi3h7vxqpkQQAV8saaUxNaQGoubhz4Tg\n" +
-                    "BzxDtLikCoiOjL0sFw+SAcrn+xGwEIR3s+Oe99LtHyS7tk22Eu/7f//JTKFyTrQu\n" +
-                    "3EpgnlFqhP8QekiRBikAxz9IltVTQZ3Gc4SNR0Zdnh9b9sren3slStLeLQ1gfyp0\n" +
-                    "xSy1zJdSLgUCgYAjPzP6GmfwDgqMJEsRvk9CDI2JXhdootUJJ2D5RaVbpLKNjGB4\n" +
-                    "u/0CVXz7VR2Wu/BVVssvEtEBf/UYtCjud/SjqX482wLvQAurwxWGMo75UmREuJJk\n" +
-                    "Jj3nbqIAanR/BkobzRvBFr+EO63dP4G9hn7jcfrY0XWmHwAcZVWnLRkxAQKBgQCH\n" +
-                    "FvJtV0MkvAXGhHoPvwcIPEwrxhD+XSfdVHug0TzOH6q0WdjLwypX4ZbwbACpBUYc\n" +
-                    "RT+JdYoCSr9nAJRC12A/M5dTWjRoJ4Q/0MRgRCoWm6vKiqopmXzVk81dTm/JF+4W\n" +
-                    "NzFGELt53xzCiB0xnRQxHp8EWVgIEhBmTfeoHjJYYQKBgAvbF9tLknCizypi0zCA\n" +
-                    "kgoBKooorZv/EzXHh8D3lhJHVZCqR1/e7D8EyNJTk1Jgz7/1DVHTFtmjpvDVRYqr\n" +
-                    "nKUbI/P5QbTlMvSg1R/2+pLm7WLwp3bz408G2E/MbN6WLRFC3m91ajIjS2O2RksU\n" +
-                    "FLiiH8T9a6plr425OK3qsZRg";
+            String privateKeyString = "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCCteIgCCJbguh0\n" +
+                    "MDqDGeZO0/pzk+INy+M/mdnFlXDF1XISMQZUMEqQ+6rVvckukhbkmUTFz5hR4FRZ\n" +
+                    "LyRlLDFmhLh/DuRByyPH8YaoGJEHbT6SWU42OPzip93OSuPsv1QaTPv7l3bFMJC4\n" +
+                    "reIvOgNeqA1tRrfJilFSjURJvRkECzTr9CM7Cq1cPQXJipsYQj/m5KW34PGgHIrM\n" +
+                    "Awf7piS9t2gerKLEfBnvcTUuCdw/KO6UqbIMNyV9sPeKwlNl6/251NDgP2E/nn1M\n" +
+                    "RdKzFyZcyQsxu3tK+WYHEIlcuHDcNeqeyPmIHNmU9cuisOEesRlrZt5EpWbYHJRA\n" +
+                    "U3lEFQwpAgMBAAECggEAa5Ec1vl6tM6FV+C8tlkhFCwUhvrjZDEvAY8uDREPbm9a\n" +
+                    "YaggqjXXl3rUuvNlVcL5vgR3+UX+9xpir8ZA8FWvDcwZPM7Xf2GaP5f/FeSprW/0\n" +
+                    "t2FxIORDEI/O1E8DRTirEL3b/M9H+b0ezCyk3/KhBUvNSOmSo/QFOqdw1DIfHRiZ\n" +
+                    "zJbKOogfP6CVbLPP1OUrziuK/dFAcEltKM5+hHfgdS31zcFQkPe8qGzaw4QKZPpZ\n" +
+                    "niab+L2AS/sDwZIuc+LQyNpE8KLf3JOsLKJ69z9lXqpxuMnoBhabZENSGUjnRHji\n" +
+                    "tVOrn6RAZQ/Piav6d/G+ZJl4RqE6KbKW2o/RUS+lRQKBgQDpfcXbKX4UfbOrCDlb\n" +
+                    "o12vCOXrczv4WbBRfukv5iwlePWonDkQc6J0fmZ9voio3Dd8bGEBSyu8mJ6EDDkr\n" +
+                    "I2e6aghb/GgAOvw1faCtPTzy+7j+EoinPJfN45YC9fjrDMu2ajQ5vH+8SpYAAnME\n" +
+                    "GJ84nZBFmh5IiwhN13Gw9pv27wKBgQCPT6DxJZBnrSh8K4lNlEhD+ZJAigKx2Zjv\n" +
+                    "WjGdGQLLnZB1i1AWxiDj5GgBg7PZArTY/Z/5w9ygdOJNdiTez2ZtW+NYiLnULvY5\n" +
+                    "0AwIC/ofpHJdyiyGlOqt74wOrdHFV5I7PSgKx/lBfdh+n7K141tSNrJcdZrw92Tq\n" +
+                    "7CRfnGZuZwKBgQDC/DZjfDX+1K5asMZ9gWK1zh97TUMSdYupsur3Bidtr6KuiK+a\n" +
+                    "zoYm9HuQnLGxGh33+OXVV7oRh/4wVajUHn/8C5opfxI2xwthfCTXJyGj5JSrED0w\n" +
+                    "M4it9lWK6XBSkd/42J3+bSzayAqVvXXhQNKOS/50MW0CtaBcqQMXfgnm3wKBgBNb\n" +
+                    "Wg24WSznwpQi/USxRqGH0C1PdtW24mVR9WmWuz3tZlm6G3M4B7FAZJvvwhcJuouk\n" +
+                    "ljsSLXau0vJLhudhdCBJTQfkT9VNEoz0gOuFUp97gscQS7tR2fDsbip9Z9wT2/iM\n" +
+                    "ZiAuqogiC1/vCiBvOSJ9qNG8QNVTVRo2EyOm6F75AoGBANnOBxfQYDnsIxklUDkv\n" +
+                    "6RB1BqzEITLTBaOaF2Zb5KerBtSElbczTigMj4Mddw6g4unvlpVz7O8vlyZpEWTo\n" +
+                    "SDUcyB311o776kffxZQANbsf3PUlSXUPBpO4f9D6A82mgHs4NkPx34rA8I4JABQt\n" +
+                    "YMSBcxR23nxHtPS/uU3+UpBB";
 
 
             PKCS8EncodedKeySpec spec = new PKCS8EncodedKeySpec(Base64.decode(privateKeyString, Base64.NO_WRAP));
@@ -529,24 +529,24 @@ public class RpSigner {
     private X509Certificate getPublicKey() throws GeneralSecurityException {
         if (null == mPublicKey) {
             // KeyStore Explorer 右键选中签名文件，Expert --> Export Certification Chain
-            String certEntityString = "MIIDSTCCAjGgAwIBAgIEbg4eGTANBgkqhkiG9w0BAQsFADBUMQwwCgYDVQQGEwNh\n" +
-                    "aW0xDDAKBgNVBAgTA2FpbTEMMAoGA1UEBxMDYWltMQwwCgYDVQQKEwNhaW0xDDAK\n" +
-                    "BgNVBAsTA2FpbTEMMAoGA1UEAxMDYWltMCAXDTIwMTEwMzA4NDIyNloYDzIxMjAx\n" +
-                    "MDEwMDg0MjI2WjBUMQwwCgYDVQQGEwNhaW0xDDAKBgNVBAgTA2FpbTEMMAoGA1UE\n" +
-                    "BxMDYWltMQwwCgYDVQQKEwNhaW0xDDAKBgNVBAsTA2FpbTEMMAoGA1UEAxMDYWlt\n" +
-                    "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAp+Ve2Ae2BOpyjl2IzPbn\n" +
-                    "yAQJhkWwwxVYpIm6udB+iRgLMy1ka2obAzVDoptpJLg6tsXd/NNtURujrhfElEoI\n" +
-                    "In8pwInPTCvxqRN87Hi0jVSCjHandOEfItxS5YXUuTesf2bFmouJc9GmKsQpGzNk\n" +
-                    "t/PmCLre2vuuMFOmUMQUxhmANiActPKIodbBQOlXB4SrOiX0AOrTWXJcYHw7HSSP\n" +
-                    "Jw8LZXZexF7AGEKBx5jBpfjomyDYo+/8Qs0cHXPmFTehDoqhoyzjLiQYxj9//n06\n" +
-                    "8Ej6LVmEmR7l5Q0wlZcqxw+x95kb6uqHvVU03JMqK/GRdkFYKtM2mOt76xASXUn7\n" +
-                    "JQIDAQABoyEwHzAdBgNVHQ4EFgQUsdMhjwbbuPbCMrC77WD5yLYy+74wDQYJKoZI\n" +
-                    "hvcNAQELBQADggEBAG7drW5MeolO8jbOxYkLtgjF8xAUHqNqo/zp88fSTWv+C+VS\n" +
-                    "d5xUL20rBfpqM7CMjXFfF52FMrysGRfDOmCXC6MPLHFCQmKGFNwYop58Qm8VM2om\n" +
-                    "zSoSO/J33/3PdGCgMCePMKydNdlp27vS/GUfozR7sskxotrlUWrMyIAXwoZOvKBk\n" +
-                    "aYOx1nk8X+Wv/dG/I7dOnN6eHUjzyCIejtapwrn1A89q1Gs84d8cCP3QTBn4Tz5S\n" +
-                    "ot7wl+jV64K+D/gHeTmsMtBFBLcA+hou6nfJRi1N6b2WIlk2kh9IFUNGTqr5/73w\n" +
-                    "acAzqIYG0OJPU1bJ/EXB+rXcyYhWIJZSOeQhjgs=";
+            String certEntityString = "MIIDSTCCAjGgAwIBAgIERCbLVTANBgkqhkiG9w0BAQsFADBUMQwwCgYDVQQGEwNw\n" +
+                    "cm8xDDAKBgNVBAgTA3BybzEMMAoGA1UEBxMDcHJvMQwwCgYDVQQKEwNwcm8xDDAK\n" +
+                    "BgNVBAsTA3BybzEMMAoGA1UEAxMDcHJvMCAXDTIwMTIxMTA2MTYwNFoYDzIxMjAx\n" +
+                    "MTE3MDYxNjA0WjBUMQwwCgYDVQQGEwNwcm8xDDAKBgNVBAgTA3BybzEMMAoGA1UE\n" +
+                    "BxMDcHJvMQwwCgYDVQQKEwNwcm8xDDAKBgNVBAsTA3BybzEMMAoGA1UEAxMDcHJv\n" +
+                    "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAgrXiIAgiW4LodDA6gxnm\n" +
+                    "TtP6c5PiDcvjP5nZxZVwxdVyEjEGVDBKkPuq1b3JLpIW5JlExc+YUeBUWS8kZSwx\n" +
+                    "ZoS4fw7kQcsjx/GGqBiRB20+kllONjj84qfdzkrj7L9UGkz7+5d2xTCQuK3iLzoD\n" +
+                    "XqgNbUa3yYpRUo1ESb0ZBAs06/QjOwqtXD0FyYqbGEI/5uSlt+DxoByKzAMH+6Yk\n" +
+                    "vbdoHqyixHwZ73E1LgncPyjulKmyDDclfbD3isJTZev9udTQ4D9hP559TEXSsxcm\n" +
+                    "XMkLMbt7SvlmBxCJXLhw3DXqnsj5iBzZlPXLorDhHrEZa2beRKVm2ByUQFN5RBUM\n" +
+                    "KQIDAQABoyEwHzAdBgNVHQ4EFgQUzlENoY9Ny14b059oaCEgml8vso4wDQYJKoZI\n" +
+                    "hvcNAQELBQADggEBACAewP+Tv+IRu5i1Ubag1jdOJmaP7UXN3nJrTDydgm6t1Ask\n" +
+                    "jYTil/gyIKpopB8oaqJEU3MaffBBLzZCapQhjNRacpudL9a8slLuMe16gUsm6BtX\n" +
+                    "b94bd70pqOXj0c+em+JqBLKp21OrmEwqhwfqCXlchXuZfEi7xptB9NWLYAUAlIiX\n" +
+                    "Wq7rooC6P4jLqAEcvw7l4UXkJ5/YCir+ni7+VlptZCJH64ZjcKn8uoZ2Yngt9X91\n" +
+                    "3LhRbezgZpHySalD86TqMjSjhsEbHpirKn/hT6WjuhSLE0hi3fVUObdgAxO0rmqd\n" +
+                    "kvGunMKszTrdUw9miG/Z5Mjq/fSwLICxCadV8hk=";
             InputStream in = new ByteArrayInputStream(Base64.decode(certEntityString, Base64.NO_WRAP));
             CertificateFactory certFactory = CertificateFactory.getInstance("X.509");
             mPublicKey = (X509Certificate) certFactory.generateCertificate(in);
