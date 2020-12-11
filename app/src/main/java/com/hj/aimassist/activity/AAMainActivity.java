@@ -28,7 +28,6 @@ import androidx.annotation.Nullable;
 import androidx.core.app.NotificationManagerCompat;
 
 import com.airbnb.lottie.LottieAnimationView;
-import com.airbnb.lottie.LottieComposition;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.hj.aimassist.AAAppState;
 import com.gy.aimassist.BuildConfig;
@@ -37,7 +36,6 @@ import com.gy.aimassist.R;
 import com.hj.aimassist.AARemoteConfig;
 import com.hj.aimassist.bill.AARBillHelper;
 import com.hj.aimassist.bill.AAVPremiumActivity;
-import com.hj.aimassist.booster.AARamBoosting;
 import com.hj.aimassist.data.AADataBase;
 import com.hj.aimassist.engine.AEManager;
 import com.hj.aimassist.ext.IRpListener;
@@ -59,11 +57,9 @@ import com.hj.aimassist.utils.AAVersionUtils;
 import com.hj.aimassist.view.AAHighlightRippleButton;
 import com.hj.aimassist.view.AAMarqueeTextView;
 import com.hj.aimassist.view.AASwitchButton;
-import com.google.firebase.iid.FirebaseInstanceId;
 import com.jaeger.library.StatusBarUtil;
 import com.kaopiz.kprogresshud.KProgressHUD;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class AAMainActivity extends AABaseActivity implements View.OnClickListener, AASwitchButton.OnCheckedChangeListener {
@@ -90,13 +86,6 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     private Button mResetBtn;
     private TextView mTips;
 
-    // gamebooster
-    private FrameLayout mLottieBackground;
-    private LottieAnimationView mLottieLoading;
-    private TextView mBoostTextView;
-    public ArrayList<String> mInstalledAppList = new ArrayList<>();
-    private BroadcastReceiver mPackageChangeReceiver = null;
-
     public AAMainActivity() {
         mHandler = new Handler();
     }
@@ -108,7 +97,6 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         setContentView(R.layout.aa_activity_main);
         AAMainApp.getApp().mMainActivity = this;
         initView();
-        initGameBooster();
         reflashUI();
         checkAnti();
         rp_check();
@@ -147,10 +135,6 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
 
     @Override
     protected void onDestroy() {
-        if (mPackageChangeReceiver != null) {
-            unregisterReceiver(mPackageChangeReceiver);
-            mPackageChangeReceiver = null;
-        }
         if (mRpKPHUGD != null && (mRpKPHUGD.isShowing())) {
             mRpKPHUGD.dismiss();
             mRpKPHUGD = null;
@@ -520,100 +504,6 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         }
     }
 
-    public void initGameBooster() {
-        if (AARemoteConfig.getInstance().getBoolean(AAContant.gameboost_isenable)) {
-            mLottieBackground = findViewById(R.id.lottie_background);
-            mBoostTextView = findViewById(R.id.boosting_textview);
-            mLottieLoading = findViewById(R.id.lottie_loading);
-            mLottieLoading.setImageAssetsFolder("images/");
-            LottieComposition.Factory.fromAssetFileName(this, "rocket.json",
-                    composition -> {
-                        mLottieLoading.setComposition(composition);
-                    });
-            findViewById(R.id.start_gameboost).setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    startRocket();
-                }
-            });
-            IntentFilter intentFilter = new IntentFilter();
-            intentFilter.addAction(Intent.ACTION_PACKAGE_ADDED);
-            intentFilter.addAction(Intent.ACTION_MEDIA_REMOVED);
-            intentFilter.addDataScheme("package");
-            if (mPackageChangeReceiver == null) {
-                mPackageChangeReceiver = new BroadcastReceiver() {
-                    @Override
-                    public void onReceive(Context context, Intent intent) {
-                        if (TextUtils.equals(intent.getAction(), Intent.ACTION_PACKAGE_REMOVED)) {
-                            if (!intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) {
-                                mInstalledAppList.add(intent.getData().getSchemeSpecificPart());
-                            }
-                        } else if (intent.getAction().equals(Intent.ACTION_PACKAGE_ADDED)) {
-                            mInstalledAppList.remove(intent.getData().getSchemeSpecificPart());
-                        }
-                    }
-                };
-            }
-            registerReceiver(mPackageChangeReceiver, intentFilter);
-            new InstalledAppListTask().execute(new Void[0]);
-        } else {
-            findViewById(R.id.start_gameboost).setVisibility(View.GONE);
-        }
-    }
-
-    public void startRocket() {
-        mBoostTextView
-                .setText(String.format(getResources().getString(R.string.boosting_app), new Object[]{getString(R.string.app_name)}));
-        mBoostTextView.setAlpha(0.0f);
-        mLottieBackground.setVisibility(View.VISIBLE);
-        AlphaAnimation alphaAnimation = new AlphaAnimation(0.0f, 1.0f);
-        alphaAnimation.setDuration(280);
-        alphaAnimation.setFillAfter(true);
-        alphaAnimation.setRepeatCount(0);
-        mLottieBackground.startAnimation(alphaAnimation);
-        mLottieBackground.postDelayed(() -> {
-            mBoostTextView.setAlpha(1.0f);
-            mBoostTextView.clearAnimation();
-            AlphaAnimation alphaAnimation1 = new AlphaAnimation(0.0f, 0.9f);
-            alphaAnimation1.setDuration(320);
-            alphaAnimation1.setFillAfter(true);
-            alphaAnimation1.setRepeatCount(0);
-            mBoostTextView.startAnimation(alphaAnimation1);
-        }, 280);
-        mLottieBackground.postDelayed(() -> {
-            mBoostTextView.clearAnimation();
-            AlphaAnimation alphaAnimation12 = new AlphaAnimation(0.9f, 0.0f);
-            alphaAnimation12.setDuration(300);
-            alphaAnimation12.setFillAfter(true);
-            alphaAnimation12.setRepeatCount(0);
-            mBoostTextView.startAnimation(alphaAnimation12);
-        }, 1900);
-        mLottieLoading.addAnimatorListener(new Animator.AnimatorListener() {
-            @Override
-            public void onAnimationStart(Animator animation) {
-                AARamBoosting.getInstance().boostRom(mInstalledAppList, getPackageName());
-            }
-
-            @Override
-            public void onAnimationEnd(Animator animation) {
-                mLottieBackground.clearAnimation();
-                mLottieBackground.setVisibility(View.GONE);
-            }
-
-            @Override
-            public void onAnimationCancel(Animator animation) {
-                mLottieBackground.clearAnimation();
-                mLottieBackground.setVisibility(View.GONE);
-            }
-
-            @Override
-            public void onAnimationRepeat(Animator animation) {
-
-            }
-        });
-        mLottieLoading.playAnimation();
-    }
-
     public void reflashUI() {
         if (mOneTimeConsumeBtn != null) {
             if (BuildConfig.DEBUG) {
@@ -840,30 +730,6 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             }
         }
         return true;
-    }
-
-
-    // gamebooster
-    private class InstalledAppListTask extends AsyncTask<Void, Void, List<String>> {
-
-        @Override
-        protected List<String> doInBackground(Void... voids) {
-            try {
-                return AARamBoosting.getInstance().getInstalledAppList();
-            } catch (Exception e) {
-                e.printStackTrace();
-                return null;
-            }
-        }
-
-        @Override
-        protected void onPostExecute(List<String> strings) {
-            super.onPostExecute(strings);
-            if (strings != null) {
-                mInstalledAppList.clear();
-                mInstalledAppList.addAll(strings);
-            }
-        }
     }
 
     // repack
