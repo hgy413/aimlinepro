@@ -16,10 +16,10 @@ import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 
-import com.aimassist.ae.R;
-import com.aimassist.ae.client.core.AAEngine;
-import com.aimassist.ae.client.ipc.VirtualEngineCall;
-import com.aimassist.ae.norecord.EBallDataNative;
+import com.aimassist.pro.R;
+import com.aimassist.pro.client.core.AAEngine;
+import com.aimassist.pro.client.ipc.VirtualEngineCall;
+import com.aimassist.pro.norecord.EBallDataNative;
 import com.alibaba.fastjson.JSON;
 import com.hj.aimassist.utils.AAContant;
 import com.hj.aimassist.utils.AAMLog;

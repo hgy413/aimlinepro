@@ -5,11 +5,11 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
 
-import com.aimassist.ae.client.core.AAEngine;
-import com.aimassist.ae.client.ipc.VDeviceManager;
-import com.aimassist.ae.client.ipc.VirtualEngineCall;
-import com.aimassist.ae.helper.Keep;
-import com.aimassist.ae.remote.VDeviceConfig;
+import com.aimassist.pro.client.core.AAEngine;
+import com.aimassist.pro.client.ipc.VDeviceManager;
+import com.aimassist.pro.client.ipc.VirtualEngineCall;
+import com.aimassist.pro.helper.Keep;
+import com.aimassist.pro.remote.VDeviceConfig;
 import com.hj.aimassist.AAMainApp;
 import com.hj.aimassist.utils.AAMLog;
 

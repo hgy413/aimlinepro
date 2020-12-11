@@ -11,7 +11,7 @@ import android.os.HandlerThread;
 import android.os.IBinder;
 
 
-import com.aimassist.ae.client.core.AAEngine;
+import com.aimassist.pro.client.core.AAEngine;
 import com.hj.aimassist.AAMainApp;
 import com.gy.aimassist.R;
 import com.hj.aimassist.permission.AACaptureHolder;

@@ -1,0 +1,23 @@
+package com.aimassist.pro.client.hook.proxies.graphics;
+
+import com.aimassist.pro.client.hook.base.BinderInvocationProxy;
+import com.aimassist.pro.client.hook.base.ReplaceCallingPkgMethodProxy;
+
+import mirror.android.view.IGraphicsStats;
+
+
+/**
+ *
+ */
+public class GraphicsStatsStub extends BinderInvocationProxy {
+
+	public GraphicsStatsStub() {
+		super(IGraphicsStats.Stub.asInterface, "graphicsstats");
+	}
+
+	@Override
+	protected void onBindMethods() {
+		super.onBindMethods();
+		addMethodProxy(new ReplaceCallingPkgMethodProxy("requestBufferForProcess"));
+	}
+}

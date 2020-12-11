@@ -8,9 +8,9 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.aimassist.ae.client.AAProcess;
-import com.aimassist.ae.client.core.AppCallback;
-import com.aimassist.ae.helper.utils.Reflect;
+import com.aimassist.pro.client.AAProcess;
+import com.aimassist.pro.client.core.AppCallback;
+import com.aimassist.pro.helper.utils.Reflect;
 import com.hj.aimassist.norecord.LineFragment;
 import com.hj.aimassist.utils.AAContant;
 

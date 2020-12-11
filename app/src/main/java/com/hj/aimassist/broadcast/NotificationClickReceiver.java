@@ -8,9 +8,9 @@ import android.content.Intent;
 import android.content.pm.ResolveInfo;
 import android.os.Bundle;
 
-import com.aimassist.ae.client.core.AAEngine;
-import com.aimassist.ae.client.ipc.VActivityManager;
-import com.aimassist.ae.remote.InstalledAppInfo;
+import com.aimassist.pro.client.core.AAEngine;
+import com.aimassist.pro.client.ipc.VActivityManager;
+import com.aimassist.pro.remote.InstalledAppInfo;
 import com.hj.aimassist.AAMainApp;
 import com.hj.aimassist.utils.AAContant;
 import com.hj.aimassist.utils.AACustomUtils;

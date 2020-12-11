@@ -21,7 +21,7 @@
     public <methods>;
 }
 
--keep @interface com.aimassist.ae.client.hook.annotations.** {*;}
+-keep @interface com.aimassist.pro.client.hook.annotations.** {*;}
 
 -keepclasseswithmembernames class * {
     native <methods>;
@@ -35,16 +35,16 @@
    public *;
 }
 
--keep class com.aimassist.ae.client.AAProcess{
+-keep class com.aimassist.pro.client.AAProcess{
     public Application getCurrentApplication();
 }
 
--keep class com.aimassist.ae.client.AANative {
+-keep class com.aimassist.pro.client.AANative {
     public <methods>;
 }
 
--keep @interface com.aimassist.ae.helper.Keep {*;}
--keep @com.aimassist.ae.helper.Keep class **{
+-keep @interface com.aimassist.pro.helper.Keep {*;}
+-keep @com.aimassist.pro.helper.Keep class **{
     public <methods>;
 }
 

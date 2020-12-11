@@ -2,7 +2,7 @@ package com.hj.aimassist.engine;
 
 import android.content.Intent;
 
-import com.aimassist.ae.client.core.SettingConfig;
+import com.aimassist.pro.client.core.SettingConfig;
 import com.gy.aimassist.R;
 import com.hj.aimassist.AAMainApp;
 
