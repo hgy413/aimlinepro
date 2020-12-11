@@ -7,6 +7,7 @@ import android.os.ConditionVariable;
 
 import com.anjlab.android.iab.v3.BillingProcessor;
 import com.anjlab.android.iab.v3.TransactionDetails;
+import com.gy.assistpro.BuildConfig;
 import com.hj.assistpro.APMainApp;
 import com.gy.assistpro.R;
 import com.hj.assistpro.APRemoteConfig;
