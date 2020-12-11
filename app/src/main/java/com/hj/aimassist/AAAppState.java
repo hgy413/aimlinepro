@@ -6,7 +6,6 @@ public class AAAppState extends AABaseObservable {
     public boolean mIsScreenshotState;
     public boolean mIsEnableTraceline;
     public boolean mIsVip; // 支付成功
-    public boolean mIsRewardState; // 奖励状态
     public volatile boolean mIsGamePauseState;
     public boolean mIsSupportRefect;
     public boolean mIsSupportThreeLines;
@@ -24,7 +23,6 @@ public class AAAppState extends AABaseObservable {
         mIsEnableTraceline = false;
         miUnknow = false;
         mIsVip = false;
-        mIsRewardState = false;
         mIsSupportRefect = false;
         miLineStyle = 0;
         mIsDrawGuideLine = false;
@@ -91,14 +89,6 @@ public class AAAppState extends AABaseObservable {
             mIsSupportThreeLines = isEnable;
             setCanRun();
             runCallback("assistLineOpenState", Boolean.valueOf(isEnable));
-        }
-    }
-
-    public void setRewardState(boolean isEnable) {
-        if (mIsRewardState != isEnable) {
-            mIsRewardState = isEnable;
-            setCanRun();
-            runCallback("rewardState", Boolean.valueOf(isEnable));
         }
     }
 

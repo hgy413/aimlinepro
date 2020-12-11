@@ -35,10 +35,6 @@ import com.gy.aimassist.BuildConfig;
 import com.hj.aimassist.AAMainApp;
 import com.gy.aimassist.R;
 import com.hj.aimassist.AARemoteConfig;
-import com.hj.aimassist.ads.AAAdsEngine;
-import com.hj.aimassist.ads.AAAdsListener;
-import com.hj.aimassist.ads.admob.AAAdMobAdsEngine;
-import com.hj.aimassist.ads.AAReportAdsListener;
 import com.hj.aimassist.bill.AARBillHelper;
 import com.hj.aimassist.bill.AAVPremiumActivity;
 import com.hj.aimassist.booster.AARamBoosting;
@@ -70,7 +66,7 @@ import com.kaopiz.kprogresshud.KProgressHUD;
 import java.util.ArrayList;
 import java.util.List;
 
-public class AAMainActivity extends AABaseActivity implements View.OnClickListener, AASwitchButton.OnCheckedChangeListener, AAAdsListener {
+public class AAMainActivity extends AABaseActivity implements View.OnClickListener, AASwitchButton.OnCheckedChangeListener {
     private static final String TAG = "AAMainActivity";
     private TextView mTitle;
     private AAHighlightRippleButton mSubBtn;
@@ -86,12 +82,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     private LottieAnimationView mLottieGift;
     private AAMarqueeTextView mVipTitle;
     private Handler mHandler;
-    private int mAdLoadFailedCount;
-    private long mAdLoadStartTime;
-    private KProgressHUD mNetKPHUGD;
     private KProgressHUD mRpKPHUGD;
-    private KProgressHUD mRewardKPHUD;
-    private int mIKPHUIDProgress;
     private boolean mIsTryPremium;
     public boolean mIsFront = false;
     private static final int REQUEST_TRYPAY_CODE = 1003;
@@ -116,7 +107,6 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         StatusBarUtil.setTranslucent(this);
         setContentView(R.layout.aa_activity_main);
         AAMainApp.getApp().mMainActivity = this;
-        initAds();
         initView();
         initGameBooster();
         reflashUI();
@@ -127,9 +117,6 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
                 tryShowRate();
             }
         }
-        fcm();
-        AAMainApp.getApp().getAppState().setRewardState(false);
-
         if (AAMMKVUtils.getBoolean(AAContant.first_show_video, true)) {
             if (!AACustomUtils.isPay() && !AARemoteConfig.getInstance().isTryVip()) {
                 AAMMKVUtils.putBoolean(AAContant.first_show_video, false);
@@ -164,20 +151,9 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             unregisterReceiver(mPackageChangeReceiver);
             mPackageChangeReceiver = null;
         }
-        if (mRewardKPHUD != null && (mRewardKPHUD.isShowing())) {
-            mRewardKPHUD.dismiss();
-            mRewardKPHUD = null;
-        }
-        if (mNetKPHUGD != null && (mNetKPHUGD.isShowing())) {
-            mNetKPHUGD.dismiss();
-            mNetKPHUGD = null;
-        }
         if (mRpKPHUGD != null && (mRpKPHUGD.isShowing())) {
             mRpKPHUGD.dismiss();
             mRpKPHUGD = null;
-        }
-        if (AAMainApp.getApp().getAdsEngine() != null) {
-            AAMainApp.getApp().getAdsEngine().mSet.remove(this);
         }
         super.onDestroy();
     }
@@ -185,22 +161,6 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
     @Override
     protected void onPause() {
         mIsFront = false;
-        if (mRewardKPHUD != null) {
-            if ((mRewardKPHUD.isShowing()) && !isFinishing() && !isDestroyed()) {
-                mRewardKPHUD.dismiss();
-            }
-
-            mRewardKPHUD = null;
-        }
-
-        if (mNetKPHUGD != null) {
-            if ((mNetKPHUGD.isShowing()) && !isFinishing() && !isDestroyed()) {
-                mNetKPHUGD.dismiss();
-            }
-
-            mNetKPHUGD = null;
-        }
-
         if (mRpKPHUGD != null) {
             if ((mRpKPHUGD.isShowing()) && !isFinishing() && !isDestroyed()) {
                 mRpKPHUGD.dismiss();
@@ -394,24 +354,6 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         }
     }
 
-    private void fcm() {
-        if (BuildConfig.DEBUG) { // 用于自测fcm时拿到token
-            FirebaseInstanceId.getInstance().getInstanceId()
-                    .addOnCompleteListener(task -> {
-                        if (!task.isSuccessful()) {
-                            AAMLog.e("", "getInstanceId failed", task.getException());
-                            return;
-                        }
-
-                        // Get new Instance ID token
-                        String token = task.getResult().getToken();
-                        if (!TextUtils.isEmpty(token)) {
-                            AAMLog.e("", "token:" + token);
-                        }
-                    });
-        }
-    }
-
     private void payVip() {
         AARBillHelper.getBill().payVip(this, new AARBillHelper.IBillingListener() {
             @Override
@@ -469,16 +411,13 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
 
     private boolean tryShowRate() {
         if (!AAMMKVUtils.getBoolean(AAContant.recommend_rating, false)) {
-            if (AACustomUtils.isPay()
-                    || (AARemoteConfig.getInstance().getBoolean(AAContant.enable_rewarded_user_vote) && AAMMKVUtils.getInt(AAContant.rewarded_video_view_count, 0) > 2)) {
-                int iLaunchCount = AAMMKVUtils.getInt(AAContant.recommend_rating_launch_count, 0);
-                if (iLaunchCount % 4 == 3) {
-                    AAReportUtils.getInstance().report(AAContant.main_page_rate_me_button_show, null);
-                    AADlgCtrlUtils.showRateDlg(this);
-                    return true;
-                }
-                AAMMKVUtils.putInt(AAContant.recommend_rating_launch_count, iLaunchCount + 1);
+            int iLaunchCount = AAMMKVUtils.getInt(AAContant.recommend_rating_launch_count, 0);
+            if (iLaunchCount % 4 == 3) {
+                AAReportUtils.getInstance().report(AAContant.main_page_rate_me_button_show, null);
+                AADlgCtrlUtils.showRateDlg(this);
+                return true;
             }
+            AAMMKVUtils.putInt(AAContant.recommend_rating_launch_count, iLaunchCount + 1);
         }
         return false;
     }
@@ -515,29 +454,6 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
             return true;
         }
         return false;
-    }
-
-    private void initAds() {
-        if (!AAMainApp.getApp().isMainApp()) {
-            return;
-        }
-        if (AAMainApp.getApp().getAdsEngine() == null) {
-            if (AARemoteConfig.getInstance().getString(AAContant.ads_engine).equalsIgnoreCase(AAContant.AdMob)) {
-                AAMainApp.getApp().setAdsEngine(new AAAdMobAdsEngine(this));
-            } else {
-                AAMainApp.getApp().setAdsEngine(new AAAdMobAdsEngine(this)); // 默认都是admob
-            }
-
-            AAAdsEngine adsEngine = AAMainApp.getApp().getAdsEngine();
-            adsEngine.mSet.add(new AAReportAdsListener(adsEngine.getAdsName()));
-            adsEngine.mSet.add(this);
-
-            if (AARemoteConfig.getInstance().getBoolean(AAContant.support_reward_video)) {
-                adsEngine.initAds();
-            }
-        } else {
-            AAMainApp.getApp().getAdsEngine().mSet.add(this);
-        }
     }
 
     private void initView() {
@@ -771,6 +687,7 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
 
     public void startGame() {
         AAAppState appState = AAMainApp.getApp().getAppState();
+        AAMMKVUtils.putBoolean(AAContant.lengthen_trackline, true);
         if (AACustomUtils.isPay() || AARemoteConfig.getInstance().isTryVip()) {
             appState.setRefect(AACustomUtils.isEnableBankShot());
             appState.mIsSupportThreeLines = AACustomUtils.isEnableThreeLines();
@@ -779,112 +696,12 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
                 appState.mIsSupportThreeLines = false;
                 AAMMKVUtils.putBoolean(AAContant.three_lines, false);
             }
-            startGameInline();
         } else {
+            AAMMKVUtils.putBoolean(AAContant.bank_shot, false);
             AAMMKVUtils.putBoolean(AAContant.three_lines, false);
             appState.setThreadLines(false);
-            if (!isFinishing() && !isDestroyed()) {
-                if (AAMainApp.getApp().getAdsEngine().isInitAds() || !isSupportRewardVideo()) { // todo，暂时不写首次奖励
-                    CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
-                    builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
-                    builder.setTitle(getString(R.string.enable_feature_title));
-                    String strMsg;
-                    if (!isSupportRewardVideo()) {
-                        strMsg = getString(R.string.enable_feature_message);
-                    } else {
-                        if (appState.mIsRewardState) { // 在激励时间内
-                            strMsg = String.format(getString(R.string.ad_rewarded_remind), AARemoteConfig.getInstance().getRewardValidPeriod() / 60000L);
-                        } else {
-                            strMsg = getString(R.string.enable_feature_message);
-                        }
-                    }
-                    builder.setMessage(Html.fromHtml(strMsg));
-                    builder.addButton(getResources().getString(R.string.try_premium),
-                            getResources().getColor(R.color.p_button_text_color),
-                            getResources().getColor(R.color.p_button_bg_color),
-                            CFAlertDialog.CFAlertActionStyle.POSITIVE,
-                            CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
-                            (dialog, which) -> { // try_premium
-                                mIsTryPremium = true;
-                                Intent intent = new Intent(this, AAVPremiumActivity.class);
-                                intent.putExtra("source", AAContant.main_page_launch_game);
-                                startActivity(intent);
-                                AAReportUtils.getInstance().report(AAContant.launch_continue_dialog_try_premium, null);
-                            });
-
-                    if (isSupportRewardVideo()) {
-                        long rewardAdquota = AARemoteConfig.getInstance().getLong(AAContant.reward_ad_quota);
-                        if (AAMainApp.getApp().getRewardAdquota() > rewardAdquota) { // 激励次数超限
-                            builder.addButton(AARemoteConfig.getInstance().getString(AAContant.reward_btn_text),
-                                    getResources().getColor(R.color.s_button_text_color),
-                                    getResources().getColor(R.color.s_button_bg_color),
-                                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
-                                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
-                                    (dialog, which) -> { // View ad to get a chance to use
-                                        AAReportUtils.getInstance().report(AAContant.reward_reach_limit, null);
-                                        AADlgCtrlUtils.showToast(getString(R.string.out_of_reward));
-                                    });
-                        } else if (!appState.mIsRewardState) {
-                            builder.addButton(AARemoteConfig.getInstance().getString(AAContant.reward_btn_text),
-                                    getResources().getColor(R.color.s_button_text_color),
-                                    getResources().getColor(R.color.s_button_bg_color),
-                                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
-                                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
-                                    (dialog, which) -> { // View ad to get a chance to use
-                                        dialog.dismiss();
-                                        AAReportUtils.getInstance().report(AAContant.launch_continue_dialog_view_video, null);
-                                        mHandler.postDelayed(new Runnable() { // 跳转到 z函数 jeb识别不出
-                                            @Override
-                                            public void run() { // 看激励广告
-                                                showRewarded();
-                                            }
-                                        }, 200L);
-                                    });
-                        } else { // 这里后续加入首次，这时是继续看激励
-                            builder.addButton(getResources().getString(R.string.btn_continue),
-                                    getResources().getColor(R.color.s_button_text_color),
-                                    getResources().getColor(R.color.s_button_bg_color),
-                                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
-                                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
-                                    (dialog, which) -> { // View ad to get a chance to use
-                                        dialog.dismiss();
-                                        AAReportUtils.getInstance().report(AAContant.reward_continue_dialog_show, null);
-                                        monitorRewardPeriod();
-                                    });
-                        }
-                    }
-
-                    builder.show();
-                    AAReportUtils.getInstance().report(AAContant.launch_continue_dialog_show, null);
-                } else { // 如果广告没加载
-                    AAReportUtils.getInstance().report(AAContant.main_page_show_waiting_network_dialog, null);
-                    mNetKPHUGD = new KProgressHUD(this);
-                    mNetKPHUGD.setStyle(KProgressHUD.Style.SPIN_INDETERMINATE)
-                            .setDetailsLabel(getString(R.string.waiting_network))
-                            .setLabel(getString(R.string.wait))
-                            .setCancellable(true)
-                            .setDimAmount(0.5f)
-                            .setAnimationSpeed(2);
-                    if (!mNetKPHUGD.isShowing()) {
-                        mNetKPHUGD.show();
-                    }
-                    mHandler.postDelayed(() -> {
-                        if (mNetKPHUGD != null && mNetKPHUGD.isShowing() && !isFinishing() && !isDestroyed()) {
-                            mNetKPHUGD.dismiss();
-                            AADlgCtrlUtils.showToast(getString(R.string.time_invalid));
-                            AAReportUtils.getInstance().report(AAContant.main_page_network_error, null);
-                        }
-                    }, 30000L);
-                    mHandler.postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            loadingNet();
-                        }
-                    }, 3000L);
-
-                }
-            }
         }
+        startGameInline();
     }
 
     public void startGameInline() {
@@ -1025,146 +842,6 @@ public class AAMainActivity extends AABaseActivity implements View.OnClickListen
         return true;
     }
 
-    public void showRewarded() {
-        AAAdsEngine adsEngine = AAMainApp.getApp().getAdsEngine();
-        if (null != adsEngine && adsEngine.isInitAds() && adsEngine.isInitRewarded()) {
-            adsEngine.showRewardedAd();
-            return;
-        }
-        AAReportUtils.getInstance().report(AAContant.reward_ad_not_loaded, null);
-        mRewardKPHUD = new KProgressHUD(this);
-        long process = AARemoteConfig.getInstance().getLong(AAContant.reward_no_ad_progress);
-        mRewardKPHUD.setStyle(KProgressHUD.Style.ANNULAR_DETERMINATE)
-                .setMaxProgress(new Long(process).intValue())
-                .setLabel(getString(R.string.wait))
-                .setDetailsLabel(getString(R.string.loading_ad_video))
-                .setCancellable(true)
-                .setDimAmount(0.5f)
-                .setAnimationSpeed(2);
-        mIKPHUIDProgress = 0;
-        mRewardKPHUD.setProgress(mIKPHUIDProgress);
-        if (!mRewardKPHUD.isShowing()) {
-            mRewardKPHUD.show();
-        }
-        mHandler.postDelayed(() -> loadingRewarded(), 1000L);
-    }
-
-    public void loadingNet() {
-        if (mNetKPHUGD != null && (mNetKPHUGD.isShowing()) && !isFinishing() && !isDestroyed()) {
-            if (AAMainApp.getApp().getAdsEngine().isInitAds()) {
-                mNetKPHUGD.dismiss();
-                startGame();
-                return;
-            }
-
-            new Handler().postDelayed(() -> loadingNet(), 3000L);
-        }
-    }
-
-    public void loadingRewarded() {
-        if (mRewardKPHUD != null && (mRewardKPHUD.isShowing())) {
-            ++mIKPHUIDProgress;
-            mRewardKPHUD.setProgress(mIKPHUIDProgress);
-            long process = AARemoteConfig.getInstance().getLong(AAContant.reward_no_ad_progress);
-            if (mIKPHUIDProgress >= process) {
-                mRewardKPHUD.dismiss();
-                AAReportUtils.getInstance().report(AAContant.rareward_no_ad_timeout, null);
-                setInRewardState();
-                startGame();
-                return;
-            }
-            mHandler.postDelayed(() -> loadingRewarded(), 1000L);
-        }
-    }
-
-    public boolean isSupportRewardVideo() {
-        return AARemoteConfig.getInstance().getBoolean(AAContant.support_reward_video);
-    }
-
-    public void setInRewardState() {
-        AAMainApp.getApp().getAppState().setRewardState(true);
-        AAMainApp.getApp().addRewardAdquota(1L);
-        AAMMKVUtils.putBoolean(AAContant.lengthen_trackline, true);
-        AAMMKVUtils.putBoolean(AAContant.bank_shot, false);
-    }
-
-    public void monitorRewardPeriod() {
-        long delayMillis = AARemoteConfig.getInstance().getRewardValidPeriod()
-                - AARemoteConfig.getInstance().getLong(AAContant.reward_invalid_remind_duration);
-        mHandler.postDelayed(() ->
-                AADlgCtrlUtils.showToast(String.format(getString(R.string.ad_timeout_remind),
-                        AARemoteConfig.getInstance().getLong(AAContant.reward_invalid_remind_duration) / 60000L)), delayMillis);
-        mHandler.postDelayed(() -> {
-            AAAppState appState = AAMainApp.getApp().getAppState();
-            AADlgCtrlUtils.showToast(getString(R.string.ad_timeout_notification));
-            appState.setRewardState(false);
-            AAMMKVUtils.putBoolean(AAContant.lengthen_trackline, false);
-            AAMMKVUtils.putBoolean(AAContant.bank_shot, false);
-            AACustomUtils.setGuideLineStyle(AAContant.thin);
-            appState.setTraceline(false);
-            appState.setRefect(false);
-            appState.setLineStyle(0);
-        }, AARemoteConfig.getInstance().getRewardValidPeriod());
-
-        // 这里启动游戏了，在前面设置超时
-        AAAppState appState = AAMainApp.getApp().getAppState();
-        appState.setRefect(false);
-        appState.setThreadLines(false);
-        appState.setLineStyle(0);
-        startGameInline();
-    }
-
-    @Override
-    public void onAdInitComplete() {
-    }
-
-    @Override
-    public void onAdClosed() {
-        if (AAMainApp.getApp().getAppState().mIsRewardState) {
-            startGame();
-        }
-    }
-
-    @Override
-    public void onAdLoaded() {
-        if (mRewardKPHUD != null) {
-            if (mRewardKPHUD.isShowing() && !isFinishing() && !isDestroyed()) {
-                mRewardKPHUD.dismiss();
-                mHandler.postDelayed(() -> showRewarded(), 200L);
-            }
-            mRewardKPHUD = null;
-        }
-    }
-
-    @Override
-    public void onAdLoadFailed(int errorCode, String errorStr) {
-        try {
-            if (System.currentTimeMillis() - mAdLoadStartTime > 300000L) {
-                mAdLoadStartTime = System.currentTimeMillis();
-                mAdLoadFailedCount = 0;
-            }
-
-            if (mAdLoadFailedCount < 3) {
-                mHandler.postDelayed(() -> {
-                    if (AAMainApp.getApp().getAdsEngine().isInitAds()) {
-                        AAMainApp.getApp().getAdsEngine().initRewardedAd();
-                    }
-                }, 1000L);
-            }
-            mAdLoadFailedCount++;
-        } catch (Exception e) {
-            //
-        }
-    }
-
-    @Override
-    public void onAdOpened() {
-    }
-
-    @Override
-    public void onAdUserEarnedReward() {
-        setInRewardState();
-    }
 
     // gamebooster
     private class InstalledAppListTask extends AsyncTask<Void, Void, List<String>> {

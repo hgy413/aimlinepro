@@ -9,16 +9,22 @@ android {
     buildToolsVersion "29.0.3"
 
     signingConfigs {
+//        release {
+//            storeFile file("./keystore/aimassistpro.keystore")
+//            storePassword 'proaimassist'
+//            keyAlias 'aimassistpro'
+//            keyPassword 'proaimassist'
+//        }
         release {
-            storeFile file("./keystore/aimassistpro.keystore")
-            storePassword 'proaimassist'
-            keyAlias 'aimassistpro'
-            keyPassword 'proaimassist'
+            storeFile file("./keystore/aimassist.keystore")
+            storePassword 'assistaim'
+            keyAlias 'aimassist'
+            keyPassword 'assistaim'
         }
     }
 
     defaultConfig {
-        applicationId "com.gy.assist.pro"
+        applicationId "com.gy.assistpro"
         minSdkVersion 21
         targetSdkVersion 29
         versionCode 109
@@ -160,8 +166,6 @@ dependencies {
     implementation 'com.google.firebase:firebase-config'
     implementation 'com.google.firebase:firebase-auth'
     implementation 'com.google.firebase:firebase-database'
-
-    implementation 'com.google.android.gms:play-services-ads:19.6.0'
 
     implementation 'com.jaeger.statusbarutil:library:1.5.1'
     implementation 'com.alibaba:fastjson:1.1.71.android'

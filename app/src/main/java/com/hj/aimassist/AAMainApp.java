@@ -12,7 +12,6 @@ import com.aimassist.ae.client.Reflection;
 import com.aimassist.ae.client.core.AAEngine;
 import com.gy.aimassist.BuildConfig;
 import com.hj.aimassist.activity.AAMainActivity;
-import com.hj.aimassist.ads.AAAdsEngine;
 import com.hj.aimassist.data.AADataBase;
 import com.hj.aimassist.engine.AECallback;
 import com.hj.aimassist.engine.AEConfig;
@@ -33,7 +32,6 @@ public class AAMainApp extends MultiDexApplication {
     private volatile AAAppState mAppState;
     private Handler mHandler;
     public  Handler mGameLoopHandler;
-    private AAAdsEngine mAdsEngine;
     private Long mRewardAdquota = -1L; // 每次重启App后清空
     public AAMainActivity mMainActivity;
 
@@ -43,27 +41,6 @@ public class AAMainApp extends MultiDexApplication {
 
     public AAAppState getAppState() {
         return mAppState;
-    }
-
-    public AAAdsEngine getAdsEngine() {
-        return mAdsEngine;
-    }
-
-    public Long getRewardAdquota() {
-        return mRewardAdquota;
-    }
-
-    public void addRewardAdquota(Long add) {
-        // todo
-        long iTimeStamp = AAMMKVUtils.getLong(AAContant.reward_timestamp, 0L);
-        if (System.currentTimeMillis() - iTimeStamp > AARemoteConfig.getInstance().getRewardValidPeriod() / 3L) {
-            mRewardAdquota += add;
-            AAMMKVUtils.putLong(AAContant.reward_timestamp, System.currentTimeMillis());
-        }
-    }
-
-    public void setAdsEngine(AAAdsEngine adsEngine) {
-        mAdsEngine = adsEngine;
     }
 
     public void setVipState(boolean isVip) {

@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:322618156435:android:6b168a0985f1bc06d2f466",
+        "mobilesdk_app_id": "1:322618156435:android:2c97dd04c7810ce9d2f466",
         "android_client_info": {
-          "package_name": "com.gy.assist.pro"
+          "package_name": "com.gy.assistpro"
         }
       },
       "oauth_client": [

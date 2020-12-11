@@ -289,20 +289,12 @@ public class AASettingView extends AABaseFloatingView implements View.OnClickLis
                     AAMMKVUtils.putBoolean(AAContant.lengthen_trackline, false);
                     AAReportUtils.getInstance().report(AAContant.settings_dialog_button_click, null);
                     mAppState.setTraceline(false);
-                } else if (mAppState.mIsVip || mAppState.mIsRewardState || AARemoteConfig.getInstance().isTryVip()) {
+                } else {
                     AAMMKVUtils.putBoolean(AAContant.lengthen_trackline, true);
                     Bundle bundle = new Bundle();
                     bundle.putString("switch", "on");
                     AAReportUtils.getInstance().report(AAContant.settings_dialog_lengthen_trackline_status, bundle);
                     mAppState.setTraceline(true);
-                } else {
-                    mAimSwitch.setOnCheckedChangeListener(null);
-                    mAimSwitch.setChecked(false);
-                    mAimSwitch.setOnCheckedChangeListener(this);
-                    removeView();
-                    mAppState.setGamePauseState();
-                    // 跳转到付款页面
-                    goPay();
                 }
             }
             break;

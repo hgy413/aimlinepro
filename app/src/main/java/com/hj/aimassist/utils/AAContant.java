@@ -4,7 +4,7 @@ public class AAContant {
 
     // custom
     public static final String EBALL_PKGNAME = "com.miniclip.eightballpool";
-    public static final String MAIN_PKGNAME = "com.gy.aimassist";
+    public static final String MAIN_PKGNAME = "com.gy.assistpro";
     public static final String MAIN_LABEL = "AimAssist";
     public static final String MATE_TITLE = "Aiming Assist";
     public static final String MATE_TEST1 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
@@ -56,15 +56,6 @@ public class AAContant {
     public static final String main_page_switch = "main_page_switch";
 
     // remote config
-    public static final String reward_btn_text = "reward_btn_text";
-    public static final String reward_valid_period = "reward_valid_period";
-    public static final String reward_invalid_remind_duration = "reward_invalid_remind_duration";
-    public static final String support_reward_video = "support_reward_video";
-    public static final String reward_ad_quota = "reward_ad_quota";
-    public static final String reward_ad_id = "reward_ad_id";
-    public static final String reward_ad_second_id = "reward_ad_second_id";
-    public static final String reward_no_ad_progress = "reward_no_ad_progress"; // 默认为30，也就是30s
-
     public static final String premium_button_text = "premium_button_text";     // main界面的付费按钮文本
     public static final String premium_game_button_text = "premium_game_button_text"; // 弹出或游戏中界面的付费按钮文本
     public static final String premium_description = "premium_description";    // main界面的付费文本描述
@@ -171,11 +162,6 @@ public class AAContant {
     public static final String app_remote_config_fast_loaded = "app_remote_config_fast_loaded";
     public static final String app_remote_config_failed_loaded = "app_remote_config_failed_loaded"; // 连续8次都没有拉取成功的
     public static final String init_succeed = "init_succeed";
-    public static final String reward_ad_loaded = "reward_ad_loaded";
-    public static final String rewarded_video_view_count = "rewarded_video_view_count";
-    public static final String rareward_ad_load_failed = "rareward_ad_load_failed";
-    public static final String reward_ad_earned_reward = "reward_ad_earned_reward";
-    public static final String rareward_no_ad_timeout = "rareward_no_ad_timeout";
     public static final String grant_permissions_continue_button_click = "grant_permissions_continue_button_click";
     public static final String launch_continue_dialog_try_premium = "launch_continue_dialog_try_premium";
     public static final String reward_reach_limit = "reward_reach_limit";
@@ -226,13 +212,6 @@ public class AAContant {
     public static final String gamestart_type0 = "gamestart_type0";
     public static final String gamestart_type1 = "gamestart_type1";
     public static final String gamestart_type2 = "gamestart_type2";
-
-    // ads
-    public static final String AdMob = "AdMob";
-    public static final String admob_reward_id = "ca-app-pub-8244857426519184/6543218275";
-    public static final String admob_reward_second_id = "ca-app-pub-8244857426519184/2356561250";
-    // 测试广告id https://developers.google.com/admob/android/test-ads?hl=zh-cn
-    public static final String admob_test_reward_id = "ca-app-pub-3940256099942544/5224354917";
 
     public static final String first_show_video = "first_show_video";
 

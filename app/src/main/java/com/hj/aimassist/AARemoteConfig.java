@@ -89,10 +89,6 @@ public class AARemoteConfig {
         return firebaseRemoteConfig.getBoolean(key);
     }
 
-    public long getRewardValidPeriod() {
-        return this.firebaseRemoteConfig.getLong(AAContant.reward_valid_period);
-    }
-
     public List<String> getCheckSubsList() {
         String strSubsList = firebaseRemoteConfig.getString(AAContant.premium_subs_checkidlist);
         return Arrays.asList(strSubsList.split("/"));
@@ -124,20 +120,6 @@ public class AARemoteConfig {
         }
     }
 
-    public String getRewardId(boolean isAdMob) {
-        if (BuildConfig.DEBUG) {
-            return AAContant.admob_test_reward_id;
-        }
-        return firebaseRemoteConfig.getString(AAContant.reward_ad_id);
-    }
-
-    public String getSecondRewardId() {
-        if (BuildConfig.DEBUG) {
-            return AAContant.admob_test_reward_id;
-        }
-        return firebaseRemoteConfig.getString(AAContant.reward_ad_second_id);
-    }
-
     public boolean isSupport3Line() {
         return firebaseRemoteConfig.getBoolean(AAContant.switch_new_3line);
     }
@@ -151,16 +133,6 @@ public class AARemoteConfig {
         HashMap hashMap = new HashMap();
 
         hashMap.put(AAContant.minimum_fetch_interval_in_seconds, 3600L); // 拉取配置的时间
-
-        hashMap.put(AAContant.ads_engine, AAContant.AdMob);
-        hashMap.put(AAContant.reward_btn_text, AAMainApp.getApp().getString(R.string.ad_watch_a_video));
-        hashMap.put(AAContant.reward_valid_period, 900000L); // 900000/60000 = 15分钟
-        hashMap.put(AAContant.reward_invalid_remind_duration, 120000L);  // 最后2分钟弹toast提醒
-        hashMap.put(AAContant.support_reward_video, false);
-        hashMap.put(AAContant.reward_ad_quota, 4);
-        hashMap.put(AAContant.reward_ad_id, AAContant.admob_reward_id);
-        hashMap.put(AAContant.reward_ad_second_id, AAContant.admob_reward_second_id);
-        hashMap.put(AAContant.reward_no_ad_progress, 30);
 
         hashMap.put(AAContant.premium_button_text, AAMainApp.getApp().getString(R.string.premium_button_text));
         hashMap.put(AAContant.premium_game_button_text, AAMainApp.getApp().getString(R.string.premium_game_button_text));

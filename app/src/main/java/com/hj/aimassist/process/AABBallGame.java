@@ -172,18 +172,6 @@ public class AABBallGame implements AABBallInterface, AABaseObservable.BaseObser
     }
 
     public void drawBallsInfoEvent(ASafeBallsInfo bie) {
-        if (!mAppState.mIsVip && !AARemoteConfig.getInstance().isTryVip() && !mAppState.mIsRewardState && System.currentTimeMillis() - mLastBubbleTime > 180000L) {
-            mLastBubbleTime = System.currentTimeMillis();
-            if ((mSettingView == null || !mSettingView.isShown())
-                    && !mBallIntroView.isShown() && !mAppState.mIsGamePauseState) {
-                //mFloatingBall.setMoveEnable(false);
-                if (mIsRewardState != mAppState.mIsRewardState) {
-                    mBallIntroView.showOrHideView();
-                    mIsRewardState = mAppState.mIsRewardState;
-                }
-            }
-        }
-
         if (AACustomUtils.isEnableTrackLine()) {
             mAssistLineView.addView();
             mAssistLineView.startSufaceDraw(bie, mBlackFrameEvent);

@@ -31,10 +31,6 @@
         tools:replace="android:label">
 
         <meta-data
-            android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-8244857426519184~8777665228" />
-
-        <meta-data
             android:name="title"
             android:value="Aiming Assist" />
 
