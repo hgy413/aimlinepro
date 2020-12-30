@@ -8,7 +8,7 @@
 #include <jni.h>
 #include <stdlib.h>
 
-#define JNI_VBOXHELPER_CLASS_NAME "com/hj/aimassist/engine/AEHelper"
+#define JNI_VBOXHELPER_CLASS_NAME "com/hj/assistpro/engine/APHelper"
 
 jint AimInit(JNIEnv* env, void* reserved);
 
