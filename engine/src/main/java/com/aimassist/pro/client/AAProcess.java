@@ -938,13 +938,11 @@ public final class AAProcess extends IVClient.Stub {
             bindApplication(info.packageName, info.processName);
         }
         ClassLoader classLoader = LoadedApk.getClassLoader.call(mBoundApplication.info);
-        Service service;
+        Service service = null;
         try {
             service = (Service) classLoader.loadClass(info.name).newInstance();
         } catch (Exception e) {
-            throw new RuntimeException(
-                    "Unable to instantiate service " + info.name
-                            + ": " + e.toString(), e);
+            VLog.e(TAG, e);
         }
         try {
             Context context = AAEngine.get().getContext().createPackageContext(
@@ -966,9 +964,7 @@ public final class AAProcess extends IVClient.Stub {
             mServices.put(data.token, service);
             VActivityManager.get().serviceDoneExecuting(data.token, SERVICE_DONE_EXECUTING_ANON, 0, 0);
         } catch (Exception e) {
-            throw new RuntimeException(
-                    "Unable to create service " + data.info.name
-                            + ": " + e.toString(), e);
+            VLog.e(TAG, e);
         }
     }
 
@@ -986,9 +982,7 @@ public final class AAProcess extends IVClient.Stub {
                             data.token, SERVICE_DONE_EXECUTING_ANON, 0, 0);
                 }
             } catch (Exception e) {
-                throw new RuntimeException(
-                        "Unable to bind to service " + s
-                                + " with " + data.intent + ": " + e.toString(), e);
+                VLog.e(TAG, e);
             }
         }
     }
@@ -1007,9 +1001,7 @@ public final class AAProcess extends IVClient.Stub {
                             data.token, SERVICE_DONE_EXECUTING_ANON, 0, 0);
                 }
             } catch (Exception e) {
-                throw new RuntimeException(
-                        "Unable to unbind to service " + s
-                                + " with " + data.intent + ": " + e.toString(), e);
+                VLog.e(TAG, e);
             }
         }
     }
@@ -1031,9 +1023,7 @@ public final class AAProcess extends IVClient.Stub {
                 VActivityManager.get().serviceDoneExecuting(
                         data.token, SERVICE_DONE_EXECUTING_START, data.startId, res);
             } catch (Exception e) {
-                throw new RuntimeException(
-                        "Unable to start service " + s
-                                + " with " + data.args + ": " + e.toString(), e);
+                VLog.e(TAG, e);
             }
         }
     }
@@ -1047,9 +1037,7 @@ public final class AAProcess extends IVClient.Stub {
                         token, SERVICE_DONE_EXECUTING_STOP, 0, 0);
             } catch (Exception e) {
                 if (!mInstrumentation.onException(s, e)) {
-                    throw new RuntimeException(
-                            "Unable to stop service " + s
-                                    + ": " + e.toString(), e);
+                    VLog.e(TAG, e);
                 }
             }
         }

@@ -1,10 +1,17 @@
 package com.hj.assistpro.bill;
 
 import android.app.Activity;
+import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
+import android.content.ServiceConnection;
 import android.os.Bundle;
 import android.os.ConditionVariable;
+import android.os.IBinder;
 
+import com.android.billingclient.api.BillingClient;
+import com.android.billingclient.util.BillingHelper;
+import com.android.vending.billing.IInAppBillingService;
 import com.anjlab.android.iab.v3.BillingProcessor;
 import com.anjlab.android.iab.v3.TransactionDetails;
 import com.gy.assistpro.BuildConfig;
@@ -14,11 +21,22 @@ import com.hj.assistpro.APRemoteConfig;
 import com.hj.assistpro.activity.APMainActivity;
 import com.hj.assistpro.utils.APContant;
 import com.hj.assistpro.utils.APDlgCtrlUtils;
+import com.hj.assistpro.utils.APMLog;
 import com.hj.assistpro.utils.APReportUtils;
 import com.kaopiz.kprogresshud.KProgressHUD;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 import java.util.List;
+
+import static com.anjlab.android.iab.v3.Constants.BILLING_RESPONSE_RESULT_OK;
+import static com.anjlab.android.iab.v3.Constants.RESPONSE_AUTO_RENEWING;
+import static com.anjlab.android.iab.v3.Constants.RESPONSE_CODE;
+import static com.anjlab.android.iab.v3.Constants.RESPONSE_PRODUCT_ID;
+import static com.anjlab.android.iab.v3.Constants.RESPONSE_PURCHASE_TIME;
 
 // v3支付 https://github.com/anjlab/android-inapp-billing-v3
 class APRBilling implements APRBillHelper.IBilling {
@@ -33,6 +51,18 @@ class APRBilling implements APRBillHelper.IBilling {
     private APRBillHelper.IBillingListener billingListener = null;
     private ConditionVariable mCondition = new ConditionVariable();
 
+    private IInAppBillingService mService;
+    private ServiceConnection mServiceConn = new ServiceConnection() {
+        @Override
+        public void onServiceConnected(ComponentName name, IBinder iBinder) {
+            mService = IInAppBillingService.Stub.asInterface(iBinder);
+        }
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            mService = null;
+        }
+    };
     public static APRBilling getInstance() {
         if (INSTANCE == null) {
             synchronized (APRBilling.class) {
@@ -52,6 +82,9 @@ class APRBilling implements APRBillHelper.IBilling {
     @Override
     public void initBill() {
         if (bp == null) {
+            Intent intent = new Intent("com.android.vending.billing.InAppBillingService.BIND");
+            intent.setPackage("com.android.vending");
+            APMainApp.getApp().bindService(intent, mServiceConn, Context.BIND_AUTO_CREATE);
             bp = new BillingProcessor(APMainApp.getApp(), LICENSE_KEY, null, new BillingProcessor.IBillingHandler() {
                 @Override
                 public void onProductPurchased(String productId, TransactionDetails details) {
@@ -238,7 +271,7 @@ class APRBilling implements APRBillHelper.IBilling {
             }
             List<String> checkSubsList = APRemoteConfig.getInstance().getCheckSubsList();
             for (String subName: checkSubsList) {
-                if (bp.isSubscribed(subName)) {
+                if (checkIsSub(subName)) {
                     if (BuildConfig.DEBUG) {
                         APDlgCtrlUtils.showToast("R2 checkVip true");
                     }
@@ -266,5 +299,58 @@ class APRBilling implements APRBillHelper.IBilling {
 
     private void payOneTimeInner(Activity activity) {
         bp.purchase(activity, APRemoteConfig.getInstance().getString(APContant.premium_onetime_id));
+    }
+
+    private boolean checkIsSub(String subName) {
+        try {
+            // https://developer.android.com/google/play/billing/billing_reference?hl=zh-cn
+            Bundle purchases = getPurchases();
+            if (bp.isSubscribed(subName)
+                    && purchases != null
+                    && purchases.getInt(RESPONSE_CODE) == BILLING_RESPONSE_RESULT_OK) {
+                ArrayList<String> inAppDataList = purchases.getStringArrayList(BillingHelper.RESPONSE_INAPP_PURCHASE_DATA_LIST);
+                if (inAppDataList == null || inAppDataList.size() == 0) {
+                    return false;
+                }
+                long timout = 2592000; // 2592000 为30天， 过期了
+                if (subName.equals(APContant.aimassist_year)) {
+                    timout = 31536000; // 31536000 为365天， 过期了
+                }
+                for (int i = 0; i < inAppDataList.size(); i++) {
+                    String strInAppData = inAppDataList.get(i);
+                    try {
+                        JSONObject jSONObject = new JSONObject(strInAppData);
+                        if (jSONObject.getString(RESPONSE_PRODUCT_ID).equals(subName)) {
+                            if (jSONObject.getBoolean(RESPONSE_AUTO_RENEWING)) { // 自动续订
+                                return true;
+                            } else if ((System.currentTimeMillis() / 1000) >
+                                    (jSONObject.getLong(RESPONSE_PURCHASE_TIME) / 1000) + timout) {
+                                return false;
+                            } else {
+                                return true;
+                            }
+                        }
+                    } catch (JSONException e) {
+                        APMLog.e(TAG, e.toString());
+                    }
+                }
+            }
+        } catch (Throwable e) {
+            APMLog.e(TAG, e.toString());
+            return bp.isSubscribed(subName);
+        }
+        return false;
+    }
+
+    public Bundle getPurchases() {
+        if (!bp.isInitialized()) {
+            return null;
+        }
+        try {
+            return mService.getPurchases(3, APMainApp.getApp().getPackageName(), BillingClient.SkuType.SUBS, null);
+        } catch (Exception e) {
+            APMLog.e(TAG, e.toString());
+            return null;
+        }
     }
 }
