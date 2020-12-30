@@ -162,17 +162,24 @@ public class ProviderHook implements InvocationHandler {
         try {
             String name = method.getName();
             if ("call".equals(name)) {
+                if (BuildCompat.isR()) {
+                    start = 3;
+                } else if (BuildCompat.isQ()) {
+                    start = 2;
+                }
                 String methodName = (String) args[start];
                 String arg = (String) args[start + 1];
-                Bundle extras;
+                Bundle extras = null;
                 try {
                     extras = (Bundle) args[start + 2];
                 } catch (Throwable ignore) {
-                    start = 2;
-                    extras = (Bundle) args[start + 2];
+                    //
                 }
                 return call(methodBox, methodName, arg, extras);
             } else if ("insert".equals(name)) {
+                if (BuildCompat.isR()) {
+                    start = 2;
+                }
                 Uri url = (Uri) args[start];
                 ContentValues initialValues = (ContentValues) args[start + 1];
                 return insert(methodBox, url, initialValues);
@@ -202,6 +209,9 @@ public class ProviderHook implements InvocationHandler {
                 String mode = (String) args[start + 1];
                 return openAssetFile(methodBox, url, mode);
             } else if ("query".equals(name)) {
+                if (BuildCompat.isR()) {
+                    start = 2;
+                }
                 Uri url;
                 try {
                     url = (Uri) args[start];

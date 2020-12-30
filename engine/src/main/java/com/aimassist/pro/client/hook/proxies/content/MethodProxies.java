@@ -7,9 +7,11 @@ import android.database.IContentObserver;
 import android.net.Uri;
 import android.os.Build;
 
+import com.aimassist.pro.client.hook.utils.MethodParameterUtils;
 import com.aimassist.pro.client.ipc.VContentManager;
 import com.aimassist.pro.client.ipc.VPackageManager;
 import com.aimassist.pro.helper.Keep;
+import com.aimassist.pro.helper.compat.BuildCompat;
 import com.aimassist.pro.os.VUserHandle;
 import com.aimassist.pro.server.content.VContentService;
 
@@ -50,12 +52,18 @@ public class MethodProxies {
     }
 
     public static Object notifyChange(Object who, Method method, Object[] args) throws Throwable {
+        Uri uri;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             if (args.length >= 6) {
                 args[5] = Build.VERSION_CODES.LOLLIPOP_MR1;
             }
         }
-        Uri uri = (Uri) args[0];
+        if (BuildCompat.isR()) {
+            Uri[] uriArr = (Uri[]) args[0];
+            uri = (uriArr == null || uriArr.length <= 0) ? null : uriArr[0];
+        } else {
+            uri = (Uri) args[0];
+        }
         if (isAppUri(uri)) {
             IContentObserver observer = (IContentObserver) args[1];
             boolean observerWantsSelfNotifications = (boolean) args[2];
@@ -69,6 +77,9 @@ public class MethodProxies {
             VContentManager.get().notifyChange(uri, observer, observerWantsSelfNotifications, syncToNetwork, VUserHandle.myUserId());
             return 0;
         } else {
+            if (BuildCompat.isR()) {
+                MethodParameterUtils.replaceLastAppPkg(args);
+            }
             return method.invoke(who, args);
         }
     }

@@ -459,6 +459,8 @@ class MethodProxies {
                                 case "toString": {
                                     return "VPackageInstaller";
                                 }
+                                default:
+                                    break;
                             }
                             throw new RuntimeException("Not support PackageInstaller method : " + method.getName());
                         }
@@ -561,7 +563,7 @@ class MethodProxies {
             List<ResolveInfo> appResult = VPackageManager.get().queryIntentServices((Intent) args[0],
                     (String) args[1], (Integer) args[2], userId);
             Object _hostResult = method.invoke(who, args);
-            if (_hostResult != null) {
+            if (_hostResult != null && appResult != null) { // AOV vivo 21x
                 List<ResolveInfo> hostResult = slice ? ParceledListSlice.getList.call(_hostResult)
                         : (List) _hostResult;
                 if (hostResult != null) {
@@ -808,7 +810,10 @@ class MethodProxies {
             }
             return null;
         }
-
+        @Override
+        public boolean isEnable() {
+            return isAppProcess();
+        }
     }
 
     static class DeleteApplicationCacheFiles extends MethodProxy {

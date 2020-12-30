@@ -1,7 +1,9 @@
 package com.aimassist.pro.client.hook.proxies.am;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.IBinder;
 import android.os.IInterface;
 
@@ -10,12 +12,17 @@ import com.aimassist.pro.client.hook.annotations.Inject;
 import com.aimassist.pro.client.hook.base.BinderInvocationStub;
 import com.aimassist.pro.client.hook.base.MethodInvocationProxy;
 import com.aimassist.pro.client.hook.base.MethodInvocationStub;
+import com.aimassist.pro.client.hook.base.MethodProxy;
 import com.aimassist.pro.client.hook.base.ReplaceCallingPkgMethodProxy;
 import com.aimassist.pro.client.hook.base.ReplaceLastPkgMethodProxy;
 import com.aimassist.pro.client.hook.base.ResultStaticMethodProxy;
 import com.aimassist.pro.client.hook.base.StaticMethodProxy;
 import com.aimassist.pro.client.ipc.VActivityManager;
 import com.aimassist.pro.helper.compat.BuildCompat;
+import com.aimassist.pro.helper.utils.ArrayUtils;
+import com.aimassist.pro.helper.utils.ComponentUtils;
+import com.aimassist.pro.os.VUserHandle;
+import com.aimassist.pro.remote.IntentSenderData;
 
 import java.lang.reflect.Method;
 
@@ -125,6 +132,15 @@ public class ActivityManagerStub extends MethodInvocationProxy<MethodInvocationS
                     return isAppProcess();
                 }
             });
+            if (Build.VERSION.SDK_INT >= 29) {
+                addMethodProxy(new bd());
+            }
+            if (BuildCompat.isR()) {
+                addMethodProxy("getIntentSenderWithFeature", new bd());
+                addMethodProxy("registerReceiverWithFeature", new MethodProxies.RegisterReceiver());
+                addMethodProxy("broadcastIntentWithFeature", new ba());
+                addMethodProxy(new ReplaceCallingPkgMethodProxy("isTopActivityInFreeform"));
+            }
         }
     }
 
@@ -133,4 +149,75 @@ public class ActivityManagerStub extends MethodInvocationProxy<MethodInvocationS
         return ActivityManagerNative.getDefault.call() != getInvocationStub().getProxyInterface();
     }
 
+    static final class ba extends MethodProxies.BroadcastIntent {
+        @Override
+        public final String getMethodName() {
+            return "broadcastIntentWithFeature";
+        }
+
+        @Override
+        public final Object call(Object who, Method method, Object[] args) throws Throwable {
+            Intent v1 = (Intent)args[2];
+            v1.setDataAndType(v1.getData(), ((String)args[3]));
+            Intent v1_1 = handleIntent(v1);
+            if(v1_1 != null) {
+                args[2] = v1_1;
+                if(((args[8] instanceof String)) || ((args[8] instanceof String[]))) {
+                    args[8] = null;
+                }
+
+                return method.invoke(who, args);
+            }
+
+            return 0;
+        }
+
+        @Override
+        public final boolean isEnable() {
+            return isAppProcess();
+        }
+    }
+
+    static class bd extends MethodProxy {
+        @Override
+        public final String getMethodName() {
+            return "getIntentSenderWithSourceToken";
+        }
+
+        @Override
+        public final Object call(Object who, Method method, Object[] args) throws Throwable {
+            String creator = (String) args[1];
+            args[1] = getHostPkg();
+            String[] v5 = (String[])args[7];
+            ArrayUtils.indexOfFirst(args, IBinder.class);
+            Intent[] v12 = (Intent[])args[6];
+            if(v12.length > 0) {
+                Intent v14 = new Intent(v12[v12.length - 1]);
+                if(v5 != null && v5.length >= v12.length) {
+                    v14.setDataAndType(v14.getData(), v5[v12.length - 1]);
+                }
+
+                Intent v5_1 = ComponentUtils.redirectIntentSender((Integer) args[0], creator, v14);
+                if(v5_1 == null) {
+                    return null;
+                }
+
+                args[6] = new Intent[]{v5_1};
+                args[7] = new String[]{null};
+                args[8] = ((Integer)args[8]) & 0xFFFFFF00;
+                IInterface v0 = (IInterface)method.invoke(who, args);
+                if(v0 != null) {
+                    IBinder token = v0.asBinder();
+                    int type = (int) args[0];
+                    int flags = (int) args[8];
+                    IntentSenderData v1 = new IntentSenderData(creator, token, v14, flags, type, VUserHandle.myUserId());
+                    VActivityManager.get().addOrUpdateIntentSender(v1);
+                }
+
+                return v0;
+            }
+
+            return method.invoke(who, args);
+        }
+    }
 }

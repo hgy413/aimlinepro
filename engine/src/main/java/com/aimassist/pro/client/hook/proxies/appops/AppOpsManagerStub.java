@@ -8,6 +8,8 @@ import android.os.Build;
 import com.aimassist.pro.client.core.AAEngine;
 import com.aimassist.pro.client.hook.annotations.Inject;
 import com.aimassist.pro.client.hook.base.BinderInvocationProxy;
+import com.aimassist.pro.client.hook.base.ReplaceCallingPkgMethodProxy;
+import com.aimassist.pro.helper.compat.BuildCompat;
 
 import mirror.com.android.internal.app.IAppOpsService;
 
@@ -41,6 +43,12 @@ public class AppOpsManagerStub extends BinderInvocationProxy {
     @Override
     protected void onBindMethods() {
         super.onBindMethods();
+
+        if (BuildCompat.isR()) {
+            addMethodProxy(new ReplaceCallingPkgMethodProxy("reportRuntimeAppOpAccessMessageAndGetConfig"));
+            addMethodProxy(new ReplaceCallingPkgMethodProxy("startWatchingAsyncNoted"));
+            addMethodProxy(new ReplaceCallingPkgMethodProxy("extractAsyncOps"));
+        }
     }
 
 }

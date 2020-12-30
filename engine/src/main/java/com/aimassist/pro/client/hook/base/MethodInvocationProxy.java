@@ -108,6 +108,10 @@ public abstract class MethodInvocationProxy<T extends MethodInvocationStub> impl
         return mInvocationStub.addMethodProxy(methodProxy);
     }
 
+    public MethodProxy addMethodProxy(String methodName, MethodProxy methodProxy) {
+        return mInvocationStub.addMethodProxy(methodName, methodProxy);
+    }
+
     public void setDefaultMethodProxy(MethodProxy methodProxy) {
         mInvocationStub.setDefaultMethodProxy(methodProxy);
     }

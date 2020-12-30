@@ -64,12 +64,7 @@ public class APFloatingBall extends APBaseFloatingView {
         mLayoutParams.format = PixelFormat.RGBA_8888;
         mLayoutParams.gravity = 53;
         mHeiPixels = APCustomUtils.getHeightPixels(getContext());
-        String saveLocation = APMMKVUtils.getString(APContant.saved_location, "");
-        if (!TextUtils.isEmpty(saveLocation) && saveLocation.contains("_")) {
-            mLayoutParams.y = (int)(Float.parseFloat(saveLocation.split("_")[1]) * (float) mHeiPixels);
-        } else {
-            mLayoutParams.y = mHeiPixels * 2 / 3;
-        }
+        mLayoutParams.y = 0; // 初始化时总是右上角，android11的虚拟化，开始有个小坚屏，这导致球设置到屏外了.
     }
 
     @Override

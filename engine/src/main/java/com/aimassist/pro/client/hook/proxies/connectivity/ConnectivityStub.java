@@ -3,7 +3,9 @@ package com.aimassist.pro.client.hook.proxies.connectivity;
 import android.content.Context;
 
 import com.aimassist.pro.client.hook.base.BinderInvocationProxy;
+import com.aimassist.pro.client.hook.base.ReplaceLastPkgMethodProxy;
 import com.aimassist.pro.client.hook.base.ResultStaticMethodProxy;
+import com.aimassist.pro.helper.compat.BuildCompat;
 
 import mirror.android.net.IConnectivityManager;
 
@@ -21,5 +23,10 @@ public class ConnectivityStub extends BinderInvocationProxy {
     protected void onBindMethods() {
         super.onBindMethods();
         addMethodProxy(new ResultStaticMethodProxy("isTetheringSupported", true));
+        if (BuildCompat.isR()) {
+            addMethodProxy(new ReplaceLastPkgMethodProxy("getNetworkCapabilities"));
+            addMethodProxy(new ReplaceLastPkgMethodProxy("listenForNetwork"));
+            addMethodProxy(new ReplaceLastPkgMethodProxy("requestNetwork"));
+        }
     }
 }

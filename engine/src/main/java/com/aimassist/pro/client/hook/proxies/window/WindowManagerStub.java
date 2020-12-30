@@ -34,7 +34,7 @@ public class WindowManagerStub extends BinderInvocationProxy {
                 Display.sWindowManager.set(getInvocationStub().getProxyInterface());
             }
         }
-        if (PhoneWindow.TYPE != null) {
+        if (PhoneWindow.TYPE != null && PhoneWindow.sWindowManager != null) {
             PhoneWindow.sWindowManager.set(getInvocationStub().getProxyInterface());
         }
     }

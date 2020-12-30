@@ -48,6 +48,7 @@ import com.aimassist.pro.helper.compat.BundleCompat;
 import com.aimassist.pro.helper.utils.BitmapUtils;
 import com.aimassist.pro.helper.utils.FileUtils;
 import com.aimassist.pro.helper.utils.IInterfaceUtils;
+import com.aimassist.pro.helper.utils.ReflectionUtils;
 import com.aimassist.pro.helper.utils.VLog;
 import com.aimassist.pro.os.VUserHandle;
 import com.aimassist.pro.remote.BroadcastIntentData;
@@ -305,6 +306,7 @@ public final class AAEngine {
             if (isServerProcess() || isVAppProcess()) {
                 // bypass hidden api enforcement policy
                 //NativeEngine.bypassHiddenAPIEnforcementPolicyIfNeeded();
+                ReflectionUtils.passApiCheck();
                 //////////////////////////////
                 // Now we can use hidden API//
                 //////////////////////////////

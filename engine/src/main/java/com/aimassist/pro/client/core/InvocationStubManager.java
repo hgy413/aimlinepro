@@ -39,6 +39,8 @@ import com.aimassist.pro.client.hook.proxies.mount.MountServiceStub;
 import com.aimassist.pro.client.hook.proxies.network.NetworkManagementStub;
 import com.aimassist.pro.client.hook.proxies.notification.NotificationManagerStub;
 import com.aimassist.pro.client.hook.proxies.os.DeviceIdentifiersPolicyServiceHub;
+import com.aimassist.pro.client.hook.proxies.permission.PermissionManagerStub;
+import com.aimassist.pro.client.hook.proxies.permission.UriGrantsManagerStub;
 import com.aimassist.pro.client.hook.proxies.persistent_data_block.PersistentDataBlockServiceStub;
 import com.aimassist.pro.client.hook.proxies.phonesubinfo.PhoneSubInfoStub;
 import com.aimassist.pro.client.hook.proxies.pm.PackageManagerStub;
@@ -67,6 +69,7 @@ import com.aimassist.pro.helper.compat.BuildCompat;
 import java.util.HashMap;
 import java.util.Map;
 
+import mirror.android.app.UriGrantsManager;
 import mirror.com.android.internal.app.ISmtOpsService;
 import mirror.com.android.internal.telephony.IHwTelephony;
 
@@ -221,6 +224,12 @@ public final class InvocationStubManager {
             if (BuildCompat.isQ()) {
                 addInjector(new ActivityTaskManagerStub());
                 addInjector(new DeviceIdentifiersPolicyServiceHub());
+            }
+            if (BuildCompat.isR()) {
+                addInjector(new PermissionManagerStub());
+            }
+            if (UriGrantsManager.getService != null) {
+                addInjector(new UriGrantsManagerStub());
             }
         }
     }

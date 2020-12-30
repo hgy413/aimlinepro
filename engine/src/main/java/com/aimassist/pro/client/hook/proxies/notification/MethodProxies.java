@@ -7,6 +7,7 @@ import com.aimassist.pro.client.core.AAEngine;
 import com.aimassist.pro.client.hook.base.MethodProxy;
 import com.aimassist.pro.client.hook.utils.MethodParameterUtils;
 import com.aimassist.pro.client.ipc.VNotificationManager;
+import com.aimassist.pro.helper.compat.BuildCompat;
 import com.aimassist.pro.helper.utils.ArrayUtils;
 
 import java.lang.reflect.Method;
@@ -104,14 +105,19 @@ class MethodProxies {
             if (getHostPkg().equals(pkg)) {
                 return method.invoke(who, args);
             }
-            String tag = (String) args[1];
-            int id = (int) args[2];
-            id = VNotificationManager.get().dealNotificationId(id, pkg, tag, getAppUserId());
-            tag = VNotificationManager.get().dealNotificationTag(id, pkg, tag, getAppUserId());
-
-            args[1] = tag;
-            args[2] = id;
-            return method.invoke(who, args);
+            char c2 = 1;
+            if (BuildCompat.isR()) {
+                args[1] = getHostPkg();
+                c2 = 2;
+            }
+            String tag = (String) args[c2];
+            args[c2] = VNotificationManager.get().dealNotificationTag(0, pkg, tag, getAppUserId());
+            try {
+                return method.invoke(who, args);
+            } catch (Exception e) {
+                e.printStackTrace();
+                return null;
+            }
         }
     }
 

@@ -467,7 +467,9 @@ public final class AAProcess extends IVClient.Stub {
         if (LoadedApk.mSecurityViolation != null) {
             LoadedApk.mSecurityViolation.set(mBoundApplication.info, false);
         }
-        VMRuntime.setTargetSdkVersion.call(VMRuntime.getRuntime.call(), data.appInfo.targetSdkVersion);
+        if (VMRuntime.setTargetSdkVersion != null) {
+            VMRuntime.setTargetSdkVersion.call(VMRuntime.getRuntime.call(), data.appInfo.targetSdkVersion);
+        }
         Configuration configuration = context.getResources().getConfiguration();
         if (!is64Bit && info.flag == PackageSetting.FLAG_RUN_BOTH_32BIT_64BIT && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             List<String> supportAbiList = new LinkedList<>();

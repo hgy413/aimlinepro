@@ -91,6 +91,18 @@ public class MethodInvocationStub<T> {
         return methodProxy;
     }
 
+    public MethodProxy addMethodProxy(String methodName, MethodProxy methodProxy) {
+        if (methodProxy != null && !TextUtils.isEmpty(methodName)) {
+            if (mInternalMethodProxies.containsKey(methodName)) {
+                VLog.w(TAG, "The Hook(%s, %s) you added has been in existence.", methodName,
+                        methodProxy.getClass().getName());
+                return methodProxy;
+            }
+            mInternalMethodProxies.put(methodName, methodProxy);
+        }
+        return methodProxy;
+    }
+
     /**
      * Remove a method proxy.
      *

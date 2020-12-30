@@ -517,6 +517,9 @@ public class MethodProxies {
                         && !isVisiblePackage(resolveInfo.activityInfo.applicationInfo)) {
                     return ActivityManagerCompat.START_INTENT_NOT_RESOLVED;
                 }
+                if((BuildCompat.isR()) && args[1] != null && (args[1] instanceof String)) {
+                    args[1] = getHostPkg();
+                }
                 return method.invoke(who, args);
             }
             int res = VActivityManager.get().startActivity(intent, activityInfo, resultTo, options, resultWho, requestCode, VUserHandle.myUserId());
@@ -664,7 +667,12 @@ public class MethodProxies {
                     return data.creator;
                 }
             }
-            return super.call(who, method, args);
+            Object a = super.call(who, method, args);
+            if (!BuildCompat.isR()) {
+                return a;
+            }
+            return getAppPkg();
+
         }
 
         @Override
@@ -1401,17 +1409,30 @@ public class MethodProxies {
     }
 
 
-    static class RegisterReceiver extends MethodProxy {
-        private static final int IDX_IIntentReceiver = Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH_MR1
-                ? 2
-                : 1;
+    public static class RegisterReceiver extends MethodProxy {
+        private static int IDX_IIntentReceiver;
+        private static int IDX_RequiredPermission;
+        private static int IDX_IntentFilter;
 
-        private static final int IDX_RequiredPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH_MR1
-                ? 4
-                : 3;
-        private static final int IDX_IntentFilter = Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH_MR1
-                ? 3
-                : 2;
+        static {
+            if (BuildCompat.isR()) {
+                IDX_IIntentReceiver = 3;
+                IDX_RequiredPermission = 5;
+                IDX_IntentFilter = 4;
+            } else {
+                IDX_IIntentReceiver = Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH_MR1
+                        ? 2
+                        : 1;
+
+                IDX_RequiredPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH_MR1
+                        ? 4
+                        : 3;
+
+                IDX_IntentFilter = Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH_MR1
+                        ? 3
+                        : 2;
+            }
+        }
 
         private WeakHashMap<IBinder, IIntentReceiver> mProxyIIntentReceivers = new WeakHashMap<>();
 
@@ -1754,8 +1775,7 @@ public class MethodProxies {
         }
     }
 
-
-    static class BroadcastIntent extends MethodProxy {
+    public static class BroadcastIntent extends MethodProxy {
 
         @Override
         public String getMethodName() {
@@ -1781,7 +1801,7 @@ public class MethodProxies {
         }
 
 
-        private Intent handleIntent(final Intent intent) {
+        protected Intent handleIntent(final Intent intent) {
             final String action = intent.getAction();
             if ("android.intent.action.CREATE_SHORTCUT".equals(action)
                     || "com.android.launcher.action.INSTALL_SHORTCUT".equals(action)

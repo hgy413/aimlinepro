@@ -29,6 +29,8 @@ public class VEnvironment {
     private static final File USER_DIRECTORY32;
     private static final File USER_DE_DIRECTORY32;
     private static final File DALVIK_CACHE_DIRECTORY32;
+    private static final File n = AAEngine
+            .get().getContext().getExternalFilesDir("");
 
     static {
         File host = new File("/data/data/" + StubManifest.PACKAGE_NAME);
@@ -346,5 +348,13 @@ public class VEnvironment {
 
     public static File getNativeCacheDir(boolean is32bit) {
         return ensureCreated(new File(is32bit ? ROOT32 : ROOT, ".native"));
+    }
+
+    public static File n(String str) {
+        return ensureCreated(new File(new File(n, "ExternalSdcard"), str));
+    }
+
+    public static File m() {
+        return ensureCreated(new File(n, "VirtualSdcard"));
     }
 }
