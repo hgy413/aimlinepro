@@ -91,7 +91,29 @@ public class APCustomUtils {
         return APMMKVUtils.getString(APContant.guideline_style, APContant.thin);
     }
 
+    public static int mWidthPixels = -1;
+    public static int mHeightPixels = -1;
     public static int getWidthPixels(Context context) {
+        if (mWidthPixels == -1) {
+            mWidthPixels = APCustomUtils.getWidthPixelsInner(context);
+        }
+        if (mHeightPixels == -1) {
+            mHeightPixels = APCustomUtils.getHeightPixelsInner(context);
+        }
+        return Math.max(mWidthPixels, mHeightPixels);
+    }
+
+    public static int getHeightPixels(Context context) {
+        if (mWidthPixels == -1) {
+            mWidthPixels = APCustomUtils.getWidthPixelsInner(context);
+        }
+        if (mHeightPixels == -1) {
+            mHeightPixels = APCustomUtils.getHeightPixelsInner(context);
+        }
+        return Math.min(mWidthPixels, mHeightPixels);
+    }
+
+    private static int getWidthPixelsInner(Context context) {
         int ret = -1;
         if ((Build.BRAND.equalsIgnoreCase("asus"))
                 || (Build.BRAND.equalsIgnoreCase("huawei"))
@@ -126,7 +148,7 @@ public class APCustomUtils {
         return ret;
     }
 
-    public static int getHeightPixels(Context context) {
+    private static int getHeightPixelsInner(Context context) {
         int ret = -1;
         if ((Build.BRAND.equalsIgnoreCase("asus"))
                 || (Build.BRAND.equalsIgnoreCase("huawei"))
