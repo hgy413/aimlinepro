@@ -125,6 +125,9 @@ class APRBilling implements APRBillHelper.IBilling {
                         APDlgCtrlUtils.showToast("R2 onBillingError: " + errorCode);
                     }
                     try {
+                        if (null != billingListener) {
+                            billingListener.onVipCheck(false);
+                        }
                         Bundle bundle = new Bundle();
                         bundle.putString("errorCode",  String.valueOf(errorCode));
                         APReportUtils.getInstance().report(APContant.bill2_setup_failed, bundle);

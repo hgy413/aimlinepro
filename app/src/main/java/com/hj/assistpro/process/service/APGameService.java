@@ -102,7 +102,9 @@ public class APGameService extends Service implements APGameCaptureHandler.Captu
             if (mNotification == null) {
                 mNotification = APNotificationUtils.showNotify(getString(R.string.notificaiton_title), getString(R.string.notification_subtitle));
             }
-            startForeground(NOTIFICATION_ID, mNotification);
+            if (mNotification != null) {
+                startForeground(NOTIFICATION_ID, mNotification);
+            }
         } catch (Throwable e) {
             APMLog.e("", e.getMessage());
         }

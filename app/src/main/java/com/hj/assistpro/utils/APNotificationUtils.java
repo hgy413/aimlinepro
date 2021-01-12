@@ -35,6 +35,7 @@ public class APNotificationUtils {
     }
 
     public static Notification showNotify(String title, String text) {
+        try {
         Intent nfIntent = new Intent(APMainApp.getApp(), NotificationClickReceiver.class);
         if (nfIntent != null) {
             nfIntent.putExtra("from", "foregroundNotification");
@@ -85,6 +86,10 @@ public class APNotificationUtils {
                 .setAutoCancel(true)
                 .setPriority(PRIORITY_LOW)
                 .build();
+        } catch (Throwable e) {
+            //
+        }
+        return null;
     }
 
     public static void showRestartNotify() {
