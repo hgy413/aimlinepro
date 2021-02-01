@@ -189,6 +189,13 @@ public class APDataManagerActivity extends AppCompatActivity {
             String strInfo = String.format("token: %s\n" +
                     "mOrderId: %s\n" +
                     "mTimeOut: %s\n", token, rpData.mOrderId, rpData.mTimeOut);
+            String strTimeOutEcode = APCustomUtils.encryptAndDencrypt(rpData.mTimeOut,'c');
+            if (!rpData.mMap.isEmpty()) {
+                for (Map.Entry<String, String> entry : rpData.mMap.entrySet()) {
+                    String strPkg = String.format("code: %08x pkg: %s \nETimeout: %s", entry.getKey().hashCode() ^ 0x654321, entry.getValue(), strTimeOutEcode);
+                    strInfo += strPkg;
+                }
+            }
             tvInfo.setText(strInfo);
             etTimeout.setText(rpData.mTimeOut);
             etTimeout.setVisibility(View.VISIBLE);

@@ -132,16 +132,6 @@ public class LineFragment extends Fragment {
                     mPosArr[5] = (float) ballBean.getBall().getB().getY2();
                     mPosArr[6] = (float) bEndX;
                     mPosArr[7] = (float) bEndY;
-                    if (mLineView == null) {
-                        if (mPosArr[4] == mPosArr[6] && mPosArr[5] == mPosArr[7]) {
-                        } else {
-                            mLineView = new LineView(getActivity());
-                            ViewGroup.LayoutParams layoutParams =
-                                    new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                                            ViewGroup.LayoutParams.MATCH_PARENT);
-                            ((ViewGroup) mView).addView(mLineView, layoutParams);
-                        }
-                    }
 
                     ////////////////////////////////////////////////////////////////////////////////
                     // 如果白球遇到边上，白球的反射线
@@ -150,6 +140,17 @@ public class LineFragment extends Fragment {
                         mPosArr[9] = (float) ballBean.getBall().getRebound().getY1();
                         mPosArr[10] = (float) ballBean.getBall().getRebound().getX2();
                         mPosArr[11] = (float) ballBean.getBall().getRebound().getY2();
+                    }
+                    if (mLineView == null) {
+                        if ((mPosArr[4] == mPosArr[6] && mPosArr[5] == mPosArr[7]) // 击球后被击球的方向线不存在 并且
+                                && (mPosArr[8] == mPosArr[9] && mPosArr[10] == mPosArr[11])) { // 白球遇到边上，白球的反射线也不存在
+                        } else {
+                            mLineView = new LineView(getActivity());
+                            ViewGroup.LayoutParams layoutParams =
+                                    new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                                            ViewGroup.LayoutParams.MATCH_PARENT);
+                            ((ViewGroup) mView).addView(mLineView, layoutParams);
+                        }
                     }
 
                     ////////////////////////////////////////////////////////////////////////////////
