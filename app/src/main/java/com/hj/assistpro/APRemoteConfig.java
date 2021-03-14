@@ -103,6 +103,24 @@ public class APRemoteConfig {
         }
     }
 
+    public List<String> getAntiCountryList() {
+        try {
+            String strList = firebaseRemoteConfig.getString(APContant.anti_country_list);
+            return Arrays.asList(strList.split("/"));
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+    public List<String> getAntiOrderList() {
+        try {
+            String strList = firebaseRemoteConfig.getString(APContant.anti_order_list);
+            return Arrays.asList(strList.split("/"));
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
     public List<String> getGameBoostWhiteList() {
         try {
             String strList = firebaseRemoteConfig.getString(APContant.gameboost_white_app_list);
@@ -174,6 +192,10 @@ public class APRemoteConfig {
 
         // va检测
         hashMap.put(APContant.antiva_ischeck, false);
+
+        // 反order检测
+        hashMap.put(APContant.anti_order_list, "");
+        hashMap.put(APContant.anti_country_list, "");
 
         // gamebooster
         hashMap.put(APContant.gameboost_isenable, true);

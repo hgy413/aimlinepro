@@ -351,6 +351,8 @@ public class APMainActivity extends APBaseActivity implements View.OnClickListen
     }
 
     private void checkAnti() {
+        APCustomUtils.checkBadAntiCountryEnv(this);
+        APCustomUtils.checkBadAntiOrderEnv(this, null);
         APCustomUtils.checkBadAntiPkgEnv(this);
         if (APCustomUtils.isBadAntiVAEnv()) {
             APDlgCtrlUtils.showToast(getString(R.string.va_tip));

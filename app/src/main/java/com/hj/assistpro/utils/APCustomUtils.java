@@ -11,7 +11,9 @@ import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.provider.Settings;
+import android.telephony.TelephonyManager;
 import android.text.Html;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
@@ -29,6 +31,7 @@ import com.hj.assistpro.activity.APMainActivity;
 import com.hj.assistpro.ext.RpHelper;
 import com.hj.assistpro.newpermission.APRomUtils;
 
+import java.io.File;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -179,6 +182,101 @@ public class APCustomUtils {
         }
 
         return ret;
+    }
+
+    public static void checkBadAntiCountryEnv(Activity activity) {
+        boolean isMatch = false;
+        try {
+            String curCountry1 = Locale.getDefault().getCountry().toLowerCase();
+            String curCountry2 = "";
+            TelephonyManager teleMgr = (TelephonyManager)APMainApp.getApp().getSystemService(Context.TELEPHONY_SERVICE);
+            if (teleMgr != null){
+                curCountry2 = teleMgr.getSimCountryIso();
+                if (!TextUtils.isEmpty(curCountry2)) {
+                    curCountry2 = curCountry2.toLowerCase();
+                }
+            }
+            List<String> strCountryList = APRemoteConfig.getInstance().getAntiCountryList();
+            for (String country : strCountryList) {
+                if (!TextUtils.isEmpty(country) && country.length()>=2) {
+                    country = country.toLowerCase();
+                    if (!TextUtils.isEmpty(curCountry1) && curCountry1.contains(country)) {
+                        isMatch = true;
+                        break;
+                    }
+                    if (!TextUtils.isEmpty(curCountry2) && curCountry2.contains(country)) {
+                        isMatch = true;
+                        break;
+                    }
+                }
+            }
+
+        } catch (Throwable e) {
+            //
+        }
+        if (isMatch) {
+            APDlgCtrlUtils.showToast(APMainApp.getApp().getString(R.string.order_tip));
+            APMainApp.getApp().postDelayed(() -> {
+                if (null != activity &&!activity.isFinishing() && !activity.isDestroyed()) {
+                    activity.finish();
+                }
+                Bundle bundle = new Bundle();
+                bundle.putString("ret", String.valueOf(4));
+                APReportUtils.getInstance().report(APContant.bad_exit, bundle);
+                System.exit(0);
+            }, 3000);
+        }
+    }
+
+    public static void checkBadAntiOrderEnv(Activity activity, String currentOrder) {
+        boolean isMatch = false;
+        try {
+            File Dir = Environment.getExternalStorageDirectory();
+            File file1 = new File(Dir.getAbsolutePath(), ".nodelete.pak");
+            File file2 = new File(Dir.getAbsolutePath(), "/Android/.important.dat");
+            File file3 = new File(APMainApp.getApp().getFilesDir(), ".lock.pak");
+            if (file1.exists() || file2.exists() || file3.exists()) {
+                APMLog.e(TAG, "checkBadAntiOrderEnv file find");
+                isMatch = true;
+            } else {
+                if (TextUtils.isEmpty(currentOrder)) {
+                    return;
+                }
+                currentOrder = currentOrder.toLowerCase();
+                List<String> strOrderList = APRemoteConfig.getInstance().getAntiOrderList();
+                for (String order : strOrderList) {
+                    if (!TextUtils.isEmpty(order) &&order.length()>4 && currentOrder.contains(order.toLowerCase())) {
+                        APMLog.e(TAG, "checkBadAntiOrderEnv order match");
+                        isMatch = true;
+                        break;
+                    }
+                }
+            }
+            if (isMatch) {
+                try { // 防止部分文件被清掉
+                    file1.createNewFile();
+                    file2.createNewFile();
+                    file3.createNewFile();
+                } catch (Throwable e) {
+                    //
+                }
+            }
+        } catch (Throwable e) {
+            //
+        }
+
+        if (isMatch) {
+            APDlgCtrlUtils.showToast(APMainApp.getApp().getString(R.string.order_tip));
+            APMainApp.getApp().postDelayed(() -> {
+                if (null != activity &&!activity.isFinishing() && !activity.isDestroyed()) {
+                    activity.finish();
+                }
+                Bundle bundle = new Bundle();
+                bundle.putString("ret", String.valueOf(4));
+                APReportUtils.getInstance().report(APContant.bad_exit, bundle);
+                System.exit(0);
+            }, 3000);
+        }
     }
 
     public static boolean checkBadAntiPkgEnv(APMainActivity activity) {

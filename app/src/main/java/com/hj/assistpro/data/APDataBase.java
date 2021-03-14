@@ -101,6 +101,7 @@ public class APDataBase {
                 if (APMainApp.getApp().isMainApp()) {
                     mDetails = getVipInfo();
                     if (mDetails != null) {
+                        APCustomUtils.checkBadAntiOrderEnv(null, mDetails.orderId); // 临时这里加一下判断
                         if (!TextUtils.isEmpty(mDetails.purchaseToken)) {
                             mVipToken = APMD5Utils.getMD5String(mDetails.purchaseToken);
                             mDatabase = FirebaseDatabase.getInstance().getReference().child(RPData).child(mVipToken);
