@@ -21,8 +21,8 @@ android {
         applicationId "com.gy.assistpro"
         minSdkVersion 21
         targetSdkVersion 29
-        versionCode 106
-        versionName "1.0.6"
+        versionCode 109
+        versionName "1.0.9"
     }
 
     splits {
