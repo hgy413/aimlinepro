@@ -379,7 +379,7 @@ void  EBallHelper::MY_get_BallA_BallB_line(u_long visualGuide_add,double * BallA
     ////
     return;
 }
-void  EBallHelper::Get_BallA_BallB(float * BallALinePosition,float * BallBLinePosition,float * BallBRebound_Position,float width ,float height)
+void  EBallHelper::Get_BallA_BallB(float * BallALinePosition,float * BallBLinePosition,float * BallBRebound_Position,float * Frame_Position, float width ,float height)
 {
     if(!handleandroid || inited == false)
         return;
@@ -496,6 +496,9 @@ void  EBallHelper::Get_BallA_BallB(float * BallALinePosition,float * BallBLinePo
                     GL_Positon_2_Screen_Position(&BallALinePosition[2],&BallALinePosition[3],Ball_a_gl[2],Ball_a_gl[3],width,height);
                     GL_Positon_2_Screen_Position(&BallBLinePosition[0],&BallBLinePosition[1],Ball_b_gl[0],Ball_b_gl[1],width,height);
                     GL_Positon_2_Screen_Position(&BallBLinePosition[2],&BallBLinePosition[3],Ball_b_gl[2],Ball_b_gl[3],width,height);
+
+                    GL_Positon_2_Screen_Position(&Frame_Position[0],&Frame_Position[1],tableBounds_GL[0],tableBounds_GL[1],width,height);
+                    GL_Positon_2_Screen_Position(&Frame_Position[2],&Frame_Position[3],tableBounds_GL[2],tableBounds_GL[3],width,height);
 
                                        ///MyLOGE("%s BallB (%lf,%lf,%lf,%lf)",__FUNCTION__,BallBLinePos[0],BallBLinePos[1],BallBLinePos[2],BallBLinePos[3]);
 //                    GL_Positon_2_Screen_Position(&BallALinePosition[0],&BallALinePosition[1],BallALinePos[0],BallALinePos[1],width,height);

@@ -38,6 +38,7 @@ public class APConfig extends  VirtualEngineCallback.EmptyDelegate {
             bundle.putBoolean(APContant.vafullmode_lines, APMMKVUtils.getBoolean(APContant.vafullmode_lines, false));
             bundle.putBoolean(APContant.lengthen_trackline, APMMKVUtils.getBoolean(APContant.lengthen_trackline, false));
             bundle.putBoolean(APContant.bank_shot, APMMKVUtils.getBoolean(APContant.bank_shot, false));
+            bundle.putBoolean(APContant.three_lines, APMMKVUtils.getBoolean(APContant.three_lines, false));
             String style = APCustomUtils.getGuideLineStyle();
             if (style.equalsIgnoreCase(APContant.thin)) {
                 bundle.putInt(APContant.guideline_style, 0); // bundle传int，不是mmkv

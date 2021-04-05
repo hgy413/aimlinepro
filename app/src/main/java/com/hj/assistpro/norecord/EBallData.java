@@ -30,6 +30,8 @@ public class EBallData {
         private LineBean b;
         @JSONField(name = "Rebound")
         private LineBean rebound;
+        @JSONField(name = "Frame")
+        private LineBean frame; // 左下角，右上角，形成的小矩形向内缩进了球的半径大小
         @JSONField(name = "BallBRebound")
         private LineBean ballBRebound;
 
@@ -57,6 +59,14 @@ public class EBallData {
             this.rebound = rebound;
         }
 
+        public LineBean getFrame() {
+            return frame;
+        }
+
+        public void setFrame(LineBean frame) {
+            this.frame = frame;
+        }
+
         public LineBean getBallBRebound() {
             return ballBRebound;
         }
@@ -64,7 +74,6 @@ public class EBallData {
         public void setBallBRebound(LineBean ballBRebound) {
             this.ballBRebound = ballBRebound;
         }
-
 
         @Keep
         public static class LineBean {
@@ -103,6 +112,10 @@ public class EBallData {
 
             public void setY2(double y2) {
                 this.y2 = y2;
+            }
+
+            public boolean isDot() {
+                return x1 == x2 && y1 == y2;
             }
         }
     }

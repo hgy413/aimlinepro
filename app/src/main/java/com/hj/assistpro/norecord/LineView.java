@@ -6,6 +6,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.view.View;
 
 import com.hj.assistpro.utils.APCustomUtils;
@@ -13,17 +14,27 @@ import com.hj.assistpro.utils.APCustomUtils;
 public class LineView extends View {
     private Paint mLinePaint = new Paint();
     private float[] mLinePts;
+    private float[] mWhiteLinePts;
     private boolean mIsClear = true;
 
     private Rect mRadiusRect;
-    private int mRadius;
+    private float mRadius;
+    private RectF mFrameRect;
     public void clearLinePts() {
         mIsClear = true;
     }
 
-    public void setLinePts(float[] linePts) {
+    public void setFrameRect(RectF rcFrame) {
+        mIsClear = false;
+        mFrameRect = rcFrame;
+
+        initRadius();
+    }
+
+    public void setLinePts(float[] linePts, float[] whiteLinePts) {
         mIsClear = false;
         mLinePts = linePts;
+        mWhiteLinePts = whiteLinePts;
 
         initRadius();
     }
@@ -42,6 +53,11 @@ public class LineView extends View {
         }
     }
 
+    public float getRadius() {
+        initRadius();
+        return mRadius;
+    }
+
     private void initRadius() {
         if (mRadius == 0) {
             int widthPixels = APCustomUtils.getWidthPixels(getContext());
@@ -51,7 +67,7 @@ public class LineView extends View {
             mRadiusRect.bottom = Math.round(((float) heighPixels) * 0.912963f);
             int v1 = (mRadiusRect.bottom - mRadiusRect.top) * 2;
             mRadiusRect.right = widthPixels - (widthPixels - v1) / 2;
-            mRadius = Math.round(((float) mRadiusRect.height()) * 0.03f);
+            mRadius = ((float) mRadiusRect.height()) * 0.03f;
         }
     }
 
@@ -72,12 +88,26 @@ public class LineView extends View {
 
         canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
         if (!mIsClear) {
-            if (mLinePts[12] !=0 && mLinePts[13] != 0) {
-                canvas.drawCircle(mLinePts[12],mLinePts[13], mRadius, mLinePaint);
-                mLinePts[6] = mLinePts[12];
-                mLinePts[7] = mLinePts[13];
+//            if (mFrameRect != null && !mFrameRect.isEmpty()) {
+//                canvas.drawRect(mFrameRect, mLinePaint);
+//            }
+
+            if (mLinePts[2] != 0 && mLinePts[3] != 0) {
+                canvas.drawCircle(mLinePts[2],mLinePts[3], mRadius, mLinePaint);
             }
+            if (mLinePts[6] != 0 && mLinePts[7] != 0) {
+                canvas.drawCircle(mLinePts[6],mLinePts[7], mRadius, mLinePaint);
+            }
+            if (mLinePts[10] != 0 && mLinePts[11] != 0) {
+                canvas.drawCircle(mLinePts[10],mLinePts[11], mRadius, mLinePaint);
+            }
+            if (mLinePts[14] != 0 && mLinePts[15] != 0) {
+                canvas.drawCircle(mLinePts[14],mLinePts[15], mRadius, mLinePaint);
+            }
+
             canvas.drawLines(mLinePts, mLinePaint);
+
+            canvas.drawLines(mWhiteLinePts, mLinePaint);
         }
     }
 }
