@@ -19,12 +19,24 @@ public class ProxyActivity extends Activity {
     private static final String tag_subname = "subname";
     private static final String tag_callback = "callback";
 
-    private static final int payvip_requestcode = 123;
-    private static final int payvip_resultcode = 99;
     private IActivityResult mCallBack;
     private String mSubName;
     private boolean mIsFromMain;
     private boolean mIsOneTime;
+
+    public static class CMD {
+        public static final int CMD_PAYVIP_REQUEST = 101;
+    }
+
+    public static class CMDRESULT { // 来自代理包的返回
+        public static final int CMDRESULT_PAYVIP_CHECK_IS_VIP = 1;
+        public static final int CMDRESULT_PAYVIP_SUCESSED = 2;
+        public static final int CMDRESULT_PAYVIP_FAILED = 3;
+    }
+
+    public static class CMDCALLBACK {
+        public static final int CMDCALLBACK_PAYVIP = 201;
+    }
 
     public static void payVip(boolean isFromMain, boolean isOneTime, String subName, IActivityResult callback) {
         Intent intent = new Intent(APMainApp.getApp(), ProxyActivity.class);
@@ -62,12 +74,12 @@ public class ProxyActivity extends Activity {
         toIntent.setClassName(proxyPkgName, "com.custom.PayActivity");
 
         try {
-            startActivityForResult(toIntent, payvip_requestcode);
+            startActivityForResult(toIntent, CMD.CMD_PAYVIP_REQUEST);
             overridePendingTransition(0, 0);
         } catch (Throwable ignore) {
             if (mCallBack != null) {
                 try {
-                    mCallBack.onResult(payvip_requestcode, payvip_resultcode, null);
+                    mCallBack.onResult(CMD.CMD_PAYVIP_REQUEST, CMDCALLBACK.CMDCALLBACK_PAYVIP, null);
                 } catch (Throwable e) {
                     //
                 }
@@ -75,7 +87,6 @@ public class ProxyActivity extends Activity {
             finish();
         }
     }
-
 
     @Override
     protected void onPause() {
