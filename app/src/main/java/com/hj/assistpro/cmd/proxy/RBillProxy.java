@@ -7,6 +7,7 @@ import com.anjlab.android.iab.v3.BillingProcessor;
 import com.hj.assistpro.APRemoteConfig;
 import com.hj.assistpro.activity.APMainActivity;
 import com.hj.assistpro.bill.APRBillHelper;
+import com.hj.assistpro.utils.APContant;
 
 public class RBillProxy implements APRBillHelper.IBilling {
     private static RBillProxy INSTANCE = null;
@@ -41,7 +42,7 @@ public class RBillProxy implements APRBillHelper.IBilling {
         isFromMain = (activity instanceof APMainActivity);
         String subName = APRemoteConfig.getInstance().getSubsName(isFromMain);
         // 先把安装包流程省掉
-        ProxyActivity.payVip(isFromMain, subName, new IActivityResult.Stub() {
+        ProxyActivity.payVip(isFromMain, false, subName, new IActivityResult.Stub() {
             @Override
             public void onResult(int requestCode, int resultCode, Intent data) {
 
@@ -51,7 +52,16 @@ public class RBillProxy implements APRBillHelper.IBilling {
 
     @Override
     public void payOneTime(Activity activity, APRBillHelper.IBillingListener listener) {
+        billingListener = listener;
+        isFromMain = (activity instanceof APMainActivity);
+        String subName = APRemoteConfig.getInstance().getString(APContant.premium_onetime_id);
+        // 先把安装包流程省掉
+        ProxyActivity.payVip(isFromMain, true, subName, new IActivityResult.Stub() {
+            @Override
+            public void onResult(int requestCode, int resultCode, Intent data) {
 
+            }
+        });
     }
 
     @Override
