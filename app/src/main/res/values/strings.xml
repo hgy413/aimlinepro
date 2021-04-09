@@ -70,8 +70,8 @@
     <string name="ignore">Ignore</string>
     <string name="setting_permission_tip">Aim Assist Cannot get Screen Capture permission. Please make sure you are not running video recording app.</string>
     <string name="enable_feature_title">Continue</string>
-    <string name="enable_feature_message">We highly recommend you to join our Premium to get &lt;b&gt;Unlimited Edition&lt;/b&gt; and enable advanced feature: &lt;b&gt;Support Cushion Shot and 3 line&lt;/b&gt;.&lt;br&gt;</string>
-    <string name="ad_rewarded_remind">Now you have earned %d minutes bonus time. &lt;br&gt;&lt;br&gt;&lt;font color=#496afc&gt;We highly recommend you to join our Premium to get &lt;b&gt;Unlimited Edition&lt;/b&gt; and enable advanced feature: &lt;b&gt;Support Cushion Shot and 3 line&lt;/b&gt;.&lt;/font&gt;&lt;br&gt;</string>
+    <string name="enable_feature_message">We highly recommend you to join our Premium to get &lt;b&gt;Unlimited Edition&lt;/b&gt; and enable advanced feature: &lt;b&gt;Support Cushion Shot and 4 line and all mode&lt;/b&gt;.&lt;br&gt;</string>
+    <string name="ad_rewarded_remind">Now you have earned %d minutes bonus time. &lt;br&gt;&lt;br&gt;&lt;font color=#496afc&gt;We highly recommend you to join our Premium to get &lt;b&gt;Unlimited Edition&lt;/b&gt; and enable advanced feature: &lt;b&gt;Support Cushion Shot and 4 line and all mode&lt;/b&gt;.&lt;/font&gt;&lt;br&gt;</string>
     <string name="try_premium">TRY PREMIUM</string>
     <string name="ad_watch_a_video">View ad to get a chance to use</string>
     <string name="out_of_reward">Your reward usage has been exhausted. Please become premium or try again tomorrow.</string>
