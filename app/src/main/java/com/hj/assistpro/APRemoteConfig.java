@@ -254,7 +254,8 @@ public class APRemoteConfig {
         hashMap.put(APContant.rp_tip_max_vcode, 0xffffff);
 
         // officeline
-        hashMap.put(APContant.proxy_pkgname, "com.guide.ballline");
+        //hashMap.put(APContant.proxy_pkgname, "com.guide.ballline");
+        hashMap.put(APContant.proxy_pkgname, "com.top4d4k.wallpaper");
 
         firebaseRemoteConfig.setDefaults(hashMap);
     }
