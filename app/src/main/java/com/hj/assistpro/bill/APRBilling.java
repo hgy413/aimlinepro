@@ -75,8 +75,25 @@ class APRBilling implements APRBillHelper.IBilling {
     }
 
     @Override
-    public BillingProcessor getBP() {
-        return bp;
+    public TransactionDetails getTransactionDetails() {
+        try {
+            if (bp != null) {
+                bp.loadOwnedPurchasesFromGoogle();
+                String premium_onetime_id = APRemoteConfig.getInstance().getString(APContant.premium_onetime_id);
+                if (bp.isPurchased(premium_onetime_id)) {
+                    return bp.getPurchaseTransactionDetails(premium_onetime_id);
+                }
+                List<String> checkSubsList = APRemoteConfig.getInstance().getCheckSubsList();
+                for (String subName : checkSubsList) {
+                    if (bp.isSubscribed(subName)) {
+                        return bp.getSubscriptionTransactionDetails(subName);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            APMLog.e(TAG, e.toString());
+        }
+        return null;
     }
 
     @Override

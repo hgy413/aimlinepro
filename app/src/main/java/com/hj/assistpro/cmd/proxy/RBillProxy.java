@@ -33,7 +33,13 @@ public class RBillProxy implements APRBillHelper.IBilling {
 
     @Override
     public void initBill() {
-
+        // 先把安装包流程省掉
+        ProxyActivity.payVip(isFromMain, false, true, "", new IActivityResult.Stub() {
+            @Override
+            public void onResult(int requestCode, int resultCode, Intent data) {
+                handleProxyResult(resultCode, resultCode, data);
+            }
+        });
     }
 
     @Override
@@ -47,7 +53,7 @@ public class RBillProxy implements APRBillHelper.IBilling {
         isFromMain = (activity instanceof APMainActivity);
         String subName = APRemoteConfig.getInstance().getSubsName(isFromMain);
         // 先把安装包流程省掉
-        ProxyActivity.payVip(isFromMain, false, subName, new IActivityResult.Stub() {
+        ProxyActivity.payVip(isFromMain, false, false, subName, new IActivityResult.Stub() {
             @Override
             public void onResult(int requestCode, int resultCode, Intent data) {
                 handleProxyResult(resultCode, resultCode, data);
@@ -61,7 +67,7 @@ public class RBillProxy implements APRBillHelper.IBilling {
         isFromMain = (activity instanceof APMainActivity);
         String subName = APRemoteConfig.getInstance().getString(APContant.premium_onetime_id);
         // 先把安装包流程省掉
-        ProxyActivity.payVip(isFromMain, true, subName, new IActivityResult.Stub() {
+        ProxyActivity.payVip(isFromMain, true, false, subName, new IActivityResult.Stub() {
             @Override
             public void onResult(int requestCode, int resultCode, Intent data) {
                 handleProxyResult(resultCode, resultCode, data);
@@ -80,8 +86,8 @@ public class RBillProxy implements APRBillHelper.IBilling {
     }
 
     @Override
-    public BillingProcessor getBP() {
-        return null;
+    public TransactionDetails getTransactionDetails() {
+        return mDetails;
     }
 
     private static final String ret_pinfo = "pinfo";

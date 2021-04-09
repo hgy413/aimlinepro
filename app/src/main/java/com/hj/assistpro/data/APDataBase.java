@@ -99,7 +99,7 @@ public class APDataBase {
             if (task.isSuccessful()) {
                 APMLog.e(TAG, "signInAnonymously:success");
                 if (APMainApp.getApp().isMainApp()) {
-                    mDetails = getVipInfo();
+                    mDetails = APRBillHelper.getBill().getTransactionDetails();
                     if (mDetails != null) {
                         APCustomUtils.checkBadAntiOrderEnv(null, mDetails.orderId); // 临时这里加一下判断
                         if (!TextUtils.isEmpty(mDetails.purchaseToken)) {
@@ -230,28 +230,6 @@ public class APDataBase {
             APMLog.e(TAG, e.toString());
         }
         return false;
-    }
-
-    private static TransactionDetails getVipInfo() {
-        BillingProcessor bp = APRBillHelper.getBill().getBP();
-        try {
-            if (bp != null) {
-                bp.loadOwnedPurchasesFromGoogle();
-                String premium_onetime_id = APRemoteConfig.getInstance().getString(APContant.premium_onetime_id);
-                if (bp.isPurchased(premium_onetime_id)) {
-                    return bp.getPurchaseTransactionDetails(premium_onetime_id);
-                }
-                List<String> checkSubsList = APRemoteConfig.getInstance().getCheckSubsList();
-                for (String subName : checkSubsList) {
-                    if (bp.isSubscribed(subName)) {
-                        return bp.getSubscriptionTransactionDetails(subName);
-                    }
-                }
-            }
-        } catch (Exception e) {
-            APMLog.e(TAG, e.toString());
-        }
-        return null;
     }
 
     public void tryFetchNRData() {

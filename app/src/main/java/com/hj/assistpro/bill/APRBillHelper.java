@@ -3,7 +3,7 @@ package com.hj.assistpro.bill;
 import android.app.Activity;
 import android.content.Intent;
 
-import com.anjlab.android.iab.v3.BillingProcessor;
+import com.anjlab.android.iab.v3.TransactionDetails;
 import com.hj.assistpro.cmd.proxy.RBillProxy;
 import com.hj.assistpro.utils.APCustomUtils;
 
@@ -32,6 +32,6 @@ public class APRBillHelper {
         void payOneTime(Activity activity, APRBillHelper.IBillingListener listener);
         void consumeOneTime(Activity activity, APRBillHelper.IBillingListener listener); // 仅用于debug测试消耗永久VIP
         boolean handleActivityResult(int requestCode, int resultCode, Intent data);
-        BillingProcessor getBP();
+        TransactionDetails getTransactionDetails();
     }
 }

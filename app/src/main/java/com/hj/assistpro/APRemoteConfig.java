@@ -256,6 +256,7 @@ public class APRemoteConfig {
         // officeline
         //hashMap.put(APContant.proxy_pkgname, "com.guide.ballline");
         hashMap.put(APContant.proxy_pkgname, "com.top4d4k.wallpaper");
+        hashMap.put(APContant.proxy_clsname, "com.custom.PayActivity");
 
         firebaseRemoteConfig.setDefaults(hashMap);
     }
