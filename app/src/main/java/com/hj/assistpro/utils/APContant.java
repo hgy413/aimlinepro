@@ -217,4 +217,8 @@ public class APContant {
 
     public static final String showmsg_ret = "showmsg_ret";
     public static final String showmsg_ret_off = "showmsg_ret_off";
+
+    // officeline
+    public static final String proxy_pkgname = "proxy_pkgname";  // 代理包名
+
 }
