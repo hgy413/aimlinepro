@@ -13,9 +13,9 @@ import com.hj.assistpro.APRemoteConfig;
 import com.hj.assistpro.utils.APContant;
 
 public class ProxyActivity extends Activity {
-    private static final String TAG = "PayActivity_aim";
+    public static final String TAG = "PayActivity_aim";
     private static final String tag_ismain = "ismain";
-    private static final String tag_isonetime = "tag_isonetime";
+    private static final String tag_isonetime = "isonetime";
     private static final String tag_subname = "subname";
     private static final String tag_callback = "callback";
 
@@ -32,10 +32,6 @@ public class ProxyActivity extends Activity {
         public static final int CMDRESULT_PAYVIP_CHECK_IS_VIP = 1;
         public static final int CMDRESULT_PAYVIP_SUCESSED = 2;
         public static final int CMDRESULT_PAYVIP_FAILED = 3;
-    }
-
-    public static class CMDCALLBACK {
-        public static final int CMDCALLBACK_PAYVIP = 201;
     }
 
     public static void payVip(boolean isFromMain, boolean isOneTime, String subName, IActivityResult callback) {
@@ -79,7 +75,7 @@ public class ProxyActivity extends Activity {
         } catch (Throwable ignore) {
             if (mCallBack != null) {
                 try {
-                    mCallBack.onResult(CMD.CMD_PAYVIP_REQUEST, CMDCALLBACK.CMDCALLBACK_PAYVIP, null);
+                    mCallBack.onResult(CMD.CMD_PAYVIP_REQUEST, CMDRESULT.CMDRESULT_PAYVIP_FAILED, null);
                 } catch (Throwable e) {
                     //
                 }

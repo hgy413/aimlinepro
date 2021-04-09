@@ -2,17 +2,22 @@ package com.hj.assistpro.cmd.proxy;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.util.Log;
 
 import com.anjlab.android.iab.v3.BillingProcessor;
+import com.anjlab.android.iab.v3.PurchaseInfo;
+import com.anjlab.android.iab.v3.TransactionDetails;
 import com.hj.assistpro.APRemoteConfig;
 import com.hj.assistpro.activity.APMainActivity;
 import com.hj.assistpro.bill.APRBillHelper;
 import com.hj.assistpro.utils.APContant;
+import com.hj.assistpro.utils.APMLog;
 
 public class RBillProxy implements APRBillHelper.IBilling {
     private static RBillProxy INSTANCE = null;
     private APRBillHelper.IBillingListener billingListener = null;
     private boolean isFromMain = true;
+    private TransactionDetails mDetails = null; // 模拟一个
 
     public static RBillProxy getInstance() {
         if (INSTANCE == null) {
@@ -45,7 +50,7 @@ public class RBillProxy implements APRBillHelper.IBilling {
         ProxyActivity.payVip(isFromMain, false, subName, new IActivityResult.Stub() {
             @Override
             public void onResult(int requestCode, int resultCode, Intent data) {
-
+                handleProxyResult(resultCode, resultCode, data);
             }
         });
     }
@@ -59,7 +64,7 @@ public class RBillProxy implements APRBillHelper.IBilling {
         ProxyActivity.payVip(isFromMain, true, subName, new IActivityResult.Stub() {
             @Override
             public void onResult(int requestCode, int resultCode, Intent data) {
-
+                handleProxyResult(resultCode, resultCode, data);
             }
         });
     }
@@ -77,5 +82,28 @@ public class RBillProxy implements APRBillHelper.IBilling {
     @Override
     public BillingProcessor getBP() {
         return null;
+    }
+
+    private static final String ret_pinfo = "pinfo";
+    private void handleProxyResult(int requestCode, int resultCode, Intent data) {
+        if (data == null) {
+            if (billingListener != null) {
+                billingListener.onVipCheck(false);
+            }
+        } else { // 构建一个mDetails
+            String responseData = data.getStringExtra(ret_pinfo);
+            PurchaseInfo purchaseInfo = new PurchaseInfo(responseData, "");
+            mDetails = new TransactionDetails(purchaseInfo);
+            APMLog.e(ProxyActivity.TAG, "[handleProxyResult] responseData:" + responseData);
+            Log.e(ProxyActivity.TAG, "[handleProxyResult] orderId:" + mDetails.orderId + "purchaseToken:" + mDetails.purchaseToken);
+            if (billingListener != null) {
+                if (resultCode == ProxyActivity.CMDRESULT.CMDRESULT_PAYVIP_CHECK_IS_VIP) {
+                    billingListener.onVipCheck(true);
+                } else {
+                    String productId = mDetails.purchaseInfo.purchaseData.productId;
+                    billingListener.onPurchaseSuccessed(productId.replace("custom", "aimassist"));
+                }
+            }
+        }
     }
 }
