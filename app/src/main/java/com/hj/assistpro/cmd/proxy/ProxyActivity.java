@@ -14,7 +14,6 @@ import com.hj.assistpro.utils.APContant;
 
 public class ProxyActivity extends Activity {
     public static final String TAG = "PayActivity_aim";
-    private static final String tag_ismain = "ismain";
     private static final String tag_isonetime = "isonetime";
     private static final String tag_isonlycheck = "isonlycheck";
     private static final String tag_subname = "subname";
@@ -22,7 +21,6 @@ public class ProxyActivity extends Activity {
 
     private IActivityResult mCallBack;
     private String mSubName;
-    private boolean mIsFromMain;
     private boolean mIsOneTime;
     private boolean mIsOnlyCheck;
 
@@ -36,10 +34,9 @@ public class ProxyActivity extends Activity {
         public static final int CMDRESULT_PAYVIP_FAILED = 3;
     }
 
-    public static void payVip(boolean isFromMain, boolean isOneTime, boolean isOnlyCheck, String subName, IActivityResult callback) {
+    public static void payVip(boolean isOneTime, boolean isOnlyCheck, String subName, IActivityResult callback) {
         Intent intent = new Intent(APMainApp.getApp(), ProxyActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        intent.putExtra(tag_ismain, isFromMain);
         intent.putExtra(tag_isonetime, isOneTime);
         intent.putExtra(tag_isonlycheck, isOnlyCheck);
         intent.putExtra(tag_subname, subName);
@@ -68,10 +65,8 @@ public class ProxyActivity extends Activity {
         Intent toIntent = new Intent();
         if (!mIsOnlyCheck) {
             mSubName = intent.getStringExtra(tag_subname);
-            mIsFromMain = intent.getBooleanExtra(tag_ismain, true);
             mIsOneTime = intent.getBooleanExtra(tag_isonetime, false);
             toIntent.putExtra(tag_subname, mSubName.replace("aimassist", "custom"));
-            toIntent.putExtra(tag_ismain, mIsFromMain);
             toIntent.putExtra(tag_isonetime, mIsOneTime);
         }
         toIntent.putExtra(tag_isonlycheck, mIsOnlyCheck);

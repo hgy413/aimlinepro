@@ -5,16 +5,14 @@ import android.content.Intent;
 
 import com.anjlab.android.iab.v3.TransactionDetails;
 import com.hj.assistpro.cmd.proxy.RBillProxy;
-import com.hj.assistpro.utils.APCustomUtils;
 
 public class APRBillHelper {
-
     public static IBilling getBill() {
-        if (APCustomUtils.getVerCode() <= 130) { // 让已付费用户可以查到原来的记录
-            return APRBilling.getInstance();
-        } else {
-            return RBillProxy.getInstance();
-        }
+        return APRBilling.getInstance();
+    }
+
+    public static IBilling getBill2() {
+        return RBillProxy.getInstance();
     }
 
     public interface IBillingListener {

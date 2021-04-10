@@ -100,6 +100,9 @@ public class APDataBase {
                 APMLog.e(TAG, "signInAnonymously:success");
                 if (APMainApp.getApp().isMainApp()) {
                     mDetails = APRBillHelper.getBill().getTransactionDetails();
+                    if (mDetails == null) { // 从代理中取
+                        mDetails = APRBillHelper.getBill2().getTransactionDetails();
+                    }
                     if (mDetails != null) {
                         APCustomUtils.checkBadAntiOrderEnv(null, mDetails.orderId); // 临时这里加一下判断
                         if (!TextUtils.isEmpty(mDetails.purchaseToken)) {

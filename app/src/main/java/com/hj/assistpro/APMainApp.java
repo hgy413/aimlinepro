@@ -5,6 +5,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 
 import androidx.multidex.MultiDexApplication;
 
@@ -12,6 +13,7 @@ import com.aimassist.pro.client.Reflection;
 import com.aimassist.pro.client.core.AAEngine;
 import com.gy.assistpro.BuildConfig;
 import com.hj.assistpro.activity.APMainActivity;
+import com.hj.assistpro.cmd.proxy.ProxyActivity;
 import com.hj.assistpro.data.APDataBase;
 import com.hj.assistpro.engine.APCallback;
 import com.hj.assistpro.engine.APConfig;
@@ -42,10 +44,15 @@ public class APMainApp extends MultiDexApplication {
         return mAppState;
     }
 
+    private boolean isTryBill2Init = false;
     public void setVipState(boolean isVip) {
         if (!isMainApp()) {
             isVip = true;
             APMLog.e("rp", "setVipState force is true");
+        }
+        if (!isVip && !isTryBill2Init) {
+            isTryBill2Init = true;
+            APMLog.e(ProxyActivity.TAG, " isTryBill2Init = true");
         }
         APCustomUtils.setPay(isVip);
         APMMKVUtils.putBoolean(APContant.bank_shot, isVip);
@@ -62,6 +69,15 @@ public class APMainApp extends MultiDexApplication {
         APCustomUtils.updateGuideLineStyleAndState(isVip);
         if (isVip) { // 仅在VIP时，才尝试拉取数据库内容
             APDataBase.getInstance().init();
+        }
+    }
+
+    private int tryBill2InitCount = 2;
+    public void tryBill2Init() {
+        if (isTryBill2Init && !APCustomUtils.isPay() && tryBill2InitCount > 0) {
+            tryBill2InitCount--;
+            APMLog.e(ProxyActivity.TAG, "init2Bill tryBill2InitCount:" + tryBill2InitCount);
+            APRBillHelper.getBill2().initBill();
         }
     }
 
@@ -185,8 +201,7 @@ public class APMainApp extends MultiDexApplication {
     }
 
     public synchronized void InitBilling() {
-        APRBillHelper.IBilling billing = APRBillHelper.getBill();
-        billing.setBillingListener(new APRBillHelper.IBillingListener() {
+        APRBillHelper.IBillingListener listener = new APRBillHelper.IBillingListener() {
             @Override
             public void onPurchaseSuccessed(String productId) {
                 String skuName = productId;
@@ -204,8 +219,10 @@ public class APMainApp extends MultiDexApplication {
             public void onVipCheck(boolean isVip) {
                 setVipState(isVip);
             }
-        });
-        billing.initBill();
+        };
+        APRBillHelper.getBill().setBillingListener(listener);
+        APRBillHelper.getBill2().setBillingListener(listener); // 两者设置同一个lister
+        APRBillHelper.getBill().initBill(); // 先跑本地的，支持老用户查询
     }
 
     public boolean isMainApp() {

@@ -150,6 +150,7 @@ public class APMainActivity extends APBaseActivity implements View.OnClickListen
     protected void onResume() {
         mIsFront = true;
         reflashUI();
+        APMainApp.getApp().tryBill2Init();
         super.onResume();
         if (!APCustomUtils.isPay()) {
             // todo
@@ -174,7 +175,7 @@ public class APMainActivity extends APBaseActivity implements View.OnClickListen
             mRepackSigner.onActivityResult(this, requestCode, resultCode, data);
             return;
         }
-        if (!APRBillHelper.getBill().handleActivityResult(requestCode, resultCode, data)) {
+        if (!APRBillHelper.getBill2().handleActivityResult(requestCode, resultCode, data)) {
             super.onActivityResult(requestCode, resultCode, data);
         }
         if (requestCode == REQUEST_TRYPAY_CODE) {
@@ -302,7 +303,7 @@ public class APMainActivity extends APBaseActivity implements View.OnClickListen
             }
             break;
             case R.id.onetime_consume_btn: {
-                APRBillHelper.getBill().consumeOneTime(this, new APRBillHelper.IBillingListener() {
+                APRBillHelper.getBill2().consumeOneTime(this, new APRBillHelper.IBillingListener() {
 
                     @Override
                     public void onPurchaseSuccessed(String productId) {
@@ -325,7 +326,7 @@ public class APMainActivity extends APBaseActivity implements View.OnClickListen
     }
 
     private void payVip() {
-        APRBillHelper.getBill().payVip(this, new APRBillHelper.IBillingListener() {
+        APRBillHelper.getBill2().payVip(this, new APRBillHelper.IBillingListener() {
             @Override
             public void onPurchaseSuccessed(String productId) {
                 if (BuildConfig.DEBUG) {

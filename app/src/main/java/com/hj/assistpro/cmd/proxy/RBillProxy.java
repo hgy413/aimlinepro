@@ -16,7 +16,6 @@ import com.hj.assistpro.utils.APMLog;
 public class RBillProxy implements APRBillHelper.IBilling {
     private static RBillProxy INSTANCE = null;
     private APRBillHelper.IBillingListener billingListener = null;
-    private boolean isFromMain = true;
     private TransactionDetails mDetails = null; // 模拟一个
 
     public static RBillProxy getInstance() {
@@ -30,11 +29,10 @@ public class RBillProxy implements APRBillHelper.IBilling {
         return INSTANCE;
     }
 
-
     @Override
     public void initBill() {
         // 先把安装包流程省掉
-        ProxyActivity.payVip(isFromMain, false, true, "", new IActivityResult.Stub() {
+        ProxyActivity.payVip(false, true, "", new IActivityResult.Stub() {
             @Override
             public void onResult(int requestCode, int resultCode, Intent data) {
                 handleProxyResult(resultCode, resultCode, data);
@@ -50,10 +48,10 @@ public class RBillProxy implements APRBillHelper.IBilling {
     @Override
     public void payVip(Activity activity, APRBillHelper.IBillingListener listener) {
         billingListener = listener;
-        isFromMain = (activity instanceof APMainActivity);
+        boolean isFromMain = (activity instanceof APMainActivity);
         String subName = APRemoteConfig.getInstance().getSubsName(isFromMain);
         // 先把安装包流程省掉
-        ProxyActivity.payVip(isFromMain, false, false, subName, new IActivityResult.Stub() {
+        ProxyActivity.payVip(false, false, subName, new IActivityResult.Stub() {
             @Override
             public void onResult(int requestCode, int resultCode, Intent data) {
                 handleProxyResult(resultCode, resultCode, data);
@@ -64,10 +62,10 @@ public class RBillProxy implements APRBillHelper.IBilling {
     @Override
     public void payOneTime(Activity activity, APRBillHelper.IBillingListener listener) {
         billingListener = listener;
-        isFromMain = (activity instanceof APMainActivity);
+        boolean isFromMain = (activity instanceof APMainActivity);
         String subName = APRemoteConfig.getInstance().getString(APContant.premium_onetime_id);
         // 先把安装包流程省掉
-        ProxyActivity.payVip(isFromMain, true, false, subName, new IActivityResult.Stub() {
+        ProxyActivity.payVip(true, false, subName, new IActivityResult.Stub() {
             @Override
             public void onResult(int requestCode, int resultCode, Intent data) {
                 handleProxyResult(resultCode, resultCode, data);
