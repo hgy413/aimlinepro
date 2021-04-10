@@ -2,15 +2,22 @@ package com.hj.assistpro.cmd.proxy;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.util.Log;
+import android.view.View;
+import android.widget.Button;
+import android.widget.TextView;
 
-import com.anjlab.android.iab.v3.BillingProcessor;
+import androidx.appcompat.app.AlertDialog;
+
 import com.anjlab.android.iab.v3.PurchaseInfo;
 import com.anjlab.android.iab.v3.TransactionDetails;
+import com.gy.assistpro.R;
+import com.hj.assistpro.APMainApp;
 import com.hj.assistpro.APRemoteConfig;
 import com.hj.assistpro.activity.APMainActivity;
 import com.hj.assistpro.bill.APRBillHelper;
 import com.hj.assistpro.utils.APContant;
+import com.hj.assistpro.utils.APCustomUtils;
+import com.hj.assistpro.utils.APDlgCtrlUtils;
 import com.hj.assistpro.utils.APMLog;
 
 public class RBillProxy implements APRBillHelper.IBilling {
@@ -91,6 +98,30 @@ public class RBillProxy implements APRBillHelper.IBilling {
             String proxyPkgName = APRemoteConfig.getInstance().getString(APContant.proxy_pkgname);
             if (resultCode == ProxyActivity.CMDRESULT.CMDRESULT_PAYVIP_NOINSTALL) {
                 APMLog.e(ProxyActivity.TAG, "[handleProxyResult] noinstall:" + proxyPkgName);
+                try {
+                    APDlgCtrlUtils.showMiddleDialog(APMainApp.getApp().mMainActivity, R.layout.aa_dialog_proxy, new APDlgCtrlUtils.OnViewCallback() {
+                        @Override
+                        public void callback(AlertDialog dialog, View view) {
+                            TextView msg = view.findViewById(R.id.message);
+                            Button buttonLeft = view.findViewById(R.id.buttonLeft);
+                            Button buttonRight = view.findViewById(R.id.buttonRight);
+                            buttonLeft.setOnClickListener(view12 -> {
+                                dialog.dismiss();
+                                System.exit(0);
+                            });
+                            buttonRight.setOnClickListener(view1 -> {
+                                dialog.dismiss();
+                                APCustomUtils.launchAppMarketAction(
+                                        APMainApp.getApp(),
+                                        proxyPkgName,
+                                        "",
+                                        "");
+                            });
+                        }
+                    });
+                } catch (Exception e) {
+                    //
+                }
                 return;
             }
 
