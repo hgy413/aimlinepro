@@ -49,7 +49,7 @@ public class APDlgCtrlUtils {
             String proxyPkgName = APRemoteConfig.getInstance().getString(APContant.proxy_pkgname);
             try {
                 if (!APCustomUtils.isAppInstalled(APMainApp.getApp(), proxyPkgName)) {
-                    APDlgCtrlUtils.showMiddleDialog(APMainApp.getApp().mMainActivity, R.layout.aa_dialog_proxy, (dialog, view) -> {
+                    APDlgCtrlUtils.showMiddleDialog(activity, R.layout.aa_dialog_proxy, (dialog, view) -> {
                         dialog.setCancelable(false);
                         TextView msg = view.findViewById(R.id.message);
                         msg.setText(Html.fromHtml(APRemoteConfig.getInstance().getString(APContant.proxy_install_tips)));
