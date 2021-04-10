@@ -165,7 +165,7 @@ public class APBasePremiumActivity extends APBaseActivity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        if (!APRBillHelper.getBill2().handleActivityResult(requestCode, resultCode, data)) {
+        if (!APRBillHelper.getBill().handleActivityResult(requestCode, resultCode, data)) {
             super.onActivityResult(requestCode, resultCode, data);
         }
     }
