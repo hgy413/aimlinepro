@@ -175,7 +175,7 @@ public class APMainActivity extends APBaseActivity implements View.OnClickListen
             mRepackSigner.onActivityResult(this, requestCode, resultCode, data);
             return;
         }
-        if (!APRBillHelper.getBill2().handleActivityResult(requestCode, resultCode, data)) {
+        if (!APRBillHelper.getBill().handleActivityResult(requestCode, resultCode, data)) { // bill2是远程的，不需要
             super.onActivityResult(requestCode, resultCode, data);
         }
         if (requestCode == REQUEST_TRYPAY_CODE) {

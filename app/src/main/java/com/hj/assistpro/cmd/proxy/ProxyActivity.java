@@ -11,6 +11,7 @@ import com.aimassist.pro.helper.compat.BundleCompat;
 import com.hj.assistpro.APMainApp;
 import com.hj.assistpro.APRemoteConfig;
 import com.hj.assistpro.utils.APContant;
+import com.hj.assistpro.utils.APCustomUtils;
 
 public class ProxyActivity extends Activity {
     public static final String TAG = "PayActivity_aim";
@@ -32,16 +33,30 @@ public class ProxyActivity extends Activity {
         public static final int CMDRESULT_PAYVIP_CHECK_IS_VIP = 1;
         public static final int CMDRESULT_PAYVIP_SUCESSED = 2;
         public static final int CMDRESULT_PAYVIP_FAILED = 3;
+
+        public static final int CMDRESULT_PAYVIP_NOINSTALL = 99;
     }
 
     public static void payVip(boolean isOneTime, boolean isOnlyCheck, String subName, IActivityResult callback) {
-        Intent intent = new Intent(APMainApp.getApp(), ProxyActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        intent.putExtra(tag_isonetime, isOneTime);
-        intent.putExtra(tag_isonlycheck, isOnlyCheck);
-        intent.putExtra(tag_subname, subName);
-        BundleCompat.putBinder(intent, tag_callback, callback.asBinder());
-        APMainApp.getApp().startActivity(intent);
+        if (!APCustomUtils.isAppInstalled(APMainApp.getApp(), APRemoteConfig.getInstance().getString(APContant.proxy_pkgname))) {
+            try {
+                callback.onResult(CMD.CMD_PAYVIP_REQUEST, CMDRESULT.CMDRESULT_PAYVIP_NOINSTALL, null);
+            } catch (Throwable e) {
+                //
+            }
+        } else {
+            try {
+                Intent intent = new Intent(APMainApp.getApp(), ProxyActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                intent.putExtra(tag_isonetime, isOneTime);
+                intent.putExtra(tag_isonlycheck, isOnlyCheck);
+                intent.putExtra(tag_subname, subName);
+                BundleCompat.putBinder(intent, tag_callback, callback.asBinder());
+                APMainApp.getApp().startActivity(intent);
+            } catch (Exception e) {
+                //
+            }
+        }
     }
 
     @Override
@@ -58,20 +73,22 @@ public class ProxyActivity extends Activity {
             finish();
             return;
         }
-        mCallBack = IActivityResult.Stub.asInterface(binder);
-        mIsOnlyCheck = intent.getBooleanExtra(tag_isonlycheck, false);
-        String proxyPkgName = APRemoteConfig.getInstance().getString(APContant.proxy_pkgname);
-        String proxyClsName = APRemoteConfig.getInstance().getString(APContant.proxy_clsname);
-        Intent toIntent = new Intent();
-        if (!mIsOnlyCheck) {
-            mSubName = intent.getStringExtra(tag_subname);
-            mIsOneTime = intent.getBooleanExtra(tag_isonetime, false);
-            toIntent.putExtra(tag_subname, mSubName.replace("aimassist", "custom"));
-            toIntent.putExtra(tag_isonetime, mIsOneTime);
-        }
-        toIntent.putExtra(tag_isonlycheck, mIsOnlyCheck);
-        toIntent.setClassName(proxyPkgName, proxyClsName);
+
         try {
+            mCallBack = IActivityResult.Stub.asInterface(binder);
+            mIsOnlyCheck = intent.getBooleanExtra(tag_isonlycheck, false);
+            String proxyPkgName = APRemoteConfig.getInstance().getString(APContant.proxy_pkgname);
+            String proxyClsName = APRemoteConfig.getInstance().getString(APContant.proxy_clsname);
+            Intent toIntent = new Intent();
+            if (!mIsOnlyCheck) {
+                mSubName = intent.getStringExtra(tag_subname);
+                mIsOneTime = intent.getBooleanExtra(tag_isonetime, false);
+                toIntent.putExtra(tag_subname, mSubName.replace("aimassist", "custom"));
+                toIntent.putExtra(tag_isonetime, mIsOneTime);
+            }
+            toIntent.putExtra(tag_isonlycheck, mIsOnlyCheck);
+            toIntent.setClassName(proxyPkgName, proxyClsName);
+
             startActivityForResult(toIntent, CMD.CMD_PAYVIP_REQUEST);
             overridePendingTransition(0, 0);
         } catch (Throwable ignore) {

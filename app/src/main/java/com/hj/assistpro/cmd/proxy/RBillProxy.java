@@ -31,7 +31,6 @@ public class RBillProxy implements APRBillHelper.IBilling {
 
     @Override
     public void initBill() {
-        // 先把安装包流程省掉
         ProxyActivity.payVip(false, true, "", new IActivityResult.Stub() {
             @Override
             public void onResult(int requestCode, int resultCode, Intent data) {
@@ -50,7 +49,6 @@ public class RBillProxy implements APRBillHelper.IBilling {
         billingListener = listener;
         boolean isFromMain = (activity instanceof APMainActivity);
         String subName = APRemoteConfig.getInstance().getSubsName(isFromMain);
-        // 先把安装包流程省掉
         ProxyActivity.payVip(false, false, subName, new IActivityResult.Stub() {
             @Override
             public void onResult(int requestCode, int resultCode, Intent data) {
@@ -62,7 +60,6 @@ public class RBillProxy implements APRBillHelper.IBilling {
     @Override
     public void payOneTime(Activity activity, APRBillHelper.IBillingListener listener) {
         billingListener = listener;
-        boolean isFromMain = (activity instanceof APMainActivity);
         String subName = APRemoteConfig.getInstance().getString(APContant.premium_onetime_id);
         // 先把安装包流程省掉
         ProxyActivity.payVip(true, false, subName, new IActivityResult.Stub() {
@@ -90,24 +87,34 @@ public class RBillProxy implements APRBillHelper.IBilling {
 
     private static final String ret_pinfo = "pinfo";
     private void handleProxyResult(int requestCode, int resultCode, Intent data) {
-        if (data == null) {
-            if (billingListener != null) {
-                billingListener.onVipCheck(false);
+        try {
+            String proxyPkgName = APRemoteConfig.getInstance().getString(APContant.proxy_pkgname);
+            if (resultCode == ProxyActivity.CMDRESULT.CMDRESULT_PAYVIP_NOINSTALL) {
+                APMLog.e(ProxyActivity.TAG, "[handleProxyResult] noinstall:" + proxyPkgName);
+                return;
             }
-        } else { // 构建一个mDetails
-            String responseData = data.getStringExtra(ret_pinfo);
-            PurchaseInfo purchaseInfo = new PurchaseInfo(responseData, "");
-            mDetails = new TransactionDetails(purchaseInfo);
-            APMLog.e(ProxyActivity.TAG, "[handleProxyResult] responseData:" + responseData);
-            Log.e(ProxyActivity.TAG, "[handleProxyResult] orderId:" + mDetails.orderId + "purchaseToken:" + mDetails.purchaseToken);
-            if (billingListener != null) {
-                if (resultCode == ProxyActivity.CMDRESULT.CMDRESULT_PAYVIP_CHECK_IS_VIP) {
-                    billingListener.onVipCheck(true);
-                } else {
-                    String productId = mDetails.purchaseInfo.purchaseData.productId;
-                    billingListener.onPurchaseSuccessed(productId.replace("custom", "aimassist"));
+
+            if (data == null) {
+                if (billingListener != null) {
+                    billingListener.onVipCheck(false);
+                }
+            } else { // 构建一个mDetails
+                String responseData = data.getStringExtra(ret_pinfo);
+                PurchaseInfo purchaseInfo = new PurchaseInfo(responseData, "");
+                mDetails = new TransactionDetails(purchaseInfo);
+                APMLog.e(ProxyActivity.TAG, "[handleProxyResult] responseData:" + responseData);
+                APMLog.e(ProxyActivity.TAG, "[handleProxyResult] orderId:" + mDetails.orderId + "purchaseToken:" + mDetails.purchaseToken);
+                if (billingListener != null) {
+                    if (resultCode == ProxyActivity.CMDRESULT.CMDRESULT_PAYVIP_CHECK_IS_VIP) {
+                        billingListener.onVipCheck(true);
+                    } else {
+                        String productId = mDetails.purchaseInfo.purchaseData.productId;
+                        billingListener.onPurchaseSuccessed(productId.replace("custom", "aimassist"));
+                    }
                 }
             }
+        } catch (Exception e) {
+            //
         }
     }
 }
