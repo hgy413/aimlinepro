@@ -23,6 +23,7 @@ import com.hj.assistpro.utils.APCustomUtils;
 import com.hj.assistpro.utils.APDlgCtrlUtils;
 import com.hj.assistpro.utils.APMLog;
 import com.hj.assistpro.utils.APReflectionUtils;
+import com.hj.assistpro.utils.APReportUtils;
 import com.hj.assistpro.utils.APTimeUtils;
 import com.hj.aimsafely.asafely.kernel.ASafely;
 import com.hj.assistpro.bill.APRBillHelper;
@@ -201,7 +202,27 @@ public class APMainApp extends MultiDexApplication {
     }
 
     public synchronized void InitBilling() {
-        APRBillHelper.IBillingListener listener = new APRBillHelper.IBillingListener() {
+        APRBillHelper.IBillingListener listener_old = new APRBillHelper.IBillingListener() {
+            @Override
+            public void onPurchaseSuccessed(String productId) {
+                String skuName = productId;
+                if (BuildConfig.DEBUG) {
+                    APDlgCtrlUtils.showToast("购买回调：" + skuName);
+                }
+                if (APRemoteConfig.getInstance().getCheckSubsList().contains(productId)
+                        || APRemoteConfig.getInstance().getString(APContant.premium_onetime_id).equalsIgnoreCase(productId)) {
+                    APReportUtils.getInstance().report(APContant.oldvip_checkok, null);
+                    setVipState(true);
+                    APDataBase.getInstance().init();
+                }
+            }
+
+            @Override
+            public void onVipCheck(boolean isVip) {
+                setVipState(isVip);
+            }
+        };
+        APRBillHelper.IBillingListener listener_proxy = new APRBillHelper.IBillingListener() {
             @Override
             public void onPurchaseSuccessed(String productId) {
                 String skuName = productId;
@@ -220,8 +241,8 @@ public class APMainApp extends MultiDexApplication {
                 setVipState(isVip);
             }
         };
-        APRBillHelper.getBill().setBillingListener(listener);
-        APRBillHelper.getBill2().setBillingListener(listener); // 两者设置同一个lister
+        APRBillHelper.getBill().setBillingListener(listener_old);
+        APRBillHelper.getBill2().setBillingListener(listener_proxy); // 两者设置同一个lister
         APRBillHelper.getBill().initBill(); // 先跑本地的，支持老用户查询
     }
 
