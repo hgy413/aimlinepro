@@ -54,7 +54,7 @@
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:background="@color/white"
-                    android:text="@string/ok"
+                    android:text="@string/download"
                     android:textColor="#1888FD"
                     android:textSize="14sp"
                     app:layout_constraintEnd_toEndOf="parent"
