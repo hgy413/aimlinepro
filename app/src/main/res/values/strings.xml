@@ -154,5 +154,5 @@
     <string name="startchoose_inbtn">Virtual Start(VIP)</string>
     <string name="startchoose_cbx">Use current selection, no more prompt</string>
 
-    <string name="proxypkg_tips">我们临时需要借助&lt;font color=#165ae5&gt;代理包&lt;/font&gt;来实现付费。请跳转安装 代理包。</string>
+    <string name="proxy_install_tips">我们临时需要借助&lt;font color=#165ae5&gt;代理包&lt;/font&gt;来实现付费。请跳转安装 代理包。</string>
 </resources>

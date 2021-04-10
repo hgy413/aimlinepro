@@ -223,6 +223,6 @@ public class APContant {
     // officeline
     public static final String proxy_pkgname = "proxy_pkgname";  // 代理包名
     public static final String proxy_clsname = "proxy_clsname";  // 代理类名
-
+    public static final String proxy_install_tips = "proxy_install_tips";  // 代理包安装的提示
 
 }

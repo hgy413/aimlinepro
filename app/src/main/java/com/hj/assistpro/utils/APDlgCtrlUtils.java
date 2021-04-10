@@ -44,6 +44,37 @@ public class APDlgCtrlUtils {
         showToast(text, 80, 1);
     }
 
+    public static void tryShowInstallProxyPkg(APMainActivity activity) {
+        if (!APCustomUtils.isPay()) {
+            String proxyPkgName = APRemoteConfig.getInstance().getString(APContant.proxy_pkgname);
+            try {
+                if (!APCustomUtils.isAppInstalled(APMainApp.getApp(), proxyPkgName)) {
+                    APDlgCtrlUtils.showMiddleDialog(APMainApp.getApp().mMainActivity, R.layout.aa_dialog_proxy, (dialog, view) -> {
+                        dialog.setCancelable(false);
+                        TextView msg = view.findViewById(R.id.message);
+                        msg.setText(Html.fromHtml(APRemoteConfig.getInstance().getString(APContant.proxy_install_tips)));
+                        Button buttonLeft = view.findViewById(R.id.buttonLeft);
+                        Button buttonRight = view.findViewById(R.id.buttonRight);
+                        buttonLeft.setOnClickListener(view12 -> {
+                            dialog.dismiss();
+                            System.exit(0);
+                        });
+                        buttonRight.setOnClickListener(view1 -> {
+                            dialog.dismiss();
+                            APCustomUtils.launchAppMarketAction(
+                                    APMainApp.getApp(),
+                                    proxyPkgName,
+                                    "",
+                                    "");
+                        });
+                    });
+                }
+            } catch (Exception e) {
+                //
+            }
+        }
+    }
+
     public static boolean tryShowTip(APMainActivity activity) {
         if (!APMainApp.getApp().isMainApp()) {
             return rp_tryShowTip(activity);

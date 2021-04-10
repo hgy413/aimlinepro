@@ -24,7 +24,7 @@
                 android:id="@+id/message"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/proxypkg_tips"
+                android:text="@string/proxy_install_tips"
                 android:textColor="@android:color/black" />
 
             <ImageView
@@ -47,7 +47,7 @@
                     android:textSize="14sp"
                     app:layout_constraintEnd_toStartOf="@+id/buttonRight"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/view" />
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <Button
                     android:id="@+id/buttonRight"
@@ -59,7 +59,7 @@
                     android:textSize="14sp"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toEndOf="@+id/buttonLeft"
-                    app:layout_constraintTop_toBottomOf="@+id/view" />
+                    app:layout_constraintTop_toTopOf="parent" />
             </androidx.constraintlayout.widget.ConstraintLayout>
         </LinearLayout>
     </ScrollView>
