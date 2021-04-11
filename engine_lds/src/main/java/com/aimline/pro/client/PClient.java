@@ -33,7 +33,7 @@ import com.aimline.pro.SandXposed;
 import com.aimline.pro.client.core.CrashHandler;
 import com.aimline.pro.client.core.InvocationStubManager;
 import com.aimline.pro.client.core.SettingConfig;
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.SpecialComponentList;
 import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.client.fixer.ContextFixer;
@@ -104,7 +104,7 @@ import static com.aimline.pro.remote.InstalledAppInfo.MODE_APP_USE_OUTSIDE_APK;
  *
  */
 
-public final class VClient extends IVClient.Stub {
+public final class PClient extends IVClient.Stub {
 
     private static final int NEW_INTENT = 11;
     private static final int RECEIVER = 12;
@@ -115,10 +115,10 @@ public final class VClient extends IVClient.Stub {
     private static final int BIND_SERVICE = 17;
     private static final int UNBIND_SERVICE = 18;
 
-    private static final String TAG = VClient.class.getSimpleName();
+    private static final String TAG = PClient.class.getSimpleName();
 
     @SuppressLint("StaticFieldLeak")
-    private static final VClient gClient = new VClient();
+    private static final PClient gClient = new PClient();
 
     private final H mH = new H();
     private final ArrayMap<IBinder, Service> mServices = new ArrayMap<>();
@@ -135,7 +135,7 @@ public final class VClient extends IVClient.Stub {
         return mAppInfo;
     }
 
-    public static VClient get() {
+    public static PClient get() {
         return gClient;
     }
 
@@ -163,7 +163,7 @@ public final class VClient extends IVClient.Stub {
 
     public int getCurrentTargetSdkVersion() {
         return mTargetSdkVersion == 0 ?
-                VirtualCore.get().getTargetSdkVersion()
+                PCore.get().getTargetSdkVersion()
                 : mTargetSdkVersion;
     }
 
@@ -230,7 +230,7 @@ public final class VClient extends IVClient.Stub {
 
     @Override
     public IBinder getAppThread() {
-        return ActivityThread.getApplicationThread.call(VirtualCore.mainThread());
+        return ActivityThread.getApplicationThread.call(PCore.mainThread());
     }
 
     @Override
@@ -266,19 +266,19 @@ public final class VClient extends IVClient.Stub {
         }
         if (ActivityThread.performNewIntents != null) {
             ActivityThread.performNewIntents.call(
-                    VirtualCore.mainThread(),
+                    PCore.mainThread(),
                     data.token,
                     Collections.singletonList(intent)
             );
         } else if (ActivityThreadNMR1.performNewIntents != null){
             ActivityThreadNMR1.performNewIntents.call(
-                    VirtualCore.mainThread(),
+                    PCore.mainThread(),
                     data.token,
                     Collections.singletonList(intent),
                     true);
         } else {
             ActivityThreadQ.handleNewIntent.call(
-                    VirtualCore.mainThread(),
+                    PCore.mainThread(),
                     data.token,
                     Collections.singletonList(intent));
         }
@@ -338,13 +338,13 @@ public final class VClient extends IVClient.Stub {
         }
         VDeviceConfig deviceConfig = getDeviceConfig();
         VDeviceManager.get().applyBuildProp(deviceConfig);
-        final boolean is32Bit = VirtualCore.get().is32BitEngine();
+        final boolean is32Bit = PCore.get().is32BitEngine();
         ActivityThread.mInitialApplication.set(
-                VirtualCore.mainThread(),
+                PCore.mainThread(),
                 null
         );
         AppBindData data = new AppBindData();
-        InstalledAppInfo info = VirtualCore.get().getInstalledAppInfo(packageName, 0);
+        InstalledAppInfo info = PCore.get().getInstalledAppInfo(packageName, 0);
         if (info == null) {
             new Exception("app not exist").printStackTrace();
             Process.killProcess(0);
@@ -358,11 +358,11 @@ public final class VClient extends IVClient.Stub {
         VLog.i(TAG, "Binding application %s (%s [%d])", data.appInfo.packageName, data.processName, Process.myPid());
         mBoundApplication = data;
         VirtualRuntime.setupRuntime(data.processName, data.appInfo);
-        if (VirtualCore.get().is32BitEngine()) {
+        if (PCore.get().is32BitEngine()) {
             File apkFile = new File(info.getApkPath());
             File libDir = new File(data.appInfo.nativeLibraryDir);
             if (!apkFile.exists()) {
-                VirtualCore.get().requestCopyPackage32(packageName);
+                PCore.get().requestCopyPackage32(packageName);
             }
             if (!libDir.exists()) { // lds
                 NativeLibraryHelperCompat.copyNativeBinaries(apkFile, libDir);
@@ -374,7 +374,7 @@ public final class VClient extends IVClient.Stub {
             StrictMode.setThreadPolicy(newPolicy);
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            if (VirtualCore.get().getTargetSdkVersion() >= Build.VERSION_CODES.N
+            if (PCore.get().getTargetSdkVersion() >= Build.VERSION_CODES.N
                     && targetSdkVersion < Build.VERSION_CODES.N) {
                 StrictModeCompat.disableDeathOnFileUriExposure();
             }
@@ -382,7 +382,7 @@ public final class VClient extends IVClient.Stub {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && targetSdkVersion < Build.VERSION_CODES.LOLLIPOP) {
             mirror.android.os.Message.updateCheckRecycle.call(targetSdkVersion);
         }
-        AlarmManager alarmManager = (AlarmManager) VirtualCore.get().getContext().getSystemService(Context.ALARM_SERVICE);
+        AlarmManager alarmManager = (AlarmManager) PCore.get().getContext().getSystemService(Context.ALARM_SERVICE);
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.KITKAT) {
             if (mirror.android.app.AlarmManager.mTargetSdkVersion != null) {
                 try {
@@ -401,14 +401,14 @@ public final class VClient extends IVClient.Stub {
                     new File(VEnvironment.getDataUserPackageDirectory(userId, info.packageName), "cache").getAbsolutePath());
         }
         ProNEngine.launchEngine();
-        if (VirtualCore.getConfig().isEnableIORedirect()) {
-            if (VirtualCore.get().isIORelocateWork()) {
+        if (PCore.getConfig().isEnableIORedirect()) {
+            if (PCore.get().isIORelocateWork()) {
                 startIORelocater(info, is32Bit);
             } else {
                 VLog.w(TAG, "IO Relocate verify fail.");
             }
         }
-        Object mainThread = VirtualCore.mainThread();
+        Object mainThread = PCore.mainThread();
         ProNEngine.startDexOverride();
         initDataStorage(is32Bit, userId, packageName);
         Context context = createPackageContext(data.appInfo.packageName);
@@ -438,7 +438,7 @@ public final class VClient extends IVClient.Stub {
             }
         }
         mBoundApplication.info = ContextImpl.mPackageInfo.get(context);
-        Object thread = VirtualCore.mainThread();
+        Object thread = PCore.mainThread();
         Object boundApp = mirror.android.app.ActivityThread.mBoundApplication.get(thread);
         mirror.android.app.ActivityThread.AppBindData.appInfo.set(boundApp, data.appInfo);
         mirror.android.app.ActivityThread.AppBindData.processName.set(boundApp, data.processName);
@@ -475,7 +475,7 @@ public final class VClient extends IVClient.Stub {
         }
 
         // lds
-        if ((BuildCompat.isQ()) && !VirtualCore.get().is32BitEngine()) {
+        if ((BuildCompat.isQ()) && !PCore.get().is32BitEngine()) {
             SandXposed.initForXposed(context, processName);
         }
 
@@ -486,7 +486,7 @@ public final class VClient extends IVClient.Stub {
                 }
 
                 int networkSecurityConfigRes = ApplicationInfoN.networkSecurityConfigRes(data.appInfo);
-                ApplicationInfo applicationInfo = VirtualCore.get().getApplicationInfo();
+                ApplicationInfo applicationInfo = PCore.get().getApplicationInfo();
                 int hostNetworkSecurityConfigRes = applicationInfo == null ? 0 : ApplicationInfoN.networkSecurityConfigRes(applicationInfo);
                 VLog.v(TAG, "bindApplicationNoCheck: setDefaultInstance " + ApplicationConfig.setDefaultInstance + ", networkSecurityConfigRes " + networkSecurityConfigRes + ", hostNetworkSecurityConfigRes " + hostNetworkSecurityConfigRes, new Object[0]);
                 if (networkSecurityConfigRes != 0 || hostNetworkSecurityConfigRes != 0) {
@@ -505,7 +505,7 @@ public final class VClient extends IVClient.Stub {
         }
 
         fixHwApiCache();
-        VirtualCore.get().getAppCallback().beforeStartApplication(packageName, processName, context); // my
+        PCore.get().getAppCallback().beforeStartApplication(packageName, processName, context); // my
         try {
             LoadedApk.getClassLoader.call(data.info);
             mInitialApplication = LoadedApk.makeApplication.call(data.info, false, null);
@@ -543,7 +543,7 @@ public final class VClient extends IVClient.Stub {
             installContentProviders(mInitialApplication, providers);
         }
         LdsHookMethod.start();  // lds
-        VirtualCore.get().getAppCallback().beforeApplicationCreate(packageName, processName, mInitialApplication); // my
+        PCore.get().getAppCallback().beforeApplicationCreate(packageName, processName, mInitialApplication); // my
         try {
             mInstrumentation.callApplicationOnCreate(mInitialApplication);
             InvocationStubManager.getInstance().checkEnv(HCallbackStub.class);
@@ -556,7 +556,7 @@ public final class VClient extends IVClient.Stub {
                 throw new RuntimeException("Unable to create application " + data.appInfo.name + ": " + e.toString(), e);
             }
         }
-        VirtualCore.get().getAppCallback().afterApplicationCreate(packageName, processName, mInitialApplication); // my
+        PCore.get().getAppCallback().afterApplicationCreate(packageName, processName, mInitialApplication); // my
         VActivityManager.get().appDoneExecuting(info.packageName);
     }
 
@@ -656,7 +656,7 @@ public final class VClient extends IVClient.Stub {
         }
         LinuxCompat.forgeProcDriver(is32bit);
         File dataAppPkgDir,sysDir,odexFile;
-        if (VirtualCore.getConfig().isHostIntent()) { // lds
+        if (PCore.getConfig().isHostIntent()) { // lds
             if (is32bit) {
                 odexFile = VEnvironment.getOdexFile32(packageName);
                 sysDir = VEnvironment.getSystemDirectory32(userId);
@@ -675,7 +675,7 @@ public final class VClient extends IVClient.Stub {
             File dataDirFile = new File(dataDir);
             ProNEngine.whitelist(dataDirFile.getPath());
             ProNEngine.whitelist(dataDirFile.getAbsolutePath());
-            File v10_2 = new File(VirtualCore.get().getContext().getApplicationInfo().dataDir);
+            File v10_2 = new File(PCore.get().getContext().getApplicationInfo().dataDir);
             ProNEngine.forbid(v10_2.getPath(), false);
             ProNEngine.forbid(v10_2.getAbsolutePath(), false);
         }
@@ -689,10 +689,10 @@ public final class VClient extends IVClient.Stub {
             ProNEngine.redirectDirectory("/data/user_de/" + VUserHandle.realUserId() + "/" + packageName, de_dataDir);
         }
 
-        SettingConfig.AppLibConfig appLibConfig = VirtualCore.getConfig().getAppLibConfig(packageName);
+        SettingConfig.AppLibConfig appLibConfig = PCore.getConfig().getAppLibConfig(packageName);
         if (appLibConfig == SettingConfig.AppLibConfig.UseRealLib) {
             if (info.appMode != MODE_APP_USE_OUTSIDE_APK
-                    || !VirtualCore.get().isOutsideInstalled(info.packageName)) {
+                    || !PCore.get().isOutsideInstalled(info.packageName)) {
                 appLibConfig = SettingConfig.AppLibConfig.UseOwnLib;
             }
         }
@@ -716,18 +716,18 @@ public final class VClient extends IVClient.Stub {
             }
         }
         if (Build.VERSION.SDK_INT >= 30 && (SpecialComponentList.isInstargamAppSetContains(info.packageName))) {
-            NativeHook.init(VirtualCore.get().getContext(), userId, packageName);
+            NativeHook.init(PCore.get().getContext(), userId, packageName);
         }
         ProNEngine.enableIORedirect(info);
     }
 
     private void forbidHost() {
-        ActivityManager am = (ActivityManager) VirtualCore.get().getContext().getSystemService(Context.ACTIVITY_SERVICE);
+        ActivityManager am = (ActivityManager) PCore.get().getContext().getSystemService(Context.ACTIVITY_SERVICE);
         for (ActivityManager.RunningAppProcessInfo info : am.getRunningAppProcesses()) {
             if (info.pid == Process.myPid()) {
                 continue;
             }
-            if (info.uid != VirtualCore.get().myUid()) {
+            if (info.uid != PCore.get().myUid()) {
                 continue;
             }
             if (VActivityManager.get().isAppPid(info.pid)) {
@@ -748,7 +748,7 @@ public final class VClient extends IVClient.Stub {
         mountPoints.add("/mnt/sdcard/");
         mountPoints.add("/sdcard/");
         mountPoints.add("/storage/emulated/0/");
-        String[] points = StorageManagerCompat.getAllPoints(VirtualCore.get().getContext());
+        String[] points = StorageManagerCompat.getAllPoints(PCore.get().getContext());
         if (points != null) {
             Collections.addAll(mountPoints, points);
         }
@@ -758,7 +758,7 @@ public final class VClient extends IVClient.Stub {
 
     private Context createPackageContext(String packageName) {
         try {
-            Context hostContext = VirtualCore.get().getContext();
+            Context hostContext = PCore.get().getContext();
             return hostContext.createPackageContext(packageName, Context.CONTEXT_INCLUDE_CODE | Context.CONTEXT_IGNORE_SECURITY);
         } catch (PackageManager.NameNotFoundException e) {
             e.printStackTrace();
@@ -769,7 +769,7 @@ public final class VClient extends IVClient.Stub {
 
     private void installContentProviders(Context app, List<ProviderInfo> providers) {
         long origId = Binder.clearCallingIdentity();
-        Object mainThread = VirtualCore.mainThread();
+        Object mainThread = PCore.mainThread();
         try {
             for (ProviderInfo cpi : providers) {
                 try {
@@ -786,15 +786,15 @@ public final class VClient extends IVClient.Stub {
     @Override
     public IBinder acquireProviderClient(ProviderInfo info) {
         if (!isAppRunning()) {
-            VClient.get().bindApplication(info.packageName, info.processName);
+            PClient.get().bindApplication(info.packageName, info.processName);
         }
-        if (VClient.get().getCurrentApplication() == null) {
+        if (PClient.get().getCurrentApplication() == null) {
             return null;
         }
         IInterface provider = null;
         String[] authorities = info.authority.split(";");
         String authority = authorities.length == 0 ? info.authority : authorities[0];
-        ContentResolver resolver = VirtualCore.get().getContext().getContentResolver();
+        ContentResolver resolver = PCore.get().getContext().getContentResolver();
         ContentProviderClient client = null;
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
@@ -816,7 +816,7 @@ public final class VClient extends IVClient.Stub {
     private void fixInstalledProviders() {
         clearSettingProvider();
         //noinspection unchecked
-        Map<Object, Object> clientMap = ActivityThread.mProviderMap.get(VirtualCore.mainThread());
+        Map<Object, Object> clientMap = ActivityThread.mProviderMap.get(PCore.mainThread());
         for (Map.Entry<Object, Object> e : clientMap.entrySet()) {
             Object clientRecord = e.getValue();
             if (BuildCompat.isOreo()) {
@@ -994,7 +994,7 @@ public final class VClient extends IVClient.Stub {
             return;
         }
         try {
-            Context context = VirtualCore.get().getContext().createPackageContext(
+            Context context = PCore.get().getContext().createPackageContext(
                     data.info.packageName,
                     Context.CONTEXT_INCLUDE_CODE | Context.CONTEXT_IGNORE_SECURITY
             );
@@ -1002,7 +1002,7 @@ public final class VClient extends IVClient.Stub {
             mirror.android.app.Service.attach.call(
                     service,
                     context,
-                    VirtualCore.mainThread(),
+                    PCore.mainThread(),
                     info.name,
                     clientConfig.token,
                     mInitialApplication,
@@ -1107,7 +1107,7 @@ public final class VClient extends IVClient.Stub {
                             + ": " + e.toString(), e);
         }
         try {
-            Context context = VirtualCore.get().getContext().createPackageContext(
+            Context context = PCore.get().getContext().createPackageContext(
                     info.packageName,
                     Context.CONTEXT_INCLUDE_CODE | Context.CONTEXT_IGNORE_SECURITY
             );
@@ -1115,7 +1115,7 @@ public final class VClient extends IVClient.Stub {
             mirror.android.app.Service.attach.call(
                     service,
                     context,
-                    VirtualCore.mainThread(),
+                    PCore.mainThread(),
                     info.name,
                     token,
                     mInitialApplication,
@@ -1150,7 +1150,7 @@ public final class VClient extends IVClient.Stub {
 
         @Override
         public void uncaughtException(Thread t, Throwable e) {
-            CrashHandler handler = VClient.gClient.crashHandler;
+            CrashHandler handler = PClient.gClient.crashHandler;
             if (handler != null) {
                 handler.handleUncaughtException(t, e);
             } else {
@@ -1254,7 +1254,7 @@ public final class VClient extends IVClient.Stub {
     private void fixHwApiCache() {
         if ((BuildCompat.isQ()) && (BuildCompat.isEMUI())) {
             if (HwApiCacheManagerEx.mPkg != null) {
-                HwApiCacheManagerEx.mPkg.set(HwApiCacheManagerEx.getDefault.call(), VirtualCore.getPM());
+                HwApiCacheManagerEx.mPkg.set(HwApiCacheManagerEx.getDefault.call(), PCore.getPM());
             }
         }
     }
@@ -1266,9 +1266,9 @@ public final class VClient extends IVClient.Stub {
         }
 
         if (Features.mLog) {
-            VLog.v(VClient.TAG, "hostSdkBigApp " + VirtualCore.get().getTargetSdkVersion() + ", app " + this.getCurrentTargetSdkVersion(), new Object[0]);
+            VLog.v(PClient.TAG, "hostSdkBigApp " + PCore.get().getTargetSdkVersion() + ", app " + this.getCurrentTargetSdkVersion(), new Object[0]);
         }
 
-        return VirtualCore.get().getTargetSdkVersion() < sdkversion || getCurrentTargetSdkVersion() >= sdkversion ? false : true;
+        return PCore.get().getTargetSdkVersion() < sdkversion || getCurrentTargetSdkVersion() >= sdkversion ? false : true;
     }
 }

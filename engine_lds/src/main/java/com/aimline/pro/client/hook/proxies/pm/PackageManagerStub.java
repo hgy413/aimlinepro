@@ -3,7 +3,7 @@ package com.aimline.pro.client.hook.proxies.pm;
 import android.content.Context;
 import android.os.IInterface;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.annotations.Inject;
 import com.aimline.pro.client.hook.base.BinderInvocationStub;
 import com.aimline.pro.client.hook.base.MethodInvocationProxy;
@@ -53,7 +53,7 @@ public final class PackageManagerStub extends MethodInvocationProxy<MethodInvoca
         pmHookBinder.copyMethodProxies(getInvocationStub());
         pmHookBinder.replaceService("package");
         try {
-            Context systemContext = Reflect.on(VirtualCore.mainThread()).call("getSystemContext").get();
+            Context systemContext = Reflect.on(PCore.mainThread()).call("getSystemContext").get();
             Object systemContextPm = Reflect.on(systemContext).field("mPackageManager").get();
             if (systemContextPm != null) {
                 Reflect.on(systemContext).field("mPackageManager").set("mPM", hookedPM);

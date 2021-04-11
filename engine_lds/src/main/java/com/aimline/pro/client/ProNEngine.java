@@ -6,7 +6,7 @@ import android.os.Process;
 import android.text.TextUtils;
 import android.util.Pair;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.client.natives.NativeMethods;
@@ -42,9 +42,9 @@ public class ProNEngine {
     static {
         try {
             if (VirtualRuntime.is64bit()) {
-                System.loadLibrary(VirtualCore.getConfig().getLibName(true)); // my
+                System.loadLibrary(PCore.getConfig().getLibName(true)); // my
             } else {
-                System.loadLibrary(VirtualCore.getConfig().getLibName(false));
+                System.loadLibrary(PCore.getConfig().getLibName(false));
             }
         } catch (Throwable e) {
             VLog.e(TAG, VLog.getStackTraceString(e));
@@ -53,7 +53,7 @@ public class ProNEngine {
 
 
     public static void startDexOverride() {
-        List<InstalledAppInfo> installedApps = VirtualCore.get().getInstalledApps(0);
+        List<InstalledAppInfo> installedApps = PCore.get().getInstalledApps(0);
         for (InstalledAppInfo info : installedApps) {
             if (info.appMode != InstalledAppInfo.MODE_APP_USE_OUTSIDE_APK) {
                 String originDexPath = getCanonicalPath(info.getApkPath());
@@ -198,7 +198,7 @@ public class ProNEngine {
         }
 
         // lds
-        String nativeLibraryDir  = VirtualCore.get().getHostNativeLibraryDir();
+        String nativeLibraryDir  = PCore.get().getHostNativeLibraryDir();
         VLog.v(ProNEngine.TAG, "nativeLibraryDir " + nativeLibraryDir);
         if (nativeLibraryDir == null) {
             VLog.e(ProNEngine.TAG, "nativeLibraryDir is null");
@@ -209,9 +209,9 @@ public class ProNEngine {
         }
 
         try {
-            String soPath = new File(nativeLibraryDir, "lib" + VirtualCore.getConfig().getLibName(false) + ".so").getAbsolutePath();
-            String soPath64 = new File(nativeLibraryDir, "lib" + VirtualCore.getConfig().getLibName(true) + ".so").getAbsolutePath();
-            String nativePath = VEnvironment.getNativeCacheDir(VirtualCore.get().is32BitEngine()).getPath();
+            String soPath = new File(nativeLibraryDir, "lib" + PCore.getConfig().getLibName(false) + ".so").getAbsolutePath();
+            String soPath64 = new File(nativeLibraryDir, "lib" + PCore.getConfig().getLibName(true) + ".so").getAbsolutePath();
+            String nativePath = VEnvironment.getNativeCacheDir(PCore.get().is32BitEngine()).getPath();
             // todo 最后两个参数为原代码新加
             nativeEnableIORedirect(soPath, soPath64, nativePath, Build.VERSION.SDK_INT, BuildCompat.getPreviewSDKInt(), canHookDlopen(appInfo), needSkipKill(appInfo));
         } catch (Throwable e) {
@@ -227,11 +227,11 @@ public class ProNEngine {
         Object[] methods = {NativeMethods.gOpenDexFileNative, NativeMethods.gCameraNativeSetup, NativeMethods.gAudioRecordNativeCheckPermission,
                 NativeMethods.gMediaRecorderNativeSetup, NativeMethods.gAudioRecordNativeSetup};
         try {
-            nativeLaunchEngine(methods, VirtualCore.get().getHostPkg(), VClient.get().getCurrentPackage(), VirtualRuntime.isArt(), Build.VERSION.SDK_INT, NativeMethods.gCameraMethodType, NativeMethods.gAudioRecordMethodType);
+            nativeLaunchEngine(methods, PCore.get().getHostPkg(), PClient.get().getCurrentPackage(), VirtualRuntime.isArt(), Build.VERSION.SDK_INT, NativeMethods.gCameraMethodType, NativeMethods.gAudioRecordMethodType);
         } catch (Throwable e) {
             VLog.e(TAG, VLog.getStackTraceString(e));
         }
-        if ((BuildCompat.isQ()) && !VirtualCore.get().is32BitEngine()) { // lds 新增
+        if ((BuildCompat.isQ()) && !PCore.get().is32BitEngine()) { // lds 新增
             XposedHelpers.findAndHookMethod(Binder.class, "getCallingUid", new XC_MethodHook() {
                 @Override
                 protected void afterHookedMethod(MethodHookParam param) {
@@ -251,12 +251,12 @@ public class ProNEngine {
     }
 
     public static int onGetCallingUid(int originUid) {
-        if (!VClient.get().isAppRunning()) {
+        if (!PClient.get().isAppRunning()) {
             return originUid;
         }
         int callingPid = Binder.getCallingPid();
         if (callingPid == Process.myUid()) {
-            return VClient.get().getVUid();
+            return PClient.get().getVUid();
         }
         return VActivityManager.get().getUidByPid(callingPid);
     }
@@ -323,10 +323,10 @@ public class ProNEngine {
     private static native void nativeEnableIORedirect(String soPath, String soPath64, String cachePath, int apiLevel, int previewApiLevel, boolean hookDlopen, boolean skipKill);
 
     public static int onGetUid(int uid) {
-        if (!VClient.get().isAppRunning()) {
+        if (!PClient.get().isAppRunning()) {
             return uid;
         }
-        return VClient.get().getBaseVUid();
+        return PClient.get().getBaseVUid();
     }
 
 

@@ -14,7 +14,7 @@ import android.os.ResultReceiver;
 import android.text.TextUtils;
 
 import com.aimline.pro.GmsSupport;
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.SpecialComponentList;
 import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.client.stub.StubManifest;
@@ -103,7 +103,7 @@ public class VAppManagerService extends IAppManager.Stub {
             if (action.equals(Intent.ACTION_PACKAGE_REPLACED)) {
                 ApplicationInfo outInfo = null;
                 try {
-                    outInfo = VirtualCore.getPM().getApplicationInfo(pkg, 0);
+                    outInfo = PCore.getPM().getApplicationInfo(pkg, 0);
                 } catch (PackageManager.NameNotFoundException e) {
                     e.printStackTrace();
                 }
@@ -206,7 +206,7 @@ public class VAppManagerService extends IAppManager.Stub {
     private boolean loadPackageInnerLocked(PackageSetting ps) {
         boolean modeUseOutsideApk = ps.appMode == InstalledAppInfo.MODE_APP_USE_OUTSIDE_APK;
         if (modeUseOutsideApk) {
-            if (!VirtualCore.get().isOutsideInstalled(ps.packageName)) {
+            if (!PCore.get().isOutsideInstalled(ps.packageName)) {
                 return false;
             }
         }
@@ -224,7 +224,7 @@ public class VAppManagerService extends IAppManager.Stub {
         PackageCacheManager.put(pkg, ps);
         if (modeUseOutsideApk && GmsSupport.isGoogleAppOrService(pkg.packageName)) { // lds
             try {
-                PackageInfo outInfo = VirtualCore.get().getUnHookPackageManager().getPackageInfo(ps.packageName, 0);
+                PackageInfo outInfo = PCore.get().getUnHookPackageManager().getPackageInfo(ps.packageName, 0);
                 if (pkg.mVersionCode != outInfo.versionCode) {
                     VLog.d(TAG, "app (" + ps.packageName + ") has changed version, update it.");
                     installPackage(outInfo.applicationInfo.publicSourceDir, InstallOptions.USE_SOURCE_LOCATIONAPK|InstallOptions.FORCE_UPDATE, false, false); // todo ludashi modify
@@ -286,7 +286,7 @@ public class VAppManagerService extends IAppManager.Stub {
             for (String pkgName : SpecialComponentList.getPreInstallPackages()) {
                 if (!isAppInstalled(pkgName)) {
                     try {
-                        installPackage(VirtualCore.get().getUnHookPackageManager().getApplicationInfo(pkgName, 0).publicSourceDir, InstallOptions.USE_SOURCE_LOCATIONAPK, false, false);
+                        installPackage(PCore.get().getUnHookPackageManager().getApplicationInfo(pkgName, 0).publicSourceDir, InstallOptions.USE_SOURCE_LOCATIONAPK, false, false);
                     } catch (PackageManager.NameNotFoundException unused) {
                     }
                 }
@@ -328,12 +328,12 @@ public class VAppManagerService extends IAppManager.Stub {
     private InstallResult installPackage(String path, int options, boolean isNotify, boolean isResever) {
         long installTime = System.currentTimeMillis();
         if (path == null) {
-            return InstallResult.makeFailure(VirtualCore.get().getContext().getString(R.string.please_provide_apk_file_path));
+            return InstallResult.makeFailure(PCore.get().getContext().getString(R.string.please_provide_apk_file_path));
         }
 
         File packageFile = new File(path);
         if (!packageFile.exists() || !packageFile.isFile()) {
-            return InstallResult.makeFailure(VirtualCore.get().getContext().getString(R.string.apk_file_does_not_exists_please_provide_valid_file_path));
+            return InstallResult.makeFailure(PCore.get().getContext().getString(R.string.apk_file_does_not_exists_please_provide_valid_file_path));
         }
 
         VPackage pkg = null;// package info parsed form apk file
@@ -343,7 +343,7 @@ public class VAppManagerService extends IAppManager.Stub {
             e.printStackTrace();
         }
         if (pkg == null || pkg.packageName == null) {
-            return InstallResult.makeFailure(VirtualCore.get().getContext().getString(R.string.broken_apk_file_please_select_another_apk_file));
+            return InstallResult.makeFailure(PCore.get().getContext().getString(R.string.broken_apk_file_please_select_another_apk_file));
         }
         InstallResult res = new InstallResult();
         res.packageName = pkg.packageName;
@@ -394,7 +394,7 @@ public class VAppManagerService extends IAppManager.Stub {
             } catch (IOException e) {
                 //noinspection ResultOfMethodCallIgnored
                 privatePackageFile.delete();
-                return InstallResult.makeFailure(VirtualCore.get().getContext().getString(R.string.unable_to_copy_package_file));
+                return InstallResult.makeFailure(PCore.get().getContext().getString(R.string.unable_to_copy_package_file));
             }
             packageFile = privatePackageFile;
             VEnvironment.chmodPackageDictionary(packageFile);
@@ -565,7 +565,7 @@ public class VAppManagerService extends IAppManager.Stub {
         Intent intent = new Intent(action);
         intent.putExtra(extraName, extraValue);
         intent.putExtra("key_is32BitPlugin", is32BitPlugin);
-        VirtualCore.get().getContext().sendBroadcast(intent);
+        PCore.get().getContext().sendBroadcast(intent);
     }
 
     private void uninstallPackageFully(PackageSetting ps, boolean notify) {
@@ -631,7 +631,7 @@ public class VAppManagerService extends IAppManager.Stub {
         for (VPackage p : PackageCacheManager.PACKAGE_CACHE.values()) {
             PackageSetting setting = (PackageSetting) p.mExtras;
             boolean visible = setting.isInstalled(userId);
-            if ((flags & VirtualCore.GET_HIDDEN_APP) == 0 && setting.isHidden(userId)) {
+            if ((flags & PCore.GET_HIDDEN_APP) == 0 && setting.isHidden(userId)) {
                 visible = false;
             }
             if (visible) {
@@ -771,7 +771,7 @@ public class VAppManagerService extends IAppManager.Stub {
 
     @Override
     public boolean isVPkgEnable(String packageName) { // lds
-        PackageSetting setting = VirtualCore.get().getPkgSetting(packageName);
+        PackageSetting setting = PCore.get().getPkgSetting(packageName);
         return setting == null || !VirtualRuntime.is64bit() || setting.flag != 0 || (setting.is32Bit) ? true : false;
     }
 

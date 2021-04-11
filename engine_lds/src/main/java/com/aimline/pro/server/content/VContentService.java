@@ -19,7 +19,7 @@ import android.os.RemoteException;
 import android.text.TextUtils;
 import android.util.Log;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.os.VBinder;
 import com.aimline.pro.os.VUserHandle;
@@ -69,7 +69,7 @@ public final class VContentService extends IContentService.Stub {
     }
 
     private VContentService() {
-        mContext = VirtualCore.get().getContext();
+        mContext = PCore.get().getContext();
     }
 
     public static void systemReady() {

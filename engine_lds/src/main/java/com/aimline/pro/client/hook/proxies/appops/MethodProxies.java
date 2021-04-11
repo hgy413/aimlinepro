@@ -5,7 +5,7 @@ import android.app.AppOpsManager;
 import android.os.Build;
 
 import com.aimline.pro.GmsSupport;
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.Keep;
 
 import java.lang.reflect.Method;
@@ -18,10 +18,10 @@ import java.lang.reflect.Method;
 public class MethodProxies {
 
     private static void replaceUidAndPackage(Object[] args, int pkgIndex) {
-        args[pkgIndex] = VirtualCore.get().getHostPkg();
+        args[pkgIndex] = PCore.get().getHostPkg();
         int uidIndex = pkgIndex - 1;
         if (args[pkgIndex - 1] instanceof Integer) {
-            args[uidIndex] = VirtualCore.get().myUid();
+            args[uidIndex] = PCore.get().myUid();
         }
     }
 
@@ -67,7 +67,7 @@ public class MethodProxies {
     public static Object resetAllModes(Object who, Method method, Object[] args) throws Throwable {
         // force userId to 0
         args[0] = 0;
-        args[1] = VirtualCore.get().getHostPkg();
+        args[1] = PCore.get().getHostPkg();
         return method.invoke(who, args);
     }
 

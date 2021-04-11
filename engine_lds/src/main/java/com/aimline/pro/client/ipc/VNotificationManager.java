@@ -4,7 +4,7 @@ import android.app.Notification;
 import android.os.IInterface;
 import android.os.RemoteException;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.delegate.AppUtil;
 import com.aimline.pro.server.interfaces.INotificationManager;
 import com.aimline.pro.server.notification.NotificationCompat;
@@ -40,7 +40,7 @@ public class VNotificationManager extends BaseVManager<INotificationManager> {
         if (AppUtil.isLineApp(notification, packageName)) { // lds
             return false;
         }
-        return VirtualCore.get().getHostPkg().equals(packageName)
+        return PCore.get().getHostPkg().equals(packageName)
                 || mNotificationCompat.dealNotification(id, notification, packageName);
     }
 

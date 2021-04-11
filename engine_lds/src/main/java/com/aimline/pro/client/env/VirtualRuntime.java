@@ -6,7 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.Process;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.utils.VLog;
 
 import mirror.android.ddm.DdmHandleAppName;
@@ -69,7 +69,7 @@ public class VirtualRuntime {
     }
 
     public static void exit() {
-        VLog.d(VirtualRuntime.class.getSimpleName(), "Exit process : %s (%s).", getProcessName(), VirtualCore.get().getProcessName());
+        VLog.d(VirtualRuntime.class.getSimpleName(), "Exit process : %s (%s).", getProcessName(), PCore.get().getProcessName());
         Process.killProcess(android.os.Process.myPid());
     }
 

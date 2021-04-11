@@ -18,7 +18,7 @@ import android.os.IBinder;
 import android.text.TextUtils;
 import android.util.Log;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.SpecialComponentList;
 import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.client.fixer.ComponentFixer;
@@ -109,7 +109,7 @@ public class VPackageManagerService extends IPackageManager.Stub {
     }
 
     public static void systemReady() {
-        new VUserManagerService(VirtualCore.get().getContext(), get(), new char[0], get().mPackages);
+        new VUserManagerService(PCore.get().getContext(), get(), new char[0], get().mPackages);
     }
 
     public static VPackageManagerService get() {
@@ -935,7 +935,7 @@ public class VPackageManagerService extends IPackageManager.Stub {
         if (permissionInfo != null) {
             return PackageManager.PERMISSION_GRANTED;
         }
-        return VirtualCore.getPM().checkPermission(permission, StubManifest.getStubPackageName(is32bit));
+        return PCore.getPM().checkPermission(permission, StubManifest.getStubPackageName(is32bit));
     }
 
     @Override
@@ -950,14 +950,14 @@ public class VPackageManagerService extends IPackageManager.Stub {
 
         if (pkgOne == null) {
             try {
-                pkgOne = VirtualCore.get().getUnHookPackageManager().getPackageInfo(pkg1, PackageManager.GET_SIGNATURES);
+                pkgOne = PCore.get().getUnHookPackageManager().getPackageInfo(pkg1, PackageManager.GET_SIGNATURES);
             } catch (PackageManager.NameNotFoundException e) {
                 return PackageManager.SIGNATURE_UNKNOWN_PACKAGE;
             }
         }
         if (pkgTwo == null) {
             try {
-                pkgTwo = VirtualCore.get().getUnHookPackageManager().getPackageInfo(pkg2, PackageManager.GET_SIGNATURES);
+                pkgTwo = PCore.get().getUnHookPackageManager().getPackageInfo(pkg2, PackageManager.GET_SIGNATURES);
             } catch (PackageManager.NameNotFoundException e) {
                 return PackageManager.SIGNATURE_UNKNOWN_PACKAGE;
             }
@@ -970,7 +970,7 @@ public class VPackageManagerService extends IPackageManager.Stub {
         if (info != null) {
             return PackageManager.PERMISSION_GRANTED;
         }
-        return VirtualCore.getPM().checkPermission(permission, StubManifest.getStubPackageName(is32bit));
+        return PCore.getPM().checkPermission(permission, StubManifest.getStubPackageName(is32bit));
     }
 
     private final class ActivityIntentResolver extends IntentResolver<VPackage.ActivityIntentInfo, ResolveInfo> {

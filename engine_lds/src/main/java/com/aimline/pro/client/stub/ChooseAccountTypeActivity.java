@@ -17,7 +17,7 @@ import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.TextView;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.ipc.VAccountManager;
 import com.aimline.pro.R;
 import com.aimline.pro.helper.utils.VLog;
@@ -111,7 +111,7 @@ public class ChooseAccountTypeActivity extends Activity {
             String name = null;
             Drawable icon = null;
             try {
-                Resources res = VirtualCore.get().getResources(desc.packageName);
+                Resources res = PCore.get().getResources(desc.packageName);
                 icon = res.getDrawable(desc.iconId);
                 final CharSequence sequence = res.getText(desc.labelId);
                 name = sequence.toString();

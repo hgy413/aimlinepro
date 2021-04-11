@@ -7,7 +7,7 @@ import android.os.Build;
 import android.os.Parcel;
 import android.os.Parcelable;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.ipc.VPackageManager;
 import com.aimline.pro.os.VEnvironment;
 
@@ -32,13 +32,13 @@ public final class InstalledAppInfo implements Parcelable {
     }
 
     public String getApkPath() {
-        return getApkPath(VirtualCore.get().is32BitEngine());
+        return getApkPath(PCore.get().is32BitEngine());
     }
 
     public String getApkPath(boolean is32bit) {
         if (appMode == MODE_APP_USE_OUTSIDE_APK) {
             try {
-                ApplicationInfo info = VirtualCore.get().getUnHookPackageManager().getApplicationInfo(packageName, 0);
+                ApplicationInfo info = PCore.get().getUnHookPackageManager().getApplicationInfo(packageName, 0);
                 return info.publicSourceDir;
             } catch (PackageManager.NameNotFoundException e) {
                 throw new IllegalStateException(e);
@@ -47,7 +47,7 @@ public final class InstalledAppInfo implements Parcelable {
         if (("com.whatsapp".equals(packageName))
                 && appMode != MODE_APP_USE_OUTSIDE_APK
                 && Build.VERSION.SDK_INT > 23) { // lds
-            return VirtualCore.get().getWhatsAppPath();
+            return PCore.get().getWhatsAppPath();
         }
 
         if (is32bit) {
@@ -66,7 +66,7 @@ public final class InstalledAppInfo implements Parcelable {
     }
 
     public File getOdexFile() {
-        return getOdexFile(VirtualCore.get().is32BitEngine());
+        return getOdexFile(PCore.get().is32BitEngine());
     }
 
     public File getOdexFile(boolean is32Bit) {
@@ -85,11 +85,11 @@ public final class InstalledAppInfo implements Parcelable {
     }
 
     public int[] getInstalledUsers() {
-        return VirtualCore.get().getPackageInstalledUsers(packageName);
+        return PCore.get().getPackageInstalledUsers(packageName);
     }
 
     public boolean isLaunched(int userId) {
-        return VirtualCore.get().isPackageLaunched(userId, packageName);
+        return PCore.get().isPackageLaunched(userId, packageName);
     }
 
     @Override

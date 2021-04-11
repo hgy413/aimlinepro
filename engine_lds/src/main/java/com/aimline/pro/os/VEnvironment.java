@@ -3,7 +3,7 @@ package com.aimline.pro.os;
 import android.content.Context;
 import android.os.Build;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.stub.StubManifest;
 import com.aimline.pro.helper.utils.EncodeUtils;
 import com.aimline.pro.helper.utils.FileUtils;
@@ -69,7 +69,7 @@ public class VEnvironment {
 
 
     private static Context getContext() {
-        return VirtualCore.get().getContext();
+        return PCore.get().getContext();
     }
 
     private static File ensureCreated(File folder) {

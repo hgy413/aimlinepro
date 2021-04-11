@@ -15,7 +15,7 @@ import android.os.WorkSource;
 import android.text.TextUtils;
 
 import com.aimline.pro.client.core.SettingConfig;
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.base.BinderInvocationProxy;
 import com.aimline.pro.client.hook.base.MethodProxy;
 import com.aimline.pro.client.hook.base.ReplaceCallingPkgMethodProxy;
@@ -53,7 +53,7 @@ public class WifiManagerStub extends BinderInvocationProxy {
     public void inject() throws Throwable {
         super.inject();
         @SuppressLint("WifiManagerLeak")
-        WifiManager wifiManager = (WifiManager) VirtualCore.get().getContext().getSystemService(Context.WIFI_SERVICE);
+        WifiManager wifiManager = (WifiManager) PCore.get().getContext().getSystemService(Context.WIFI_SERVICE);
         if (mirror.android.net.wifi.WifiManager.mService != null) {
             try {
                 mirror.android.net.wifi.WifiManager.mService.set(wifiManager, getInvocationStub().getProxyInterface());

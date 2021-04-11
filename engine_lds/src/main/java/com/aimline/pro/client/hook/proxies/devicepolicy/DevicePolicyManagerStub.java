@@ -3,7 +3,7 @@ package com.aimline.pro.client.hook.proxies.devicepolicy;
 import android.content.ComponentName;
 import android.content.Context;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.base.BinderInvocationProxy;
 import com.aimline.pro.client.hook.base.MethodProxy;
 
@@ -48,7 +48,7 @@ public class DevicePolicyManagerStub extends BinderInvocationProxy {
 
         @Override
         public Object call(Object who, Method method, Object... args) throws Throwable {
-            args[0] = VirtualCore.get().getHostPkg();
+            args[0] = PCore.get().getHostPkg();
             return method.invoke(who, args);
         }
     }

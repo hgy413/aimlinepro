@@ -5,7 +5,7 @@ import android.content.Context;
 import android.os.Build;
 import android.os.health.SystemHealthManager;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.base.BinderInvocationProxy;
 import com.aimline.pro.client.hook.base.ReplaceLastUidMethodProxy;
 
@@ -26,7 +26,7 @@ public class BatteryStatsHub extends BinderInvocationProxy {
     public void inject() throws Throwable {
         super.inject();
         if (mirror.android.os.health.SystemHealthManager.mBatteryStats != null) {
-            SystemHealthManager manager = (SystemHealthManager) VirtualCore.get().getContext().getSystemService(Context.SYSTEM_HEALTH_SERVICE);
+            SystemHealthManager manager = (SystemHealthManager) PCore.get().getContext().getSystemService(Context.SYSTEM_HEALTH_SERVICE);
             mirror.android.os.health.SystemHealthManager.mBatteryStats.set(manager, getInvocationStub().getProxyInterface());
         }
     }

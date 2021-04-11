@@ -5,7 +5,7 @@ import android.app.AppOpsManager;
 import android.content.Context;
 import android.os.Build;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.annotations.Inject;
 import com.aimline.pro.client.hook.base.BinderInvocationProxy;
 import com.aimline.pro.client.hook.base.ReplaceCallingPkgMethodProxy;
@@ -30,7 +30,7 @@ public class AppOpsManagerStub extends BinderInvocationProxy {
     public void inject() throws Throwable {
         super.inject();
         if (mirror.android.app.AppOpsManager.mService != null) {
-            AppOpsManager appOpsManager = (AppOpsManager) VirtualCore.get().getContext().getSystemService(Context.APP_OPS_SERVICE);
+            AppOpsManager appOpsManager = (AppOpsManager) PCore.get().getContext().getSystemService(Context.APP_OPS_SERVICE);
             try {
                 mirror.android.app.AppOpsManager.mService.set(appOpsManager, getInvocationStub().getProxyInterface());
             } catch (Exception e) {

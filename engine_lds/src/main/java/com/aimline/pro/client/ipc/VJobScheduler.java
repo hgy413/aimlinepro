@@ -8,7 +8,7 @@ import android.os.IInterface;
 import android.os.RemoteException;
 
 import com.aimline.pro.client.env.VirtualRuntime;
-import com.aimline.pro.client.VClient;
+import com.aimline.pro.client.PClient;
 import com.aimline.pro.helper.compat.BuildCompat;
 import com.aimline.pro.remote.VJobWorkItem;
 import com.aimline.pro.server.interfaces.IJobService;
@@ -40,7 +40,7 @@ public class VJobScheduler extends BaseVManager<IJobService> {
 
     public int schedule(JobInfo job) {
         try {
-            return getService().schedule(VClient.get().getVUid(), job);
+            return getService().schedule(PClient.get().getVUid(), job);
         } catch (RemoteException e) {
             return VirtualRuntime.crash(e);
         }
@@ -48,7 +48,7 @@ public class VJobScheduler extends BaseVManager<IJobService> {
 
     public List<JobInfo> getAllPendingJobs() {
         try {
-            return getService().getAllPendingJobs(VClient.get().getVUid());
+            return getService().getAllPendingJobs(PClient.get().getVUid());
         } catch (RemoteException e) {
             return VirtualRuntime.crash(e);
         }
@@ -56,7 +56,7 @@ public class VJobScheduler extends BaseVManager<IJobService> {
 
     public void cancelAll() {
         try {
-            getService().cancelAll(VClient.get().getVUid());
+            getService().cancelAll(PClient.get().getVUid());
         } catch (RemoteException e) {
             e.printStackTrace();
         }
@@ -64,7 +64,7 @@ public class VJobScheduler extends BaseVManager<IJobService> {
 
     public void cancel(int jobId) {
         try {
-            getService().cancel(VClient.get().getVUid(), jobId);
+            getService().cancel(PClient.get().getVUid(), jobId);
         } catch (RemoteException e) {
             e.printStackTrace();
         }
@@ -72,7 +72,7 @@ public class VJobScheduler extends BaseVManager<IJobService> {
 
     public JobInfo getPendingJob(int jobId) {
         try {
-            return getService().getPendingJob(VClient.get().getVUid(), jobId);
+            return getService().getPendingJob(PClient.get().getVUid(), jobId);
         } catch (RemoteException e) {
             return VirtualRuntime.crash(e);
         }
@@ -83,7 +83,7 @@ public class VJobScheduler extends BaseVManager<IJobService> {
         if (workItem == null) return -1;
         if (BuildCompat.isOreo()) {
             try {
-                return getService().enqueue(VClient.get().getVUid(), job, new VJobWorkItem(workItem));
+                return getService().enqueue(PClient.get().getVUid(), job, new VJobWorkItem(workItem));
             } catch (RemoteException e) {
                 return VirtualRuntime.crash(e);
             }

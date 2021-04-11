@@ -5,7 +5,7 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.stub.RequestPermissionsActivity;
 import com.aimline.pro.server.IRequestPermissionsResult;
 
@@ -90,7 +90,7 @@ public class PermissionCompat {
 
     public static boolean isCheckPermissionRequired(int targetSdkVersion) {
         if (Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M
-                || VirtualCore.get().getTargetSdkVersion() < android.os.Build.VERSION_CODES.M) {
+                || PCore.get().getTargetSdkVersion() < android.os.Build.VERSION_CODES.M) {
             return false;
         }
         return targetSdkVersion < android.os.Build.VERSION_CODES.M;
@@ -101,7 +101,7 @@ public class PermissionCompat {
             return true;
         }
         for (String per : permissions) {
-            if (!VirtualCore.get().checkSelfPermission(per, is32Bit)) {
+            if (!PCore.get().checkSelfPermission(per, is32Bit)) {
                 return false;
             }
         }

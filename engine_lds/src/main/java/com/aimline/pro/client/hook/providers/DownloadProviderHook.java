@@ -6,11 +6,11 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.base.MethodBox;
 import com.aimline.pro.helper.compat.BuildCompat;
 import com.aimline.pro.helper.utils.VLog;
-import com.aimline.pro.client.VClient;
+import com.aimline.pro.client.PClient;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.Arrays;
@@ -43,14 +43,14 @@ class DownloadProviderHook extends ExternalProviderHook {
     @Override
     public Uri insert(MethodBox methodBox, Uri url, ContentValues initialValues) throws InvocationTargetException {
         VLog.e("DownloadManager", "insert: " + initialValues);
-        if ((VClient.get().hostSdkBigApp(29)) && ((int) initialValues.getAsInteger("destination")) == 6) { // lds
+        if ((PClient.get().hostSdkBigApp(29)) && ((int) initialValues.getAsInteger("destination")) == 6) { // lds
             return null;
         }
         String notificationPkg = initialValues.getAsString(COLUMN_NOTIFICATION_PACKAGE);
         if (notificationPkg == null) {
             return methodBox.call();
         }
-        initialValues.put(COLUMN_NOTIFICATION_PACKAGE, VirtualCore.get().getHostPkg());
+        initialValues.put(COLUMN_NOTIFICATION_PACKAGE, PCore.get().getHostPkg());
         if (initialValues.containsKey(COLUMN_COOKIE_DATA)) {
             String cookie = initialValues.getAsString(COLUMN_COOKIE_DATA);
             initialValues.remove(COLUMN_COOKIE_DATA);
@@ -68,7 +68,7 @@ class DownloadProviderHook extends ExternalProviderHook {
         for (String column : ENFORCE_REMOVE_COLUMNS) {
             initialValues.remove(column);
         }
-        initialValues.put("description", VirtualCore.get().getHostPkg());
+        initialValues.put("description", PCore.get().getHostPkg());
         return super.insert(methodBox, url, initialValues);
     }
 
@@ -77,7 +77,7 @@ class DownloadProviderHook extends ExternalProviderHook {
         VLog.e("DownloadManager", "query : selection: " + selection + ", args: " + Arrays.toString(selectionArgs));
         if ("notificationclass=?".equals(selection)) {
             selection = "description=?";
-            selectionArgs = new String[]{VirtualCore.get().getHostPkg()};
+            selectionArgs = new String[]{PCore.get().getHostPkg()};
             if (BuildCompat.isOreo()) {
                 originQueryArgs.remove(QUERY_ARG_SQL_SELECTION);
                 originQueryArgs.remove(QUERY_ARG_SQL_SELECTION_ARGS);

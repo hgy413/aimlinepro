@@ -2,7 +2,7 @@ package com.aimline.pro.client.hook.proxies.window.session;
 
 import android.os.IInterface;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.base.MethodInvocationProxy;
 import com.aimline.pro.client.hook.base.MethodInvocationStub;
 
@@ -27,7 +27,7 @@ public class WindowSessionPatch extends MethodInvocationProxy<MethodInvocationSt
         addMethodProxy(new BaseMethodProxy("addToDisplay") {
             @Override
             public Object call(Object who, Method method, Object... args) throws Throwable {
-                if (isDrawOverlays() && VirtualCore.getConfig().isDisableDrawOverlays(getAppPkg())) {
+                if (isDrawOverlays() && PCore.getConfig().isDisableDrawOverlays(getAppPkg())) {
                     return ADD_PERMISSION_DENIED;
                 }
                 return super.call(who, method, args);
@@ -36,7 +36,7 @@ public class WindowSessionPatch extends MethodInvocationProxy<MethodInvocationSt
         addMethodProxy(new BaseMethodProxy( "addToDisplayAsUser") { // lds
             @Override
             public Object call(Object who, Method method, Object... args) throws Throwable {
-                if (isDrawOverlays() && VirtualCore.getConfig().isDisableDrawOverlays(getAppPkg())) {
+                if (isDrawOverlays() && PCore.getConfig().isDisableDrawOverlays(getAppPkg())) {
                     return ADD_PERMISSION_DENIED;
                 }
                 return super.call(who, method, args);

@@ -4,7 +4,7 @@ import android.app.Service;
 import android.content.Intent;
 import android.os.IBinder;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 
 
 /**
@@ -20,7 +20,7 @@ public class KeepAliveService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        if(!VirtualCore.getConfig().isHideForegroundNotification()) {
+        if(!PCore.getConfig().isHideForegroundNotification()) {
             HiddenForeNotification.bindForeground(this);
         }
     }

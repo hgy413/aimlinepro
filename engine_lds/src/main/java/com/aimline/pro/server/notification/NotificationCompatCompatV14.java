@@ -5,8 +5,8 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
-import com.aimline.pro.client.core.VirtualCore;
-import com.aimline.pro.client.VClient;
+import com.aimline.pro.client.core.PCore;
+import com.aimline.pro.client.PClient;
 
 /**
  * @author 247321543
@@ -30,7 +30,7 @@ class NotificationCompatCompatV14 extends NotificationCompat {
         if (appContext == null) {
             return false;
         }
-        if (VClient.get().isAppUseOutsideAPK() && VirtualCore.get().isOutsideInstalled(packageName)) {
+        if (PClient.get().isAppUseOutsideAPK() && PCore.get().isOutsideInstalled(packageName)) {
             if(notification.icon != 0) {
                 getNotificationFixer().fixIconImage(appContext.getResources(), notification.contentView, false, notification);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {

@@ -12,7 +12,7 @@ import android.text.TextUtils;
 import android.util.Base64;
 import android.util.Log;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.ipc.ServiceManagerNative;
 import com.aimline.pro.client.ipc.VPackageManager;
 import com.aimline.pro.helper.utils.Reflect;
@@ -59,18 +59,18 @@ public class ProxyFCPUriCompat {
 
     public boolean needFake(Intent intent) {
         String str = intent.getPackage();
-        if (str != null && VirtualCore.get().isAppInstalled(str)) {
+        if (str != null && PCore.get().isAppInstalled(str)) {
             return false;
         }
         ComponentName component = intent.getComponent();
-        if (component == null || !VirtualCore.get().isAppInstalled(component.getPackageName())) {
+        if (component == null || !PCore.get().isAppInstalled(component.getPackageName())) {
             return true;
         }
         return false;
     }
 
     public String getAuthority() {
-        return VirtualCore.getConfig().getProxyFileContentProviderAuthority();
+        return PCore.getConfig().getProxyFileContentProviderAuthority();
     }
 
     private String encode(String str) throws UnsupportedEncodingException {

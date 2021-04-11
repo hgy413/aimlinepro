@@ -6,7 +6,7 @@ import android.os.Parcel;
 import android.os.Parcelable;
 import android.util.SparseArray;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.os.VEnvironment;
 import com.aimline.pro.remote.InstalledAppInfo;
 
@@ -47,7 +47,7 @@ public class PackageSetting implements Parcelable {
     public String getApkPath(boolean is32bit) {
         if (appMode == MODE_APP_USE_OUTSIDE_APK) {
             try {
-                ApplicationInfo info = VirtualCore.get().getUnHookPackageManager().getApplicationInfo(packageName, 0);
+                ApplicationInfo info = PCore.get().getUnHookPackageManager().getApplicationInfo(packageName, 0);
                 return info.publicSourceDir;
             } catch (PackageManager.NameNotFoundException e) {
                 e.printStackTrace();

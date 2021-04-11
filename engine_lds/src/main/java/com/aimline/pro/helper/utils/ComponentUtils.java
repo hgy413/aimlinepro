@@ -7,7 +7,7 @@ import android.content.pm.ComponentInfo;
 import android.os.Build;
 
 import com.aimline.pro.GmsSupport;
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.SpecialComponentList;
 import com.aimline.pro.client.stub.ShadowPendingActivity;
 import com.aimline.pro.client.stub.ShadowPendingReceiver;
@@ -163,7 +163,7 @@ public class ComponentUtils {
         }
         newIntent.setDataAndType(newIntent.getData(), newType);
 
-        String packageName32bit = VirtualCore.getConfig().getHostPackageName();
+        String packageName32bit = PCore.getConfig().getHostPackageName();
         switch (type) {
             case ActivityManagerCompat.INTENT_SENDER_ACTIVITY: {
                 newIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

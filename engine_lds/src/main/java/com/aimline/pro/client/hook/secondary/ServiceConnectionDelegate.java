@@ -9,10 +9,10 @@ import android.os.IBinder;
 import android.os.RemoteException;
 import android.util.Log;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.collection.ArrayMap;
 import com.aimline.pro.helper.compat.BuildCompat;
-import com.aimline.pro.client.VClient;
+import com.aimline.pro.client.PClient;
 import com.aimline.pro.server.IBinderDelegateService;
 
 import mirror.android.app.ActivityThread;
@@ -39,7 +39,7 @@ public class ServiceConnectionDelegate extends IServiceConnection.Stub {
         }
         try {
             Object activityThread = ActivityThread.currentActivityThread.call();
-            Object loadApk = ContextImpl.mPackageInfo.get(VirtualCore.get().getContext());
+            Object loadApk = ContextImpl.mPackageInfo.get(PCore.get().getContext());
             Handler handler = ActivityThread.getHandler.call(activityThread);
             sd = LoadedApk.getServiceDispatcher.call(loadApk, connection, context, handler, flags);
         } catch (Exception e) {
@@ -54,7 +54,7 @@ public class ServiceConnectionDelegate extends IServiceConnection.Stub {
     public static IServiceConnection removeDelegate(Context context, ServiceConnection conn) {
         IServiceConnection connection = null;
         try {
-            Object loadApk = ContextImpl.mPackageInfo.get(VirtualCore.get().getContext());
+            Object loadApk = ContextImpl.mPackageInfo.get(PCore.get().getContext());
             connection = LoadedApk.forgetServiceDispatcher.call(loadApk, context, conn);
         } catch (Exception e) {
             Log.e("ConnectionDelegate", "forgetServiceDispatcher", e);
@@ -92,7 +92,7 @@ public class ServiceConnectionDelegate extends IServiceConnection.Stub {
         if (delegateService != null) {
             name = delegateService.getComponent();
             service = delegateService.getService();
-            IBinder proxy = ProxyServiceFactory.getProxyService(VClient.get().getCurrentApplication(), name, service);
+            IBinder proxy = ProxyServiceFactory.getProxyService(PClient.get().getCurrentApplication(), name, service);
             if (proxy != null) {
                 service = proxy;
             }

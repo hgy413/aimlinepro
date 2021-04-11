@@ -6,7 +6,7 @@ import android.os.IInterface;
 import android.os.Parcel;
 import android.os.RemoteException;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 
 import java.io.FileDescriptor;
 import java.lang.reflect.InvocationHandler;
@@ -35,7 +35,7 @@ abstract class StubBinder implements IBinder {
 	}
 
 	public String getHostPkg(){
-		return VirtualCore.get().getHostPkg();
+		return PCore.get().getHostPkg();
 	}
 
 	@Override

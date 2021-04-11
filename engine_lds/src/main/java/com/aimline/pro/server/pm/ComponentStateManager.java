@@ -6,7 +6,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.util.SparseArray;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 
 import java.util.Map;
 
@@ -35,7 +35,7 @@ public class ComponentStateManager {
         private SharedPreferences sharedPreferences;
 
         private UserComponentState(int userId) {
-            sharedPreferences = VirtualCore.get().getContext().getSharedPreferences("va_components_state_u" + userId, Context.MODE_PRIVATE);
+            sharedPreferences = PCore.get().getContext().getSharedPreferences("va_components_state_u" + userId, Context.MODE_PRIVATE);
         }
 
         public int get(ComponentName componentName) {

@@ -19,7 +19,7 @@ import android.os.RemoteException;
 import android.text.TextUtils;
 import android.util.SparseArray;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.compat.ObjectsCompat;
 import com.aimline.pro.helper.utils.Singleton;
 import com.aimline.pro.os.VEnvironment;
@@ -68,7 +68,7 @@ public class VPackageInstallerService extends IPackageInstaller.Stub {
     private Context mContext;
 
     private VPackageInstallerService() {
-        mContext = VirtualCore.get().getContext();
+        mContext = PCore.get().getContext();
         mInstallThread = new HandlerThread("PackageInstaller");
         mInstallThread.start();
         mInstallHandler = new Handler(mInstallThread.getLooper());

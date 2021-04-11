@@ -27,10 +27,10 @@ import android.os.RemoteException;
 import android.text.TextUtils;
 
 import com.aimline.pro.client.ProNEngine;
-import com.aimline.pro.client.VClient;
+import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.ad.AdProxyManager;
 import com.aimline.pro.client.badger.BadgerManager;
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.Constants;
 import com.aimline.pro.client.env.SpecialComponentList;
 import com.aimline.pro.client.hook.base.MethodProxy;
@@ -553,7 +553,7 @@ public class MethodProxies {
                 }
             }
 
-            ActivityInfo activityInfo = VirtualCore.get().resolveActivityInfo(intent, userId);
+            ActivityInfo activityInfo = PCore.get().resolveActivityInfo(intent, userId);
             if (activityInfo == null || !isFaceBookFilter(activityInfo.packageName)) { // lds
                 VLog.e("VActivityManager", "Unable to resolve activityInfo : %s", intent);
                 if (intent.getPackage() != null && isAppPkg(intent.getPackage())) {
@@ -561,7 +561,7 @@ public class MethodProxies {
                 }
                 //args[intentIndex] = ComponentUtils.processOutsideIntent(userId, VCore.get().is64BitEngine(), intent);
                 args[intentIndex] = ProxyFCPUriCompat.get().fakeFileUri(intent);
-                ResolveInfo resolveInfo = VirtualCore.get().getUnHookPackageManager().resolveActivity(intent, 0);
+                ResolveInfo resolveInfo = PCore.get().getUnHookPackageManager().resolveActivity(intent, 0);
                 if (resolveInfo == null || resolveInfo.activityInfo == null) {
                     return ActivityManagerCompat.START_INTENT_NOT_RESOLVED;
                 }
@@ -580,12 +580,12 @@ public class MethodProxies {
             if (res != 0 && resultTo != null && requestCode > 0) {
                 VActivityManager.get().sendCancelActivityResult(resultTo, resultWho, requestCode);
             }
-            PackageSetting ps = VirtualCore.get().getPkgSetting(activityInfo.packageName); // lds
-            return ps == null || !ps.is32Bit || (VirtualCore.get().is32BitEngineInstalled()) ? ((int)0) : ((int)0);
+            PackageSetting ps = PCore.get().getPkgSetting(activityInfo.packageName); // lds
+            return ps == null || !ps.is32Bit || (PCore.get().is32BitEngineInstalled()) ? ((int)0) : ((int)0);
         }
 
         private boolean handleInstallRequest(Intent intent) {
-            IAppRequestListener listener = VirtualCore.get().getAppRequestListener();
+            IAppRequestListener listener = PCore.get().getAppRequestListener();
             if (listener != null) {
                 Uri packageUri = intent.getData();
                 if (SCHEME_FILE.equals(packageUri.getScheme())) {
@@ -631,7 +631,7 @@ public class MethodProxies {
         }
 
         private boolean handleUninstallRequest(Intent intent) {
-            IAppRequestListener listener = VirtualCore.get().getAppRequestListener();
+            IAppRequestListener listener = PCore.get().getAppRequestListener();
             if (listener != null) {
                 Uri packageUri = intent.getData();
                 if (SCHEME_PACKAGE.equals(packageUri.getScheme())) {
@@ -1033,7 +1033,7 @@ public class MethodProxies {
 
         @Override
         public Object call(Object who, Method method, Object... args) throws Throwable {
-            args[7] = VirtualCore.get().getHostPkg();
+            args[7] = PCore.get().getHostPkg();
             return super.call(who, method, args);
         }
 
@@ -1065,11 +1065,11 @@ public class MethodProxies {
             if (userId == VUserHandle.USER_NULL) {
                 return method.invoke(who, args);
             }
-            ServiceInfo serviceInfo = VirtualCore.get().resolveServiceInfo(service, userId);
+            ServiceInfo serviceInfo = PCore.get().resolveServiceInfo(service, userId);
             if (serviceInfo != null && isFaceBookFilter(serviceInfo.packageName)) { // lds
                 if (MethodProxy.isAppProcess()
                         && ("com.google.android.gms".equals(serviceInfo.packageName))
-                        && !SpecialComponentList.isGmsOrSocialAppListContains(VClient.get().getCurrentPackage())) { // lds
+                        && !SpecialComponentList.isGmsOrSocialAppListContains(PClient.get().getCurrentPackage())) { // lds
                     return 0;
                 }
 
@@ -1080,7 +1080,7 @@ public class MethodProxies {
                 return VActivityManager.get().bindService(caller.asBinder(), token, service, resolvedType,
                         connDelegate, flags, userId);
             }
-            ResolveInfo resolveInfo = VirtualCore.get().getUnHookPackageManager().resolveService(service, 0);
+            ResolveInfo resolveInfo = PCore.get().getUnHookPackageManager().resolveService(service, 0);
             if (resolveInfo == null) {
                 return (int) 0;
             }
@@ -1123,11 +1123,11 @@ public class MethodProxies {
                 userId = service.getIntExtra("_VA_|_user_id_", VUserHandle.USER_NULL);
             }
             service.setDataAndType(service.getData(), resolvedType);
-            ServiceInfo serviceInfo = VirtualCore.get().resolveServiceInfo(service, VUserHandle.myUserId());
+            ServiceInfo serviceInfo = PCore.get().resolveServiceInfo(service, VUserHandle.myUserId());
             if (serviceInfo != null && (MethodProxy.isFaceBookFilter(serviceInfo.packageName))) { // lds
                 return VActivityManager.get().startService(service, resolvedType, userId);
             }
-            ResolveInfo resolveInfo = VirtualCore.get().getUnHookPackageManager().resolveService(service, 0);
+            ResolveInfo resolveInfo = PCore.get().getUnHookPackageManager().resolveService(service, 0);
             if (resolveInfo == null || !isVisiblePackage(resolveInfo.serviceInfo.applicationInfo)) {
                 return null;
             }
@@ -1625,7 +1625,7 @@ public class MethodProxies {
             String resolvedType = (String) args[2];
             intent.setDataAndType(intent.getData(), resolvedType);
             ComponentName componentName = intent.getComponent();
-            PackageManager pm = VirtualCore.getPM();
+            PackageManager pm = PCore.getPM();
             if (componentName == null) {
                 ResolveInfo resolveInfo = pm.resolveService(intent, 0);
                 if (resolveInfo != null && resolveInfo.serviceInfo != null) {
@@ -1764,7 +1764,7 @@ public class MethodProxies {
             // If the activity label/icon isn't specified, the application's label/icon is shown instead
             // Android usually does that for us, but in this case we want info about the contained app, not VIrtualApp itself
             if (label == null || icon == null) {
-                Application app = VClient.get().getCurrentApplication();
+                Application app = PClient.get().getCurrentApplication();
                 if (app != null) {
                     try {
                         if (label == null) {
@@ -1783,7 +1783,7 @@ public class MethodProxies {
                 }
             }
 
-            TaskDescriptionDelegate descriptionDelegate = VirtualCore.get().getTaskDescriptionDelegate();
+            TaskDescriptionDelegate descriptionDelegate = PCore.get().getTaskDescriptionDelegate();
             if (descriptionDelegate != null) {
                 td = descriptionDelegate.getTaskDescription(td);
             }
@@ -1874,8 +1874,8 @@ public class MethodProxies {
             Intent intent = (Intent) args[iAdd + 1];
             String type = (String) args[iAdd + 2];
             intent.setDataAndType(intent.getData(), type);
-            if (VirtualCore.get().getAppCallback() != null) { // lds
-                VirtualCore.get().getAppCallback().handleIntent(intent);
+            if (PCore.get().getAppCallback() != null) { // lds
+                PCore.get().getAppCallback().handleIntent(intent);
             }
             Intent newIntent = handleIntent(intent);
             if (newIntent != null) {
@@ -1942,7 +1942,7 @@ public class MethodProxies {
         private Intent handleInstallShortcutIntent(Intent intent) {
             Intent shortcut = intent.getParcelableExtra(Intent.EXTRA_SHORTCUT_INTENT);
             if (shortcut != null) {
-                ComponentName component = shortcut.resolveActivity(VirtualCore.getPM());
+                ComponentName component = shortcut.resolveActivity(PCore.getPM());
                 if (component != null) {
                     String pkg = component.getPackageName();
                     Intent newShortcutIntent = new Intent();
@@ -1958,7 +1958,7 @@ public class MethodProxies {
                     Intent.ShortcutIconResource icon = intent.getParcelableExtra(Intent.EXTRA_SHORTCUT_ICON_RESOURCE);
                     if (icon != null && !TextUtils.equals(icon.packageName, getHostPkg())) {
                         try {
-                            Resources resources = VirtualCore.get().getResources(pkg);
+                            Resources resources = PCore.get().getResources(pkg);
                             int resId = resources.getIdentifier(icon.resourceName, "drawable", pkg);
                             if (resId > 0) {
                                 //noinspection deprecation
@@ -2144,7 +2144,7 @@ public class MethodProxies {
 
         @Override
         public Object call(Object who, Method method, Object... args) throws Throwable {
-            if (!VClient.get().isAppUseOutsideAPK()) {
+            if (!PClient.get().isAppUseOutsideAPK()) {
                 return 0;
             }
             return super.call(who, method, args);

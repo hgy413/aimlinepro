@@ -11,7 +11,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.widget.RemoteViews;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.compat.BuildCompat;
 import com.aimline.pro.helper.utils.BitmapUtils;
 import com.aimline.pro.helper.utils.Reflect;
@@ -171,7 +171,7 @@ import mirror.com.android.internal.R_Hide;
                 }
             }
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
-                mirror.android.widget.RemoteViews.mPackage.set(remoteViews, VirtualCore.get().getHostPkg());
+                mirror.android.widget.RemoteViews.mPackage.set(remoteViews, PCore.get().getHostPkg());
             }
         }
         return hasIcon;

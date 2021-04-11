@@ -32,11 +32,11 @@ import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.TextView;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.Constants;
 import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.R;
-import com.aimline.pro.client.VClient;
+import com.aimline.pro.client.PClient;
 import com.aimline.pro.helper.utils.Reflect;
 import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.os.VUserHandle;
@@ -375,7 +375,7 @@ public class ResolverActivity extends Activity implements AdapterView.OnItemClic
                             intent.getComponent());
                 } else {
                     try {
-                        Reflect.on(VClient.get().getCurrentApplication().getPackageManager()).call("setLastChosenActivity",
+                        Reflect.on(PClient.get().getCurrentApplication().getPackageManager()).call("setLastChosenActivity",
                                 intent,
                                 intent.resolveTypeIfNeeded(getContentResolver()),
                                 PackageManager.MATCH_DEFAULT_ONLY,
@@ -388,7 +388,7 @@ public class ResolverActivity extends Activity implements AdapterView.OnItemClic
         }
 
         if (intent != null) {
-            ActivityInfo info = VirtualCore.get().resolveActivityInfo(intent, mLaunchedFromUid);
+            ActivityInfo info = PCore.get().resolveActivityInfo(intent, mLaunchedFromUid);
             if (info == null) {
                 startActivity(intent);
             } else {

@@ -4,7 +4,7 @@ import android.annotation.TargetApi;
 import android.content.Context;
 import android.os.Build;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.annotations.Inject;
 import com.aimline.pro.client.hook.base.BinderInvocationProxy;
 
@@ -21,7 +21,7 @@ public class InputMethodManagerStub extends BinderInvocationProxy {
 	public InputMethodManagerStub() {
 		super(
 				InputMethodManager.mService.get(
-						VirtualCore.get().getContext().getSystemService(Context.INPUT_METHOD_SERVICE)),
+						PCore.get().getContext().getSystemService(Context.INPUT_METHOD_SERVICE)),
 				Context.INPUT_METHOD_SERVICE);
 	}
 

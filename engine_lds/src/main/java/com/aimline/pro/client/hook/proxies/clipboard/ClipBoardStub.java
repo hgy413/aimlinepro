@@ -4,7 +4,7 @@ import android.content.Context;
 import android.os.Build;
 import android.os.IInterface;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.base.BinderInvocationProxy;
 import com.aimline.pro.client.hook.base.ReplaceLastPkgMethodProxy;
 
@@ -27,7 +27,7 @@ public class ClipBoardStub extends BinderInvocationProxy {
             return ClipboardManager.getService.call();
         } else if (ClipboardManagerOreo.mService != null) {
             android.content.ClipboardManager cm = (android.content.ClipboardManager)
-                    VirtualCore.get().getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+                    PCore.get().getContext().getSystemService(Context.CLIPBOARD_SERVICE);
             return ClipboardManagerOreo.mService.get(cm);
         } else if (ClipboardManagerOreo.sService != null) {
             //samsung
@@ -57,7 +57,7 @@ public class ClipBoardStub extends BinderInvocationProxy {
         super.inject();
         if (ClipboardManagerOreo.mService != null) {
             android.content.ClipboardManager cm = (android.content.ClipboardManager)
-                    VirtualCore.get().getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+                    PCore.get().getContext().getSystemService(Context.CLIPBOARD_SERVICE);
             ClipboardManagerOreo.mService.set(cm, getInvocationStub().getProxyInterface());
         } else if (ClipboardManagerOreo.sService != null) {
             //samsung 8.0

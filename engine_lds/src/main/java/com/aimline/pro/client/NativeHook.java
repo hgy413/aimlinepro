@@ -3,7 +3,7 @@ package com.aimline.pro.client;
 import android.content.Context;
 import android.text.TextUtils;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -32,7 +32,7 @@ public class NativeHook {
         int indexOf;
         File[] externalCacheDirs = context.getExternalCacheDirs();
         if (!(externalCacheDirs == null || externalCacheDirs.length == 0)) {
-            String hostPkg = VirtualCore.get().getHostPkg();
+            String hostPkg = PCore.get().getHostPkg();
             HashSet hashSet = new HashSet();
             HashMap hashMap = new HashMap();
             String str2 = hostPkg + File.separator + "virtual" + File.separator + userId + File.separator;

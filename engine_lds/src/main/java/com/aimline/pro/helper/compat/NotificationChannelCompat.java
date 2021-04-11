@@ -9,7 +9,7 @@ import android.app.NotificationManager;
 import android.content.Context;
 import android.os.Build;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.Constants;
 
 import java.util.List;
@@ -22,7 +22,7 @@ public class NotificationChannelCompat {
 
     public static boolean enable(){
         if(android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.O){
-            return VirtualCore.get().getTargetSdkVersion() >= android.os.Build.VERSION_CODES.O;
+            return PCore.get().getTargetSdkVersion() >= android.os.Build.VERSION_CODES.O;
         }
         return false;
     }
@@ -64,7 +64,7 @@ public class NotificationChannelCompat {
 
     public static Notification.Builder createBuilder(Context context, String channelId){
         if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                 && VirtualCore.get().getTargetSdkVersion() >= android.os.Build.VERSION_CODES.O) {
+                 && PCore.get().getTargetSdkVersion() >= android.os.Build.VERSION_CODES.O) {
             return new Notification.Builder(context, channelId);
         }else{
             return new Notification.Builder(context);
@@ -75,7 +75,7 @@ public class NotificationChannelCompat {
     @SuppressLint({"NewApi"})
     public static void updateChannelGroups(Object obj) {
         if (obj.getClass() == ParceledListSlice.TYPE) {
-            List<NotificationChannelGroup> notificationChannelGroups = ((NotificationManager)VirtualCore.get().getContext().getSystemService(Context.NOTIFICATION_SERVICE)).getNotificationChannelGroups();
+            List<NotificationChannelGroup> notificationChannelGroups = ((NotificationManager) PCore.get().getContext().getSystemService(Context.NOTIFICATION_SERVICE)).getNotificationChannelGroups();
             List<?> parceledList = ParceledListSlice.getList.call(obj, new Object[0]);
             if (notificationChannelGroups != null && parceledList != null) {
                 for (Object v1: parceledList) {

@@ -1,6 +1,6 @@
 package com.aimline.pro.open;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.os.VUserInfo;
 import com.aimline.pro.os.VUserManager;
 import com.aimline.pro.remote.InstalledAppInfo;
@@ -11,7 +11,7 @@ import com.aimline.pro.remote.InstalledAppInfo;
 public class MultiAppHelper {
 
     public static int installExistedPackage(String pkg) throws IllegalStateException {
-        return installExistedPackage(VirtualCore.get().getInstalledAppInfo(pkg, 0));
+        return installExistedPackage(PCore.get().getInstalledAppInfo(pkg, 0));
     }
 
     public static int installExistedPackage(InstalledAppInfo info) throws IllegalStateException {
@@ -38,7 +38,7 @@ public class MultiAppHelper {
                 throw new IllegalStateException();
             }
         }
-        boolean success = VirtualCore.get().installPackageAsUser(nextUserId, info.packageName);
+        boolean success = PCore.get().installPackageAsUser(nextUserId, info.packageName);
         if (!success) {
             throw new IllegalStateException("install fail");
         }

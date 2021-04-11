@@ -14,7 +14,7 @@ import android.os.IInterface;
 import android.os.RemoteException;
 
 import com.aimline.pro.client.env.VirtualRuntime;
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.server.IPackageInstaller;
 import com.aimline.pro.server.interfaces.IPackageManager;
 
@@ -46,7 +46,7 @@ public class VPackageManager extends BaseVManager<IPackageManager> {
 
     public int checkPermission(String permission, String pkgName, int userId) {
         try {
-            return getService().checkPermission(VirtualCore.get().is32BitEngine(), permission, pkgName, userId);
+            return getService().checkPermission(PCore.get().is32BitEngine(), permission, pkgName, userId);
         } catch (RemoteException e) {
             return VirtualRuntime.crash(e);
         }

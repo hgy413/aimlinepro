@@ -5,7 +5,7 @@ import android.content.pm.PackageManager;
 import android.os.IBinder;
 import android.os.IInterface;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.annotations.Inject;
 import com.aimline.pro.client.hook.base.BinderInvocationStub;
 import com.aimline.pro.client.hook.base.MethodInvocationProxy;
@@ -60,7 +60,7 @@ public class ActivityManagerStub extends MethodInvocationProxy<MethodInvocationS
     @Override
     protected void onBindMethods() {
         super.onBindMethods();
-        if (VirtualCore.get().isVAppProcess()) {
+        if (PCore.get().isVAppProcess()) {
             addMethodProxy(new StaticMethodProxy("setRequestedOrientation") {
                 @Override
                 public Object call(Object who, Method method, Object... args) throws Throwable {

@@ -22,8 +22,8 @@ import android.os.Parcelable;
 import android.os.Process;
 import android.util.SparseArray;
 
-import com.aimline.pro.client.core.VirtualCore;
-import com.aimline.pro.client.VClient;
+import com.aimline.pro.client.core.PCore;
+import com.aimline.pro.client.PClient;
 
 import java.io.PrintWriter;
 
@@ -192,7 +192,7 @@ public final class VUserHandle implements Parcelable {
 
     /** @hide */
     public static int getCallingUserId() {
-        return getUserId(VClient.get().getCallingVUid());
+        return getUserId(PClient.get().getCallingVUid());
     }
 
     /**
@@ -234,7 +234,7 @@ public final class VUserHandle implements Parcelable {
     }
 
     public static int myAppId() {
-        return getAppId(VClient.get().getVUid());
+        return getAppId(PClient.get().getVUid());
     }
 
     /**
@@ -312,14 +312,14 @@ public final class VUserHandle implements Parcelable {
      * @hide
      */
     public static int myUserId() {
-        return getUserId(VClient.get().getVUid());
+        return getUserId(PClient.get().getVUid());
     }
 
     public static int realUserId(){
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.JELLY_BEAN_MR1) {
             return 0;
         }
-        return getUserId(VirtualCore.get().myUid());
+        return getUserId(PCore.get().myUid());
     }
 
     /**

@@ -110,7 +110,7 @@ public final class InvocationStubManager {
         for (IInjector injector : mInjectors.values()) {
             injector.inject();
         }
-        if (VirtualCore.get().isVAppProcess()) {
+        if (PCore.get().isVAppProcess()) {
             // XXX: Lazy inject the Instrumentation,
             addInjector(AppInstrumentation.getDefault());
         }
@@ -134,13 +134,13 @@ public final class InvocationStubManager {
     }
 
     private void injectInternal() throws Throwable {
-        if (VirtualCore.get().isMainProcess()) {
+        if (PCore.get().isMainProcess()) {
             if (Features.mLog) {
                 VLog.d(TAG, "injectInternal isMainProcess");
             }
             return;
         }
-        if (VirtualCore.get().isServerProcess()) {
+        if (PCore.get().isServerProcess()) {
             addInjector(new ActivityManagerStub());
             addInjector(new PackageManagerStub());
             if (Features.mLog) {
@@ -148,7 +148,7 @@ public final class InvocationStubManager {
             }
             return;
         }
-        if (VirtualCore.get().isVAppProcess()) {
+        if (PCore.get().isVAppProcess()) {
             addInjector(new LibCoreStub());
             addInjector(new ActivityManagerStub());
             addInjector(new PackageManagerStub());

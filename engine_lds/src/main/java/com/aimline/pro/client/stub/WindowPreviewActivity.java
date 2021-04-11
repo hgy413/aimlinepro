@@ -14,7 +14,7 @@ import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.R;
 import com.aimline.pro.helper.utils.VLog;
 
@@ -32,7 +32,7 @@ public class WindowPreviewActivity extends Activity {
     public static final List<String> mAppList = Arrays.asList(new String[]{"com.whatsapp", "com.instagram.android", "com.facebook.orca"});
 
     public static void previewActivity(int userId, ActivityInfo info) {
-        Context context = VirtualCore.get().getContext();
+        Context context = PCore.get().getContext();
         Intent windowBackgroundIntent = new Intent(context, WindowPreviewActivity.class);
         windowBackgroundIntent.putExtra("_VA_|user_id", userId);
         windowBackgroundIntent.putExtra("_VA_|activity_info", info);
@@ -98,7 +98,7 @@ public class WindowPreviewActivity extends Activity {
         if (packageName == null) {
             return;
         }
-        PackageManager pm = VirtualCore.get().getUnHookPackageManager();
+        PackageManager pm = PCore.get().getUnHookPackageManager();
         Drawable iconDrawable = null;
         CharSequence strLabel = null;
         try {

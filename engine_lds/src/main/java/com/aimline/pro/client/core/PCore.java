@@ -43,7 +43,7 @@ import com.aimline.pro.client.ipc.VPackageManager;
 import com.aimline.pro.BuildConfig;
 import com.aimline.pro.R;
 import com.aimline.pro.SandXposed;
-import com.aimline.pro.client.VClient;
+import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.fixer.ContextFixer;
 import com.aimline.pro.client.hook.delegate.TaskDescriptionDelegate;
 import com.aimline.pro.client.stub.StubManifest;
@@ -74,12 +74,12 @@ import mirror.android.app.ActivityThread;
  *
  * @version 3.5
  */
-public final class VirtualCore extends BaseVManager<IAppManager> {
+public final class PCore extends BaseVManager<IAppManager> {
 
     public static final int GET_HIDDEN_APP = 0x00000001;
-    private static final String TAG = VirtualCore.class.getSimpleName();
+    private static final String TAG = PCore.class.getSimpleName();
     @SuppressLint("StaticFieldLeak")
-    private static VirtualCore gCore = new VirtualCore();
+    private static PCore gCore = new PCore();
     private final int myUid = Process.myUid();
     /**
      * Client Package Manager
@@ -117,14 +117,14 @@ public final class VirtualCore extends BaseVManager<IAppManager> {
     private AppRequestListener mAppRequestListener;
     private String mWhatsAppPath;
 
-    private VirtualCore() {
+    private PCore() {
     }
 
     public static SettingConfig getConfig() {
         return get().mConfig;
     }
 
-    public static VirtualCore get() {
+    public static PCore get() {
         return gCore;
     }
 
@@ -201,7 +201,7 @@ public final class VirtualCore extends BaseVManager<IAppManager> {
         this.mVirtualEngineCallback = callback;
     }
     public void setCrashHandler(CrashHandler handler) {
-        VClient.get().setCrashHandler(handler);
+        PClient.get().setCrashHandler(handler);
     }
 
     public TaskDescriptionDelegate getTaskDescriptionDelegate() {

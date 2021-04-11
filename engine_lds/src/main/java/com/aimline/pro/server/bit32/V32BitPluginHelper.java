@@ -11,7 +11,7 @@ import android.os.MemoryFile;
 import android.os.ParcelFileDescriptor;
 import android.os.Process;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.client.ipc.ProviderCall;
 import com.aimline.pro.helper.compat.NativeLibraryHelperCompat;
@@ -49,7 +49,7 @@ public class V32BitPluginHelper extends ContentProvider {
     };
 
     private static String getAuthority32() {
-        return VirtualCore.getConfig().get32bitHelperAuthority();
+        return PCore.getConfig().get32bitHelperAuthority();
     }
 
     @Override
@@ -107,7 +107,7 @@ public class V32BitPluginHelper extends ContentProvider {
 
     private Bundle invokeInner(Bundle extras) { // my
         Bundle param = extras.getBundle("param_bundle");
-        return VirtualCore.get().get32BitHelperCallback().invokeFromAnyWhere(param);
+        return PCore.get().get32BitHelperCallback().invokeFromAnyWhere(param);
     }
 
     private Bundle cleanPackageData32(Bundle extras) {
@@ -229,7 +229,7 @@ public class V32BitPluginHelper extends ContentProvider {
     }
 
     public static Bundle invoke(Bundle param) { // my
-        if (VirtualCore.get().is32BitEngineInstalled()) {
+        if (PCore.get().is32BitEngineInstalled()) {
             try {
                 Bundle res = getHelper()
                         .methodName(METHODS[7])
@@ -253,11 +253,11 @@ public class V32BitPluginHelper extends ContentProvider {
     }
 
     private static ProviderCall.Builder getHelper() {
-        return new ProviderCall.Builder(VirtualCore.get().getContext(), getAuthority32());
+        return new ProviderCall.Builder(PCore.get().getContext(), getAuthority32());
     }
 
     public static List<ActivityManager.RunningAppProcessInfo> getRunningAppProcess32() {
-        if (VirtualCore.get().is32BitEngineInstalled()) {
+        if (PCore.get().is32BitEngineInstalled()) {
             Bundle res = getHelper().methodName(METHODS[0]).callSafely();
             if (res != null) {
                 return res.getParcelableArrayList("running_processes");
@@ -267,7 +267,7 @@ public class V32BitPluginHelper extends ContentProvider {
     }
 
     public static List<ActivityManager.RunningTaskInfo> getRunningTasks32(int maxNum) {
-        if (VirtualCore.get().is32BitEngineInstalled()) {
+        if (PCore.get().is32BitEngineInstalled()) {
             Bundle res = getHelper().methodName(METHODS[1]).addArg("max_num", maxNum).callSafely();
             if (res != null) {
                 return res.getParcelableArrayList("running_tasks");
@@ -278,7 +278,7 @@ public class V32BitPluginHelper extends ContentProvider {
 
 
     public static List<ActivityManager.RecentTaskInfo> getRecentTasks32(int maxNum, int flags) {
-        if (VirtualCore.get().is32BitEngineInstalled()) {
+        if (PCore.get().is32BitEngineInstalled()) {
             Bundle res = getHelper()
                     .methodName(METHODS[2])
                     .addArg("max_num", maxNum)
@@ -292,20 +292,20 @@ public class V32BitPluginHelper extends ContentProvider {
     }
 
     public static void forceStop32(int pid) {
-        if (VirtualCore.get().is32BitEngineInstalled()) {
+        if (PCore.get().is32BitEngineInstalled()) {
             getHelper().methodName(METHODS[3]).addArg("target", pid).callSafely();
         }
     }
 
     public static void forceStop32(int[] pids) {
-        if (VirtualCore.get().is32BitEngineInstalled()) {
+        if (PCore.get().is32BitEngineInstalled()) {
             getHelper().methodName(METHODS[3]).addArg("target", pids).callSafely();
         }
     }
 
 
     public static void uninstallPackage32(int userId, String packageName) {
-        if (VirtualCore.get().is32BitEngineInstalled()) { // lds
+        if (PCore.get().is32BitEngineInstalled()) { // lds
             getHelper().methodName(METHODS[5])
                     .addArg("user_id", userId)
                     .addArg("package_name", packageName)
@@ -314,7 +314,7 @@ public class V32BitPluginHelper extends ContentProvider {
     }
 
     public static void cleanPackageData32(int userId, String packageName) {
-        if (VirtualCore.get().is32BitEngineInstalled()) { // lds
+        if (PCore.get().is32BitEngineInstalled()) { // lds
             getHelper().methodName(METHODS[6])
                     .addArg("user_id", userId)
                     .addArg("package_name", packageName)
@@ -323,7 +323,7 @@ public class V32BitPluginHelper extends ContentProvider {
     }
 
     public static boolean copyPackage32(String packagePath, String packageName) {
-        if (VirtualCore.get().is32BitEngineInstalled()) {
+        if (PCore.get().is32BitEngineInstalled()) {
             try {
                 FileInputStream is = new FileInputStream(packagePath);
                 byte[] content = FileUtils.toByteArray(is);

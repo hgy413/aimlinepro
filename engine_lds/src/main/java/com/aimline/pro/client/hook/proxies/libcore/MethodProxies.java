@@ -1,8 +1,8 @@
 package com.aimline.pro.client.hook.proxies.libcore;
 
 import com.aimline.pro.client.ProNEngine;
-import com.aimline.pro.client.VClient;
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.PClient;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.base.MethodProxy;
 import com.aimline.pro.helper.utils.Reflect;
 
@@ -29,8 +29,8 @@ class MethodProxies {
             if (result != null) {
                 Reflect pwd = Reflect.on(result);
                 int uid = pwd.get("st_uid");
-                if (uid == VirtualCore.get().myUid()) {
-                    pwd.set("st_uid", VClient.get().getVUid());
+                if (uid == PCore.get().myUid()) {
+                    pwd.set("st_uid", PClient.get().getVUid());
                 }
             }
             return result;
@@ -49,8 +49,8 @@ class MethodProxies {
             if (result != null) {
                 Reflect pwd = Reflect.on(result);
                 int uid = pwd.get("st_uid");
-                if (uid == VirtualCore.get().myUid()) {
-                    pwd.set("st_uid", VClient.get().getVUid());
+                if (uid == PCore.get().myUid()) {
+                    pwd.set("st_uid", PClient.get().getVUid());
                 }
             }
             return result;
@@ -67,8 +67,8 @@ class MethodProxies {
                 if (result != null) {
                     Reflect pwd = Reflect.on(result);
                     int uid = pwd.get("pw_uid");
-                    if (uid == VirtualCore.get().myUid()) {
-                        pwd.set("pw_uid", VClient.get().getVUid());
+                    if (uid == PCore.get().myUid()) {
+                        pwd.set("pw_uid", PClient.get().getVUid());
                     }
                 }
                 return result;
@@ -100,7 +100,7 @@ class MethodProxies {
                 if (result != null) {
                     Reflect ucred = Reflect.on(result);
                     int uid = ucred.get("uid");
-                    if (uid == VirtualCore.get().myUid()) {
+                    if (uid == PCore.get().myUid()) {
                         ucred.set("uid", getBaseVUid());
                     }
                 }
@@ -126,7 +126,7 @@ class MethodProxies {
         @Override
         public Object afterCall(Object who, Method method, Object[] args, Object result) throws Throwable {
             int uid = (int) st_uid.get(result);
-            if (uid == VirtualCore.get().myUid()) {
+            if (uid == PCore.get().myUid()) {
                 st_uid.set(result, getBaseVUid());
             }
             return result;

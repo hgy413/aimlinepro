@@ -5,7 +5,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Parcelable;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.compat.ContentProviderCompat;
 
 import java.io.Serializable;
@@ -17,7 +17,7 @@ public class ProviderCall {
 
     public static Bundle callSafely(String authority, String methodName, String arg, Bundle bundle) {
         try {
-            return call(authority, VirtualCore.get().getContext(), methodName, arg, bundle);
+            return call(authority, PCore.get().getContext(), methodName, arg, bundle);
         } catch (IllegalAccessException e) {
             e.printStackTrace();
         }
@@ -26,7 +26,7 @@ public class ProviderCall {
 
     // lds
     public static Bundle call(String authority, String methodName, String arg, Bundle bundle) throws IllegalAccessException {
-        return ProviderCall.call(authority, VirtualCore.get().getContext(), methodName, arg, bundle);
+        return ProviderCall.call(authority, PCore.get().getContext(), methodName, arg, bundle);
     }
 
     public static Bundle call(String authority, Context context, String method, String arg, Bundle bundle) throws IllegalAccessException {

@@ -3,7 +3,7 @@ package com.aimline.pro.client.hook.proxies.notification;
 import android.app.Notification;
 import android.os.Build;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.SpecialComponentList;
 import com.aimline.pro.client.hook.base.MethodProxy;
 import com.aimline.pro.client.hook.utils.MethodParameterUtils;
@@ -155,7 +155,7 @@ class MethodProxies {
         @Override
         public Object call(Object who, Method method, Object... args) throws Throwable {
             String pkg = MethodParameterUtils.replaceFirstAppPkg(args);
-            if (VirtualCore.get().isAppInstalled(pkg)) {
+            if (PCore.get().isAppInstalled(pkg)) {
                 VNotificationManager.get().cancelAllNotification(pkg, getAppUserId());
                 return 0;
             }

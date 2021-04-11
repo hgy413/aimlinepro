@@ -8,12 +8,12 @@ import android.content.pm.PackageManager;
 
 import com.aimline.pro.client.ad.AdProxyManager;
 import com.aimline.pro.client.core.SettingConfig;
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.client.ipc.VirtualLocationManager;
 import com.aimline.pro.helper.utils.ComponentUtils;
 import com.aimline.pro.server.pm.PackageSetting;
-import com.aimline.pro.client.VClient;
+import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.hook.annotations.LogInvocation;
 import com.aimline.pro.os.VUserHandle;
 import com.aimline.pro.remote.VDeviceConfig;
@@ -36,31 +36,31 @@ public abstract class MethodProxy {
     }
 
     public static String getHostPkg() {
-        return VirtualCore.get().getHostPkg();
+        return PCore.get().getHostPkg();
     }
 
     public static String getAppPkg() {
-        return VClient.get().getCurrentPackage();
+        return PClient.get().getCurrentPackage();
     }
 
     protected static Context getHostContext() {
-        return VirtualCore.get().getContext();
+        return PCore.get().getContext();
     }
 
     protected static boolean isAppProcess() {
-        return VirtualCore.get().isVAppProcess();
+        return PCore.get().isVAppProcess();
     }
 
     protected static boolean isServerProcess() {
-        return VirtualCore.get().isServerProcess();
+        return PCore.get().isServerProcess();
     }
 
     protected static boolean isMainProcess() {
-        return VirtualCore.get().isMainProcess();
+        return PCore.get().isMainProcess();
     }
 
     protected static int getVUid() {
-        return VClient.get().getVUid();
+        return PClient.get().getVUid();
     }
 
     public static int getAppUserId() {
@@ -72,36 +72,36 @@ public abstract class MethodProxy {
     }
 
     protected static int getBaseVUid() {
-        return VClient.get().getBaseVUid();
+        return PClient.get().getBaseVUid();
     }
 
     protected static int getRealUid() {
-        return VirtualCore.get().myUid();
+        return PCore.get().myUid();
     }
 
     protected static SettingConfig getConfig() {
-        return VirtualCore.getConfig();
+        return PCore.getConfig();
     }
 
     protected static VDeviceConfig getDeviceConfig() {
-        return VClient.get().getDeviceConfig();
+        return PClient.get().getDeviceConfig();
     }
 
     protected static boolean isFakeLocationEnable() {
-        return VirtualLocationManager.get().getMode(VUserHandle.myUserId(), VClient.get().getCurrentPackage()) != 0;
+        return VirtualLocationManager.get().getMode(VUserHandle.myUserId(), PClient.get().getCurrentPackage()) != 0;
     }
 
     public static boolean isVisiblePackage(ApplicationInfo info) { // lds
         return AdProxyManager.get().isInited() ? true :
                 (getHostPkg().equals(info.packageName))
                         || (ComponentUtils.isSystemApp(info))
-                        || (VirtualCore.get().isOutsidePackageVisible(info.packageName))
+                        || (PCore.get().isOutsidePackageVisible(info.packageName))
                         || (info.packageName.startsWith("com.android."));
     }
 
     public static boolean isVisiblePackage(String packageName) {
         try {
-            ApplicationInfo info = VirtualCore.get().getUnHookPackageManager().getApplicationInfo(packageName, 0);
+            ApplicationInfo info = PCore.get().getUnHookPackageManager().getApplicationInfo(packageName, 0);
             return isVisiblePackage(info);
         } catch (PackageManager.NameNotFoundException e) {
             e.printStackTrace();
@@ -126,10 +126,10 @@ public abstract class MethodProxy {
     }
 
     public static void replaceUidAndPackage(Object[] args, int pkgIndex) { // lds
-        args[pkgIndex] = VirtualCore.get().getHostPkg();
+        args[pkgIndex] = PCore.get().getHostPkg();
         int uidIndex = pkgIndex - 1;
         if (args[pkgIndex - 1] instanceof Integer) {
-            args[uidIndex] = VirtualCore.get().myUid();
+            args[uidIndex] = PCore.get().myUid();
         }
     }
 
@@ -137,7 +137,7 @@ public abstract class MethodProxy {
         ComponentName component = intent.getComponent();
         if (component != null) {
             String pkg = component.getPackageName();
-            SettingConfig config = VirtualCore.getConfig();
+            SettingConfig config = PCore.getConfig();
             return pkg.equals(config.getHostPackageName())
                     || pkg.equals(config.get32bitEnginePackageName()); // lds
         }
@@ -175,11 +175,11 @@ public abstract class MethodProxy {
     }
 
     public boolean isAppPkg(String pkg) {
-        return VirtualCore.get().isAppInstalled(pkg);
+        return PCore.get().isAppInstalled(pkg);
     }
 
     protected PackageManager getPM() {
-        return VirtualCore.getPM();
+        return PCore.getPM();
     }
 
     @Override
@@ -193,8 +193,8 @@ public abstract class MethodProxy {
                 || ("com.facebook.lite".equals(packageName))
                 || ("com.facebook.orca".equals(packageName))
                 || ("com.facebook.mlite".equals(packageName))) {
-            PackageSetting setting = VirtualCore.get().getPkgSetting(packageName);
-            if (setting != null && (setting.is32Bit) && !VirtualCore.get().is32BitEngineInstalled()) {
+            PackageSetting setting = PCore.get().getPkgSetting(packageName);
+            if (setting != null && (setting.is32Bit) && !PCore.get().is32BitEngineInstalled()) {
                 return false;
             }
 
@@ -204,7 +204,7 @@ public abstract class MethodProxy {
                 return false;
             }
 
-            return VirtualRuntime.is64bit() ? true: VirtualCore.get().isVPkgEnable(packageName);
+            return VirtualRuntime.is64bit() ? true: PCore.get().isVPkgEnable(packageName);
         }
 
         return true;
@@ -213,6 +213,6 @@ public abstract class MethodProxy {
     // lds
     public static boolean isHostOrOutSideVisiblePackage(String packageName) {
         return getHostPkg().equals(packageName)
-                || VirtualCore.get().isOutsidePackageVisible(packageName);
+                || PCore.get().isOutsidePackageVisible(packageName);
     }
 }

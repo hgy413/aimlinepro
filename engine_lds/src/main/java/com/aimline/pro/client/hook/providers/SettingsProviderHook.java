@@ -3,7 +3,7 @@ package com.aimline.pro.client.hook.providers;
 import android.os.Build;
 import android.os.Bundle;
 
-import com.aimline.pro.client.VClient;
+import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.hook.base.MethodBox;
 import com.aimline.pro.remote.VDeviceConfig;
 
@@ -52,7 +52,7 @@ public class SettingsProviderHook extends ExternalProviderHook {
 
     @Override
     public Bundle call(MethodBox methodBox, String method, String arg, Bundle extras) throws InvocationTargetException {
-        if (!VClient.get().isAppRunning()) {
+        if (!PClient.get().isAppRunning()) {
             return methodBox.call();
         }
         int methodType = getMethodType(method);
@@ -62,7 +62,7 @@ public class SettingsProviderHook extends ExternalProviderHook {
                 return wrapBundle(arg, presetValue);
             }
             if ("android_id".equals(arg)) {
-                VDeviceConfig config = VClient.get().getDeviceConfig();
+                VDeviceConfig config = PClient.get().getDeviceConfig();
                 if (config.enable && config.androidId != null) {
                     return wrapBundle("android_id", config.androidId);
                 }

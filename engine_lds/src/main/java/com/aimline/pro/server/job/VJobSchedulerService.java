@@ -11,7 +11,7 @@ import android.os.Parcelable;
 import android.os.PersistableBundle;
 import android.text.TextUtils;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.ipc.VJobScheduler;
 import com.aimline.pro.client.stub.StubManifest;
 import com.aimline.pro.helper.utils.Singleton;
@@ -42,12 +42,12 @@ public class VJobSchedulerService extends IJobService.Stub {
     private int mNextJobId = 1;
 
     private final JobScheduler mScheduler = (JobScheduler)
-            VirtualCore.get().getContext().getSystemService(Context.JOB_SCHEDULER_SERVICE);
+            PCore.get().getContext().getSystemService(Context.JOB_SCHEDULER_SERVICE);
 
     private final ComponentName mJobProxyComponent;
 
     private VJobSchedulerService() {
-        mJobProxyComponent = new ComponentName(VirtualCore.get().getHostPkg(), StubManifest.STUB_JOB);
+        mJobProxyComponent = new ComponentName(PCore.get().getHostPkg(), StubManifest.STUB_JOB);
         readJobs();
     }
 

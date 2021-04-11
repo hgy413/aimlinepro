@@ -5,7 +5,7 @@ import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.BuildConfig;
 import com.aimline.pro.helper.compat.IntentCompat;
@@ -51,7 +51,7 @@ public class ShadowPendingActivity extends Activity {
             flagsMask &= ~IntentCompat.IMMUTABLE_FLAGS;
             flagsValues &= flagsMask;
             finalIntent.setFlags((finalIntent.getFlags() & ~flagsMask) | flagsValues);
-            ActivityInfo info = VirtualCore.get().resolveActivityInfo(intent, data.userId);
+            ActivityInfo info = PCore.get().resolveActivityInfo(intent, data.userId);
             int res = VActivityManager.get().startActivity(finalIntent, info, ext.resultTo, ext.options, ext.resultWho, ext.requestCode, data.userId);
             if (res != 0 && ext.resultTo != null && ext.requestCode > 0) {
                 VActivityManager.get().sendCancelActivityResult(ext.resultTo, ext.resultWho, ext.requestCode);

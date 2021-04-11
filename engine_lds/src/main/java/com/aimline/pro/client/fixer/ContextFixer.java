@@ -5,7 +5,7 @@ import android.content.ContextWrapper;
 import android.os.Build;
 
 import com.aimline.pro.client.core.InvocationStubManager;
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.delegate.AppUtil;
 import com.aimline.pro.client.hook.proxies.graphics.GraphicsStatsStub;
 
@@ -45,11 +45,11 @@ public class ContextFixer {
         } catch (Throwable e) {
             e.printStackTrace();
         }
-        if (!VirtualCore.get().isVAppProcess()) {
+        if (!PCore.get().isVAppProcess()) {
             return;
         }
 
-        String hostPkg = VirtualCore.get().getHostPkg();
+        String hostPkg = PCore.get().getHostPkg();
         ContextImpl.mBasePackageName.set(context, hostPkg);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
             ContextImplKitkat.mOpPackageName.set(context, hostPkg);

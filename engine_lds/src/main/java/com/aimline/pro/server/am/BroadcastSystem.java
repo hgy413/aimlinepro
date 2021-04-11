@@ -11,7 +11,7 @@ import android.os.HandlerThread;
 import android.os.IBinder;
 import android.os.Message;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.SpecialComponentList;
 import com.aimline.pro.helper.collection.ArrayMap;
 import com.aimline.pro.helper.compat.BuildCompat;
@@ -62,7 +62,7 @@ public class BroadcastSystem {
             VLog.e(TAG, "exist a BroadcastSystem object", new Object[0]);
             return;
         }
-        BroadcastSystem.instance = new BroadcastSystem(VirtualCore.get().getContext(), activityManagerService, appManagerService);
+        BroadcastSystem.instance = new BroadcastSystem(PCore.get().getContext(), activityManagerService, appManagerService);
     }
 
     public void addMapAndSendAnrMsg(ActivityInfo info, PendingResultData pendingResultData) {

@@ -10,12 +10,12 @@ import android.os.Build;
 import android.os.Bundle;
 
 import com.aimline.pro.client.core.InvocationStubManager;
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.fixer.ActivityFixer;
 import com.aimline.pro.client.fixer.ContextFixer;
 import com.aimline.pro.client.interfaces.IInjector;
 import com.aimline.pro.helper.compat.ActivityManagerCompat;
-import com.aimline.pro.client.VClient;
+import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.hook.proxies.am.HCallbackStub;
 
 import java.lang.reflect.Field;
@@ -67,7 +67,7 @@ public final class AppInstrumentation extends InstrumentationDelegate implements
     }
 
     private static AppInstrumentation create() {
-        Instrumentation instrumentation = ActivityThread.mInstrumentation.get(VirtualCore.mainThread());
+        Instrumentation instrumentation = ActivityThread.mInstrumentation.get(PCore.mainThread());
         if (instrumentation instanceof AppInstrumentation) {
             return (AppInstrumentation) instrumentation;
         }
@@ -77,13 +77,13 @@ public final class AppInstrumentation extends InstrumentationDelegate implements
 
     @Override
     public void inject() { // todo ludashi
-        this.base = ActivityThread.mInstrumentation.get(VirtualCore.mainThread());
-        ActivityThread.mInstrumentation.set(VirtualCore.mainThread(), this);
+        this.base = ActivityThread.mInstrumentation.get(PCore.mainThread());
+        ActivityThread.mInstrumentation.set(PCore.mainThread(), this);
     }
 
     @Override
     public boolean isEnvBad() {
-        return !checkInstrumentation(ActivityThread.mInstrumentation.get(VirtualCore.mainThread()));
+        return !checkInstrumentation(ActivityThread.mInstrumentation.get(PCore.mainThread()));
     }
 
     private boolean checkInstrumentation(Instrumentation instrumentation) {
@@ -136,7 +136,7 @@ public final class AppInstrumentation extends InstrumentationDelegate implements
 //                //
 //            }
 //        }
-        VirtualCore.get().getAppCallback().beforeActivityCreate(activity); // my
+        PCore.get().getAppCallback().beforeActivityCreate(activity); // my
         checkActivityCallback();
         ContextFixer.fixContext(activity);
         ActivityFixer.fixActivity(activity);
@@ -171,18 +171,18 @@ public final class AppInstrumentation extends InstrumentationDelegate implements
         }
         setActivityOrientation(activity);  // lds
         super.callActivityOnCreate(activity, icicle);
-        VirtualCore.get().getAppCallback().afterActivityCreate(activity); // my
+        PCore.get().getAppCallback().afterActivityCreate(activity); // my
     }
 
     @Override
     public void callActivityOnResume(Activity activity) {
-        VirtualCore.get().getAppCallback().beforeActivityResume(activity); // my
+        PCore.get().getAppCallback().beforeActivityResume(activity); // my
         super.callActivityOnResume(activity);
-        VirtualCore.get().getAppCallback().afterActivityResume(activity); // my
+        PCore.get().getAppCallback().afterActivityResume(activity); // my
         if (!AppInstrumentation.mActivityList.contains(activity.getClass().getName())) {
             // lds
-            VirtualCore.get().sendBroadcast("com.aimline.pro.app.RESUME_ACTIVITY",
-                    "resume_activity_pkg_name", VClient.get().getCurrentPackage());
+            PCore.get().sendBroadcast("com.aimline.pro.app.RESUME_ACTIVITY",
+                    "resume_activity_pkg_name", PClient.get().getCurrentPackage());
         }
     }
 
@@ -201,16 +201,16 @@ public final class AppInstrumentation extends InstrumentationDelegate implements
 
     @Override
     public void callActivityOnDestroy(Activity activity) {
-        VirtualCore.get().getAppCallback().beforeActivityDestroy(activity); // my
+        PCore.get().getAppCallback().beforeActivityDestroy(activity); // my
         super.callActivityOnDestroy(activity);
-        VirtualCore.get().getAppCallback().afterActivityDestroy(activity); // my
+        PCore.get().getAppCallback().afterActivityDestroy(activity); // my
     }
 
     @Override
     public void callActivityOnPause(Activity activity) {
-        VirtualCore.get().getAppCallback().beforeActivityPause(activity); // my
+        PCore.get().getAppCallback().beforeActivityPause(activity); // my
         super.callActivityOnPause(activity);
-        VirtualCore.get().getAppCallback().afterActivityPause(activity); // my
+        PCore.get().getAppCallback().afterActivityPause(activity); // my
     }
 
     @Override

@@ -7,8 +7,8 @@ import android.os.IBinder;
 import android.os.Message;
 import android.os.RemoteException;
 
-import com.aimline.pro.client.VClient;
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.PClient;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.interfaces.IInjector;
 import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.helper.AvoidRecursive;
@@ -60,7 +60,7 @@ public class HCallbackStub implements Handler.Callback, IInjector {
     }
 
     private static Handler getH() {
-        return ActivityThread.mH.get(VirtualCore.mainThread());
+        return ActivityThread.mH.get(PCore.mainThread());
     }
 
     private static Handler.Callback getHCallback() {
@@ -111,14 +111,14 @@ public class HCallbackStub implements Handler.Callback, IInjector {
 
         Object item = activityCallbacks.get(0);
         if (BuildCompat.isQ() && item.getClass() == TopResumedActivityChangeItem.TYPE) {
-            Object activityClientRecord = ActivityThread.mActivities.get(VirtualCore.mainThread()).get(token);
+            Object activityClientRecord = ActivityThread.mActivities.get(PCore.mainThread()).get(token);
             if (activityClientRecord != null && TopResumedActivityChangeItem.mOnTop.get(item) ==
                     ActivityThreadQ.ActivityClientRecord.isTopResumedActivity.get(activityClientRecord)) {
                 return false;
             }
         }
 
-        if (ClientTransactionHandler.getActivityClient.call(VirtualCore.mainThread(), token) != null) {
+        if (ClientTransactionHandler.getActivityClient.call(PCore.mainThread(), token) != null) {
             return true;
         }
         if (item.getClass() != LaunchActivityItem.TYPE) {
@@ -150,8 +150,8 @@ public class HCallbackStub implements Handler.Callback, IInjector {
         if (info == null) {
             return true;
         }
-        if (VClient.get().getClientConfig() == null) {
-            InstalledAppInfo installedAppInfo = VirtualCore.get().getInstalledAppInfo(info.packageName, 0);
+        if (PClient.get().getClientConfig() == null) {
+            InstalledAppInfo installedAppInfo = PCore.get().getInstalledAppInfo(info.packageName, 0);
             if (installedAppInfo == null) {
                 return true;
             }
@@ -159,8 +159,8 @@ public class HCallbackStub implements Handler.Callback, IInjector {
             getH().sendMessageAtFrontOfQueue(Message.obtain(msg));
             return false;
         }
-        if (!VClient.get().isAppRunning()) {
-            VClient.get().bindApplication(info.packageName, info.processName);
+        if (!PClient.get().isAppRunning()) {
+            PClient.get().bindApplication(info.packageName, info.processName);
             getH().sendMessageAtFrontOfQueue(Message.obtain(msg));
             return false;
         }
@@ -178,7 +178,7 @@ public class HCallbackStub implements Handler.Callback, IInjector {
             }
         }
         VActivityManager.get().onActivityCreate(saveInstance.virtualToken, token, taskId);
-        ClassLoader appClassLoader = VClient.get().getClassLoader(info.applicationInfo);
+        ClassLoader appClassLoader = PClient.get().getClassLoader(info.applicationInfo);
         intent.setExtrasClassLoader(appClassLoader);
         if (BuildCompat.isPie()) {
             LaunchActivityItem.mIntent.set(r, intent);

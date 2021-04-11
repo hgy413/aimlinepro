@@ -3,7 +3,7 @@ package com.aimline.pro.client.hook.base;
 import android.content.Context;
 
 import com.aimline.pro.client.core.InvocationStubManager;
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.interfaces.IInjector;
 import com.aimline.pro.client.hook.annotations.Inject;
 import com.aimline.pro.client.hook.annotations.LogInvocation;
@@ -119,7 +119,7 @@ public abstract class MethodInvocationProxy<T extends MethodInvocationStub> impl
     public abstract void inject() throws Throwable;
 
     public Context getContext() {
-        return VirtualCore.get().getContext();
+        return PCore.get().getContext();
     }
 
     public T getInvocationStub() {

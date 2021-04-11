@@ -3,7 +3,7 @@ package com.aimline.pro.client.hook.proxies.notification;
 import android.os.Build;
 import android.os.IInterface;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.annotations.Inject;
 import com.aimline.pro.client.hook.base.MethodInvocationProxy;
 import com.aimline.pro.client.hook.base.MethodInvocationStub;
@@ -75,8 +75,8 @@ public class NotificationManagerStub extends MethodInvocationProxy<MethodInvocat
                 addMethodProxy(new StaticMethodProxy("getNotificationChannels") { // lds
                     @Override
                     public Object call(Object who, Method method, Object... args) throws Throwable {
-                        args[0] = VirtualCore.get().getHostPkg();
-                        args[1] = VirtualCore.get().getHostPkg();
+                        args[0] = PCore.get().getHostPkg();
+                        args[1] = PCore.get().getHostPkg();
                         return super.call(who, method, args);
                     }
                 });
@@ -88,8 +88,8 @@ public class NotificationManagerStub extends MethodInvocationProxy<MethodInvocat
                 addMethodProxy(new StaticMethodProxy("getNotificationChannel") {
                     @Override
                     public Object call(Object who, Method method, Object... args) throws Throwable {
-                        args[0] = VirtualCore.get().getHostPkg();
-                        args[2] = VirtualCore.get().getHostPkg();
+                        args[0] = PCore.get().getHostPkg();
+                        args[2] = PCore.get().getHostPkg();
                         return super.call(who, method, args);
                     }
                 });
@@ -115,8 +115,8 @@ public class NotificationManagerStub extends MethodInvocationProxy<MethodInvocat
             addMethodProxy(new StaticMethodProxy("getConversationNotificationChannel") {
                 @Override
                 public Object call(Object who, Method method, Object... args) throws Throwable {
-                    args[0] = VirtualCore.get().getHostPkg();
-                    args[2] = VirtualCore.get().getHostPkg();
+                    args[0] = PCore.get().getHostPkg();
+                    args[2] = PCore.get().getHostPkg();
                     return super.call(who, method, args);
                 }
             });

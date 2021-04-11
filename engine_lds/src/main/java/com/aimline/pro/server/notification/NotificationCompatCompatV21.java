@@ -12,13 +12,13 @@ import android.os.Parcelable;
 import android.text.TextUtils;
 import android.widget.RemoteViews;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.ipc.VPackageManager;
 import com.aimline.pro.helper.compat.NotificationChannelCompat;
 import com.aimline.pro.helper.compat.ProxyFCPUriCompat;
 import com.aimline.pro.helper.utils.ArrayUtils;
 import com.aimline.pro.helper.utils.Reflect;
-import com.aimline.pro.client.VClient;
+import com.aimline.pro.client.PClient;
 
 import java.util.List;
 
@@ -40,7 +40,7 @@ import mirror.android.app.NotificationO;
     public boolean dealNotification(int id, Notification notification, String packageName) {
         Context appContext = getAppContext(packageName);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            if(VirtualCore.get().getTargetSdkVersion() >= android.os.Build.VERSION_CODES.O) {
+            if(PCore.get().getTargetSdkVersion() >= android.os.Build.VERSION_CODES.O) {
                 if (TextUtils.isEmpty(notification.getChannelId())) {
                     NotificationO.mChannelId.set(notification, NotificationChannelCompat.DEFAULT_ID);
                 }
@@ -51,7 +51,7 @@ import mirror.android.app.NotificationO;
             dealNotificationAfter28(notification);
         } catch (Exception e) {
             e.printStackTrace();
-            VClient.get().getCrashHandler().handle(e);
+            PClient.get().getCrashHandler().handle(e);
         }
 
         try { // lds
@@ -59,7 +59,7 @@ import mirror.android.app.NotificationO;
                     || resolveRemoteViews(appContext, id, packageName, notification.publicVersion);
         } catch (Exception e) {
             e.printStackTrace();
-            VClient.get().getCrashHandler().handle(e);
+            PClient.get().getCrashHandler().handle(e);
             return false;
         }
     }
@@ -98,7 +98,7 @@ import mirror.android.app.NotificationO;
 
     private PackageInfo getOutSidePackageInfo(String packageName){
         try {
-            return  VirtualCore.get().getUnHookPackageManager().getPackageInfo(packageName, PackageManager.GET_SHARED_LIBRARY_FILES);
+            return  PCore.get().getUnHookPackageManager().getPackageInfo(packageName, PackageManager.GET_SHARED_LIBRARY_FILES);
         } catch (Throwable e) {
             return null;
         }

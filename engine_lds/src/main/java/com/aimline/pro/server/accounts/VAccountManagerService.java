@@ -29,7 +29,7 @@ import android.util.Log;
 import android.util.SparseArray;
 import android.util.Xml;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.compat.AccountManagerCompat;
 import com.aimline.pro.helper.utils.Singleton;
 import com.aimline.pro.helper.utils.VLog;
@@ -74,7 +74,7 @@ public class VAccountManagerService extends IAccountManager.Stub {
     private final LinkedList<AuthTokenRecord> authTokenRecords = new LinkedList<>();
     private final LinkedHashMap<String, Session> mSessions = new LinkedHashMap<>();
     private final AuthenticatorCache cache = new AuthenticatorCache();
-    private Context mContext = VirtualCore.get().getContext();
+    private Context mContext = PCore.get().getContext();
     private long lastAccountChangeTime = 0;
 
     public static VAccountManagerService get() {

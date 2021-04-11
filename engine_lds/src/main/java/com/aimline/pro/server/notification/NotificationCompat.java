@@ -7,7 +7,7 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.widget.RemoteViews;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -74,12 +74,12 @@ public abstract class NotificationCompat {
     }
 
     public Context getHostContext() {
-        return VirtualCore.get().getContext();
+        return PCore.get().getContext();
     }
 
     PackageInfo getPackageInfo(String packageName) {
         try {
-            return VirtualCore.get().getUnHookPackageManager().getPackageInfo(packageName, 0);
+            return PCore.get().getUnHookPackageManager().getPackageInfo(packageName, 0);
         } catch (PackageManager.NameNotFoundException e) {
             // ignore
         }

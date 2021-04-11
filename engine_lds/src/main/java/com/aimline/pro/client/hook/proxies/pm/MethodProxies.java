@@ -25,8 +25,8 @@ import android.os.RemoteException;
 import android.text.TextUtils;
 
 import com.aimline.pro.GmsSupport;
-import com.aimline.pro.client.VClient;
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.PClient;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.SpecialComponentList;
 import com.aimline.pro.client.fixer.ComponentFixer;
 import com.aimline.pro.client.hook.base.MethodProxy;
@@ -136,7 +136,7 @@ class MethodProxies {
         @Override
         public Object call(Object who, Method method, Object... args) throws Throwable {
             String sharedUserName = (String) args[0];
-            return VirtualCore.get().getUidForSharedUser(sharedUserName);
+            return PCore.get().getUidForSharedUser(sharedUserName);
         }
 
         @Override
@@ -665,7 +665,7 @@ class MethodProxies {
                     Iterator<ResolveInfo> iterator = hostResult.iterator();
                     while (iterator.hasNext()) {
                         ResolveInfo info = iterator.next();
-                        if (info != null && info.activityInfo != null && !VirtualCore.get().isAppInstalled(info.activityInfo.packageName)) { // lds
+                        if (info != null && info.activityInfo != null && !PCore.get().isAppInstalled(info.activityInfo.packageName)) { // lds
                             continue;
                         }
                         iterator.remove();
@@ -790,13 +790,13 @@ class MethodProxies {
         public Object call(Object who, Method method, Object... args) throws Throwable {
             String pkg = (String) args[0];
 
-            String currentPkg = VClient.get().getCurrentPackage();
+            String currentPkg = PClient.get().getCurrentPackage();
 
             int flags = (int) args[1];
             int userId = VUserHandle.myUserId();
             // lds
             if (isAppProcess() && GmsSupport.GMS_PKG.equals(pkg)
-                    && !SpecialComponentList.isGmsOrSocialAppListContains(VClient.get().getCurrentPackage())) {
+                    && !SpecialComponentList.isGmsOrSocialAppListContains(PClient.get().getCurrentPackage())) {
                 return null;
             }
             if ((0x400000 & flags) != 0) {
@@ -978,7 +978,7 @@ class MethodProxies {
             }
             String[] pkgs = VPackageManager.get().getPackagesForUid(uid);
             if (pkgs == null) {
-                return VirtualCore.get().getUnHookPackageManager().getPackagesForUid(uid);
+                return PCore.get().getUnHookPackageManager().getPackagesForUid(uid);
             }
             return pkgs;
         }
@@ -1087,8 +1087,8 @@ class MethodProxies {
             if (uid1 == uid2) {
                 return PackageManager.SIGNATURE_MATCH;
             }
-            String[] pkgs1 = VirtualCore.getPM().getPackagesForUid(uid1);
-            String[] pkgs2 = VirtualCore.getPM().getPackagesForUid(uid2);
+            String[] pkgs1 = PCore.getPM().getPackagesForUid(uid1);
+            String[] pkgs2 = PCore.getPM().getPackagesForUid(uid2);
             if (pkgs1 == null || pkgs1.length == 0) {
                 return PackageManager.SIGNATURE_UNKNOWN_PACKAGE;
             }
@@ -1133,7 +1133,7 @@ class MethodProxies {
         public Object call(Object who, Method method, Object... args) throws Throwable {
             String pkgName = (String) args[0];
             try {
-                VirtualCore.get().uninstallPackage(pkgName);
+                PCore.get().uninstallPackage(pkgName);
                 IPackageDeleteObserver2 observer = (IPackageDeleteObserver2) args[1];
                 if (observer != null) {
                     observer.onPackageDeleted(pkgName, 0, "done.");
@@ -1195,7 +1195,7 @@ class MethodProxies {
         @Override
         public Object call(Object who, Method method, Object... args) throws Throwable {
             String pkg = (String) args[0];
-            String currentPkg = VClient.get().getCurrentPackage();
+            String currentPkg = PClient.get().getCurrentPackage();
             if (isAppProcess() && GmsSupport.GMS_PKG.equals(pkg) && !SpecialComponentList.isGmsOrSocialAppListContains(currentPkg)) { // lds
                 return null;
             }
@@ -1309,9 +1309,9 @@ class MethodProxies {
             int flags = (int) args[0];
             List<PackageInfo> packageInfos = null;
             if (isAppProcess()) {
-                packageInfos = new ArrayList(VirtualCore.get().getInstalledAppCount());
+                packageInfos = new ArrayList(PCore.get().getInstalledAppCount());
             } else {
-                packageInfos = VirtualCore.get().getUnHookPackageManager().getInstalledPackages(flags);
+                packageInfos = PCore.get().getUnHookPackageManager().getInstalledPackages(flags);
             }
 
             packageInfos.addAll(VPackageManager.get().getInstalledPackages(flags, userId));
@@ -1528,7 +1528,7 @@ class MethodProxies {
             int v0 = ArrayUtils.indexOf(args, String.class, 0);
             if (v0 >= 0) {
                 String v3 = (String) args[v0];
-                args[v0] = VirtualCore.get().getHostPkg();
+                args[v0] = PCore.get().getHostPkg();
                 VLog.v(TAG, "getSharedLibraries callingPackage " + v3, new Object[0]);
             }
 

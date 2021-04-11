@@ -7,7 +7,7 @@ import android.os.Build;
 import android.text.TextUtils;
 import android.util.Log;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.helper.utils.ArrayUtils;
 import com.aimline.pro.helper.utils.Reflect;
@@ -46,7 +46,7 @@ public class NativeLibraryHelperCompat {
         }
 
         try {
-            ApplicationInfo ai = VirtualCore.get().getUnHookPackageManager().getApplicationInfo(pkgName, 0);
+            ApplicationInfo ai = PCore.get().getUnHookPackageManager().getApplicationInfo(pkgName, 0);
             String primaryCpuAbi = ApplicationInfoL.primaryCpuAbi.get(ai);
             if (!TextUtils.isEmpty(primaryCpuAbi)) {
                 hashSet.add(primaryCpuAbi);

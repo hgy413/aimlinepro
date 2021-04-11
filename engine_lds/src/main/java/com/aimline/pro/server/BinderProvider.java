@@ -13,7 +13,7 @@ import android.os.IBinder;
 import android.os.Process;
 import android.os.RemoteException;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.ipc.ServiceManagerNative;
 import com.aimline.pro.client.stub.KeepAliveService;
 import com.aimline.pro.helper.compat.BundleCompat;
@@ -68,7 +68,7 @@ public final class BinderProvider extends ContentProvider {
             }
         }
 
-        if (!VirtualCore.get().isStartup()) {
+        if (!PCore.get().isStartup()) {
             return false;
         }
         VPackageManagerService.systemReady();
@@ -124,11 +124,11 @@ public final class BinderProvider extends ContentProvider {
             BundleCompat.putBinder(bundle, "_VA_|_binder_", mServiceFetcher);
             return bundle;
         }  else if ("_VA_|_invoke_".equals(method)) {
-            if (VirtualCore.get().isVirtualEngineCallbackEmpty()) {
-                VirtualCore.get().setInitBundle(extras);
+            if (PCore.get().isVirtualEngineCallbackEmpty()) {
+                PCore.get().setInitBundle(extras);
                 return null;
             }
-            return VirtualCore.get().getVirtualEngineCallback().invokeFromAnyWhere(extras);
+            return PCore.get().getVirtualEngineCallback().invokeFromAnyWhere(extras);
         }
         return null;
     }

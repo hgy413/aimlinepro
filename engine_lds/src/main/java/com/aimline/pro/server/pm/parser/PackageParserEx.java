@@ -19,7 +19,7 @@ import android.text.TextUtils;
 
 import com.aimline.pro.GmsSupport;
 import com.aimline.pro.client.core.SettingConfig;
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.fixer.ComponentFixer;
 import com.aimline.pro.helper.collection.ArrayMap;
 import com.aimline.pro.helper.compat.BuildCompat;
@@ -58,7 +58,7 @@ public class PackageParserEx {
     public static VPackage parsePackage(File packageFile) throws Throwable {
         PackageParser parser = PackageParserCompat.createParser(packageFile);
         if (BuildCompat.isQ()) { // lds
-            parser.setCallback(new PackageParser.CallbackImpl(VirtualCore.getPM()));
+            parser.setCallback(new PackageParser.CallbackImpl(PCore.getPM()));
         }
         PackageParser.Package p = PackageParserCompat.parsePackage(parser, packageFile, 0);
         if (p.requestedPermissions.contains("android.permission.FAKE_PACKAGE_SIGNATURE")
@@ -251,14 +251,14 @@ public class PackageParserEx {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             ApplicationInfoL.scanSourceDir.set(ai, ai.dataDir);
             ApplicationInfoL.scanPublicSourceDir.set(ai, ai.dataDir);
-            String hostPrimaryCpuAbi = ApplicationInfoL.primaryCpuAbi.get(VirtualCore.get().getContext().getApplicationInfo());
+            String hostPrimaryCpuAbi = ApplicationInfoL.primaryCpuAbi.get(PCore.get().getContext().getApplicationInfo());
             ApplicationInfoL.primaryCpuAbi.set(ai, hostPrimaryCpuAbi);
         }
         String[] sharedLibraryFiles = sSharedLibCache.get(ps.packageName);
         if (sharedLibraryFiles == null) {
             List<String> sharedLibraryFileList = new LinkedList<>();
             if (ps.appMode == InstalledAppInfo.MODE_APP_USE_OUTSIDE_APK) {
-                PackageManager hostPM = VirtualCore.get().getUnHookPackageManager();
+                PackageManager hostPM = PCore.get().getUnHookPackageManager();
                 try {
                     ApplicationInfo hostInfo = hostPM.getApplicationInfo(ps.packageName, PackageManager.GET_SHARED_LIBRARY_FILES);
                     if (hostInfo.sharedLibraryFiles != null) {
@@ -292,14 +292,14 @@ public class PackageParserEx {
         String apkPath = ps.getApkPath(is32bit);
         ai.publicSourceDir = apkPath;
         ai.sourceDir = apkPath;
-        SettingConfig config = VirtualCore.getConfig();
+        SettingConfig config = PCore.getConfig();
         SettingConfig.AppLibConfig libConfig = config.getAppLibConfig(ai.packageName);
         if (is32bit) {
             ai.nativeLibraryDir = VEnvironment.getAppLibDirectory32(ai.packageName).getPath();
         } else {
             ai.nativeLibraryDir = VEnvironment.getAppLibDirectory(ai.packageName).getPath();
         }
-        ApplicationInfo outside = VirtualCore.get().getOutsideApplicationInfo(ai.packageName, 0); // lds
+        ApplicationInfo outside = PCore.get().getOutsideApplicationInfo(ai.packageName, 0); // lds
         if (ps.appMode == InstalledAppInfo.MODE_APP_USE_OUTSIDE_APK) {
             if (libConfig == SettingConfig.AppLibConfig.UseRealLib && outside == null) {
                 libConfig = SettingConfig.AppLibConfig.UseOwnLib;
@@ -357,7 +357,7 @@ public class PackageParserEx {
                 ApplicationInfoN.credentialProtectedDataDir.set(ai, ai.dataDir);
             }
         }
-        if ((VirtualCore.getConfig().isUseRealDataDir(ai.packageName)) && (VirtualCore.getConfig().isEnableIORedirect())) { // lds
+        if ((PCore.getConfig().isUseRealDataDir(ai.packageName)) && (PCore.getConfig().isEnableIORedirect())) { // lds
             ai.dataDir = "/data/data/" + ai.packageName + "/";
         }
     }
@@ -444,7 +444,7 @@ public class PackageParserEx {
         pi.sharedUserId = p.mSharedUserId;
         pi.applicationInfo = generateApplicationInfo(p, flags, state, userId);
         if (Build.VERSION.SDK_INT >= 21 && appMode == InstalledAppInfo.MODE_APP_USE_OUTSIDE_APK) { // lds
-            PackageInfo info = VirtualCore.get().getOutsidePackageInfo(p.packageName, 0);
+            PackageInfo info = PCore.get().getOutsidePackageInfo(p.packageName, 0);
             if (info != null) {
                 pi.splitNames = info.splitNames;
             }
@@ -554,7 +554,7 @@ public class PackageParserEx {
                     System.arraycopy(p.mSignatures, 0, pi.signatures, 0, N);
                 }
             } else { // lds
-                PackageInfo outInfo = VirtualCore.get().getOutsidePackageInfo(p.packageName, PackageManager.GET_SIGNATURES);
+                PackageInfo outInfo = PCore.get().getOutsidePackageInfo(p.packageName, PackageManager.GET_SIGNATURES);
                 if (outInfo != null) {
                     pi.signatures = outInfo.signatures;
                 }
@@ -563,7 +563,7 @@ public class PackageParserEx {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
                 && (flags & PackageManager.GET_SIGNING_CERTIFICATES) != 0) { // lds
-            PackageInfo pkgInfo = VirtualCore.get().getOutsidePackageInfo(pi.packageName, PackageManager.GET_SIGNING_CERTIFICATES);
+            PackageInfo pkgInfo = PCore.get().getOutsidePackageInfo(pi.packageName, PackageManager.GET_SIGNING_CERTIFICATES);
             if (pkgInfo != null) {
                 pi.signingInfo = pkgInfo.signingInfo;
             }

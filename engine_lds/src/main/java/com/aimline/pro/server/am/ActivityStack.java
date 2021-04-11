@@ -11,7 +11,7 @@ import android.os.IBinder;
 import android.os.IInterface;
 import android.os.RemoteException;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.Constants;
 import com.aimline.pro.client.stub.StubManifest;
 import com.aimline.pro.helper.compat.BuildCompat;
@@ -56,7 +56,7 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
 
     ActivityStack(VActivityManagerService mService) {
         this.mService = mService;
-        mAM = (ActivityManager) VirtualCore.get().getContext().getSystemService(Context.ACTIVITY_SERVICE);
+        mAM = (ActivityManager) PCore.get().getContext().getSystemService(Context.ACTIVITY_SERVICE);
     }
 
     private static void removeFlags(Intent intent, int flags) {
@@ -132,7 +132,7 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
      * as well. A new TaskRecord will be recreated in `onActivityCreated`
      */
     private void optimizeTasksLocked() {
-        List<ActivityManager.RecentTaskInfo> recentTask = VirtualCore.get().getRecentTasksEx(Integer.MAX_VALUE,
+        List<ActivityManager.RecentTaskInfo> recentTask = PCore.get().getRecentTasksEx(Integer.MAX_VALUE,
                 ActivityManager.RECENT_WITH_EXCLUDED | ActivityManager.RECENT_IGNORE_UNAVAILABLE);
         int N = mHistory.size();
         while (N-- > 0) {
@@ -262,7 +262,7 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
         }
         if (reuseTask == null || reuseTask.isFinishing()) {
             // lds
-            if ((VirtualCore.get().isRun32BitPlugin(intent.getComponent().getPackageName()))
+            if ((PCore.get().isRun32BitPlugin(intent.getComponent().getPackageName()))
                     && !Intent.ACTION_MAIN.equals(intent.getAction())) {
                 Intent intent_2 = startActivityProcess(userId, newActivityRecord(intent, info, null), intent, info, callingUid);
                 if (intent_2 != null) {
@@ -400,7 +400,7 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
                 startFrom = reuseTask.getTopActivityRecord(true);
             }
             if (startFrom != null) {
-                String hostPkg = VirtualCore.get().getHostPackageName(sourceRecord.info.packageName);
+                String hostPkg = PCore.get().getHostPackageName(sourceRecord.info.packageName);
                 if (Build.VERSION.SDK_INT >= 30) {
                     hostPkg = StubManifest.PACKAGE_NAME;
                 }
@@ -445,9 +445,9 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
                 destIntent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
             }
             if (options != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
-                VirtualCore.get().getContext().startActivity(destIntent, options);
+                PCore.get().getContext().startActivity(destIntent, options);
             } else {
-                VirtualCore.get().getContext().startActivity(destIntent);
+                PCore.get().getContext().startActivity(destIntent);
             }
             return 0;
         } else {
@@ -514,7 +514,7 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
         } else if ((BuildCompat.isQ()) && (StubManifest.PACKAGE_NAME_32BIT.equals(hostPkg)) && appThread != null) {
             args[0] = appThread;
         } else if (types[0] == IApplicationThread.TYPE) {
-            args[0] = ActivityThread.getApplicationThread.call(VirtualCore.mainThread(), new Object[0]);
+            args[0] = ActivityThread.getApplicationThread.call(PCore.mainThread(), new Object[0]);
         }
         int intentIndex = ArrayUtils.protoIndexOf(types, Intent.class);
         int resultToIndex = ArrayUtils.protoIndexOf(types, IBinder.class, 2);
@@ -614,7 +614,7 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
                 Intent intent = new Intent(Constants.ACTION_NEW_TASK_CREATED);
                 intent.putExtra(Constants.EXTRA_USER_HANDLE, record.userId);
                 intent.putExtra(Constants.EXTRA_PACKAGE_NAME, record.info.packageName);
-                VirtualCore.get().getContext().sendBroadcast(intent);
+                PCore.get().getContext().sendBroadcast(intent);
             }
             record.init(task, targetApp, token);
             synchronized (task.activities) {

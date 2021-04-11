@@ -4,7 +4,7 @@ import android.annotation.SuppressLint;
 import android.os.Build;
 import android.view.WindowManager;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.base.StaticMethodProxy;
 import com.aimline.pro.helper.utils.ArrayUtils;
 
@@ -47,7 +47,7 @@ import java.lang.reflect.Method;
                         break;
                 }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    if (VirtualCore.get().getTargetSdkVersion() >= Build.VERSION_CODES.O) {
+                    if (PCore.get().getTargetSdkVersion() >= Build.VERSION_CODES.O) {
                         //
                         if(mDrawOverlays){
                             attrs.type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;

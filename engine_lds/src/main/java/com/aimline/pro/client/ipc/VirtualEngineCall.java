@@ -2,7 +2,7 @@ package com.aimline.pro.client.ipc;
 
 import android.os.Bundle;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.utils.VLog;
 
 
@@ -13,7 +13,7 @@ public class VirtualEngineCall { // my
     private static final String TAG = "VirtualEngineCall";
 
     private static String getAuthority() {
-        return VirtualCore.getConfig().getBinderProviderAuthority();
+        return PCore.getConfig().getBinderProviderAuthority();
     }
 
     public static Bundle invoke(Bundle param) {

@@ -8,8 +8,8 @@ import android.os.Bundle;
 import android.os.Process;
 
 import com.aimline.pro.client.ad.AdProxyManager;
-import com.aimline.pro.client.core.VirtualCore;
-import com.aimline.pro.client.VClient;
+import com.aimline.pro.client.core.PCore;
+import com.aimline.pro.client.PClient;
 import com.aimline.pro.helper.compat.BundleCompat;
 import com.aimline.pro.remote.ClientConfig;
 
@@ -29,20 +29,20 @@ public class ShadowContentProvider extends ContentProvider {
 		if ("_VA_|_init_process_".equals(method)) {
 			return initProcess(extras);
 		} else if ("_VA_|_invoke_".equals(method)) { // my
-			if (VirtualCore.get().isAppCallbackEmpty()) {
-				VirtualCore.get().setInitBundle(extras);
+			if (PCore.get().isAppCallbackEmpty()) {
+				PCore.get().setInitBundle(extras);
 				return null;
 			}
-			return VirtualCore.get().getAppCallback().invokeFromAnyWhere(extras);
+			return PCore.get().getAppCallback().invokeFromAnyWhere(extras);
 		}
 		return null;
 	}
 
 	private Bundle initProcess(Bundle extras) {
-		VirtualCore.get().waitStartup();
+		PCore.get().waitStartup();
 		extras.setClassLoader(ClientConfig.class.getClassLoader());
         ClientConfig clientConfig = extras.getParcelable("_VA_|_client_config_");
-		VClient client = VClient.get();
+		PClient client = PClient.get();
 		client.initProcess(clientConfig);
 		Bundle res = new Bundle();
 		BundleCompat.putBinder(res, "_VA_|_client_", client.asBinder());

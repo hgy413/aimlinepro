@@ -9,7 +9,7 @@ import android.os.IBinder;
 import android.os.IInterface;
 import android.os.Process;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.stub.StubManifest;
 import com.aimline.pro.client.IVClient;
 import com.aimline.pro.client.ad.IAdProxyManager;
@@ -93,7 +93,7 @@ final class ProcessRecord extends Binder {
 
     public void kill() {
         try {
-            VirtualCore.get().getContext().unbindService(conn);
+            PCore.get().getContext().unbindService(conn);
         } catch (Exception e) {
             e.printStackTrace();
         }

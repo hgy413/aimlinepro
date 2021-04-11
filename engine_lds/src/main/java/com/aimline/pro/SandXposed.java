@@ -3,7 +3,7 @@ package com.aimline.pro;
 import android.content.Context;
 import android.os.Build;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.compat.BuildCompat;
 import com.swift.sandhook.HookLog;
 import com.swift.sandhook.SandHook;
@@ -22,7 +22,7 @@ public class SandXposed {
         SandHookConfig.compiler = SandHookConfig.SDK_INT < 26;
         SandHookConfig.delayHook = false;
         SandHook.disableVMInline();
-        XposedCompat.cacheDir = new File(VirtualCore.get().getContext().getCacheDir(), "sandhook_cache_general");
+        XposedCompat.cacheDir = new File(PCore.get().getContext().getCacheDir(), "sandhook_cache_general");
     }
     public static void initForXposed(Context context, String processName) {
         XposedCompat.cacheDir = new File(context.getCacheDir(), MD5(processName));

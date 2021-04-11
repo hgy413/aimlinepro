@@ -2,7 +2,7 @@ package com.aimline.pro.client.hook.proxies.telephony;
 
 import android.content.Context;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.base.BinderInvocationProxy;
 import com.aimline.pro.client.hook.base.ReplaceCallingPkgMethodProxy;
 import com.aimline.pro.client.hook.base.ReplaceLastPkgMethodProxy;
@@ -80,7 +80,7 @@ public class TelephonyStub extends BinderInvocationProxy {
         addMethodProxy(new ReplaceLastPkgMethodProxy("isRadioOnForSubscriber"));
         addMethodProxy(new ReplaceCallingPkgMethodProxy("getClientRequestStats"));
         //systemApi
-        if (!VirtualCore.get().isSystemApp()) {
+        if (!PCore.get().isSystemApp()) {
             addMethodProxy(new ResultStaticMethodProxy("getVisualVoicemailSettings", null));
             addMethodProxy(new ResultStaticMethodProxy("setDataEnabled", 0));
             addMethodProxy(new ResultStaticMethodProxy("getDataEnabled", false));

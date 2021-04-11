@@ -7,7 +7,7 @@ import android.os.Build;
 import android.os.IBinder;
 import android.os.IInterface;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.annotations.Inject;
 import com.aimline.pro.client.hook.base.BinderInvocationStub;
 import com.aimline.pro.client.hook.base.EmptyStaticMethodProxy;
@@ -156,9 +156,9 @@ public class LocationManagerStub extends MethodInvocationProxy<BinderInvocationS
         protected boolean replaceAppPkg(Method method, Object[] args, int index) throws Throwable {
             if (index >= 0 && index < args.length && ((args[index] instanceof String))) {
                 String v1 = (String) args[index];
-                if (VirtualCore.get().isAppInstalled(v1)) {
+                if (PCore.get().isAppInstalled(v1)) {
 
-                    args[index] = VirtualCore.get().getHostPkg();
+                    args[index] = PCore.get().getHostPkg();
                     return true;
                 }
             }

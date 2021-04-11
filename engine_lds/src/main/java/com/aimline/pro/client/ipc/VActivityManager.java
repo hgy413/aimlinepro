@@ -17,8 +17,8 @@ import android.os.Process;
 import android.os.RemoteException;
 
 import com.aimline.pro.client.env.VirtualRuntime;
-import com.aimline.pro.client.VClient;
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.PClient;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.secondary.ServiceConnectionDelegate;
 import com.aimline.pro.client.stub.WindowPreviewActivity;
 import com.aimline.pro.helper.compat.ActivityManagerCompat;
@@ -62,7 +62,7 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
 
     public int startActivity(Intent intent, ActivityInfo info, IBinder resultTo, Bundle options, String resultWho, int requestCode, int userId) {
         if (info == null) {
-            info = VirtualCore.get().resolveActivityInfo(intent, userId);
+            info = PCore.get().resolveActivityInfo(intent, userId);
             if (info == null) {
                 return ActivityManagerCompat.START_INTENT_NOT_RESOLVED;
             }
@@ -86,7 +86,7 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
         if (userId < 0) {
             return ActivityManagerCompat.START_NOT_CURRENT_USER_ACTIVITY;
         }
-        ActivityInfo info = VirtualCore.get().resolveActivityInfo(intent, userId);
+        ActivityInfo info = PCore.get().resolveActivityInfo(intent, userId);
         if (info == null) {
             return ActivityManagerCompat.START_INTENT_NOT_RESOLVED;
         }
@@ -268,7 +268,7 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
     public void sendActivityResult(IBinder resultTo, String resultWho, int requestCode, Intent data, int resultCode) {
         Activity activity = findActivityByToken(resultTo);
         if (activity != null) {
-            Object mainThread = VirtualCore.mainThread();
+            Object mainThread = PCore.mainThread();
             ActivityThread.sendActivityResult.call(mainThread, resultTo, resultWho, requestCode, data, resultCode);
         }
     }
@@ -298,7 +298,7 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
     }
 
     public Activity findActivityByToken(IBinder token) {
-        Object r = ActivityThread.mActivities.get(VirtualCore.mainThread()).get(token);
+        Object r = ActivityThread.mActivities.get(PCore.mainThread()).get(token);
         if (r != null) {
             return ActivityThread.ActivityClientRecord.activity.get(r);
         }
@@ -338,7 +338,7 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
     }
 
     public int getUid() {
-        return VClient.get().getVUid();
+        return PClient.get().getVUid();
     }
 
     public ClientConfig initProcess(String packageName, String processName, int userId) {
@@ -352,7 +352,7 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
     public void sendBroadcast(Intent intent, int userId) {
         Intent newIntent = ComponentUtils.redirectBroadcastIntent(intent, userId);
         if (newIntent != null) {
-            VirtualCore.get().getContext().sendBroadcast(newIntent);
+            PCore.get().getContext().sendBroadcast(newIntent);
         }
     }
 
@@ -368,13 +368,13 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
         try {
             int id = getService().getCallingUidByPid(Process.myPid());
             if (id <= 0) {
-                return VClient.get().getVUid();
+                return PClient.get().getVUid();
             }
             return id;
         } catch (RemoteException e) {
             VirtualRuntime.crash(e);
         }
-        return VClient.get().getVUid();
+        return PClient.get().getVUid();
     }
 
     public void setAppInactive(String packageName, boolean idle, int userId) {
@@ -398,14 +398,14 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
     }
 
     public boolean launchApp(final int userId, String packageName, boolean preview) {
-        if (VirtualCore.get().isRun32BitPlugin(packageName)) {
+        if (PCore.get().isRun32BitPlugin(packageName)) {
             if (!V32BitPluginHelper.has32BitEngineStartPermission()) {
                 if (!tryStartAndCheck32BitStartPermission()) { // lds
                     return false;
                 }
             }
         }
-        Context context = VirtualCore.get().getContext();
+        Context context = PCore.get().getContext();
         VPackageManager pm = VPackageManager.get();
         Intent intentToResolve = new Intent(Intent.ACTION_MAIN);
         intentToResolve.addCategory(Intent.CATEGORY_INFO);
@@ -452,7 +452,7 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
 
     public int checkPermission(String permission, int pid, int uid) {
         try {
-            return getService().checkPermission(VirtualCore.get().is32BitEngine(), permission, pid, uid);
+            return getService().checkPermission(PCore.get().is32BitEngine(), permission, pid, uid);
         } catch (RemoteException e) {
             return VirtualRuntime.crash(e);
         }
@@ -607,10 +607,10 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
     public boolean tryStartAndCheck32BitStartPermission() {
         Intent intent = new Intent();
         //  todo com.aimline.pro.EmptyActivity 来自32位壳
-        ComponentName componentName = new ComponentName(VirtualCore.getConfig().get32bitEnginePackageName(), "com.aimline.pro.EmptyActivity");
+        ComponentName componentName = new ComponentName(PCore.getConfig().get32bitEnginePackageName(), "com.aimline.pro.EmptyActivity");
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         intent.setComponent(componentName);
-        VirtualCore.get().getContext().startActivity(intent); // 尝试启动32位的壳
+        PCore.get().getContext().startActivity(intent); // 尝试启动32位的壳
 
         for (int i = 0; i < 6; i++) {
             if (V32BitPluginHelper.has32BitEngineStartPermission()) {

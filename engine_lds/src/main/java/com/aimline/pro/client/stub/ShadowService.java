@@ -4,7 +4,7 @@ import android.app.Service;
 import android.content.Intent;
 import android.os.IBinder;
 
-import com.aimline.pro.client.VClient;
+import com.aimline.pro.client.PClient;
 
 /**
  *
@@ -13,7 +13,7 @@ public abstract class ShadowService extends Service {
 
     @Override
     public IBinder onBind(Intent intent) {
-        return VClient.get();
+        return PClient.get();
     }
 
     public static class P0 extends ShadowService {

@@ -6,7 +6,7 @@ import android.content.Context;
 import android.content.pm.ActivityInfo;
 import android.os.Build;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.base.BinderInvocationProxy;
 import com.aimline.pro.client.hook.base.MethodProxy;
 import com.aimline.pro.client.hook.base.StaticMethodProxy;
@@ -43,7 +43,7 @@ public class SearchManagerStub extends BinderInvocationProxy {
         public Object call(Object who, Method method, Object... args) throws Throwable {
             ComponentName component = (ComponentName) args[0];
             if (component != null) {
-                ActivityInfo activityInfo = VirtualCore.getPM().getActivityInfo(component, 0);
+                ActivityInfo activityInfo = PCore.getPM().getActivityInfo(component, 0);
                 if (activityInfo != null) {
                     return null;
                 }

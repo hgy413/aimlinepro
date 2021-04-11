@@ -2,7 +2,7 @@ package com.aimline.pro.client;
 
 import android.os.Build;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.utils.FileUtils;
 import com.aimline.pro.os.VEnvironment;
 
@@ -20,7 +20,7 @@ public class LinuxCompat {
         if (Build.VERSION.SDK_INT < 26) {
             return;
         }
-        if (VirtualCore.get().is32BitEngine()) {
+        if (PCore.get().is32BitEngine()) {
             return;
         }
         if (FileUtils.canRead("/proc/stat")) {

@@ -3,7 +3,7 @@ package com.aimline.pro;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.remote.InstallOptions;
 import com.aimline.pro.remote.InstallResult;
@@ -47,7 +47,7 @@ public class GmsSupport {
     }
 
     public static boolean isGoogleFrameworkInstalled() {
-        return VirtualCore.get().isAppInstalled(GMS_PKG);
+        return PCore.get().isAppInstalled(GMS_PKG);
     }
 
     public static boolean isGoogleService(String packageName) {
@@ -59,18 +59,18 @@ public class GmsSupport {
     }
 
     public static boolean isOutsideGoogleFrameworkExist() {
-        return VirtualCore.get().isOutsideInstalled(GMS_PKG);
+        return PCore.get().isOutsideInstalled(GMS_PKG);
     }
 
     private static void installPackages(Set<String> list, int userId) {
-        VirtualCore core = VirtualCore.get();
+        PCore core = PCore.get();
         for (String packageName : list) {
             if (core.isAppInstalledAsUser(userId, packageName)) {
                 continue;
             }
             ApplicationInfo info;
             try {
-                info = VirtualCore.get().getUnHookPackageManager().getApplicationInfo(packageName, 0);
+                info = PCore.get().getUnHookPackageManager().getApplicationInfo(packageName, 0);
             } catch (PackageManager.NameNotFoundException e) {
                 // Ignore
                 continue;
@@ -99,7 +99,7 @@ public class GmsSupport {
     }
 
     public static boolean isInstalledGoogleService() {
-        return VirtualCore.get().isAppInstalled(GMS_PKG);
+        return PCore.get().isAppInstalled(GMS_PKG);
     }
 
     // lds

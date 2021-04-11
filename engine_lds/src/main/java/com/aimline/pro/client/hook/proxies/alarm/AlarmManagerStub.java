@@ -5,7 +5,7 @@ import android.content.Context;
 import android.os.Build;
 import android.os.WorkSource;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.base.BinderInvocationProxy;
 import com.aimline.pro.client.hook.base.MethodProxy;
 import com.aimline.pro.helper.utils.ArrayUtils;
@@ -27,7 +27,7 @@ public class AlarmManagerStub extends BinderInvocationProxy {
     @Override
     public void inject() throws Throwable {
         super.inject();
-        AlarmManager alarmManager = (AlarmManager) VirtualCore.get().getContext().getSystemService(Context.ALARM_SERVICE);
+        AlarmManager alarmManager = (AlarmManager) PCore.get().getContext().getSystemService(Context.ALARM_SERVICE);
         if (mirror.android.app.AlarmManager.mService != null) {
             try {
                 mirror.android.app.AlarmManager.mService.set(alarmManager, getInvocationStub().getProxyInterface());

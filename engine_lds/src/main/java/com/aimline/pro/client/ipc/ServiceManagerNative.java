@@ -5,7 +5,7 @@ import android.os.Bundle;
 import android.os.IBinder;
 import android.os.RemoteException;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.compat.BundleCompat;
 import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.server.ServiceCache;
@@ -32,13 +32,13 @@ public class ServiceManagerNative {
     private static IServiceFetcher sFetcher;
 
     private static String getAuthority() {
-        return VirtualCore.getConfig().getBinderProviderAuthority();
+        return PCore.getConfig().getBinderProviderAuthority();
     }
 
     private static IServiceFetcher getServiceFetcher() {
         if (sFetcher == null || !sFetcher.asBinder().isBinderAlive()) {
             synchronized (ServiceManagerNative.class) {
-                Context context = VirtualCore.get().getContext();
+                Context context = PCore.get().getContext();
                 Bundle response = new ProviderCall.Builder(context, getAuthority()).methodName("@").callSafely();
                 if (response != null) {
                     IBinder binder = BundleCompat.getBinder(response, "_VA_|_binder_");
@@ -51,7 +51,7 @@ public class ServiceManagerNative {
     }
 
     public static void ensureServerStarted() {
-        new ProviderCall.Builder(VirtualCore.get().getContext(), getAuthority()).methodName("ensure_created").callSafely();
+        new ProviderCall.Builder(PCore.get().getContext(), getAuthority()).methodName("ensure_created").callSafely();
     }
 
     public static void clearServerFetcher() {
@@ -73,7 +73,7 @@ public class ServiceManagerNative {
     }
 
     public static IBinder getService(String name) {
-        if (VirtualCore.get().isServerProcess()) {
+        if (PCore.get().isServerProcess()) {
             return ServiceCache.getService(name);
         }
         IServiceFetcher fetcher = getServiceFetcher();

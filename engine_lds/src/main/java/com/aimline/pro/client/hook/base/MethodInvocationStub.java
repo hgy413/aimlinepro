@@ -3,7 +3,7 @@ package com.aimline.pro.client.hook.base;
 import android.text.TextUtils;
 import android.util.Log;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.client.hook.annotations.LogInvocation;
 import com.aimline.pro.client.hook.utils.MethodParameterUtils;
@@ -164,7 +164,7 @@ public class MethodInvocationStub<T> {
         @Override
         public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
             MethodProxy methodProxy = getMethodProxy(method.getName());
-            boolean useProxy = VirtualCore.get().isStartup() && methodProxy != null && methodProxy.isEnable();
+            boolean useProxy = PCore.get().isStartup() && methodProxy != null && methodProxy.isEnable();
             boolean mightLog = (mInvocationLoggingCondition != LogInvocation.Condition.NEVER) ||
                     (methodProxy != null && methodProxy.getInvocationLoggingCondition() != LogInvocation.Condition.NEVER);
 

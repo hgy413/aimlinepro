@@ -1,6 +1,6 @@
 package com.aimline.pro.client.hook.utils;
 
-import com.aimline.pro.client.core.VirtualCore;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.utils.ArrayUtils;
 
 import java.util.Arrays;
@@ -29,8 +29,8 @@ public class MethodParameterUtils {
         for (int i = 0; i < args.length; i++) {
             if (args[i] instanceof String) {
                 String value = (String) args[i];
-                if (VirtualCore.get().isAppInstalled(value)) {
-                    args[i] = VirtualCore.get().getHostPkg();
+                if (PCore.get().isAppInstalled(value)) {
+                    args[i] = PCore.get().getHostPkg();
                     return value;
                 }
             }
@@ -42,7 +42,7 @@ public class MethodParameterUtils {
         int index = ArrayUtils.indexOfLast(args, String.class);
         if (index != -1) {
             String pkg = (String) args[index];
-            args[index] = VirtualCore.get().getHostPkg();
+            args[index] = PCore.get().getHostPkg();
             return pkg;
         }
         return null;
@@ -52,7 +52,7 @@ public class MethodParameterUtils {
         int index = ArrayUtils.indexOf(args, String.class, sequence);
         if (index != -1) {
             String pkg = (String) args[index];
-            args[index] = VirtualCore.get().getHostPkg();
+            args[index] = PCore.get().getHostPkg();
             return pkg;
         }
         return null;
