@@ -3,7 +3,7 @@ package mirror.android.content;
 
 import android.os.Bundle;
 
-import com.lody.virtual.helper.compat.ObjectsCompat;
+import com.aimline.pro.helper.compat.ObjectsCompat;
 
 import mirror.RefClass;
 import mirror.RefLong;

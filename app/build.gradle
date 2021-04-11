@@ -18,7 +18,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.gy.assistpro"
+        applicationId "com.lj.aimlinepro"
         minSdkVersion "${min_sdk_version}" as Integer
         targetSdkVersion "${target_sdk_version}" as Integer
         versionCode "${version_code}" as Integer

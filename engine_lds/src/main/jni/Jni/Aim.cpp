@@ -323,7 +323,7 @@ int HookDladdr() {
 
 #endif
 
-#define JNI_EHLPER_CLASS_NAME "com/aimassist/pro/norecord/EBallDataNative"
+#define JNI_EHLPER_CLASS_NAME "com/aimline/pro/norecord/BallDataNative"
 jstring jni_getEBallPos(JNIEnv *env, jclass instance, jfloat screenWidth,
                         jfloat screenheight) {
     char *hello = "";

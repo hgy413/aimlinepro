@@ -13,7 +13,7 @@
 #include "Foundation/VMHook.h"
 #include "../Foundation/IORelocator.h"
 
-#define JNI_CLASS_NAME "com/aimassist/pro/client/AANative"
+#define JNI_CLASS_NAME "com/aimline/pro/client/ProNEngine"
 
 extern std::string g_hostPkgName;
 extern jclass nativeEngineClass;

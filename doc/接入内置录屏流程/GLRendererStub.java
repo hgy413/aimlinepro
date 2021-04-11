@@ -2,9 +2,9 @@ package com.magicdog.app.main.delegate.opengl;
 
 import android.opengl.GLSurfaceView;
 
-import com.lody.virtual.client.hook.base.MethodInvocationProxy;
-import com.lody.virtual.client.hook.base.MethodInvocationStub;
-import com.lody.virtual.client.hook.base.MethodProxy;
+import com.aimline.pro.client.hook.base.MethodInvocationProxy;
+import com.aimline.pro.client.hook.base.MethodInvocationStub;
+import com.aimline.pro.client.hook.base.MethodProxy;
 import com.magicdog.utils.ScreenShotUtils;
 import com.xinlan.imageeditlibrary.LDPProtect;
 

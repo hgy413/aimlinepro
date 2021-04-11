@@ -21,7 +21,7 @@
     public <methods>;
 }
 
--keep @interface com.lody.virtual.client.hook.annotations.** {*;}
+-keep @interface com.aimline.pro.client.hook.annotations.** {*;}
 
 -keepclasseswithmembernames class * {
     native <methods>;
@@ -35,12 +35,12 @@
    public *;
 }
 
--keep class com.lody.virtual.client.NativeEngine{
+-keep class com.aimline.pro.client.ProNEngine{
     public <methods>;
 }
 
--keep @interface com.lody.virtual.helper.Keep {*;}
--keep @com.lody.virtual.helper.Keep class **{
+-keep @interface com.aimline.pro.helper.Keep {*;}
+-keep @com.aimline.pro.helper.Keep class **{
     public <methods>;
 }
 
