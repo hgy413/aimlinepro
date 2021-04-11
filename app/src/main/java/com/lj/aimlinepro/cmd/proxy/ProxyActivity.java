@@ -8,10 +8,10 @@ import android.os.IBinder;
 import android.util.Log;
 
 import com.aimline.pro.helper.compat.BundleCompat;
-import com.lj.aimlinepro.APMainApp;
-import com.lj.aimlinepro.APRemoteConfig;
-import com.lj.aimlinepro.utils.APContant;
-import com.lj.aimlinepro.utils.APCustomUtils;
+import com.lj.aimlinepro.MainApp;
+import com.lj.aimlinepro.RemoteConfig;
+import com.lj.aimlinepro.utils.Contants;
+import com.lj.aimlinepro.utils.CustomUtils;
 
 public class ProxyActivity extends Activity {
     public static final String TAG = "PayActivity_aim";
@@ -38,7 +38,7 @@ public class ProxyActivity extends Activity {
     }
 
     public static void payVip(boolean isOneTime, boolean isOnlyCheck, String subName, IActivityResult callback) {
-        if (!APCustomUtils.isAppInstalled(APMainApp.getApp(), APRemoteConfig.getInstance().getString(APContant.proxy_pkgname))) {
+        if (!CustomUtils.isAppInstalled(MainApp.getApp(), RemoteConfig.getInstance().getString(Contants.proxy_pkgname))) {
             try {
                 callback.onResult(CMD.CMD_PAYVIP_REQUEST, CMDRESULT.CMDRESULT_PAYVIP_NOINSTALL, null);
             } catch (Throwable e) {
@@ -46,13 +46,13 @@ public class ProxyActivity extends Activity {
             }
         } else {
             try {
-                Intent intent = new Intent(APMainApp.getApp(), ProxyActivity.class);
+                Intent intent = new Intent(MainApp.getApp(), ProxyActivity.class);
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 intent.putExtra(tag_isonetime, isOneTime);
                 intent.putExtra(tag_isonlycheck, isOnlyCheck);
                 intent.putExtra(tag_subname, subName);
                 BundleCompat.putBinder(intent, tag_callback, callback.asBinder());
-                APMainApp.getApp().startActivity(intent);
+                MainApp.getApp().startActivity(intent);
             } catch (Exception e) {
                 //
             }
@@ -77,13 +77,13 @@ public class ProxyActivity extends Activity {
         try {
             mCallBack = IActivityResult.Stub.asInterface(binder);
             mIsOnlyCheck = intent.getBooleanExtra(tag_isonlycheck, false);
-            String proxyPkgName = APRemoteConfig.getInstance().getString(APContant.proxy_pkgname);
-            String proxyClsName = APRemoteConfig.getInstance().getString(APContant.proxy_clsname);
+            String proxyPkgName = RemoteConfig.getInstance().getString(Contants.proxy_pkgname);
+            String proxyClsName = RemoteConfig.getInstance().getString(Contants.proxy_clsname);
             Intent toIntent = new Intent();
             if (!mIsOnlyCheck) {
                 mSubName = intent.getStringExtra(tag_subname);
                 mIsOneTime = intent.getBooleanExtra(tag_isonetime, false);
-                toIntent.putExtra(tag_subname, mSubName.replace("aimassist", APContant.PROXY_SUBNAME));
+                toIntent.putExtra(tag_subname, mSubName.replace("aimassist", Contants.PROXY_SUBNAME));
                 toIntent.putExtra(tag_isonetime, mIsOneTime);
             }
             toIntent.putExtra(tag_isonlycheck, mIsOnlyCheck);

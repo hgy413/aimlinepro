@@ -1,6 +1,6 @@
 package com.lj.aimlinepro.ext.zipio;
 
-import com.lj.aimlinepro.utils.APMLog;
+import com.lj.aimlinepro.utils.MLog;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -21,7 +21,7 @@ public class ZioEntryInputStream extends InputStream {
         raf = entry.getZipInput().in;
         long dpos = entry.getDataPosition();
         if (dpos >= 0) {
-            APMLog.i(TAG, String.format("Seeking to %d", entry.getDataPosition()));
+            MLog.i(TAG, String.format("Seeking to %d", entry.getDataPosition()));
             raf.seek(entry.getDataPosition());
         } else {
             // seeks to, then reads, the local header, causing the
@@ -50,7 +50,7 @@ public class ZioEntryInputStream extends InputStream {
     @Override
     public int available() throws IOException {
         int available = size - offset;
-        APMLog.i(TAG, String.format("Available = %d", available));
+        MLog.i(TAG, String.format("Available = %d", available));
         if (available == 0 && returnDummyByte) return 1;
         else return available;
     }
@@ -66,9 +66,9 @@ public class ZioEntryInputStream extends InputStream {
         int b = raf.read();
         if (b >= 0) {
             if (monitor != null) monitor.write(b);
-            APMLog.i(TAG, "Read 1 byte");
+            MLog.i(TAG, "Read 1 byte");
             offset += 1;
-        } else APMLog.i(TAG, "Read 0 bytes");
+        } else MLog.i(TAG, "Read 0 bytes");
         return b;
     }
 
@@ -91,7 +91,7 @@ public class ZioEntryInputStream extends InputStream {
             if (monitor != null) monitor.write(b, off, numRead);
             offset += numRead;
         }
-        APMLog.i(TAG, String.format("Read %d bytes for read(b,%d,%d)", numRead, off, len));
+        MLog.i(TAG, String.format("Read %d bytes for read(b,%d,%d)", numRead, off, len));
         return numRead;
     }
 
@@ -104,7 +104,7 @@ public class ZioEntryInputStream extends InputStream {
     public long skip(long n) throws IOException {
         long numToSkip = Math.min(n, available());
         raf.seek(raf.getFilePointer() + numToSkip);
-        APMLog.i(TAG, String.format("Skipped %d bytes", numToSkip));
+        MLog.i(TAG, String.format("Skipped %d bytes", numToSkip));
         return numToSkip;
     }
 }

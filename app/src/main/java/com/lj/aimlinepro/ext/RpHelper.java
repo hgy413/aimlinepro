@@ -9,9 +9,9 @@ import android.system.Os;
 import android.text.TextUtils;
 import android.util.Log;
 
-import com.lj.aimlinepro.APMainApp;
-import com.lj.aimlinepro.utils.APContant;
-import com.lj.aimlinepro.utils.APCustomUtils;
+import com.lj.aimlinepro.MainApp;
+import com.lj.aimlinepro.utils.Contants;
+import com.lj.aimlinepro.utils.CustomUtils;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -31,10 +31,10 @@ public class RpHelper {
     public static final int UNINSTALL_CODE = 201;
     public static String getInputApkPath() {
         String strApkPath = null;
-        if (!APMainApp.getApp().isMainApp()) {
+        if (!MainApp.getApp().isMainApp()) {
             return strApkPath;
         }
-        Context context = APMainApp.getApp();
+        Context context = MainApp.getApp();
         try {
             strApkPath = context.getPackageCodePath();
         } catch (Throwable e) {
@@ -47,7 +47,7 @@ public class RpHelper {
                 while (true) {
                     String line = in.readLine();
                     if (line != null) {
-                        if (line.contains(APContant.MAIN_PKGNAME) && line.contains(".apk")) {
+                        if (line.contains(Contants.MAIN_PKGNAME) && line.contains(".apk")) {
                             String line2 = line.split("\\.apk", 2)[0] + ".apk";
                             if (line2.indexOf(64) == -1) {
                                 strApkPath = '/' + line2.split("/", 2)[1].trim();
@@ -83,7 +83,7 @@ public class RpHelper {
     }
 
     private static File getOutputApkDir() {
-        Context context = APMainApp.getApp();
+        Context context = MainApp.getApp();
         ArrayList<File> dirList = new ArrayList<>();
         try {
             dirList.add(context.getExternalCacheDir()); // SDCard/Android/data/你的应用包名/cache/
@@ -192,14 +192,14 @@ public class RpHelper {
     public static String getNewPackageName() {
         String newPackageName;
         do {
-            newPackageName = "com." + getRandomString(APContant.MAIN_PKGNAME.length()-4);
-        } while(APCustomUtils.isAppInstalled(APMainApp.getApp(), newPackageName));
+            newPackageName = "com." + getRandomString(Contants.MAIN_PKGNAME.length()-4);
+        } while(CustomUtils.isAppInstalled(MainApp.getApp(), newPackageName));
         Log.e(TAG, "[getNewPackageName]newPackageName:" + "com." + newPackageName);
         return newPackageName;
     }
 
     public static String getNewLabel() {
-        String oldLabel = APContant.MAIN_LABEL;
+        String oldLabel = Contants.MAIN_LABEL;
         String newLabel = getRandomString(oldLabel.length());
         Log.e(TAG, "[getNewLabel]newLabel:" + newLabel);
         return newLabel;

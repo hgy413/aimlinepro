@@ -16,22 +16,22 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
-import com.lj.aimlinepro.APAppState;
-import com.lj.aimlinepro.APMainApp;
-import com.lj.aimlinepro.APRemoteConfig;
-import com.lj.aimlinepro.bill.APHPremiumActivity;
-import com.lj.aimlinepro.process.APScreenLocationManager;
-import com.lj.aimlinepro.utils.APContant;
-import com.lj.aimlinepro.utils.APCustomUtils;
-import com.lj.aimlinepro.utils.APDlgCtrlUtils;
-import com.lj.aimlinepro.utils.APMLog;
-import com.lj.aimlinepro.utils.APMMKVUtils;
-import com.lj.aimlinepro.utils.APNotificationUtils;
-import com.lj.aimlinepro.utils.APReportUtils;
-import com.lj.aimlinepro.utils.APWindowManagerUtils;
+import com.lj.aimlinepro.AppState;
+import com.lj.aimlinepro.MainApp;
+import com.lj.aimlinepro.RemoteConfig;
+import com.lj.aimlinepro.bill.HPremiumActivity;
+import com.lj.aimlinepro.process.ScreenLocationManager;
+import com.lj.aimlinepro.utils.Contants;
+import com.lj.aimlinepro.utils.CustomUtils;
+import com.lj.aimlinepro.utils.DlgCtrlUtils;
+import com.lj.aimlinepro.utils.MLog;
+import com.lj.aimlinepro.utils.MMKVUtils;
+import com.lj.aimlinepro.utils.NotificationUtils;
+import com.lj.aimlinepro.utils.ReportUtils;
+import com.lj.aimlinepro.utils.WindowManagerUtils;
 import com.lj.aimlinepro.R;
 
-public class APSettingView extends APBaseFloatingView implements View.OnClickListener, CompoundButton.OnCheckedChangeListener {
+public class APSettingView extends BaseFloatingView implements View.OnClickListener, CompoundButton.OnCheckedChangeListener {
     private Switch mAimSwitch;
     private Switch mRefectionSwitch;
     public Switch mThreeLinesSwitch;
@@ -40,13 +40,13 @@ public class APSettingView extends APBaseFloatingView implements View.OnClickLis
     private RadioButton mThinBtn;
     private RadioButton mNormalBtn;
     private RadioButton mBoldBtn;
-    private APAppState mAppState;
+    private AppState mAppState;
     private Button mBtnRestart;
     private Button mBtnReset;
 
     public APSettingView(@NonNull Context context) {
         super(context);
-        View inflate = FrameLayout.inflate(context, R.layout.aa_view_settings, this);
+        View inflate = FrameLayout.inflate(context, R.layout.view_settings, this);
         mAimSwitch = inflate.findViewById(R.id.aim_switch);
         mRefectionSwitch = inflate.findViewById(R.id.refection_switch);
         mThreeLinesSwitch = inflate.findViewById(R.id.three_lines_switch);
@@ -57,9 +57,9 @@ public class APSettingView extends APBaseFloatingView implements View.OnClickLis
         mBoldBtn = inflate.findViewById(R.id.setting_bold);
         mBtnRestart = inflate.findViewById(R.id.button_restart);
         mBtnReset = inflate.findViewById(R.id.button_reset);
-        mAppState = APMainApp.getApp().getAppState();
+        mAppState = MainApp.getApp().getAppState();
         inflate.findViewById(R.id.close).setOnClickListener(v -> removeView());
-        if (APCustomUtils.isEnableTrackLine()) {
+        if (CustomUtils.isEnableTrackLine()) {
             mAimSwitch.setChecked(true);
         }
         else {
@@ -74,11 +74,11 @@ public class APSettingView extends APBaseFloatingView implements View.OnClickLis
         }
         mRefectionSwitch.setOnCheckedChangeListener(this);
 
-        if (!APRemoteConfig.getInstance().isSupport3Line()) {
+        if (!RemoteConfig.getInstance().isSupport3Line()) {
             inflate.findViewById(R.id.rl_three_lines).setVisibility(GONE);
             mThreeLinesSwitch.setChecked(false);
             mAppState.mIsSupportThreeLines = false;
-            APMMKVUtils.putBoolean(APContant.three_lines, false);
+            MMKVUtils.putBoolean(Contants.three_lines, false);
         } else {
             mThreeLinesSwitch.setVisibility(VISIBLE);
             if (mAppState.mIsSupportThreeLines) {
@@ -90,15 +90,15 @@ public class APSettingView extends APBaseFloatingView implements View.OnClickLis
 
         mThreeLinesSwitch.setOnCheckedChangeListener(this);
 
-        if (!APCustomUtils.isSupportVAFullMode()) {
+        if (!CustomUtils.isSupportVAFullMode()) {
             inflate.findViewById(R.id.rl_vafullmode).setVisibility(GONE);
-            APMMKVUtils.putBoolean(APContant.vafullmode_lines, false);
+            MMKVUtils.putBoolean(Contants.vafullmode_lines, false);
             mAppState.mIsUseAI = true;
             mVAFullModeSwitch.setChecked(false);
         } else {
             inflate.findViewById(R.id.rl_vafullmode).setVisibility(VISIBLE);
             if (mAppState.miCurrentStartType == 1) {
-                if (APMMKVUtils.getBoolean(APContant.vafullmode_lines, false)) {
+                if (MMKVUtils.getBoolean(Contants.vafullmode_lines, false)) {
                     mAppState.mIsUseAI = false;
                     mVAFullModeSwitch.setChecked(true);
                 } else {
@@ -106,7 +106,7 @@ public class APSettingView extends APBaseFloatingView implements View.OnClickLis
                     mVAFullModeSwitch.setChecked(false);
                 }
             } else {
-                APMMKVUtils.putBoolean(APContant.vafullmode_lines, false);
+                MMKVUtils.putBoolean(Contants.vafullmode_lines, false);
                 mAppState.mIsUseAI = true;
                 mVAFullModeSwitch.setChecked(false);
             }
@@ -136,7 +136,7 @@ public class APSettingView extends APBaseFloatingView implements View.OnClickLis
 
     public void update() {
         mAimSwitch.setOnCheckedChangeListener(null);
-        if (APCustomUtils.isEnableTrackLine()) {
+        if (CustomUtils.isEnableTrackLine()) {
             if (!mAimSwitch.isChecked()) {
                 mAimSwitch.setChecked(true);
             }
@@ -146,7 +146,7 @@ public class APSettingView extends APBaseFloatingView implements View.OnClickLis
 
         mAimSwitch.setOnCheckedChangeListener(this);
         mRefectionSwitch.setOnCheckedChangeListener(null);
-        if (APCustomUtils.isEnableBankShot()) {
+        if (CustomUtils.isEnableBankShot()) {
             if (!mRefectionSwitch.isChecked()) {
                 mRefectionSwitch.setChecked(true);
             }
@@ -157,7 +157,7 @@ public class APSettingView extends APBaseFloatingView implements View.OnClickLis
         mRefectionSwitch.setOnCheckedChangeListener(this);
 
         mThreeLinesSwitch.setOnCheckedChangeListener(null);
-        if (APCustomUtils.isEnableThreeLines()) {
+        if (CustomUtils.isEnableThreeLines()) {
             if (!mThreeLinesSwitch.isChecked()) {
                 mThreeLinesSwitch.setChecked(true);
             }
@@ -165,19 +165,19 @@ public class APSettingView extends APBaseFloatingView implements View.OnClickLis
             mThreeLinesSwitch.setChecked(false);
         }
         mThreeLinesSwitch.setOnCheckedChangeListener(this);
-        setWidgetGuidelineStyle(APCustomUtils.getGuideLineStyle());
+        setWidgetGuidelineStyle(CustomUtils.getGuideLineStyle());
         setTip();
 
         mVAFullModeSwitch.setOnCheckedChangeListener(null);
-        if (!APCustomUtils.isSupportVAFullMode()) {
+        if (!CustomUtils.isSupportVAFullMode()) {
             findViewById(R.id.rl_vafullmode).setVisibility(GONE);
-            APMMKVUtils.putBoolean(APContant.vafullmode_lines, false);
+            MMKVUtils.putBoolean(Contants.vafullmode_lines, false);
             mAppState.mIsUseAI = true;
             mVAFullModeSwitch.setChecked(false);
         } else {
             findViewById(R.id.rl_vafullmode).setVisibility(VISIBLE);
             if (mAppState.miCurrentStartType == 1) {
-                if (APMMKVUtils.getBoolean(APContant.vafullmode_lines, false)) {
+                if (MMKVUtils.getBoolean(Contants.vafullmode_lines, false)) {
                     mAppState.mIsUseAI = false;
                     mVAFullModeSwitch.setChecked(true);
                 } else {
@@ -185,7 +185,7 @@ public class APSettingView extends APBaseFloatingView implements View.OnClickLis
                     mVAFullModeSwitch.setChecked(false);
                 }
             } else {
-                APMMKVUtils.putBoolean(APContant.vafullmode_lines, false);
+                MMKVUtils.putBoolean(Contants.vafullmode_lines, false);
                 mAppState.mIsUseAI = true;
                 mVAFullModeSwitch.setChecked(false);
             }
@@ -203,20 +203,20 @@ public class APSettingView extends APBaseFloatingView implements View.OnClickLis
         mLayoutParams.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN;
         // no limit适用于超出屏幕的情况，若添加此flag需要增加边界检测逻辑
         mLayoutParams.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
-        mLayoutParams.type = APWindowManagerUtils.getType();
+        mLayoutParams.type = WindowManagerUtils.getType();
         mLayoutParams.format = PixelFormat.RGBA_8888;
         mLayoutParams.gravity = 17;
     }
 
     private void setTip() {
         if (mAppState.mIsScreenshotState) {
-            mTvTip.setText(Html.fromHtml(APMainApp.getApp().getString(R.string.setting_tip)));
+            mTvTip.setText(Html.fromHtml(MainApp.getApp().getString(R.string.setting_tip)));
             mTvTip.setTextColor(Color.parseColor("#FF808080"));
             mBtnRestart.setVisibility(View.GONE);
         } else {
             mTvTip.setText(R.string.setting_permission_tip);
             mTvTip.setTextColor(Color.parseColor("#FFC00000"));
-            if (APRemoteConfig.getInstance().isSupportNotificationRestart()) {
+            if (RemoteConfig.getInstance().isSupportNotificationRestart()) {
                 mBtnRestart.setVisibility(View.VISIBLE);
             }
         }
@@ -226,29 +226,29 @@ public class APSettingView extends APBaseFloatingView implements View.OnClickLis
     public void onClick(View v) {
         switch (v.getId()) {
             case R.id.button_restart: {
-                APNotificationUtils.showRestartNotify();
+                NotificationUtils.showRestartNotify();
             }
             break;
             case R.id.button_reset:{
                 try {
-                    APScreenLocationManager.getInstance().mIsLocationDetectOk = false;
-                    APScreenLocationManager.getInstance().mIsNeedRedect = false;
-                    APMMKVUtils.putString(APScreenLocationManager.getInstance().formatAnchor(APMainApp.getApp()), "");
-                    APDlgCtrlUtils.showToast("reset line finish");
+                    ScreenLocationManager.getInstance().mIsLocationDetectOk = false;
+                    ScreenLocationManager.getInstance().mIsNeedRedect = false;
+                    MMKVUtils.putString(ScreenLocationManager.getInstance().formatAnchor(MainApp.getApp()), "");
+                    DlgCtrlUtils.showToast("reset line finish");
                 } catch (Exception e) {
                     //
                 }
             }
             break;
             case R.id.setting_bold: {
-                if (mAppState.mIsVip || APRemoteConfig.getInstance().isTryVip()) {
-                    setWidgetGuidelineStyle(APContant.thick);
-                    APCustomUtils.setGuideLineStyle(APContant.thick);
+                if (mAppState.mIsVip || RemoteConfig.getInstance().isTryVip()) {
+                    setWidgetGuidelineStyle(Contants.thick);
+                    CustomUtils.setGuideLineStyle(Contants.thick);
                     mAppState.setLineStyle(2);
                     return; // 返回
                 }
 
-                setWidgetGuidelineStyle(APContant.thin);
+                setWidgetGuidelineStyle(Contants.thin);
                 removeView();
                 mAppState.setGamePauseState();
                 // 跳转到付款页面
@@ -256,14 +256,14 @@ public class APSettingView extends APBaseFloatingView implements View.OnClickLis
             }
             break;
             case R.id.setting_normal: {
-                if (mAppState.mIsVip || APRemoteConfig.getInstance().isTryVip()) {
-                    setWidgetGuidelineStyle(APContant.normal);
-                    APCustomUtils.setGuideLineStyle(APContant.normal);
+                if (mAppState.mIsVip || RemoteConfig.getInstance().isTryVip()) {
+                    setWidgetGuidelineStyle(Contants.normal);
+                    CustomUtils.setGuideLineStyle(Contants.normal);
                     mAppState.setLineStyle(1);
                     return; // 返回
                 }
 
-                setWidgetGuidelineStyle(APContant.thin);
+                setWidgetGuidelineStyle(Contants.thin);
                 removeView();
                 mAppState.setGamePauseState();
                 // 跳转到付款页面
@@ -271,8 +271,8 @@ public class APSettingView extends APBaseFloatingView implements View.OnClickLis
             }
             break;
             case R.id.setting_thin: {
-                setWidgetGuidelineStyle(APContant.thin);
-                APCustomUtils.setGuideLineStyle(APContant.thin);
+                setWidgetGuidelineStyle(Contants.thin);
+                CustomUtils.setGuideLineStyle(Contants.thin);
                 mAppState.setLineStyle(0);
             }
             break;
@@ -283,27 +283,27 @@ public class APSettingView extends APBaseFloatingView implements View.OnClickLis
     public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
         switch (buttonView.getId()) {
             case R.id.aim_switch: {
-                APMLog.e("ae_setting", "aim open state:" + isChecked);
-                APReportUtils.getInstance().report(APContant.settings_dialog_lengthen_trackline_button_click, null);
+                MLog.e("ae_setting", "aim open state:" + isChecked);
+                ReportUtils.getInstance().report(Contants.settings_dialog_lengthen_trackline_button_click, null);
                 if (!isChecked) {
-                    APMMKVUtils.putBoolean(APContant.lengthen_trackline, false);
-                    APReportUtils.getInstance().report(APContant.settings_dialog_button_click, null);
+                    MMKVUtils.putBoolean(Contants.lengthen_trackline, false);
+                    ReportUtils.getInstance().report(Contants.settings_dialog_button_click, null);
                     mAppState.setTraceline(false);
                 } else {
-                    APMMKVUtils.putBoolean(APContant.lengthen_trackline, true);
+                    MMKVUtils.putBoolean(Contants.lengthen_trackline, true);
                     Bundle bundle = new Bundle();
                     bundle.putString("switch", "on");
-                    APReportUtils.getInstance().report(APContant.settings_dialog_lengthen_trackline_status, bundle);
+                    ReportUtils.getInstance().report(Contants.settings_dialog_lengthen_trackline_status, bundle);
                     mAppState.setTraceline(true);
                 }
             }
             break;
             case R.id.refection_switch: {
                 if (!isChecked) {
-                    APMMKVUtils.putBoolean(APContant.bank_shot, false);
+                    MMKVUtils.putBoolean(Contants.bank_shot, false);
                     mAppState.setRefect(false);
-                } else if (mAppState.mIsVip || APRemoteConfig.getInstance().isTryVip()) {
-                    APMMKVUtils.putBoolean(APContant.bank_shot, true);
+                } else if (mAppState.mIsVip || RemoteConfig.getInstance().isTryVip()) {
+                    MMKVUtils.putBoolean(Contants.bank_shot, true);
                     mAppState.setRefect(true);
                 } else {
                     mRefectionSwitch.setOnCheckedChangeListener(null);
@@ -318,10 +318,10 @@ public class APSettingView extends APBaseFloatingView implements View.OnClickLis
             break;
             case R.id.three_lines_switch: {
                 if (!isChecked) {
-                    APMMKVUtils.putBoolean(APContant.three_lines, false);
+                    MMKVUtils.putBoolean(Contants.three_lines, false);
                     mAppState.setThreadLines(false);
-                } else if (mAppState.mIsVip || APRemoteConfig.getInstance().isTryVip()) {
-                    APMMKVUtils.putBoolean(APContant.three_lines, true);
+                } else if (mAppState.mIsVip || RemoteConfig.getInstance().isTryVip()) {
+                    MMKVUtils.putBoolean(Contants.three_lines, true);
                     mAppState.setThreadLines(true);
                 } else {
                     mThreeLinesSwitch.setOnCheckedChangeListener(null);
@@ -340,15 +340,15 @@ public class APSettingView extends APBaseFloatingView implements View.OnClickLis
                     mVAFullModeSwitch.setChecked(false);
                     mVAFullModeSwitch.setOnCheckedChangeListener(this);
                     mAppState.mIsUseAI = true;
-                    APMMKVUtils.putBoolean(APContant.vafullmode_lines, false);
-                    APDlgCtrlUtils.showToast("only for virtual start");
+                    MMKVUtils.putBoolean(Contants.vafullmode_lines, false);
+                    DlgCtrlUtils.showToast("only for virtual start");
                     return;
                 } else {
                     if (isChecked) {
-                        APMMKVUtils.putBoolean(APContant.vafullmode_lines, true);
+                        MMKVUtils.putBoolean(Contants.vafullmode_lines, true);
                         mAppState.mIsUseAI = false;
                     } else {
-                        APMMKVUtils.putBoolean(APContant.vafullmode_lines, false);
+                        MMKVUtils.putBoolean(Contants.vafullmode_lines, false);
                         mAppState.mIsUseAI = true;
                     }
                 }
@@ -358,16 +358,16 @@ public class APSettingView extends APBaseFloatingView implements View.OnClickLis
     }
 
     private void goPay() {
-        APDlgCtrlUtils.showToast("Need to be a vip!!");
-        APHPremiumActivity.start(this.getContext());
+        DlgCtrlUtils.showToast("Need to be a vip!!");
+        HPremiumActivity.start(this.getContext());
     }
 
     public void setWidgetGuidelineStyle(String style) {
-        if (style.equalsIgnoreCase(APContant.thick)) {
+        if (style.equalsIgnoreCase(Contants.thick)) {
             mThinBtn.setChecked(false);
             mNormalBtn.setChecked(false);
             mBoldBtn.setChecked(true);
-        } else if (style.equalsIgnoreCase(APContant.normal)) {
+        } else if (style.equalsIgnoreCase(Contants.normal)) {
             mThinBtn.setChecked(false);
             mNormalBtn.setChecked(true);
             mBoldBtn.setChecked(false);

@@ -3,8 +3,8 @@ package com.lj.aimlinepro.ext;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.lj.aimlinepro.BuildConfig;
 import com.lj.aimlinepro.R;
-import com.lj.aimlinepro.APMainApp;
-import com.lj.aimlinepro.data.APDataBase;
+import com.lj.aimlinepro.MainApp;
+import com.lj.aimlinepro.data.DataBase;
 import com.lj.aimlinepro.ext.zipio.ZioEntry;
 import com.lj.aimlinepro.ext.zipio.ZipInput;
 import com.lj.aimlinepro.ext.zipio.ZipOutput;
@@ -19,10 +19,10 @@ import android.util.Log;
 
 import androidx.core.content.FileProvider;
 
-import com.lj.aimlinepro.utils.APContant;
-import com.lj.aimlinepro.utils.APCustomUtils;
-import com.lj.aimlinepro.utils.APMD5Utils;
-import com.lj.aimlinepro.utils.APMLog;
+import com.lj.aimlinepro.utils.Contants;
+import com.lj.aimlinepro.utils.CustomUtils;
+import com.lj.aimlinepro.utils.MD5Utils;
+import com.lj.aimlinepro.utils.MLog;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -83,7 +83,7 @@ public class RpSigner {
         mInputApkPath = RpHelper.getInputApkPath();
         mOutputApkPath = RpHelper.getOutputApkPath();
         // 包名不能写错，全小写，前面最好带个com.
-        mNewPackageName = APDataBase.getInstance().mRpPkgName;
+        mNewPackageName = DataBase.getInstance().mRpPkgName;
         mNewLabel = RpHelper.getNewLabel();
         mListener = listener;
     }
@@ -191,7 +191,7 @@ public class RpSigner {
             zipOutput = null;
 
             instApk();
-            if (APCustomUtils.isAppInstalled(APMainApp.getApp(), mNewPackageName)) {
+            if (CustomUtils.isAppInstalled(MainApp.getApp(), mNewPackageName)) {
                 mListener.onProgress(100);
                 mListener.onSucessed(mOutputApkPath, mNewPackageName);
             } else {
@@ -225,10 +225,10 @@ public class RpSigner {
 
             byte[][] replaces = new byte[4][];// 每个对应一个替换的字符串
             // label，android:label="AimAssist"一定不要使用@string这种引用，不然可能找不到
-            replaces[0] = APContant.MAIN_LABEL.getBytes(StandardCharsets.UTF_16LE);
+            replaces[0] = Contants.MAIN_LABEL.getBytes(StandardCharsets.UTF_16LE);
             replaces[1] = mNewLabel.getBytes(StandardCharsets.UTF_16LE);
 
-            replaces[2] = APContant.MAIN_PKGNAME.getBytes(StandardCharsets.UTF_16LE);
+            replaces[2] = Contants.MAIN_PKGNAME.getBytes(StandardCharsets.UTF_16LE);
             replaces[3] = mNewPackageName.getBytes(StandardCharsets.UTF_16LE);
 
             for (int index = 0; index < replaces.length; index += 2) {
@@ -243,19 +243,19 @@ public class RpSigner {
             }
 
             // 更新随机包的mate-date
-            String md5AndroidIdKey = APMD5Utils.getMD5String(mTest1);
-            String md5VipToken = APMD5Utils.getMD5String(mTest2);
-            String eTimout = APCustomUtils.encryptAndDencrypt(APDataBase.getInstance().mstrTimeOut, 'c');
-            APMLog.e(TAG, "[mTest] %s(%s)-%s(%s)-%s", mTest1, md5AndroidIdKey, mTest2, md5VipToken, eTimout);
+            String md5AndroidIdKey = MD5Utils.getMD5String(mTest1);
+            String md5VipToken = MD5Utils.getMD5String(mTest2);
+            String eTimout = CustomUtils.encryptAndDencrypt(DataBase.getInstance().mstrTimeOut, 'c');
+            MLog.e(TAG, "[mTest] %s(%s)-%s(%s)-%s", mTest1, md5AndroidIdKey, mTest2, md5VipToken, eTimout);
 
             byte[][] replacesOnce = new byte[8][];// 每个对应一个替换的字符串
-            replacesOnce[0] = APContant.MATE_TEST1.getBytes(StandardCharsets.UTF_16LE);
+            replacesOnce[0] = Contants.MATE_TEST1.getBytes(StandardCharsets.UTF_16LE);
             replacesOnce[1] = md5AndroidIdKey.getBytes(StandardCharsets.UTF_16LE);
-            replacesOnce[2] = APContant.MATE_TEST2.getBytes(StandardCharsets.UTF_16LE);
+            replacesOnce[2] = Contants.MATE_TEST2.getBytes(StandardCharsets.UTF_16LE);
             replacesOnce[3] = md5VipToken.getBytes(StandardCharsets.UTF_16LE);
-            replacesOnce[4] = APContant.MATE_TITLE.getBytes(StandardCharsets.UTF_16LE);
+            replacesOnce[4] = Contants.MATE_TITLE.getBytes(StandardCharsets.UTF_16LE);
             replacesOnce[5] = String.format("%s-PRO", mNewLabel).getBytes(StandardCharsets.UTF_16LE);
-            replacesOnce[6] = APContant.MATE_TEST3.getBytes(StandardCharsets.UTF_16LE);
+            replacesOnce[6] = Contants.MATE_TEST3.getBytes(StandardCharsets.UTF_16LE);
             replacesOnce[7] = eTimout.getBytes(StandardCharsets.UTF_16LE);
 
             for (int index = 0; index < replacesOnce.length; index += 2) {
@@ -611,12 +611,12 @@ public class RpSigner {
     }
 
     private void instApk() {
-        if (!APCustomUtils.isAppInstalled(APMainApp.getApp(), mNewPackageName)) {
+        if (!CustomUtils.isAppInstalled(MainApp.getApp(), mNewPackageName)) {
             Intent intent = getInstallIntent();
             try {
                 waitForResult(intent, 1);
             } catch (Exception e) {
-                APMLog.e(TAG, e.toString());
+                MLog.e(TAG, e.toString());
             }
         }
     }
@@ -625,32 +625,32 @@ public class RpSigner {
     private void waitForResult(Intent intent, int requestCode) {
         waitResult |= requestCode;
         Runnable timoutRunnable = () -> waitResult &= requestCode ^ -1;
-        APMainApp.getApp().postDelayed(timoutRunnable, 300000); // 5分钟
-        if (APMainApp.getApp().mMainActivity != null) {
-            APMainApp.getApp().mMainActivity.startActivityForResult(intent, requestCode);
+        MainApp.getApp().postDelayed(timoutRunnable, 300000); // 5分钟
+        if (MainApp.getApp().mMainActivity != null) {
+            MainApp.getApp().mMainActivity.startActivityForResult(intent, requestCode);
         }
         while ((waitResult & requestCode) == requestCode) {
             try {
                 Thread.sleep(800);
-                if (requestCode == 1 && APCustomUtils.isAppInstalled(APMainApp.getApp(), mNewPackageName)) {
+                if (requestCode == 1 && CustomUtils.isAppInstalled(MainApp.getApp(), mNewPackageName)) {
                     waitResult &= requestCode ^ -1;
                 }
             } catch (InterruptedException e) {
             }
         }
-        APMLog.e(TAG, "waitForResult end");
-        APMainApp.getApp().removeCallbacks(timoutRunnable);
+        MLog.e(TAG, "waitForResult end");
+        MainApp.getApp().removeCallbacks(timoutRunnable);
     }
 
     public int iTryFirst = 0;
     public void onActivityResult(Context context, int requestCode, int resultCode, Intent intent) {
-        if (APCustomUtils.isAppInstalled(APMainApp.getApp(), mNewPackageName)) {
-            APMLog.e(TAG, "install successed");
+        if (CustomUtils.isAppInstalled(MainApp.getApp(), mNewPackageName)) {
+            MLog.e(TAG, "install successed");
             waitResult &= requestCode ^ -1;
         } else {
             // 弹框继续
             if (iTryFirst != 0) {
-                APMLog.e(TAG, "install failed");
+                MLog.e(TAG, "install failed");
                 waitResult &= requestCode ^ -1;
                 return;
             }
@@ -669,8 +669,8 @@ public class RpSigner {
                         dialog.dismiss();
                         try {
                             Intent installIntent = getInstallIntent();
-                            if (APMainApp.getApp().mMainActivity != null) {
-                                APMainApp.getApp().mMainActivity.startActivityForResult(installIntent, 1);
+                            if (MainApp.getApp().mMainActivity != null) {
+                                MainApp.getApp().mMainActivity.startActivityForResult(installIntent, 1);
                             }
                         } catch (Exception e) {
                             waitResult &= requestCode ^ -1;
@@ -692,7 +692,7 @@ public class RpSigner {
     private Intent getInstallIntent() {
         Uri uri;
         if (Build.VERSION.SDK_INT >= 24) {
-            uri = FileProvider.getUriForFile(APMainApp.getApp(), BuildConfig.APPLICATION_ID + ".fileprovider", new File(mOutputApkPath));
+            uri = FileProvider.getUriForFile(MainApp.getApp(), BuildConfig.APPLICATION_ID + ".fileprovider", new File(mOutputApkPath));
         } else {
             uri = Uri.fromFile(new File(mOutputApkPath));
         }
@@ -707,17 +707,17 @@ public class RpSigner {
 
     private Intent grant(Intent intent) {
         try {
-            List<ResolveInfo> list = APMainApp.getApp().getPackageManager().queryIntentActivities(intent, MATCH_DEFAULT_ONLY);
+            List<ResolveInfo> list = MainApp.getApp().getPackageManager().queryIntentActivities(intent, MATCH_DEFAULT_ONLY);
             for (ResolveInfo item : list) {
-                APMainApp.getApp().grantUriPermission(item.activityInfo.packageName, intent.getData(), Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                MainApp.getApp().grantUriPermission(item.activityInfo.packageName, intent.getData(), Intent.FLAG_GRANT_READ_URI_PERMISSION);
             }
         } catch (Exception e) {
-            APMLog.e(TAG, e.toString());
+            MLog.e(TAG, e.toString());
         }
         try {
-            APMainApp.getApp().grantUriPermission("com.android.packageinstaller", intent.getData(), Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            MainApp.getApp().grantUriPermission("com.android.packageinstaller", intent.getData(), Intent.FLAG_GRANT_READ_URI_PERMISSION);
         } catch (Exception e) {
-            APMLog.e(TAG, e.toString());
+            MLog.e(TAG, e.toString());
         }
         return intent;
     }

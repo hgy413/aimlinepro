@@ -8,7 +8,7 @@
     </style>
 
     <style name="AppTheme.Splash">
-        <item name="android:windowBackground">@drawable/aa_launcher_bg_drawable</item>
+        <item name="android:windowBackground">@drawable/launcher_bg_drawable</item>
         <item name="android:windowFullscreen">true</item>
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
@@ -40,8 +40,8 @@
     </style>
 
     <style name="AnimBottom" parent="@android:style/Animation">
-        <item name="android:windowEnterAnimation">@anim/ae_slide_bottom_in</item>
-        <item name="android:windowExitAnimation">@anim/ae_slide_bottom_out</item>
+        <item name="android:windowEnterAnimation">@anim/slide_bottom_in</item>
+        <item name="android:windowExitAnimation">@anim/slide_bottom_out</item>
     </style>
 
     <style name="MyDialogStyleBottom" parent="Theme.AppCompat.Dialog">
@@ -60,7 +60,7 @@
         <item name="android:windowFullscreen">true</item>
     </style>
 
-    <declare-styleable name="APRoundCornerImageView">
+    <declare-styleable name="RoundCornerImageView">
         <attr name="border_width" format="dimension"/>
         <attr name="border_radius" format="dimension"/>
         <attr name="border_color" format="color"/>

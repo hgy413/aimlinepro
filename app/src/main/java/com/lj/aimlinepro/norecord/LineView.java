@@ -9,7 +9,7 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.view.View;
 
-import com.lj.aimlinepro.utils.APCustomUtils;
+import com.lj.aimlinepro.utils.CustomUtils;
 
 public class LineView extends View {
     private Paint mLinePaint = new Paint();
@@ -60,8 +60,8 @@ public class LineView extends View {
 
     private void initRadius() {
         if (mRadius == 0) {
-            int widthPixels = APCustomUtils.getWidthPixels(getContext());
-            int heighPixels = APCustomUtils.getHeightPixels(getContext());
+            int widthPixels = CustomUtils.getWidthPixels(getContext());
+            int heighPixels = CustomUtils.getHeightPixels(getContext());
             mRadiusRect = new Rect();
             mRadiusRect.top = Math.round(((float) heighPixels) * 0.237037f);
             mRadiusRect.bottom = Math.round(((float) heighPixels) * 0.912963f);

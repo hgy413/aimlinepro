@@ -1,6 +1,6 @@
 package com.lj.aimlinepro.ext.zipio;
 
-import com.lj.aimlinepro.utils.APMLog;
+import com.lj.aimlinepro.utils.MLog;
 
 import java.io.File;
 import java.io.IOException;
@@ -121,8 +121,8 @@ public class ZipInput {
             in.seek(posEOCDR);
             centralEnd = CentralEnd.read(this);
 
-            APMLog.i(TAG, String.format("EOCD found in %d iterations", scanIterations));
-            APMLog.i(TAG, String.format("Directory entries=%d, size=%d, offset=%d/0x%08x", centralEnd.totalCentralEntries,
+            MLog.i(TAG, String.format("EOCD found in %d iterations", scanIterations));
+            MLog.i(TAG, String.format("Directory entries=%d, size=%d, offset=%d/0x%08x", centralEnd.totalCentralEntries,
                     centralEnd.centralDirectorySize, centralEnd.centralStartOffset, centralEnd.centralStartOffset));
 
             ZipListingHelper.listHeader(TAG);

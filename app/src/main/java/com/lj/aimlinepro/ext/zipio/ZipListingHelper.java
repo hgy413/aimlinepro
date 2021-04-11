@@ -1,6 +1,6 @@
 package com.lj.aimlinepro.ext.zipio;
 
-import com.lj.aimlinepro.utils.APMLog;
+import com.lj.aimlinepro.utils.MLog;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -12,8 +12,8 @@ public class ZipListingHelper {
     static DateFormat dateFormat = new SimpleDateFormat("MM-dd-yy HH:mm");
 
     public static void listHeader(String tag) {
-        APMLog.i(tag, " Length   Method    Size  Ratio   Date   Time   CRC-32    Name");
-        APMLog.i(tag, "--------  ------  ------- -----   ----   ----   ------    ----");
+        MLog.i(tag, " Length   Method    Size  Ratio   Date   Time   CRC-32    Name");
+        MLog.i(tag, "--------  ------  ------- -----   ----   ----   ------    ----");
 
     }
 
@@ -22,7 +22,7 @@ public class ZipListingHelper {
         if (entry.getSize() > 0) {
             ratio = (100 * (entry.getSize() - entry.getCompressedSize())) / entry.getSize();
         }
-        APMLog.i(tag, String.format(Locale.ENGLISH, "%8d  %6s %8d %4d%% %s  %08x  %s",
+        MLog.i(tag, String.format(Locale.ENGLISH, "%8d  %6s %8d %4d%% %s  %08x  %s",
                 entry.getSize(),
                 entry.getCompression() == 0 ? "Stored" : "Defl:N",
                 entry.getCompressedSize(),

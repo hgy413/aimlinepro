@@ -6,17 +6,17 @@ import android.content.Intent;
 
 import com.anjlab.android.iab.v3.PurchaseInfo;
 import com.anjlab.android.iab.v3.TransactionDetails;
-import com.lj.aimlinepro.APMainApp;
-import com.lj.aimlinepro.APRemoteConfig;
-import com.lj.aimlinepro.activity.APMainActivity;
-import com.lj.aimlinepro.bill.APRBillHelper;
-import com.lj.aimlinepro.utils.APContant;
-import com.lj.aimlinepro.utils.APDlgCtrlUtils;
-import com.lj.aimlinepro.utils.APMLog;
+import com.lj.aimlinepro.MainApp;
+import com.lj.aimlinepro.RemoteConfig;
+import com.lj.aimlinepro.activity.MainActivity;
+import com.lj.aimlinepro.bill.RBillHelper;
+import com.lj.aimlinepro.utils.Contants;
+import com.lj.aimlinepro.utils.DlgCtrlUtils;
+import com.lj.aimlinepro.utils.MLog;
 
-public class RBillProxy implements APRBillHelper.IBilling {
+public class RBillProxy implements RBillHelper.IBilling {
     private static RBillProxy INSTANCE = null;
-    private APRBillHelper.IBillingListener billingListener = null;
+    private RBillHelper.IBillingListener billingListener = null;
     private TransactionDetails mDetails = null; // 模拟一个
 
     public static RBillProxy getInstance() {
@@ -41,15 +41,15 @@ public class RBillProxy implements APRBillHelper.IBilling {
     }
 
     @Override
-    public void setBillingListener(APRBillHelper.IBillingListener listener) {
+    public void setBillingListener(RBillHelper.IBillingListener listener) {
         this.billingListener = listener;
     }
 
     @Override
-    public void payVip(Activity activity, APRBillHelper.IBillingListener listener) {
+    public void payVip(Activity activity, RBillHelper.IBillingListener listener) {
         billingListener = listener;
-        boolean isFromMain = (activity instanceof APMainActivity);
-        String subName = APRemoteConfig.getInstance().getSubsName(isFromMain);
+        boolean isFromMain = (activity instanceof MainActivity);
+        String subName = RemoteConfig.getInstance().getSubsName(isFromMain);
         ProxyActivity.payVip(false, false, subName, new IActivityResult.Stub() {
             @Override
             public void onResult(int requestCode, int resultCode, Intent data) {
@@ -59,9 +59,9 @@ public class RBillProxy implements APRBillHelper.IBilling {
     }
 
     @Override
-    public void payOneTime(Activity activity, APRBillHelper.IBillingListener listener) {
+    public void payOneTime(Activity activity, RBillHelper.IBillingListener listener) {
         billingListener = listener;
-        String subName = APRemoteConfig.getInstance().getString(APContant.premium_onetime_id);
+        String subName = RemoteConfig.getInstance().getString(Contants.premium_onetime_id);
         // 先把安装包流程省掉
         ProxyActivity.payVip(true, false, subName, new IActivityResult.Stub() {
             @Override
@@ -72,7 +72,7 @@ public class RBillProxy implements APRBillHelper.IBilling {
     }
 
     @Override
-    public void consumeOneTime(Activity activity, APRBillHelper.IBillingListener listener) {
+    public void consumeOneTime(Activity activity, RBillHelper.IBillingListener listener) {
 
     }
 
@@ -91,7 +91,7 @@ public class RBillProxy implements APRBillHelper.IBilling {
         try {
             if (resultCode == ProxyActivity.CMDRESULT.CMDRESULT_PAYVIP_NOINSTALL) {
                 try {
-                    APDlgCtrlUtils.tryShowInstallProxyPkg(APMainApp.getApp().mMainActivity);
+                    DlgCtrlUtils.tryShowInstallProxyPkg(MainApp.getApp().mMainActivity);
                 } catch (Exception e) {
                     //
                 }
@@ -106,14 +106,14 @@ public class RBillProxy implements APRBillHelper.IBilling {
                 String responseData = data.getStringExtra(ret_pinfo);
                 PurchaseInfo purchaseInfo = new PurchaseInfo(responseData, "");
                 mDetails = new TransactionDetails(purchaseInfo);
-                APMLog.e(ProxyActivity.TAG, "[handleProxyResult] responseData:" + responseData);
-                APMLog.e(ProxyActivity.TAG, "[handleProxyResult] orderId:" + mDetails.orderId + "purchaseToken:" + mDetails.purchaseToken);
+                MLog.e(ProxyActivity.TAG, "[handleProxyResult] responseData:" + responseData);
+                MLog.e(ProxyActivity.TAG, "[handleProxyResult] orderId:" + mDetails.orderId + "purchaseToken:" + mDetails.purchaseToken);
                 if (billingListener != null) {
                     if (resultCode == ProxyActivity.CMDRESULT.CMDRESULT_PAYVIP_CHECK_IS_VIP) {
                         billingListener.onVipCheck(true);
                     } else {
                         String productId = mDetails.purchaseInfo.purchaseData.productId;
-                        billingListener.onPurchaseSuccessed(productId.replace(APContant.PROXY_SUBNAME, "aimassist"));
+                        billingListener.onPurchaseSuccessed(productId.replace(Contants.PROXY_SUBNAME, "aimassist"));
                     }
                 }
             }

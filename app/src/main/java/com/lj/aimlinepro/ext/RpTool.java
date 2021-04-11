@@ -17,15 +17,15 @@ import android.widget.TextView;
 import com.anjlab.android.iab.v3.TransactionDetails;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.lj.aimlinepro.R;
-import com.lj.aimlinepro.APMainApp;
-import com.lj.aimlinepro.APRemoteConfig;
-import com.lj.aimlinepro.activity.APMainActivity;
-import com.lj.aimlinepro.data.APDataBase;
-import com.lj.aimlinepro.utils.APContant;
-import com.lj.aimlinepro.utils.APCustomUtils;
-import com.lj.aimlinepro.utils.APDlgCtrlUtils;
-import com.lj.aimlinepro.utils.APMLog;
-import com.lj.aimlinepro.view.APHighlightRippleButton;
+import com.lj.aimlinepro.MainApp;
+import com.lj.aimlinepro.RemoteConfig;
+import com.lj.aimlinepro.activity.MainActivity;
+import com.lj.aimlinepro.data.DataBase;
+import com.lj.aimlinepro.utils.Contants;
+import com.lj.aimlinepro.utils.CustomUtils;
+import com.lj.aimlinepro.utils.DlgCtrlUtils;
+import com.lj.aimlinepro.utils.MLog;
+import com.lj.aimlinepro.view.HighlightRippleButton;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,37 +35,37 @@ public class RpTool {
 
     public static boolean isSupportRP() {
         // 需要网络时间指定过期时间
-        if (APMainApp.getApp().isMainApp() // 1.仅在主包中出现
-                && APDataBase.getInstance().isValid() // 2. 远程数据库连接成功，远程数据库的初始化仅在setVipState为true调用，仅初始化一次
-                && APRemoteConfig.getInstance().mInitNetTime != 0) { // 3.获取网络时间成功，网络时间用于在生成随机包时设置过期时间点
+        if (MainApp.getApp().isMainApp() // 1.仅在主包中出现
+                && DataBase.getInstance().isValid() // 2. 远程数据库连接成功，远程数据库的初始化仅在setVipState为true调用，仅初始化一次
+                && RemoteConfig.getInstance().mInitNetTime != 0) { // 3.获取网络时间成功，网络时间用于在生成随机包时设置过期时间点
             return true;
         }
         return false;
     }
 
-    public static void showGiftBox(APMainActivity activity) {
+    public static void showGiftBox(MainActivity activity) {
         try {
             if (!isSupportRP()) {
-                APDlgCtrlUtils.showToast("Only For VIP!");
+                DlgCtrlUtils.showToast("Only For VIP!");
                 return;
             }
 
-            if (APCustomUtils.isAppInstalled(APMainApp.getApp(), APDataBase.getInstance().mRpPkgName)) {
-                openExistRpPkg(activity, APDataBase.getInstance().mRpPkgName);
+            if (CustomUtils.isAppInstalled(MainApp.getApp(), DataBase.getInstance().mRpPkgName)) {
+                openExistRpPkg(activity, DataBase.getInstance().mRpPkgName);
                 return;
             }
 
-            APDlgCtrlUtils.showMiddleDialog(activity, R.layout.aa_giftbox_confirm, (dialog, view) -> {
-                APHighlightRippleButton btnSendMail = view.findViewById(R.id.btnSendMail);
+            DlgCtrlUtils.showMiddleDialog(activity, R.layout.giftbox_confirm, (dialog, view) -> {
+                HighlightRippleButton btnSendMail = view.findViewById(R.id.btnSendMail);
                 EditText etKey = view.findViewById(R.id.etKey);
                 TextView dialogContent = view.findViewById(R.id.dialogContent);
                 Button buttonLeft = view.findViewById(R.id.buttonLeft);
                 Button buttonRight = view.findViewById(R.id.buttonRight);
                 buttonRight.setVisibility(View.GONE);
-                String strRemoteContent = APRemoteConfig.getInstance().getString(APContant.rp_giftbox_content);
+                String strRemoteContent = RemoteConfig.getInstance().getString(Contants.rp_giftbox_content);
                 dialogContent.setText(Html.fromHtml(strRemoteContent));
-                btnSendMail.setOnClickListener(v -> sendKeyMail(activity, APDataBase.getInstance().mDetails, APDataBase.getInstance().mAndroidId));
-                String matchKey = String.format("%08x", APDataBase.getInstance().mAndroidId.hashCode()).toLowerCase();
+                btnSendMail.setOnClickListener(v -> sendKeyMail(activity, DataBase.getInstance().mDetails, DataBase.getInstance().mAndroidId));
+                String matchKey = String.format("%08x", DataBase.getInstance().mAndroidId.hashCode()).toLowerCase();
                 etKey.addTextChangedListener(new TextWatcher() {
                     @Override
                     public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -99,7 +99,7 @@ public class RpTool {
                 buttonRight.setOnClickListener(v -> {
                     List<String> strParams = new ArrayList<>();
                     strParams.add(matchKey);
-                    strParams.add(APDataBase.getInstance().mDetails.purchaseToken);
+                    strParams.add(DataBase.getInstance().mDetails.purchaseToken);
                     activity.rpStart(strParams);
                     dialog.dismiss();
                 });
@@ -109,7 +109,7 @@ public class RpTool {
         }
     }
 
-    private static void openExistRpPkg(APMainActivity activity, String pkgName) {
+    private static void openExistRpPkg(MainActivity activity, String pkgName) {
         try {
             CFAlertDialog.Builder builder = new CFAlertDialog.Builder(activity);
             builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
@@ -123,7 +123,7 @@ public class RpTool {
                     CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
                     (dialog, which) -> {
                         dialog.dismiss();
-                        APCustomUtils.openApp(activity, pkgName);
+                        CustomUtils.openApp(activity, pkgName);
                     });
             builder.addButton("unInstall",
                     activity.getResources().getColor(R.color.s_button_text_color),
@@ -144,7 +144,7 @@ public class RpTool {
                     });
             builder.show();
         } catch (Resources.NotFoundException e) {
-            APMLog.e(TAG, e.toString());
+            MLog.e(TAG, e.toString());
         }
     }
 
@@ -163,7 +163,7 @@ public class RpTool {
     }
 
     private static String getMailTitle(Context context, TransactionDetails details, String androidId) {
-        APMLog.e(TAG, "[getMailTitle]key:%08x", androidId.hashCode());
+        MLog.e(TAG, "[getMailTitle]key:%08x", androidId.hashCode());
         return context.getString(R.string.giftmail_subject) + String.format("%s - %08x", details.orderId, androidId.hashCode() ^ 0x987654);
     }
 }

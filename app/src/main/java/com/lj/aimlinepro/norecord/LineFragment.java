@@ -22,8 +22,8 @@ import com.aimline.pro.client.ipc.VirtualEngineCall;
 import com.aimline.pro.norecord.BallDataNative;
 import com.alibaba.fastjson.JSON;
 import com.lj.aimlinepro.R;
-import com.lj.aimlinepro.utils.APContant;
-import com.lj.aimlinepro.utils.APMLog;
+import com.lj.aimlinepro.utils.Contants;
+import com.lj.aimlinepro.utils.MLog;
 
 public class LineFragment extends Fragment {
     private static final String TAG = "LineFragment";
@@ -99,8 +99,8 @@ public class LineFragment extends Fragment {
     }
 
     // 返回的x1 y1是遇到边上的坐标，x2, y2为二次反射的终点坐标，和linB的x1,y1成对称关系
-    private EBallData.BallBean.LineBean parsePt(RectF rcFrame, EBallData.BallBean.LineBean lineP, float radius) {
-        EBallData.BallBean.LineBean lineRet = new EBallData.BallBean.LineBean();
+    private BallData.BallBean.LineBean parsePt(RectF rcFrame, BallData.BallBean.LineBean lineP, float radius) {
+        BallData.BallBean.LineBean lineRet = new BallData.BallBean.LineBean();
         try {
             if (!rcFrame.isEmpty() && (lineP.getX1() != lineP.getX2() || lineP.getY1() != lineP.getY2())) {
                 // 2.计算角度, 和NDK比较，发现sin值和NDK刚好相反，cos和NDK一样，所以sin都加个-号
@@ -217,12 +217,12 @@ public class LineFragment extends Fragment {
 
                     //Log.e("MyTest", "json:" + json);
                     final int per = 100000;
-                    EBallData ballBean = JSON.parseObject(json, EBallData.class);
-                    EBallData.BallBean.LineBean lineFrame = ballBean.getBall().getFrame();
+                    BallData ballBean = JSON.parseObject(json, BallData.class);
+                    BallData.BallBean.LineBean lineFrame = ballBean.getBall().getFrame();
                     RectF rcFrame = new RectF();
                     rcFrame.set((float) lineFrame.getX1(), (float) lineFrame.getY2(), (float) lineFrame.getX2(), (float) lineFrame.getY1());
-                    EBallData.BallBean.LineBean lineB = ballBean.getBall().getB();
-                    EBallData.BallBean.LineBean lineRebound = ballBean.getBall().getRebound();
+                    BallData.BallBean.LineBean lineB = ballBean.getBall().getB();
+                    BallData.BallBean.LineBean lineRebound = ballBean.getBall().getRebound();
 
                     // 1.画被击球的四次反射线 以及 画白球遇到边，白球的四次反射线
                     if (!rcFrame.isEmpty() && (!lineB.isDot() || !lineRebound.isDot())) { // 四线反射
@@ -235,12 +235,12 @@ public class LineFragment extends Fragment {
                             lineB = lineRebound; // 直接使用lineB来统一代替 lineB 或 lineRebound
                         }
 
-                        EBallData.BallBean.LineBean lineRet = parsePt(rcFrame, lineB, mLineView.getRadius());
+                        BallData.BallBean.LineBean lineRet = parsePt(rcFrame, lineB, mLineView.getRadius());
                         mPosArr[2] = (float) lineRet.getX1();
                         mPosArr[3] = (float) lineRet.getY1();
 
                         if (!lineRet.isDot() && mIsSupportRefect) {
-                            EBallData.BallBean.LineBean lineP = new EBallData.BallBean.LineBean();
+                            BallData.BallBean.LineBean lineP = new BallData.BallBean.LineBean();
                             lineP.setX1(mPosArr[2]);
                             lineP.setY1(mPosArr[3]);
                             lineP.setX2(lineRet.getX2());
@@ -281,11 +281,11 @@ public class LineFragment extends Fragment {
                     }
 
                     // 2.画白球的二次反射线
-                    EBallData.BallBean.LineBean lineWhite = ballBean.getBall().getA();
+                    BallData.BallBean.LineBean lineWhite = ballBean.getBall().getA();
                     if (!rcFrame.isEmpty() && !lineWhite.isDot()) {
                         mWhitePosArr[0] = (float) lineWhite.getX2();
                         mWhitePosArr[1] = (float) lineWhite.getY2();
-                        EBallData.BallBean.LineBean lineRet = parsePt(rcFrame, lineWhite, mLineView.getRadius());
+                        BallData.BallBean.LineBean lineRet = parsePt(rcFrame, lineWhite, mLineView.getRadius());
                         mWhitePosArr[2] = (float) lineRet.getX1();
                         mWhitePosArr[3] = (float) lineRet.getY1();
                     }
@@ -303,7 +303,7 @@ public class LineFragment extends Fragment {
                     }
                 }
             } catch (Throwable e) {
-                APMLog.e("", e.toString());
+                MLog.e("", e.toString());
             }
         }
 
@@ -325,11 +325,11 @@ public class LineFragment extends Fragment {
             }
             bundle.putString("method", "getNoRecordCtrl");
             Bundle ret = VirtualEngineCall.invoke(bundle);
-            mIsFullMode = ret.getBoolean(APContant.vafullmode_lines);
-            mIsEnableTraceline = ret.getBoolean(APContant.lengthen_trackline);
-            mIsSupportRefect = ret.getBoolean(APContant.bank_shot);
-            mIsSupportThreeLines = ret.getBoolean(APContant.three_lines);
-            miLineStyle = ret.getInt(APContant.guideline_style);
+            mIsFullMode = ret.getBoolean(Contants.vafullmode_lines);
+            mIsEnableTraceline = ret.getBoolean(Contants.lengthen_trackline);
+            mIsSupportRefect = ret.getBoolean(Contants.bank_shot);
+            mIsSupportThreeLines = ret.getBoolean(Contants.three_lines);
+            miLineStyle = ret.getInt(Contants.guideline_style);
             if (TextUtils.isEmpty(mEBallNoRecordJson)) {
                 mEBallNoRecordJson = ret.getString("json"); // 尝试去取，对面也只尝试传一次过来
                 Log.e(TAG, mEBallNoRecordJson);

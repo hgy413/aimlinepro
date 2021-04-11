@@ -21,7 +21,7 @@
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
     <application
-        android:name="com.lj.aimlinepro.APMainApp"
+        android:name="com.lj.aimlinepro.MainApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="AimAssistPro"
@@ -51,13 +51,13 @@
             android:value="ccccccccccccccccccc" />
 
         <service
-            android:name="com.lj.aimlinepro.process.service.APGameService"
+            android:name="com.lj.aimlinepro.process.service.GameService"
             android:enabled="true"
             android:exported="true"
             android:foregroundServiceType="mediaProjection" />
 
         <activity
-            android:name="com.lj.aimlinepro.activity.APSplashActivity"
+            android:name="com.lj.aimlinepro.activity.SplashActivity"
             android:theme="@style/AppTheme.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -65,37 +65,37 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name="com.lj.aimlinepro.activity.APReStartActivity"></activity>
+        <activity android:name="com.lj.aimlinepro.activity.ReStartActivity"></activity>
         <activity
-            android:name="com.lj.aimlinepro.activity.APMainActivity"
+            android:name="com.lj.aimlinepro.activity.MainActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.CommonActivity" />
         <activity
-            android:name="com.lj.aimlinepro.activity.APFaqActivity"
+            android:name="com.lj.aimlinepro.activity.FaqActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.CommonActivity" />
         <activity
-            android:name="com.lj.aimlinepro.datamgr.APDataManagerActivity"
+            android:name="com.lj.aimlinepro.datamgr.DataManagerActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.CommonActivity" />
         <activity
-            android:name="com.lj.aimlinepro.bill.APVPremiumActivity"
+            android:name="com.lj.aimlinepro.bill.VPremiumActivity"
             android:theme="@style/MyDialogStyleBottom" />
         <activity
-            android:name="com.lj.aimlinepro.bill.APHPremiumActivity"
+            android:name="com.lj.aimlinepro.bill.HPremiumActivity"
             android:theme="@style/MyDialogStyleBottom" />
         <activity
-            android:name="com.lj.aimlinepro.permission.APRequestCaptureActivity"
+            android:name="com.lj.aimlinepro.permission.RequestCaptureActivity"
             android:theme="@style/TranslucentNoAnimation" />
         <activity
-            android:name="com.lj.aimlinepro.permission.APRequestOverlayActivity"
+            android:name="com.lj.aimlinepro.permission.RequestOverlayActivity"
             android:theme="@style/TranslucentNoAnimation" />
         <activity
-            android:name="com.lj.aimlinepro.permission.APOverlayAnimationActivity"
+            android:name="com.lj.aimlinepro.permission.OverlayAnimationActivity"
             android:theme="@style/TranslucentNoAnimation" />
 
         <service
-            android:name="com.lj.aimlinepro.service.APMyFirebaseMessagingService"
+            android:name="com.lj.aimlinepro.service.MyFirebaseMessagingService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
@@ -106,7 +106,7 @@
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@drawable/aa_logo" />
+            android:resource="@drawable/logo" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

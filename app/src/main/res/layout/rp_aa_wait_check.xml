@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@drawable/aa_bg"
+    android:background="@drawable/bg"
     android:visibility="gone"
     tools:visibility="visible">
 
@@ -41,7 +41,7 @@
         android:layout_centerHorizontal="true"
         android:layout_marginTop="30dp"
         android:layout_below="@+id/rp_tv_wait"
-        android:background="@drawable/aa_notify_btn_bg"
+        android:background="@drawable/notify_btn_bg"
         android:textColor="#FF9800"
         android:text="Exit" />
 

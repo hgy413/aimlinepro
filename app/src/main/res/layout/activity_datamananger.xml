@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg"
+    android:fitsSystemWindows="true"
+    >
+
+    <LinearLayout
+        android:id="@+id/ll_top"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/backBtn"
+            android:layout_gravity="center_vertical"
+            android:layout_width="44dp"
+            android:layout_height="30dp"
+            android:src="@drawable/back" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:gravity="center_vertical"
+            android:text="DataManager"
+            android:textColor="@color/white"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/tv_version"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="@color/white"
+            android:textSize="24sp"
+            tools:text="version 1.0.3" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/ll_top">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <EditText
+                android:id="@+id/etQuery"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:inputType="textPersonName"
+                android:background="@drawable/giftbox_edit_bg"
+                android:textColor="@color/white"
+                android:textColorHint="#cccccc"
+                android:gravity="center"
+                android:hint="Paster or input Query info here"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"/>
+            <com.lj.aimlinepro.view.HighlightRippleButton
+                android:id="@+id/btnQueryOrderId"
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:layout_marginTop="15dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:padding="10dp"
+                android:textColor="#ffffff"
+                android:text="Query by OrderId"
+                android:textAllCaps="false"
+                app:layout_constraintEnd_toStartOf="@+id/btnQueryToken"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/etQuery"
+                app:ripple_background="@drawable/blue_bg_round_corner" />
+
+            <com.lj.aimlinepro.view.HighlightRippleButton
+                android:id="@+id/btnQueryToken"
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:layout_marginTop="15dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:padding="10dp"
+                android:textColor="#ffffff"
+                android:text="Query by Token"
+                android:textAllCaps="false"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@+id/btnQueryOrderId"
+                app:layout_constraintTop_toBottomOf="@id/etQuery"
+                app:ripple_background="@drawable/blue_bg_round_corner" />
+
+            <TextView
+                android:id="@+id/tvInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="15dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:background="@drawable/giftbox_edit_bg"
+                android:textColor="@color/white"
+                android:textSize="16sp"
+                android:textIsSelectable="true"
+                app:layout_constraintTop_toBottomOf="@id/btnQueryOrderId"/>
+
+            <EditText
+                android:visibility="gone"
+                tools:visibility="visible"
+                android:id="@+id/etTimeout"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:inputType="textPersonName"
+                android:background="@drawable/giftbox_edit_bg"
+                android:textColor="@color/white"
+                android:maxLength="19"
+                android:gravity="center"
+                android:text="2020-01-01-00:00:00"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvInfo"/>
+
+            <com.lj.aimlinepro.view.HighlightRippleButton
+                android:visibility="gone"
+                tools:visibility="visible"
+                android:id="@+id/btnSaveTimeOut"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="15dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:padding="10dp"
+                android:textColor="#ffffff"
+                android:text="update TimeOut"
+                android:textAllCaps="false"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/etTimeout"
+                app:ripple_background="@drawable/blue_bg_round_corner" />
+
+            <com.lj.aimlinepro.view.HighlightRippleButton
+                android:visibility="gone"
+                tools:visibility="visible"
+                android:id="@+id/btnDelete"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="15dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:padding="10dp"
+                android:textColor="#ffffff"
+                android:text="delete current"
+                android:textAllCaps="false"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/btnSaveTimeOut"
+                app:ripple_background="@drawable/blue_bg_round_corner" />
+
+
+            <com.lj.aimlinepro.view.HighlightRippleButton
+                android:id="@+id/btnSaveNoRecord"
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:layout_marginTop="15dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:padding="10dp"
+                android:textColor="#ffffff"
+                android:text="Save NoRecord"
+                android:textAllCaps="false"
+                app:layout_constraintEnd_toStartOf="@+id/btnQueryRecord"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/btnDelete"
+                app:ripple_background="@drawable/blue_bg_round_corner" />
+
+            <com.lj.aimlinepro.view.HighlightRippleButton
+                android:id="@+id/btnQueryRecord"
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:layout_marginTop="15dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:padding="10dp"
+                android:textColor="#ffffff"
+                android:text="Query NoRecord"
+                android:textAllCaps="false"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@+id/btnSaveNoRecord"
+                app:layout_constraintTop_toBottomOf="@id/btnDelete"
+                app:ripple_background="@drawable/blue_bg_round_corner" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </ScrollView>
+
+    <include
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_alignParentTop="true"
+        layout="@layout/waiting" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

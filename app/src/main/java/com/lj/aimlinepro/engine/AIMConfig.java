@@ -1,0 +1,111 @@
+package com.lj.aimlinepro.engine;
+
+import android.os.Bundle;
+import android.text.TextUtils;
+
+import com.aimline.pro.client.core.VirtualEngineCallback;
+import com.lj.aimlinepro.utils.Contants;
+import com.lj.aimlinepro.utils.CustomUtils;
+import com.lj.aimlinepro.utils.MLog;
+import com.lj.aimlinepro.utils.MMKVUtils;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+
+public class AIMConfig extends  VirtualEngineCallback.EmptyDelegate {
+    @Override
+    public Bundle invokeFromAnyWhere(Bundle param) {
+        String method = param.getString("method");
+        if (TextUtils.isEmpty(method)) {
+            return super.invokeFromAnyWhere(param);
+        }
+
+        if (method.equals("isBanMessageBox")) {
+            Bundle bundle = isBanMessageBox(param);
+            if (bundle != null) return bundle;
+        }
+        if (method.equals("getNoRecordCtrl")) {
+            Bundle bundle = getNoRecordCtrl(param);
+            if (bundle != null) return bundle;
+        }
+        return super.invokeFromAnyWhere(param);
+    }
+
+    private Bundle getNoRecordCtrl(Bundle param) {
+        Bundle bundle = new Bundle();
+        try {
+            bundle.putBoolean(Contants.vafullmode_lines, MMKVUtils.getBoolean(Contants.vafullmode_lines, false));
+            bundle.putBoolean(Contants.lengthen_trackline, MMKVUtils.getBoolean(Contants.lengthen_trackline, false));
+            bundle.putBoolean(Contants.bank_shot, MMKVUtils.getBoolean(Contants.bank_shot, false));
+            bundle.putBoolean(Contants.three_lines, MMKVUtils.getBoolean(Contants.three_lines, false));
+            String style = CustomUtils.getGuideLineStyle();
+            if (style.equalsIgnoreCase(Contants.thin)) {
+                bundle.putInt(Contants.guideline_style, 0); // bundle传int，不是mmkv
+            } else if (style.equalsIgnoreCase(Contants.normal)) {
+                bundle.putInt(Contants.guideline_style, 1);
+            } else {
+                bundle.putInt(Contants.guideline_style, 2);
+            }
+            if (param.getBoolean("json")) {
+                String eBallVersionName = MMKVUtils.getString(Contants.eball_curversion, "");
+                if (!TextUtils.isEmpty(eBallVersionName)) {
+                    bundle.putString("json", MMKVUtils.getString(eBallVersionName, ""));
+                }
+            }
+        } catch (Exception e) {
+            //
+        }
+        return bundle;
+    }
+
+    private Bundle isBanMessageBox(Bundle param) {
+        Bundle bundle = new Bundle();
+        try {
+            String title = param.getString("title").toLowerCase();
+            String message = param.getString("message").toLowerCase();
+            Set<String> set = MMKVUtils.getStringSet(Contants.anti_showmsg_list);
+            MLog.e("MyTest", "title:" + title + ",set:" + set + ",message:" + message);
+            Map<String, Object> map = new HashMap<>();
+            map.put("title", title);
+            map.put("msg", message);
+            reportToAppsFlyer(Contants.showmsg_ret, map);
+            if (set != null) {
+                for (String match : set) {
+                    if (title.contains(match.toLowerCase())) {
+                        bundle.putBoolean("result", false);
+                        map.put("ret", false);
+                        reportToAppsFlyer(Contants.showmsg_ret_off, map);
+                        return bundle;
+                    }
+                }
+                for (String match : set) { // 如 thrid-party只会出现在message中
+                    if (message.contains(match.toLowerCase())) {
+                        bundle.putBoolean("result", false);
+                        map.put("ret", false);
+                        reportToAppsFlyer(Contants.showmsg_ret_off, map);
+                        return bundle;
+                    }
+                }
+            } else {
+                if (title.contains("ban") || title.contains("alert")) {
+                    bundle.putBoolean("result", false);
+                    map.put("ret", false);
+                    reportToAppsFlyer(Contants.showmsg_ret_off, map);
+                    return bundle;
+                }
+            }
+        } catch (Throwable ignore) {
+            //
+        }
+        bundle.putBoolean("result", true);
+        return bundle;
+    }
+
+    private void reportToAppsFlyer(String key, Map<String, Object> map) {
+        try {
+            // AppsFlyerLib.getInstance().trackEvent(MainApp.getApp(), key, map);
+        } catch (Exception e) {
+        }
+    }
+}

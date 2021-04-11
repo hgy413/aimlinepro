@@ -1,6 +1,6 @@
 package com.lj.aimlinepro.ext.zipio;
 
-import com.lj.aimlinepro.utils.APMLog;
+import com.lj.aimlinepro.utils.MLog;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -49,7 +49,7 @@ public class ZipOutput {
     public void write(ZioEntry entry) throws IOException {
         String entryName = entry.getName();
         if (namesWritten.contains(entryName)) {
-            APMLog.e(TAG, "Skipping duplicate file in output: " + entryName);
+            MLog.e(TAG, "Skipping duplicate file in output: " + entryName);
             return;
         }
         entry.writeLocalEntry(this);
