@@ -17,6 +17,7 @@ import com.aimline.pro.client.interfaces.IInjector;
 import com.aimline.pro.helper.compat.ActivityManagerCompat;
 import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.hook.proxies.am.HCallbackStub;
+import com.aimline.pro.helper.utils.Reflect;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -124,18 +125,18 @@ public final class AppInstrumentation extends InstrumentationDelegate implements
 
     @Override
     public void callActivityOnCreate(Activity activity, Bundle icicle) {
-//        if (activity.getClass().getName().equals("com.facebook.FacebookActivity")) { // my 强制fb网页登陆
-//            try {
-//                Bundle bundle = activity.getIntent()
-//                        .getBundleExtra("com.facebook.LoginFragment:Request");
-//                Object request = bundle.getParcelable("request");
-//                Object loginBehavior = Reflect.on(request).get("loginBehavior");
-//                Reflect.on(request)
-//                        .set("loginBehavior", loginBehavior.getClass().getEnumConstants()[4]);
-//            } catch (Throwable e) {
-//                //
-//            }
-//        }
+        if (activity.getClass().getName().equals("com.facebook.FacebookActivity")) { // my 强制fb网页登陆
+            try {
+                Bundle bundle = activity.getIntent()
+                        .getBundleExtra("com.facebook.LoginFragment:Request");
+                Object request = bundle.getParcelable("request");
+                Object loginBehavior = Reflect.on(request).get("loginBehavior");
+                Reflect.on(request)
+                        .set("loginBehavior", loginBehavior.getClass().getEnumConstants()[4]);
+            } catch (Throwable e) {
+                //
+            }
+        }
         PCore.get().getAppCallback().beforeActivityCreate(activity); // my
         checkActivityCallback();
         ContextFixer.fixContext(activity);

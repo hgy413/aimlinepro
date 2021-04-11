@@ -6,6 +6,11 @@ import com.lj.aimlinepro.MainApp;
 public class ALSetting extends SettingConfig {
 
     @Override
+    public AppLibConfig getAppLibConfig(String packageName) {
+        return AppLibConfig.UseRealLib;
+    }
+
+    @Override
     public String getHostPackageName() {
         //return BuildConfig.APPLICATION_ID;
         return MainApp.getApp().getPackageName(); // 这里不能使用BuildConfig.APPLICATION_ID，因为会被写成一个固定字符
@@ -21,10 +26,7 @@ public class ALSetting extends SettingConfig {
         return false;
     }
 
-    @Override
-    public AppLibConfig getAppLibConfig(String packageName) {
-        return AppLibConfig.UseOwnLib;
-    }
+
 
     @Override
     public boolean isAllowCreateShortcut() {

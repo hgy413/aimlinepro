@@ -20,16 +20,6 @@ public class ALCallback extends AppCallback.EmptyCallbackDelegate {
     public void beforeActivityCreate(Activity activity) {
         super.beforeActivityCreate(activity);
         if (PClient.get().getCurrentApplication().getPackageName().equals(Contants.EBALL_PKGNAME)) {
-            if (activity.getClass().getCanonicalName().equals("com.facebook.FacebookActivity")) {
-                try {
-                    Bundle bundle = activity.getIntent().getBundleExtra("com.facebook.LoginFragment:Request");
-                    Object request = bundle.getParcelable("request");
-                    Object loginBehavior = Reflect.on(request).get("loginBehavior");
-                    Reflect.on(request).set("loginBehavior", loginBehavior.getClass().getEnumConstants()[4]);
-                } catch (Throwable e) {
-                    //
-                }
-            }
             if (activity.getClass().getCanonicalName().equals("com.miniclip.eightballpool.EightBallPoolActivity")) {
                 ALHelper.AimHook(PClient.get().getClassLoader());
             }
