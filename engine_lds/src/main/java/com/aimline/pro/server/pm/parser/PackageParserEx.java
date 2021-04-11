@@ -304,18 +304,30 @@ public class PackageParserEx {
             if (libConfig == SettingConfig.AppLibConfig.UseRealLib && outside == null) {
                 libConfig = SettingConfig.AppLibConfig.UseOwnLib;
             }
+            if (GmsSupport.isGoogleAppOrService(ai.packageName)) {
+                libConfig = SettingConfig.AppLibConfig.UseOwnLib;
+            }
+            if (outside != null) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    ai.splitNames = outside.splitNames;
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) { // 修正UseOwnLib 运行不了的bug, lds没有，我们自己原代码
+                    ai.splitPublicSourceDirs = outside.splitPublicSourceDirs;
+                    ai.splitSourceDirs = outside.splitSourceDirs;
+                }
 
-            if (libConfig == SettingConfig.AppLibConfig.UseRealLib) { // lds
-                if (is32bit) {
-                    ai.nativeLibraryDir = outside.nativeLibraryDir;
-                    String v0_1 = ApplicationInfoL.primaryCpuAbi.get(outside);
-                    if (v0_1 != null) {
-                        ApplicationInfoL.primaryCpuAbi.set(ai, v0_1);
-                    }
-                } else {
-                    String v0_2 = outside.nativeLibraryDir;
-                    if (v0_2 != null) {
-                        ai.nativeLibraryDir = v0_2;
+                if (libConfig == SettingConfig.AppLibConfig.UseRealLib) { // lds
+                    if (is32bit) {
+                        ai.nativeLibraryDir = outside.nativeLibraryDir;
+                        String v0_1 = ApplicationInfoL.primaryCpuAbi.get(outside);
+                        if (v0_1 != null) {
+                            ApplicationInfoL.primaryCpuAbi.set(ai, v0_1);
+                        }
+                    } else {
+                        String v0_2 = outside.nativeLibraryDir;
+                        if (v0_2 != null) {
+                            ai.nativeLibraryDir = v0_2;
+                        }
                     }
                 }
             }
