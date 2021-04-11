@@ -70,7 +70,7 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"/>
-            <com.hj.assistpro.view.APHighlightRippleButton
+            <com.lj.aimlinepro.view.APHighlightRippleButton
                 android:id="@+id/btnQueryOrderId"
                 android:layout_width="wrap_content"
                 android:layout_height="42dp"
@@ -86,7 +86,7 @@
                 app:layout_constraintTop_toBottomOf="@id/etQuery"
                 app:ripple_background="@drawable/aa_blue_bg_round_corner" />
 
-            <com.hj.assistpro.view.APHighlightRippleButton
+            <com.lj.aimlinepro.view.APHighlightRippleButton
                 android:id="@+id/btnQueryToken"
                 android:layout_width="wrap_content"
                 android:layout_height="42dp"
@@ -134,7 +134,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvInfo"/>
 
-            <com.hj.assistpro.view.APHighlightRippleButton
+            <com.lj.aimlinepro.view.APHighlightRippleButton
                 android:visibility="gone"
                 tools:visibility="visible"
                 android:id="@+id/btnSaveTimeOut"
@@ -152,7 +152,7 @@
                 app:layout_constraintTop_toBottomOf="@id/etTimeout"
                 app:ripple_background="@drawable/aa_blue_bg_round_corner" />
 
-            <com.hj.assistpro.view.APHighlightRippleButton
+            <com.lj.aimlinepro.view.APHighlightRippleButton
                 android:visibility="gone"
                 tools:visibility="visible"
                 android:id="@+id/btnDelete"
@@ -171,7 +171,7 @@
                 app:ripple_background="@drawable/aa_blue_bg_round_corner" />
 
 
-            <com.hj.assistpro.view.APHighlightRippleButton
+            <com.lj.aimlinepro.view.APHighlightRippleButton
                 android:id="@+id/btnSaveNoRecord"
                 android:layout_width="wrap_content"
                 android:layout_height="42dp"
@@ -187,7 +187,7 @@
                 app:layout_constraintTop_toBottomOf="@id/btnDelete"
                 app:ripple_background="@drawable/aa_blue_bg_round_corner" />
 
-            <com.hj.assistpro.view.APHighlightRippleButton
+            <com.lj.aimlinepro.view.APHighlightRippleButton
                 android:id="@+id/btnQueryRecord"
                 android:layout_width="wrap_content"
                 android:layout_height="42dp"

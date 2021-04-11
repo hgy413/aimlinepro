@@ -42,7 +42,7 @@
             app:layout_constraintTop_toBottomOf="@+id/dialogTitle"
             android:text="@string/rp_giftbox_content" />
 
-        <com.hj.assistpro.view.APHighlightRippleButton
+        <com.lj.aimlinepro.view.APHighlightRippleButton
             android:id="@+id/btnSendMail"
             android:layout_width="0dp"
             android:layout_height="42dp"

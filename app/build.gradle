@@ -5,33 +5,26 @@ apply plugin: 'AndResGuard'
 apply plugin: 'stringfog'
 
 android {
-    compileSdkVersion "${compile_sdk_version}" as Integer
-    buildToolsVersion "${build_tools_version}"
+    compileSdkVersion 29
+    buildToolsVersion "29.0.3"
 
     signingConfigs {
         release {
-            storeFile file("./keystore/aimassistpro.keystore")
-            storePassword 'proaimassist'
-            keyAlias 'aimassistpro'
-            keyPassword 'proaimassist'
+            storeFile file("./keystore/aimline.keystore")
+            storePassword 'lineaim'
+            keyAlias 'aimline'
+            keyPassword 'lineaim'
         }
     }
 
     defaultConfig {
         applicationId "com.lj.aimlinepro"
-        minSdkVersion "${min_sdk_version}" as Integer
-        targetSdkVersion "${target_sdk_version}" as Integer
-        versionCode "${version_code}" as Integer
-        versionName "${version}"
-    }
+        minSdkVersion 21
+        targetSdkVersion 29
+        versionCode 131
+        versionName "1.3.1"
 
-    splits {
-        abi {
-            enable true
-            universalApk false
-            reset()
-            include "armeabi-v7a", "arm64-v8a"
-        }
+        ndk.abiFilters 'arm64-v8a'
     }
 
     buildTypes {
@@ -54,10 +47,10 @@ android {
 }
 
 stringfog {
-    key 'aimassist'
+    key 'aimline'
     enable true
     implementation 'com.github.megatronking.stringfog.xor.StringFogImpl'
-    fogPackages = ['com.hj.assistpro']
+    fogPackages = ['com.lj.aimlinepro']
 }
 
 andResGuard {
@@ -165,7 +158,7 @@ dependencies {
     implementation 'com.alibaba:fastjson:1.1.71.android'
 
     implementation project(":libSwipeBack")
-    implementation project(':engine')
+    implementation project(':engine_lds')
 
     // 支付
     implementation 'com.anjlab.android.iab.v3:library:1.1.0'
@@ -173,15 +166,4 @@ dependencies {
 
     // 加密算法
     implementation 'com.github.megatronking.stringfog:xor:1.1.0'
-}
-
-android.applicationVariants.all { variant ->
-    variant.outputs.each { output ->
-        if (output.name.contains("64")) {
-            int oldVersion = output.versionCodeOverride
-            int newVersion = oldVersion + 1
-            println "setAbiVersionCode c`ontain 64 versionCode+1, oldVersion is: $oldVersion, newVersion: $newVersion"
-            output.versionCodeOverride = newVersion
-        }
-    }
 }

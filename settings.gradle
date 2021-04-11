@@ -1,3 +1,4 @@
 rootProject.name='AimLinePro'
-include ':app', ':libSwipeBack',':engine',':engine_lds'
-
+include ':libSwipeBack'
+include ':app'
+include ':engine_lds'

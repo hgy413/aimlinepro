@@ -1,10 +1,14 @@
 apply plugin: 'com.android.library'
 
 android {
-    compileSdkVersion "${compile_sdk_version}" as Integer
+    compileSdkVersion 29
+    buildToolsVersion "29.0.3"
+
     defaultConfig {
-        minSdkVersion "${min_sdk_version}" as Integer
-        targetSdkVersion "${target_sdk_version}" as Integer
+        minSdkVersion 21
+        targetSdkVersion 29
+        versionCode 118
+        versionName "1.1.8"
 
         externalNativeBuild {
             ndkBuild {

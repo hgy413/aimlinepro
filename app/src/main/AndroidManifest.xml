@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="com.gy.assistpro">
+    package="com.lj.aimlinepro">
 
     <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
@@ -21,7 +21,7 @@
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
     <application
-        android:name="com.hj.assistpro.APMainApp"
+        android:name="com.lj.aimlinepro.APMainApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="AimAssistPro"
@@ -30,7 +30,7 @@
         android:theme="@style/AppTheme"
         tools:replace="android:label">
         <activity
-            android:name="com.hj.assistpro.cmd.proxy.ProxyActivity"
+            android:name="com.lj.aimlinepro.cmd.proxy.ProxyActivity"
             android:excludeFromRecents="true"
             android:exported="true"
             android:launchMode="singleInstance"
@@ -51,13 +51,13 @@
             android:value="ccccccccccccccccccc" />
 
         <service
-            android:name="com.hj.assistpro.process.service.APGameService"
+            android:name="com.lj.aimlinepro.process.service.APGameService"
             android:enabled="true"
             android:exported="true"
             android:foregroundServiceType="mediaProjection" />
 
         <activity
-            android:name="com.hj.assistpro.activity.APSplashActivity"
+            android:name="com.lj.aimlinepro.activity.APSplashActivity"
             android:theme="@style/AppTheme.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -65,44 +65,44 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name="com.hj.assistpro.activity.APReStartActivity"></activity>
+        <activity android:name="com.lj.aimlinepro.activity.APReStartActivity"></activity>
         <activity
-            android:name="com.hj.assistpro.activity.APMainActivity"
+            android:name="com.lj.aimlinepro.activity.APMainActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.CommonActivity" />
         <activity
-            android:name="com.hj.assistpro.activity.APFaqActivity"
+            android:name="com.lj.aimlinepro.activity.APFaqActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.CommonActivity" />
         <activity
-            android:name="com.hj.assistpro.datamgr.APDataManagerActivity"
+            android:name="com.lj.aimlinepro.datamgr.APDataManagerActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.CommonActivity" />
         <activity
-            android:name="com.hj.assistpro.bill.APVPremiumActivity"
+            android:name="com.lj.aimlinepro.bill.APVPremiumActivity"
             android:theme="@style/MyDialogStyleBottom" />
         <activity
-            android:name="com.hj.assistpro.bill.APHPremiumActivity"
+            android:name="com.lj.aimlinepro.bill.APHPremiumActivity"
             android:theme="@style/MyDialogStyleBottom" />
         <activity
-            android:name="com.hj.assistpro.permission.APRequestCaptureActivity"
+            android:name="com.lj.aimlinepro.permission.APRequestCaptureActivity"
             android:theme="@style/TranslucentNoAnimation" />
         <activity
-            android:name="com.hj.assistpro.permission.APRequestOverlayActivity"
+            android:name="com.lj.aimlinepro.permission.APRequestOverlayActivity"
             android:theme="@style/TranslucentNoAnimation" />
         <activity
-            android:name="com.hj.assistpro.permission.APOverlayAnimationActivity"
+            android:name="com.lj.aimlinepro.permission.APOverlayAnimationActivity"
             android:theme="@style/TranslucentNoAnimation" />
 
         <service
-            android:name="com.hj.assistpro.service.APMyFirebaseMessagingService"
+            android:name="com.lj.aimlinepro.service.APMyFirebaseMessagingService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
 
-        <receiver android:name="com.hj.assistpro.broadcast.NotificationClickReceiver"></receiver>
+        <receiver android:name="com.lj.aimlinepro.broadcast.NotificationClickReceiver"></receiver>
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"

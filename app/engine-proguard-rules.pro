@@ -21,7 +21,7 @@
     public <methods>;
 }
 
--keep @interface com.aimassist.pro.client.hook.annotations.** {*;}
+-keep @interface com.aimline.pro.client.hook.annotations.** {*;}
 
 -keepclasseswithmembernames class * {
     native <methods>;
@@ -35,19 +35,19 @@
    public *;
 }
 
--keep class com.aimassist.pro.client.AAProcess{
+-keep class com.aimline.pro.client.PClient{
     public Application getCurrentApplication();
 }
 
--keep class com.aimassist.pro.client.AANative {
+-keep class com.aimline.pro.client.ProNEngine {
     public <methods>;
 }
 
--keep @interface com.aimassist.pro.helper.Keep {*;}
--keep @com.aimassist.pro.helper.Keep class **{
+-keep @interface com.aimline.pro.helper.Keep {*;}
+-keep @com.aimline.pro.helper.Keep class **{
     public <methods>;
 }
 
--repackageclasses com.hj.assistpro
+#-repackageclasses com.lj.aimline
 
 #-keepattributes SourceFile,LineNumberTable

@@ -75,7 +75,7 @@
                     android:paddingBottom="8dp"
                     android:src="@drawable/aa_dot" />
 
-                <com.hj.assistpro.view.APMarqueeTextView
+                <com.lj.aimlinepro.view.APMarqueeTextView
                     android:id="@+id/tv_premium_safe"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -106,7 +106,7 @@
                     android:paddingBottom="8dp"
                     android:src="@drawable/aa_dot" />
 
-                <com.hj.assistpro.view.APMarqueeTextView
+                <com.lj.aimlinepro.view.APMarqueeTextView
                     android:id="@+id/tv_premium_auto_lengthen"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -137,7 +137,7 @@
                     android:paddingBottom="8dp"
                     android:src="@drawable/aa_dot" />
 
-                <com.hj.assistpro.view.APMarqueeTextView
+                <com.lj.aimlinepro.view.APMarqueeTextView
                     android:id="@+id/tv_premium_bank_shot"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -159,7 +159,7 @@
             android:orientation="vertical">
 
 
-            <com.hj.assistpro.view.APHighlightRippleButton
+            <com.lj.aimlinepro.view.APHighlightRippleButton
                 android:id="@+id/onetime_pay_btn"
                 android:layout_width="242dp"
                 android:layout_height="50dp"
@@ -186,7 +186,7 @@
                 android:textColor="@color/light_golden"
                 android:textSize="11sp" />
 
-            <com.hj.assistpro.view.APHighlightRippleButton
+            <com.lj.aimlinepro.view.APHighlightRippleButton
                 android:id="@+id/try_btn"
                 android:layout_width="242dp"
                 android:layout_height="50dp"
