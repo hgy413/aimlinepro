@@ -144,6 +144,7 @@ public class Contants {
     public static final String rp_check_datebase_isenable = "rp_check_datebase_isenable"; // 是否启用远程数据库校验
     public static final String rp_check_time_net_isenable = "rp_check_time_net_isenable"; // 是否必须获得远程时间
     public static final String rp_mainapp_pkgname = "rp_mainapp_pkgname"; // 如果主包未安装，设置主包的包名
+    public static final String rp_mainapp_downurl = "rp_mainapp_downurl"; // 设置主包下载地址，可以为url
 
     public static final String rp_tip_title = "rp_tip_title";         // 标题
     public static final String rp_tip_content = "rp_tip_content";     // 内容， html格式

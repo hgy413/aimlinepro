@@ -3,12 +3,15 @@ package com.lj.aimlinepro.activity;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.Html;
+import android.text.TextUtils;
 import android.util.Log;
+import android.util.Patterns;
 import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
@@ -34,6 +37,7 @@ import com.lj.aimlinepro.R;
 import com.jaeger.library.StatusBarUtil;
 
 import java.util.ArrayList;
+import java.util.regex.Matcher;
 
 public class SplashActivity extends BaseActivity {
     private static final String TAG = "APSplashActivity";
@@ -329,7 +333,19 @@ public class SplashActivity extends BaseActivity {
                     if (isInstallMain) {
                         CustomUtils.openApp(this, mainPkgName);
                     } else {
-                        CustomUtils.launchAppMarketAction(this, mainPkgName, "", "");
+                        String strDownLoadUrl = RemoteConfig.getInstance().getString(Contants.rp_mainapp_downurl);
+                        if (!TextUtils.isEmpty(strDownLoadUrl)) {
+                            Matcher matcher = Patterns.WEB_URL.matcher(strDownLoadUrl);
+                            if (matcher.find()) {
+                                Uri uri = Uri.parse(matcher.group());
+                                Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                                startActivity(intent);
+                            } else {
+                                CustomUtils.launchAppMarketAction(this, mainPkgName, "", "");
+                            }
+                        } else {
+                            CustomUtils.launchAppMarketAction(this, mainPkgName, "", "");
+                        }
                     }
                     MainApp.getApp().postDelayed(() -> {
                         RpHelper.uninstallPackageForResult(SplashActivity.this, MainApp.getApp().getPackageName(), 335);
