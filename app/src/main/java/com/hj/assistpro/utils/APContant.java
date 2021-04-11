@@ -3,6 +3,7 @@ package com.hj.assistpro.utils;
 public class APContant {
 
     // custom
+    public static final String PROXY_SUBNAME = "pro";  // 代理sub名
     public static final String EBALL_PKGNAME = "com.miniclip.eightballpool";
     public static final String MAIN_PKGNAME = "com.gy.assistpro";
     public static final String MAIN_LABEL = "AimAssistPro";

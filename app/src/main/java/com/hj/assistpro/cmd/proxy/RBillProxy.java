@@ -113,7 +113,7 @@ public class RBillProxy implements APRBillHelper.IBilling {
                         billingListener.onVipCheck(true);
                     } else {
                         String productId = mDetails.purchaseInfo.purchaseData.productId;
-                        billingListener.onPurchaseSuccessed(productId.replace("custom", "aimassist"));
+                        billingListener.onPurchaseSuccessed(productId.replace(APContant.PROXY_SUBNAME, "aimassist"));
                     }
                 }
             }
