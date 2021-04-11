@@ -14,8 +14,8 @@ import com.lj.aimlinepro.MainApp;
 import com.lj.aimlinepro.utils.MLog;
 
 @Keep
-public class AIMHelper {
-    private static final String TAG = "APHelper";
+public class ALHelper {
+    private static final String TAG = "ALHelper";
 
     static boolean isInitHook = false;
     public static void AimHook(ClassLoader classLoader) {

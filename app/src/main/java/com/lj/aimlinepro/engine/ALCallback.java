@@ -14,7 +14,7 @@ import com.aimline.pro.helper.utils.Reflect;
 import com.lj.aimlinepro.utils.Contants;
 import com.lj.aimlinepro.norecord.LineFragment;
 
-public class AIMCallback extends AppCallback.EmptyCallbackDelegate {
+public class ALCallback extends AppCallback.EmptyCallbackDelegate {
 
     @Override
     public void beforeActivityCreate(Activity activity) {
@@ -31,7 +31,7 @@ public class AIMCallback extends AppCallback.EmptyCallbackDelegate {
                 }
             }
             if (activity.getClass().getCanonicalName().equals("com.miniclip.eightballpool.EightBallPoolActivity")) {
-                AIMHelper.AimHook(PClient.get().getClassLoader());
+                ALHelper.AimHook(PClient.get().getClassLoader());
             }
         }
         ActivityBindServiceHook.bindEngineService(activity);

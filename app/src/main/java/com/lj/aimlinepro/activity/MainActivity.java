@@ -29,7 +29,7 @@ import com.lj.aimlinepro.RemoteConfig;
 import com.lj.aimlinepro.bill.RBillHelper;
 import com.lj.aimlinepro.bill.VPremiumActivity;
 import com.lj.aimlinepro.data.DataBase;
-import com.lj.aimlinepro.engine.AIManager;
+import com.lj.aimlinepro.engine.ALManager;
 import com.lj.aimlinepro.ext.IRpListener;
 import com.lj.aimlinepro.ext.RpHelper;
 import com.lj.aimlinepro.ext.RpSigner;
@@ -668,7 +668,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         } else if (startType == 1) {
             ReportUtils.getInstance().report(Contants.gamestart_type1, null);
             MainApp.getApp().getAppState().miCurrentStartType = 1;
-            AIManager.getInstance().startGameInVbox(this);
+            ALManager.getInstance().startGameInVbox(this);
         } else {
             ReportUtils.getInstance().report(Contants.gamestart_type2, null);
             DlgCtrlUtils.showGameExitDlg(this);

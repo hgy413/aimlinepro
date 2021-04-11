@@ -13,7 +13,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
-public class AIMConfig extends  VirtualEngineCallback.EmptyDelegate {
+public class ALConfig extends  VirtualEngineCallback.EmptyDelegate {
     @Override
     public Bundle invokeFromAnyWhere(Bundle param) {
         String method = param.getString("method");

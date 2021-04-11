@@ -22,14 +22,14 @@ import com.kaopiz.kprogresshud.KProgressHUD;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public class AIManager {
+public class ALManager {
     private static final String TAG = "APManager";
-    private static volatile AIManager instance;
-    public static AIManager getInstance() {
+    private static volatile ALManager instance;
+    public static ALManager getInstance() {
         if (instance == null) {
-            synchronized (AIManager.class) {
+            synchronized (ALManager.class) {
                 if (instance == null) {
-                    instance = new AIManager();
+                    instance = new ALManager();
                 }
             }
         }

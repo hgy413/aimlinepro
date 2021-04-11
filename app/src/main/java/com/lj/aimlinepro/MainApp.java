@@ -13,9 +13,9 @@ import com.aimline.pro.client.core.PCore;
 import com.lj.aimlinepro.activity.MainActivity;
 import com.lj.aimlinepro.cmd.proxy.ProxyActivity;
 import com.lj.aimlinepro.data.DataBase;
-import com.lj.aimlinepro.engine.AIMCallback;
-import com.lj.aimlinepro.engine.AIMConfig;
-import com.lj.aimlinepro.engine.AIMSetting;
+import com.lj.aimlinepro.engine.ALCallback;
+import com.lj.aimlinepro.engine.ALConfig;
+import com.lj.aimlinepro.engine.ALSetting;
 import com.lj.aimlinepro.utils.Contants;
 import com.lj.aimlinepro.utils.CustomUtils;
 import com.lj.aimlinepro.utils.DlgCtrlUtils;
@@ -128,7 +128,7 @@ public class MainApp extends MultiDexApplication {
         Reflection.unseal(base);
         Reflection.closeAndroidPDialog();
         try {
-            PCore.get().startup(base,  new AIMSetting());
+            PCore.get().startup(base,  new ALSetting());
         } catch (Throwable e) {
             e.printStackTrace();
         }
@@ -150,7 +150,7 @@ public class MainApp extends MultiDexApplication {
 
             @Override
             public void onVirtualProcess() {
-                PCore.get().setAppCallback(new AIMCallback());
+                PCore.get().setAppCallback(new ALCallback());
                 Bundle bundle = PCore.get().getInitBundle();
                 if (bundle != null) {
                     PCore.get().getAppCallback().invokeFromAnyWhere(bundle);
@@ -170,7 +170,7 @@ public class MainApp extends MultiDexApplication {
                 PCore.get().addVisibleOutsidePackage("jp.naver.line.android");
 
                 MMKVUtils.init(MainApp.this);
-                PCore.get().setVirtualEngineCallback(new AIMConfig());
+                PCore.get().setVirtualEngineCallback(new ALConfig());
                 Bundle bundle = PCore.get().getInitBundle();
                 if (bundle != null) {
                     PCore.get().getVirtualEngineCallback().invokeFromAnyWhere(bundle);

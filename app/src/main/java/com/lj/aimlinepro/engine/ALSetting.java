@@ -3,7 +3,7 @@ package com.lj.aimlinepro.engine;
 import com.aimline.pro.client.core.SettingConfig;
 import com.lj.aimlinepro.MainApp;
 
-public class AIMSetting extends SettingConfig {
+public class ALSetting extends SettingConfig {
 
     @Override
     public String getHostPackageName() {
@@ -34,9 +34,9 @@ public class AIMSetting extends SettingConfig {
     @Override
     public String getLibName(boolean bit64) {
         if (bit64) {
-            return "aepro64";
+            return "alpro64";
         } else {
-            return "aepro";
+            return "alpro";
         }
     }
 
