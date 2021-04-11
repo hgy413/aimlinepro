@@ -49,31 +49,8 @@ com/lj/aimlinely
 ASafe 换成 ALine
 asafe 换成aline
 
-com/ssystudio/aimmaster/aimcore 替换成
-com.ssystudio.aimmaster.aimcore.AimCore
-com/hj/aimsafely/asafely/kernel
-.ASafely
-
-com/ssystudio/aimmaster/aimcore/TitanScene 替换成
-com/hj/aimsafely/asafely/kernel/ASafeScene
-
-aimcore 替换成
-asafely
-
-AimCore 替换成
-ASafely
-
-libaimcore.so 替换成
-libasafely.so
-
 
 测试可正常运行
-
-%s/events/BallsInfoEvent 改为
-%s/myinfo/ASafeBallsInfo
-
-%s/events/BlackFrameEvent 改为
-%s/myinfo/ASafeBlackFrame
 
 
 java层破解
