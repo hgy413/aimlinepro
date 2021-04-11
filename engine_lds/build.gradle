@@ -1,0 +1,41 @@
+apply plugin: 'com.android.library'
+
+android {
+    compileSdkVersion "${compile_sdk_version}" as Integer
+    defaultConfig {
+        minSdkVersion "${min_sdk_version}" as Integer
+        targetSdkVersion "${target_sdk_version}" as Integer
+
+        externalNativeBuild {
+            ndkBuild {
+                arguments "APP_PLATFORM=android-23"
+                abiFilters "armeabi-v7a","arm64-v8a"
+
+            }
+        }
+    }
+    buildTypes {
+        release {
+            consumerProguardFiles 'proguard-rules.pro'
+        }
+    }
+    lintOptions {
+        //IJobService need NewApi
+        warning 'NewApi', 'OnClick'
+    }
+    externalNativeBuild {
+        ndkBuild {
+            path file("src/main/jni/Android.mk")
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    // sandhook
+    implementation 'com.swift.sandhook:hooklib:4.2.0'
+    api 'com.swift.sandhook:xposedcompat:4.2.0'
+    // need for android 11
+    implementation 'com.swift.sandhook:nativehook:4.2.0'
+    implementation 'com.github.ChickenHook:RestrictionBypass:2.2'
+}
