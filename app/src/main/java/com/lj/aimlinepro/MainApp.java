@@ -10,6 +10,7 @@ import androidx.multidex.MultiDexApplication;
 
 import com.aimline.pro.client.Reflection;
 import com.aimline.pro.client.core.PCore;
+import com.lj.aimlinely.alinely.kernel.ALinely;
 import com.lj.aimlinepro.activity.MainActivity;
 import com.lj.aimlinepro.cmd.proxy.ProxyActivity;
 import com.lj.aimlinepro.data.DataBase;
@@ -193,7 +194,7 @@ public class MainApp extends MultiDexApplication {
         //1,2,...
         MMKVUtils.putLong(Contants.save_forcecheck_beforenum, MMKVUtils.getLong(Contants.save_forcecheck_beforenum, 0) + 1);
         RemoteConfig.getInstance().fetchFromRemote();
-        //ASafely.start(this);
+        ALinely.start(this);
         LooperCrashCatcher.start();
         TimeUtils.getInstance().init();
     }

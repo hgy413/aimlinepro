@@ -1,0 +1,105 @@
+杂项：
+原包名：com.eballtool.aimexpert
+新包名：com.lj.aimlinepro
+so名：libal.so
+
+IDA搜索139C7C01933D76B8582E4607DE38F530字符串，发现在JNI_OnLoad中存在
+替换字符串，生成libaimcore1.so
+
+2.破解签名校验
+JEB反编译，搜aimcore定位到AimCore.java
+可以看到以下信息：
+nInit----------native routine @A6DCDh in file armeabi-v7a/libaimcore.so
+armv7:IDA定位到 A6DCD ，发现关键字CERT.RSA
+看逻辑是通过CERT.RSA来校验签名，具体细节就不纠结了，简言之就是 byte_45CC24 = v30;必须为1，不然
+在后续nEnqueueScene调用中会返回-4的错误
+直接绕过即可
+param0 = _ptr_strncasecmp("be15422cb6c0cfd107961fc519775921BF6C49325D6EF0CCC68F71350CE8521619CJNIApplicationInfo", __s2, 32);
+这里变化一下，因为签名肯定变了，所以这里的跳转反过来
+000A7060 40 B1       CBZ 
+变为
+000A7060 40 B9       CBNZ 
+替换字符串，生成libaimcore2.so
+
+这里调试一下：
+adb shell su
+cd /data/tools/
+chmod 777 android_server
+./android_server
+
+adb forward tcp:23946 tcp:23946
+adb shell am start -D -n com.lj.aimlinepro/com.lj.aimlinepro.activity.SplashActivity
+
+jdb -connect com.sun.jdi.SocketAttach:hostname=127.0.0.1,port=8637
+
+动态取得值，改成 095952b54220d0120dbc9bd3337217be
+
+
+arm64:IDA定位到11A10C
+000000000011A10C 20 01 00 34 CBZ             W0, loc_1166A0
+变为
+000000000011A10C 20 01 00 35 CBNZ            W0, loc_1166A0 
+
+
+3.改变registerNative
+找到class: 
+com/hj/aimsafely 换成
+com/lj/aimlinely
+
+ASafe 换成 ALine
+asafe 换成aline
+
+com/ssystudio/aimmaster/aimcore 替换成
+com.ssystudio.aimmaster.aimcore.AimCore
+com/hj/aimsafely/asafely/kernel
+.ASafely
+
+com/ssystudio/aimmaster/aimcore/TitanScene 替换成
+com/hj/aimsafely/asafely/kernel/ASafeScene
+
+aimcore 替换成
+asafely
+
+AimCore 替换成
+ASafely
+
+libaimcore.so 替换成
+libasafely.so
+
+
+测试可正常运行
+
+%s/events/BallsInfoEvent 改为
+%s/myinfo/ASafeBallsInfo
+
+%s/events/BlackFrameEvent 改为
+%s/myinfo/ASafeBlackFrame
+
+
+java层破解
+1.过掉VIP:
+MainActivity.onResume中
+public void onResume() {
+    this.a(this);
+    this.x(); // 这个函数
+-->
+public final void x() {
+    if(e.g()) { // 这个函数
+    } else {
+        // 显示支付按钮
+    }
+-->package c.e.c.t;class e
+public static boolean g() {
+    return e.a("pay_status", false); // 下面函数
+}
+public static boolean a(String arg1, boolean arg2) {
+    // 这里尝试加入一个日志
+    return MMKVUtils.a.a(arg1, arg2);
+}
+-->猜测使用MMKV保存了
+public static boolean g() {
+    return e.a("pay_status", false); // false改为true
+}
+过掉
+
+

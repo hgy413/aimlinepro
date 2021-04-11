@@ -22,13 +22,13 @@ import com.lj.aimlinepro.utils.CustomUtils;
 import com.lj.aimlinepro.utils.MLog;
 import com.lj.aimlinepro.utils.WindowManagerUtils;
 import com.lj.aimlinepro.process.ui.MyWindowManager;
-import com.lj.aimlinepro.asafely.kernel.myinfo.ASafeBallsInfo;
-import com.lj.aimlinepro.asafely.kernel.myinfo.ASafeBlackFrame;
+import com.lj.aimlinely.alinely.kernel.myinfo.ALineBallsInfo;
+import com.lj.aimlinely.alinely.kernel.myinfo.ALineBlackFrame;
 
 public class AssistLineView extends SurfaceView implements SurfaceHolder.Callback, BaseObservable.BaseObservableCallback {
     public SurfaceHolder mSurfaceHolder;
-    public ASafeBallsInfo mBallsInfoEvent;
-    public ASafeBlackFrame mBlackFrameEvent;
+    public ALineBallsInfo mBallsInfoEvent;
+    public ALineBlackFrame mBlackFrameEvent;
     public WindowManager.LayoutParams mLayoutParams;
     public Paint mLinePaint;
     public Paint mLinePaint2;
@@ -1233,7 +1233,7 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
         }
     }
 
-    public void startSufaceDraw(ASafeBallsInfo ballsInfoEvent, ASafeBlackFrame blackFrameEvent) {
+    public void startSufaceDraw(ALineBallsInfo ballsInfoEvent, ALineBlackFrame blackFrameEvent) {
         mBallsInfoEvent = ballsInfoEvent;
         if (blackFrameEvent != null) {
             mBlackFrameEvent = blackFrameEvent;

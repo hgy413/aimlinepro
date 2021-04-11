@@ -1,4 +1,4 @@
-package com.lj.aimlinepro.asafely.kernel.myinfo;
+package com.lj.aimlinely.alinely.kernel.myinfo;
 
 import android.graphics.Point;
 import android.graphics.Rect;
@@ -9,7 +9,7 @@ import com.lj.aimlinepro.utils.CustomUtils;
 
 // BallsInfoEvent
 @Keep
-public class ASafeBallsInfo extends ASafeBaseTask {
+public class ALineBallsInfo extends ALineBaseTask {
     public float line_angle;
     public Rect roi;
     public int scene_category;

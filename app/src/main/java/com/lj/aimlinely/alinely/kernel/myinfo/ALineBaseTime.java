@@ -1,10 +1,10 @@
-package com.lj.aimlinepro.asafely.kernel.myinfo;
+package com.lj.aimlinely.alinely.kernel.myinfo;
 
 import androidx.annotation.Keep;
 
 // BaseTimeEvent
 @Keep
-public class ASafeBaseTime {
+public class ALineBaseTime {
     public long beginTime;
     public long endTime;
     public long javaInTime;

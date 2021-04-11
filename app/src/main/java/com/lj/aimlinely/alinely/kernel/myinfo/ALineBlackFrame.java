@@ -1,4 +1,4 @@
-package com.lj.aimlinepro.asafely.kernel.myinfo;
+package com.lj.aimlinely.alinely.kernel.myinfo;
 
 import android.graphics.Rect;
 
@@ -8,7 +8,7 @@ import com.lj.aimlinepro.utils.CustomUtils;
 
 // BlackFrameEvent
 @Keep
-public class ASafeBlackFrame extends ASafeBaseTask {
+public class ALineBlackFrame extends ALineBaseTask {
     public Rect coordinate;
     public int imageHeight;
     public int imageWidth;

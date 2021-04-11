@@ -1,4 +1,4 @@
-package com.lj.aimlinepro.asafely.kernel;
+package com.lj.aimlinely.alinely.kernel;
 
 import android.graphics.Bitmap;
 
@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 // com/ssystudio/aimmaster/aimcore/TitanScene
 @Keep
-public class ASafeScene {
+public class ALineScene {
     public static final int FORMAT_BGR = 2;
     public static final int FORMAT_RGBA = 1;
     public static final int IMAGE_MODE_BITMAP = 0;

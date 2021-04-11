@@ -8,17 +8,17 @@ import android.view.WindowManager;
 
 import com.lj.aimlinepro.MainApp;
 import com.lj.aimlinepro.utils.CustomUtils;
-import com.lj.aimlinepro.asafely.kernel.ASafely;
-import com.lj.aimlinepro.asafely.kernel.myinfo.ASafeBallsInfo;
-import com.lj.aimlinepro.asafely.kernel.myinfo.ASafeBlackFrame;
-import com.lj.aimlinepro.asafely.kernel.ASafeScene;
+import com.lj.aimlinely.alinely.kernel.ALinely;
+import com.lj.aimlinely.alinely.kernel.myinfo.ALineBallsInfo;
+import com.lj.aimlinely.alinely.kernel.myinfo.ALineBlackFrame;
+import com.lj.aimlinely.alinely.kernel.ALineScene;
 
 public class BallProccessor extends IProccessor {
 
     public ScreenLocationManager screenLocationManager;
-    public ASafeScene titanScence;
+    public ALineScene titanScence;
     public BallInterface ballInterface;
-    public ASafeBlackFrame blackFrameEvent;
+    public ALineBlackFrame blackFrameEvent;
     public Rect coordinateRect;
     public long startTime;
     public long timeOut;
@@ -27,7 +27,7 @@ public class BallProccessor extends IProccessor {
 
     public BallProccessor() {
         screenLocationManager = ScreenLocationManager.getInstance();
-        titanScence = new ASafeScene();
+        titanScence = new ALineScene();
         Context context = MainApp.getApp();
         screenLocationManager.mContext = context;
         screenLocationManager.mWidPixels = CustomUtils.getWidthPixels(context);
@@ -61,33 +61,33 @@ public class BallProccessor extends IProccessor {
         titanScence.setBitmap(bitmap);
         titanScence.setWidthGap(widthGap);
 
-        int enqueueRet = ASafely.enqueueScene(this.titanScence);
+        int enqueueRet = ALinely.enqueueScene(this.titanScence);
         if (enqueueRet < 0) {
-            ASafely.freeExpScene(this.titanScence.getIdentity());
+            ALinely.freeExpScene(this.titanScence.getIdentity());
             return;
         }
 
         if (!this.isCheckOk) {
-            blackFrameEvent = ASafely.getBlackFrame(this.titanScence.getIdentity());
+            blackFrameEvent = ALinely.getBlackFrame(this.titanScence.getIdentity());
             if (blackFrameEvent == null) {
-                ASafely.freeExpScene(this.titanScence.getIdentity());
+                ALinely.freeExpScene(this.titanScence.getIdentity());
                 return;
             }
             Rect coordRect = blackFrameEvent.getCoordinate();
             if (coordRect == null) {
-                ASafely.freeExpScene(this.titanScence.getIdentity());
+                ALinely.freeExpScene(this.titanScence.getIdentity());
                 return;
             }
             if (!coordRect.isEmpty() && coordRect.left < 200 && coordRect.top < 10) {
                 if (this.coordinateRect == null) {
                     this.coordinateRect = coordRect;
                     this.startTime = System.currentTimeMillis();
-                    ASafely.freeExpScene(this.titanScence.getIdentity());
+                    ALinely.freeExpScene(this.titanScence.getIdentity());
                     return;
                 }
 
                 if (System.currentTimeMillis() - this.startTime < this.timeOut) {
-                    ASafely.freeExpScene(this.titanScence.getIdentity());
+                    ALinely.freeExpScene(this.titanScence.getIdentity());
                     return;
                 }
 
@@ -95,7 +95,7 @@ public class BallProccessor extends IProccessor {
                     Log.e("tag", "------------- black info: double check failed");
                     this.coordinateRect = coordRect;
                     this.startTime = System.currentTimeMillis();
-                    ASafely.freeExpScene(this.titanScence.getIdentity());
+                    ALinely.freeExpScene(this.titanScence.getIdentity());
                     return;
                 }
 
@@ -108,12 +108,12 @@ public class BallProccessor extends IProccessor {
         }
 
         if (!this.isCheckOk) {
-            ASafely.freeExpScene(this.titanScence.getIdentity());
+            ALinely.freeExpScene(this.titanScence.getIdentity());
             return;
         }
 
-        ASafely.removeBlackFrame(this.titanScence.getIdentity());
-        ASafeBallsInfo bie = ASafely.lengthenLine(this.titanScence.getIdentity());
+        ALinely.removeBlackFrame(this.titanScence.getIdentity());
+        ALineBallsInfo bie = ALinely.lengthenLine(this.titanScence.getIdentity());
         if (bie != null && bie.getSceneCategory() >= 0) {
             if (this.f) {
                 this.f = false;
@@ -128,7 +128,7 @@ public class BallProccessor extends IProccessor {
             }
         }
 
-        ASafely.freeExpScene(this.titanScence.getIdentity());
+        ALinely.freeExpScene(this.titanScence.getIdentity());
     }
 
     @Override

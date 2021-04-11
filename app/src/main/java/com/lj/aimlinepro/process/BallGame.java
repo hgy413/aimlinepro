@@ -8,8 +8,8 @@ import com.lj.aimlinepro.utils.MMKVUtils;
 import com.lj.aimlinepro.utils.ReportUtils;
 import com.lj.aimlinepro.process.surface.AssistLineView;
 import com.lj.aimlinepro.process.ui.BallIntroView;
-import com.lj.aimlinepro.asafely.kernel.myinfo.ASafeBallsInfo;
-import com.lj.aimlinepro.asafely.kernel.myinfo.ASafeBlackFrame;
+import com.lj.aimlinely.alinely.kernel.myinfo.ALineBallsInfo;
+import com.lj.aimlinely.alinely.kernel.myinfo.ALineBlackFrame;
 import com.lj.aimlinepro.process.ui.FloatingBall;
 import com.lj.aimlinepro.process.ui.APSettingView;
 
@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class BallGame implements BallInterface, BaseObservable.BaseObservableCallback {
     private static volatile BallGame sInstance = null;
 
-    public ASafeBlackFrame mBlackFrameEvent;
+    public ALineBlackFrame mBlackFrameEvent;
     private boolean mIsRewardState;
     private FloatingBall mFloatingBall;
     private BallIntroView mBallIntroView;
@@ -170,7 +170,7 @@ public class BallGame implements BallInterface, BaseObservable.BaseObservableCal
         }
     }
 
-    public void drawBallsInfoEvent(ASafeBallsInfo bie) {
+    public void drawBallsInfoEvent(ALineBallsInfo bie) {
         if (CustomUtils.isEnableTrackLine()) {
             mAssistLineView.addView();
             mAssistLineView.startSufaceDraw(bie, mBlackFrameEvent);

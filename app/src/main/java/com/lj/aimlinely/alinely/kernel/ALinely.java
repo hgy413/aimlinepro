@@ -1,31 +1,31 @@
-package com.lj.aimlinepro.asafely.kernel;
+package com.lj.aimlinely.alinely.kernel;
 
 
 import androidx.annotation.Keep;
 
-import com.lj.aimlinepro.asafely.kernel.myinfo.ASafeBallsInfo;
-import com.lj.aimlinepro.asafely.kernel.myinfo.ASafeBlackFrame;
+import com.lj.aimlinely.alinely.kernel.myinfo.ALineBallsInfo;
+import com.lj.aimlinely.alinely.kernel.myinfo.ALineBlackFrame;
 
 // com/ssystudio/aimmaster/aimcore/AimCore
 @Keep
-public class ASafely {
+public class ALinely {
     static {
         try {
-            System.loadLibrary("asafely");
+            System.loadLibrary("al");
         } catch (Exception e) {
         }
     }
 
-    public static ASafeBlackFrame getBlackFrame(String str) {
-        return (ASafeBlackFrame) getBlackFrameInfo(str);
+    public static ALineBlackFrame getBlackFrame(String str) {
+        return (ALineBlackFrame) getBlackFrameInfo(str);
     }
 
-    public static int enqueueScene(ASafeScene titanScene) {
+    public static int enqueueScene(ALineScene titanScene) {
         return putQueueScene(titanScene);
     }
 
-    public static ASafeBallsInfo lengthenLine(String str) {
-        return (ASafeBallsInfo) getLengthLine(str);
+    public static ALineBallsInfo lengthenLine(String str) {
+        return (ALineBallsInfo) getLengthLine(str);
     }
 
     // nDetectBlackFrame

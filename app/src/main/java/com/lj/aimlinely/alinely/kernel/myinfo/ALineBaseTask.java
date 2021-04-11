@@ -1,10 +1,10 @@
-package com.lj.aimlinepro.asafely.kernel.myinfo;
+package com.lj.aimlinely.alinely.kernel.myinfo;
 
 import androidx.annotation.Keep;
 
 // BaseTaskEvent
 @Keep
-public class ASafeBaseTask extends ASafeBaseTime {
+public class ALineBaseTask extends ALineBaseTime {
     public String sceneIdentity;
 
     public String getSceneIdentity() {
