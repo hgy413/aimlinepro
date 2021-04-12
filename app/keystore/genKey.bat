@@ -1,1 +1,0 @@
-keytool -genkey -alias aimline -keyalg RSA -keysize 1024 -keypass lineaim -keystore aimline.keystore -storepass lineaim -validity 10950 -dname "CN=aimline, OU=aimline, O=aimline, L=aimline, ST=aimline, C=aimline"

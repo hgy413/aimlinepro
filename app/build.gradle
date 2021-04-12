@@ -10,10 +10,10 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("./keystore/aimline.keystore")
-            storePassword 'lineaim'
-            keyAlias 'aimline'
-            keyPassword 'lineaim'
+            storeFile file("./keystore/aline.keystore")
+            storePassword 'aimline'
+            keyAlias 'aline'
+            keyPassword 'aimline'
         }
     }
 

@@ -1,0 +1,5 @@
+踩了个很大的坑：新包直接使用了gen.bat生成，结果怎么重打包都失败，最后又自己使用了
+keytool -genkey -alias hgy -keyalg RSA -validity 36500 -keystore winter.keystore
+这样来生成，方才成功
+
+所以一定要先测试随机包，确认签名可用，这次返工了，因为签名改变，又要动态调试改so
