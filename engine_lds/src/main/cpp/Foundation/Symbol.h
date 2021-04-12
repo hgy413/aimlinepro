@@ -1,7 +1,6 @@
 #ifndef _SYMBOL_H_
 #define _SYMBOL_H_
 
-#include <unistd.h>
 #include <elf.h>
 
 #if defined(__arm__)
@@ -29,15 +28,5 @@ typedef Elf64_Sym elf_sym;
 int resolve_symbol(const char *, const char *, intptr_t *);
 
 intptr_t get_addr(const char *name);
-
-int findSymbol(const char *name, const char *libn, unsigned long *addr);
-
-int findBase(const char *name, unsigned long *addr);
-
-int find_name(const char *name, const char *libn, unsigned long *addr, char *fullname);
-
-int find_name2(pid_t pid, const char *name, const char *libn, unsigned long *addr);
-
-int find_libbase(const char *libn, unsigned long *addr, char *fullname);
 
 #endif /* _SYMBOL_H_ */

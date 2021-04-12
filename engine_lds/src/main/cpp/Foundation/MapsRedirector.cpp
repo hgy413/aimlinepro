@@ -7,7 +7,6 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <sys/stat.h>
-#include <Jni/VAJni.h>
 #include "MapsRedirector.h"
 #include "Log.h"
 #include "SandboxFs.h"
@@ -37,7 +36,8 @@ static char *match_maps_item(char *line) {
 }
 
 static bool match_host_pkg(const char *path) {
-    return strstr(path, g_hostPkgName.c_str()) != NULL;
+    // TODO Host Pkg
+    return strstr(path, "io.busniess.va") != NULL;
 }
 
 static void redirect_proc_maps_internal(const int fd, const int fake_fd) {

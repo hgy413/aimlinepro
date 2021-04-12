@@ -1,111 +1,31 @@
 //
 // VirtualApp Native Project
 //
-#include <Jni/VAJni.h>
-#include <unistd.h>
-#include <Substrate/CydiaSubstrate.h>
 #include "VMHook.h"
-#include "Log.h"
-#include "SandboxFs.h"
-#include "Symbol.h"
-#include "fake_dlfcn.h"
 
-namespace FunctionDef {
-    typedef void (*Function_DalvikBridgeFunc)(const void **, void *, const void *, void *);
-
-    typedef jobject (*JNI_openDexNativeFunc)(JNIEnv *, jclass, jstring, jstring, jint);
-
-    typedef jobject (*JNI_openDexNativeFunc_N)(JNIEnv *, jclass, jstring, jstring, jint, jobject,
-                                               jobject);
-
-    typedef jint (*JNI_cameraNativeSetupFunc)(JNIEnv *, jobject,
-                                              jobject, jobject, jobject, jobject, jobject,
-                                              jobject, jobject, jobject);
-
-    typedef jint (*JNI_getCallingUid)(JNIEnv *, jclass);
-
-    typedef jint (*JNI_audioRecordNativeCheckPermission)(JNIEnv *, jobject, jstring);
-
-    typedef jstring (*JNI_nativeLoad)(JNIEnv *env, jclass, jstring, jobject, jstring);
-
-    typedef void (*JNI_mediaRecorderNativeSetupFunc)(JNIEnv *, jobject,
-                                                     jobject, jstring, jstring);
-
-    typedef jint (*JNI_audioRecordNativeSetupFunc_M)(JNIEnv *, jobject,
-                                                     jobject, jobject, jint, jint, jint,
-                                                     jint, jint, jintArray, jstring);
-
-    typedef jint (*JNI_audioRecordNativeSetupFunc_N)(JNIEnv *, jobject,
-                                                     jobject, jobject, jintArray, jint, jint,
-                                                     jint, jint, jintArray, jstring, jlong);
-
-}
-
-using namespace FunctionDef;
-
-
-static struct {
-    bool is_art;
-    int native_offset;
-    char *host_packageName;
-    jint api_level;
-    jmethodID method_onGetCallingUid;
-    jmethodID method_onOpenDexFileNative;
-
-    void *art_work_around_app_jni_bugs;
-
-    char *(*GetCstrFromString)(void *);
-
-    void *(*GetStringFromCstr)(const char *);
-
-    int (*native_getCallingUid)(int);
-
-    int (*IPCThreadState_self)(void);
-
-    JNI_getCallingUid orig_getCallingUid;
-
-    int cameraMethodType;
-    int cameraMethodPkgIndex;
-    Function_DalvikBridgeFunc orig_cameraNativeSetup_dvm;
-    JNI_cameraNativeSetupFunc orig_cameraNativeSetupFunc;
-
-    union {
-        JNI_openDexNativeFunc beforeN;
-        JNI_openDexNativeFunc_N afterN;
-    } orig_openDexNativeFunc_art;
-
-    Function_DalvikBridgeFunc orig_openDexFile_dvm;
-    JNI_audioRecordNativeCheckPermission orig_audioRecordNativeCheckPermission;
-    JNI_nativeLoad orig_nativeLoad;
-
-    void (*dvmUseJNIBridge)(void *method, void *func);
-
-    Function_DalvikBridgeFunc org_mediaRecorderNativeSetup_dvm;
-    JNI_mediaRecorderNativeSetupFunc orig_mediaRecorderNativeSetupFunc;
-
-    JNI_audioRecordNativeSetupFunc_M orig_audioRecordNativeSetupFunc_M;
-    JNI_audioRecordNativeSetupFunc_N orig_audioRecordNativeSetupFunc_N;
-
-} patchEnv;
+PatchEnv patchEnv;
 
 jint dvm_getCallingUid(JNIEnv *env, jclass clazz) {
     jint uid = patchEnv.native_getCallingUid(patchEnv.IPCThreadState_self());
+    env = ensureEnvCreated();
     uid = env->CallStaticIntMethod(nativeEngineClass, patchEnv.method_onGetCallingUid, uid);
     return uid;
 }
 
 jint new_getCallingUid(JNIEnv *env, jclass clazz) {
     int uid = patchEnv.orig_getCallingUid(env, clazz);
+    env = ensureEnvCreated();
     uid = env->CallStaticIntMethod(nativeEngineClass, patchEnv.method_onGetCallingUid, uid);
     return uid;
 }
 
 
-jstring new_nativeLoad(JNIEnv *env, jclass clazz, jstring _file, jobject classLoader, jstring _ld) {
+jstring new_nativeLoad(JNIEnv *env, jclass clazz, jstring _file, jobject classLoader, jobject _ld) {
     ScopeUtfString orig_path(_file);
     char buffer[PATH_MAX];
     const char *redirected_path = IOUniformer::query(orig_path.c_str(), buffer, sizeof(buffer));
     if (redirected_path != NULL) {
+        env = ensureEnvCreated();
         _file = env->NewStringUTF(redirected_path);
     }
     return patchEnv.orig_nativeLoad(env, clazz, _file, classLoader, _ld);
@@ -115,7 +35,7 @@ static void
 new_bridge_openDexNativeFunc(const void **args, void *pResult, const void *method, void *self) {
 
     JNIEnv *env = ensureEnvCreated();
-//
+
     const char *source = args[0] == NULL ? NULL : patchEnv.GetCstrFromString((void *) args[0]);
     const char *output = args[1] == NULL ? NULL : patchEnv.GetCstrFromString((void *) args[1]);
 
@@ -174,6 +94,9 @@ static jobject new_native_openDexNativeFunc(JNIEnv *env, jclass jclazz, jstring 
 static jobject new_native_openDexNativeFunc_N(JNIEnv *env, jclass jclazz, jstring javaSourceName,
                                               jstring javaOutputName, jint options, jobject loader,
                                               jobject elements) {
+
+    env = ensureEnvCreated();
+
     jclass stringClass = env->FindClass("java/lang/String");
     jobjectArray array = env->NewObjectArray(2, stringClass, NULL);
 
@@ -203,6 +126,9 @@ static jint new_native_cameraNativeSetupFunc_T(JNIEnv *env, jobject thiz,
                                                jobject o1, jobject o2, jobject o3, jobject o4,
                                                jobject o5,
                                                jobject o6, jobject o7, jobject o8) {
+
+    env = ensureEnvCreated();
+
     jint index = patchEnv.cameraMethodPkgIndex;
     if (index >= 0) {
         jstring host = env->NewStringUTF(patchEnv.host_packageName);
@@ -238,6 +164,7 @@ static jint new_native_cameraNativeSetupFunc_T(JNIEnv *env, jobject thiz,
 
 static jint
 new_native_audioRecordNativeCheckPermission(JNIEnv *env, jobject thiz, jstring _packagename) {
+    env = ensureEnvCreated();
     jstring host = env->NewStringUTF(patchEnv.host_packageName);
     return patchEnv.orig_audioRecordNativeCheckPermission(env, thiz, host);
 }
@@ -261,6 +188,7 @@ static jint new_native_audioRecordNativeSetupFunc_M(JNIEnv *env, jobject thiz,
                                                     jobject o1, jobject o2, jint o3, jint o4,
                                                     jint o5,
                                                     jint o6, jint o7, jintArray o8, jobject o9) {
+    env = ensureEnvCreated();
     jstring host = env->NewStringUTF(patchEnv.host_packageName);
     return patchEnv.orig_audioRecordNativeSetupFunc_M(env, thiz, o1, o2, o3, o4, o5, o6, o7, o8,
                                                       host);
@@ -271,6 +199,7 @@ static jint new_native_audioRecordNativeSetupFunc_N(JNIEnv *env, jobject thiz,
                                                     jint o5,
                                                     jint o6, jint o7, jintArray o8, jobject o9,
                                                     jlong o10) {
+    env = ensureEnvCreated();
     jstring host = env->NewStringUTF(patchEnv.host_packageName);
     return patchEnv.orig_audioRecordNativeSetupFunc_N(env, thiz, o1, o2, o3, o4, o5, o6, o7, o8,
                                                       host, o10);
@@ -374,6 +303,12 @@ void hookRuntimeNativeLoad(JNIEnv *env) {
                                                       "(Ljava/lang/String;Ljava/lang/ClassLoader;Ljava/lang/String;)Ljava/lang/String;");
         env->ExceptionClear();
         if (!nativeLoad) {
+            //for Android Q
+            nativeLoad = env->GetStaticMethodID(runtimeClass, "nativeLoad",
+                                                "(Ljava/lang/String;Ljava/lang/ClassLoader;Ljava/lang/Class;)Ljava/lang/String;");
+            env->ExceptionClear();
+        }
+        if (!nativeLoad) {
             nativeLoad = env->GetStaticMethodID(runtimeClass, "nativeLoad",
                                                 "(Ljava/lang/String;Ljava/lang/ClassLoader;)Ljava/lang/String;");
             env->ExceptionClear();
@@ -476,64 +411,6 @@ void *getDalvikSOHandle() {
     return soInfo;
 }
 
-#if defined(__LP64__)
-#define LIB_ART_PATH "/system/lib64/libart.so"
-#else
-#define LIB_ART_PATH "/system/lib/libart.so"
-#endif
-
-enum Action {
-    kAllow,
-    kAllowButWarn,
-    kAllowButWarnAndToast,
-    kDeny
-};
-
-bool bypassGetFieldAction() {
-    return kAllow;
-}
-
-bool bypassGetMethodAction() {
-    return kAllow;
-}
-
-bool bypassShouldBlockAccessToField() {
-    return false;
-}
-
-bool bypassShouldBlockAccessToMethod() {
-    return false;
-}
-
-
-void bypassHiddenAPIEnforcementPolicy() {
-    void *handle = fake_dlopen(LIB_ART_PATH, 0);
-
-
-    void *symbol = fake_dlsym(handle,
-                              "_ZN3art9hiddenapi25ShouldBlockAccessToMemberINS_8ArtFieldEEEbPT_PNS_6ThreadENSt3__18functionIFbS6_EEENS0_12AccessMethodE");
-    if (symbol) {
-        MSHookFunction(symbol, (void *) &bypassShouldBlockAccessToField, (void **) NULL);
-    }
-    symbol = fake_dlsym(handle,
-                        "_ZN3art9hiddenapi25ShouldBlockAccessToMemberINS_9ArtMethodEEEbPT_PNS_6ThreadENSt3__18functionIFbS6_EEENS0_12AccessMethodE");
-    if (symbol) {
-        MSHookFunction(symbol, (void *) &bypassShouldBlockAccessToMethod, (void **) NULL);
-    }
-
-    symbol = fake_dlsym(handle,
-                        "_ZN3art9hiddenapi6detail19GetMemberActionImplINS_8ArtFieldEEENS0_6ActionEPT_NS_20HiddenApiAccessFlags7ApiListES4_NS0_12AccessMethodE");
-    if (symbol) {
-        MSHookFunction(symbol, (void *) &bypassGetFieldAction, (void **) NULL);
-    }
-    symbol = fake_dlsym(handle,
-                        "_ZN3art9hiddenapi6detail19GetMemberActionImplINS_9ArtMethodEEENS0_6ActionEPT_NS_20HiddenApiAccessFlags7ApiListES4_NS0_12AccessMethodE");
-    if (symbol) {
-        MSHookFunction(symbol, (void *) &bypassGetMethodAction, (void **) NULL);
-    }
-    fake_dlclose(handle);
-}
-
 
 /**
  * Only called once.
@@ -542,7 +419,7 @@ void bypassHiddenAPIEnforcementPolicy() {
  * @param apiLevel Api level from Java
  */
 void hookAndroidVM(JNIEnv *env, jobjectArray javaMethods,
-                   jstring packageName, jboolean isArt, jint apiLevel,
+                   jstring hostPackageName, jstring appPackageName, jboolean isArt, jint apiLevel,
                    jint cameraMethodType, jint audioRecordMethodType) {
 
     JNINativeMethod methods[] = {
@@ -563,8 +440,11 @@ void hookAndroidVM(JNIEnv *env, jobjectArray javaMethods,
         }
     }
 
-    patchEnv.host_packageName = (char *) env->GetStringUTFChars(packageName,
+    patchEnv.host_packageName = (char *) env->GetStringUTFChars(hostPackageName,
                                                                 NULL);
+    patchEnv.app_packageName = (char *) env->GetStringUTFChars(appPackageName,
+                                                                NULL);
+
     patchEnv.api_level = apiLevel;
     patchEnv.method_onGetCallingUid = env->GetStaticMethodID(nativeEngineClass,
                                                              "onGetCallingUid",
@@ -581,12 +461,12 @@ void hookAndroidVM(JNIEnv *env, jobjectArray javaMethods,
                                                                  "_ZN7android14IPCThreadState4selfEv");
             patchEnv.native_getCallingUid = (int (*)(int)) dlsym(RTLD_DEFAULT,
                                                                  "_ZNK7android14IPCThreadState13getCallingUidEv");
-            if (patchEnv.native_getCallingUid == NULL) {
+            if (patchEnv.native_getCallingUid == nullptr) {
                 patchEnv.native_getCallingUid = (int (*)(int)) dlsym(RTLD_DEFAULT,
                                                                      "_ZN7android14IPCThreadState13getCallingUidEv");
             }
         }
-        if (h != NULL) {
+        if (h != nullptr) {
             dlclose(h);
         }
         void *soInfo = getDalvikSOHandle();

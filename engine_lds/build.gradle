@@ -9,13 +9,13 @@ android {
         targetSdkVersion 29
         versionCode 118
         versionName "1.1.8"
-
         externalNativeBuild {
-            ndkBuild {
-                arguments "APP_PLATFORM=android-23"
-                abiFilters "armeabi-v7a","arm64-v8a"
-
+            cmake {
+                cppFlags ""
             }
+        }
+        ndk {
+            abiFilters "armeabi-v7a", "arm64-v8a"  //兼容Android 10
         }
     }
     buildTypes {
@@ -23,15 +23,16 @@ android {
             consumerProguardFiles 'proguard-rules.pro'
         }
     }
+    externalNativeBuild {
+        cmake {
+            path "src/main/cpp/CMakeLists.txt"
+        }
+    }
     lintOptions {
         //IJobService need NewApi
         warning 'NewApi', 'OnClick'
     }
-    externalNativeBuild {
-        ndkBuild {
-            path file("src/main/jni/Android.mk")
-        }
-    }
+
 }
 
 dependencies {

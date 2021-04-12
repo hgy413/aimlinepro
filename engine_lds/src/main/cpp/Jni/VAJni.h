@@ -10,12 +10,11 @@
 
 
 #include "Helper.h"
+#include "Foundation/IORelocator.h"
 #include "Foundation/VMHook.h"
-#include "../Foundation/IORelocator.h"
 
 #define JNI_CLASS_NAME "com/aimline/pro/client/ProNEngine"
 
-extern std::string g_hostPkgName;
 extern jclass nativeEngineClass;
 extern JavaVM * vm;
 
