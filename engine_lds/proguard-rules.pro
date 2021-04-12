@@ -44,6 +44,4 @@
     public <methods>;
 }
 
--repackageclass z1
-
 #-keepattributes SourceFile,LineNumberTable
