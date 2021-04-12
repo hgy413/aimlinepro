@@ -30,10 +30,10 @@
 
 #if defined(__aarch64__)
 
-#include <cassert>
 #include <string.h>
 #include <stdlib.h>
 #include <sys/mman.h>
+#include <sys/user.h>
 #include "And64InlineHook.hpp"
 #define   A64_MAX_INSTRUCTIONS 5
 #define   A64_MAX_REFERENCES   (A64_MAX_INSTRUCTIONS * 2)
@@ -547,16 +547,17 @@ A64_JNIEXPORT void *A64HookFunctionV(void *const symbol, void *const replace,
 }
 
 //-------------------------------------------------------------------------
-
+#define PAGE_START(x) ((x) & PAGE_MASK)
 A64_JNIEXPORT void A64HookFunction(void *const symbol, void *const replace, void **result)
 {
+    mprotect((void *)PAGE_START((u_long)symbol), 2*PAGE_SIZE, PROT_READ | PROT_WRITE | PROT_EXEC);
     void *trampoline = NULL;
     if (result != NULL) {
         trampoline = FastAllocateTrampoline();
         *result = trampoline;
         if (trampoline == NULL) return;
     } //if
-    assert(__make_rwx(symbol, 4096) == 0);
+
     trampoline = A64HookFunctionV(symbol, replace, trampoline, A64_MAX_INSTRUCTIONS * 10u);
     if (trampoline == NULL && result != NULL) {
         *result = NULL;

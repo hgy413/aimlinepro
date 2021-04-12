@@ -718,7 +718,7 @@ public final class PClient extends IVClient.Stub {
         if (Build.VERSION.SDK_INT >= 30 && (SpecialComponentList.isInstargamAppSetContains(info.packageName))) {
             NativeHook.init(PCore.get().getContext(), userId, packageName);
         }
-        ProNEngine.enableIORedirect(info);
+        ProNEngine.enableIORedirect();
     }
 
     private void forbidHost() {

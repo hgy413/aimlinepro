@@ -10,7 +10,10 @@ endif ()
 add_definitions("-DCORE_SO_NAME=\"lib${LIBRARY_NAME}.so\"")
 
 
-include_directories(.)
+include_directories(.
+                    ./Foundation
+                    ./Jni
+                    ./Substrate)
 set(CMAKE_ANDROID_STL_TYPE c++_static)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11")
 
@@ -19,6 +22,12 @@ add_library(
         SHARED
         Jni/VAJni.cpp
         Jni/Helper.cpp
+        Jni/cJSON.cpp
+        Jni/memInfo.cpp
+        Jni/yp_dlfunc.cpp
+        Jni/EBallHelper.cpp
+        Jni/Aim.cpp
+        Jni/AimInfo.cpp
         Foundation/syscall/BinarySyscallFinder.cpp
         Foundation/fake_dlfcn.cpp
         Foundation/canonicalize_md.c
