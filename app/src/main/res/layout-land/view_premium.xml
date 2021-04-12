@@ -66,7 +66,7 @@
                     android:paddingBottom="14dp"
                     android:src="@drawable/dot" />
 
-                <com.lj.aimlinepro.view.MarqueeTextView
+                <com.lj.aimlinelz.view.MarqueeTextView
                     android:id="@+id/tv_premium_safe"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -97,7 +97,7 @@
                     android:paddingBottom="14dp"
                     android:src="@drawable/dot" />
 
-                <com.lj.aimlinepro.view.MarqueeTextView
+                <com.lj.aimlinelz.view.MarqueeTextView
                     android:id="@+id/tv_premium_auto_lengthen"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -128,7 +128,7 @@
                     android:paddingBottom="14dp"
                     android:src="@drawable/dot" />
 
-                <com.lj.aimlinepro.view.MarqueeTextView
+                <com.lj.aimlinelz.view.MarqueeTextView
                     android:id="@+id/tv_premium_bank_shot"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -149,7 +149,7 @@
             android:layout_alignParentBottom="true"
             android:orientation="vertical">
 
-            <com.lj.aimlinepro.view.HighlightRippleButton
+            <com.lj.aimlinelz.view.HighlightRippleButton
                 android:id="@+id/try_btn"
                 android:layout_width="330dp"
                 android:layout_height="50dp"

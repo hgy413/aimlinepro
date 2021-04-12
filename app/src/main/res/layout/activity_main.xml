@@ -117,7 +117,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 />
 
-            <com.lj.aimlinepro.view.MySwitchButton
+            <com.lj.aimlinelz.view.MySwitchButton
                 android:id="@+id/switch_notification"
                 android:layout_width="48dp"
                 android:layout_height="24dp"
@@ -165,7 +165,7 @@
                 android:scaleType="centerInside"
                 android:src="@drawable/vip_icon" />
 
-            <com.lj.aimlinepro.view.MarqueeTextView
+            <com.lj.aimlinelz.view.MarqueeTextView
                 android:id="@+id/tv_viptitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -179,7 +179,7 @@
                 android:singleLine="true"
                 android:textSize="16sp" />
 
-            <com.lj.aimlinepro.view.MySwitchButton
+            <com.lj.aimlinelz.view.MySwitchButton
                 android:id="@+id/switch_button"
                 android:layout_width="48dp"
                 android:layout_height="24dp"
@@ -197,7 +197,7 @@
                 app:sb_uncheckcircle_width="0dp" />
         </RelativeLayout>
 
-        <com.lj.aimlinepro.view.HighlightRippleButton
+        <com.lj.aimlinelz.view.HighlightRippleButton
             android:id="@+id/bottom_tv"
             android:layout_width="242dp"
             android:layout_height="50dp"
@@ -240,7 +240,7 @@
                 android:layout_marginRight="19dp"
                 android:src="@drawable/dot" />
 
-            <com.lj.aimlinepro.view.MarqueeTextView
+            <com.lj.aimlinelz.view.MarqueeTextView
                 android:id="@+id/tv_premium_safe"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -269,7 +269,7 @@
                 android:layout_marginRight="19dp"
                 android:src="@drawable/dot" />
 
-            <com.lj.aimlinepro.view.MarqueeTextView
+            <com.lj.aimlinelz.view.MarqueeTextView
                 android:id="@+id/tv_premium_auto_lengthen"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -300,7 +300,7 @@
                 android:layout_marginRight="19dp"
                 android:src="@drawable/dot" />
 
-            <com.lj.aimlinepro.view.MarqueeTextView
+            <com.lj.aimlinelz.view.MarqueeTextView
                 android:id="@+id/tv_premium_bank_shot"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -342,7 +342,7 @@
         </ScrollView>
     </LinearLayout>
 
-    <com.lj.aimlinepro.view.HighlightRippleButton
+    <com.lj.aimlinelz.view.HighlightRippleButton
         android:id="@+id/start_game_btn"
         android:layout_width="0dp"
         android:layout_height="42dp"

@@ -5,7 +5,7 @@ import android.graphics.Rect;
 
 import androidx.annotation.Keep;
 
-import com.lj.aimlinepro.utils.CustomUtils;
+import com.lj.aimlinelz.utils.CustomUtils;
 
 // BallsInfoEvent
 @Keep
