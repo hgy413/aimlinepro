@@ -119,15 +119,6 @@ public class RemoteConfig {
         }
     }
 
-    public List<String> getGameBoostWhiteList() {
-        try {
-            String strList = firebaseRemoteConfig.getString(Contants.gameboost_white_app_list);
-            return Arrays.asList(strList.split("/"));
-        } catch (Exception e) {
-            return Collections.emptyList();
-        }
-    }
-
     public String getSubsName(boolean isFromMain) {
         if (isFromMain) {
             return firebaseRemoteConfig.getString(Contants.premium_subs_id);
@@ -170,10 +161,6 @@ public class RemoteConfig {
 
         hashMap.put(Contants.line_width, 2);
 
-        hashMap.put(Contants.enable_rewarded_user_vote, false);
-        hashMap.put(Contants.overlay_guide_transparent, true);
-        hashMap.put(Contants.overlay_guide_black_mask, true);
-
         hashMap.put(Contants.tip_title, MainApp.getApp().getString(R.string.tip_title));
         hashMap.put(Contants.tip_content, MainApp.getApp().getString(R.string.tip_content));
         hashMap.put(Contants.tip_btn_text, MainApp.getApp().getString(R.string.tip_btn_text));
@@ -194,10 +181,6 @@ public class RemoteConfig {
         // 反order检测
         hashMap.put(Contants.anti_order_list, "");
         hashMap.put(Contants.anti_country_list, "");
-
-        // gamebooster
-        hashMap.put(Contants.gameboost_isenable, true);
-        hashMap.put(Contants.gameboost_white_app_list, "com.google.android.gms/com.android.chrome/com.miniclip.eightballpool");
 
         // 三条提示语+一长条提示语
         hashMap.put(Contants.remote_premium_safe, MainApp.getApp().getString(R.string.premium_safe));

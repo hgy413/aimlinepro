@@ -21,8 +21,8 @@ android {
         applicationId "com.lj.aimlinepro"
         minSdkVersion 21
         targetSdkVersion 29
-        versionCode 131
-        versionName "1.3.1"
+        versionCode 100
+        versionName "1.0.0"
     }
 
     splits {
@@ -57,7 +57,7 @@ stringfog {
     key 'aimline'
     enable true
     implementation 'com.github.megatronking.stringfog.xor.StringFogImpl'
-    fogPackages = ['com.lj.aimlinepro']
+    fogPackages = ['com.lj.aimlinelz']
 }
 
 andResGuard {

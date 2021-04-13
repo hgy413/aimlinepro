@@ -70,11 +70,6 @@ public class Contants {
     public static final String premium_forcecheck = "premium_forcecheck"; // 强校验，必须通过在线网络校验
     public static final String premium_forcecheck_beforenum = "premium_forcecheck_beforenum"; // 在多少次后开启强校验
 
-
-    public static final String enable_rewarded_user_vote = "enable_rewarded_user_vote";
-    public static final String ads_engine = "ads_engine";
-    public static final String overlay_guide_transparent = "overlay_guide_transparent";
-    public static final String overlay_guide_black_mask = "overlay_guide_black_mask";
     public static final String minimum_fetch_interval_in_seconds = "minimum_fetch_interval_in_seconds";
 
     public static final String line_width = "line_width";
@@ -100,10 +95,6 @@ public class Contants {
     public static final String switch_new_3line = "switch_new_3line"; // 开启新3线逻辑
 
     public static final String switch_notification_restart = "switch_notification_restart";
-
-    // gamebooster
-    public static final String gameboost_isenable = "gameboost_isenable"; // 是否开启gameboost
-    public static final String gameboost_white_app_list = "gameboost_white_app_list";  // 白名单
 
     public static final String remote_premium_safe = "remote_premium_safe";
     public static final String remote_premium_auto_lengthen = "remote_premium_auto_lengthen";
@@ -185,8 +176,6 @@ public class Contants {
     public static final String permission_screenshot_exception = "permission_screenshot_exception";
     public static final String floating_ball_click = "floating_ball_click";
     public static final String settings_dialog_show = "settings_dialog_show";
-    public static final String floating_ball_bubble_close = "floating_ball_bubble_close";
-    public static final String floating_ball_bubble_click = "floating_ball_bubble_click";
     public static final String floating_ball_show = "floating_ball_show";
     public static final String location_out_of_time = "location_out_of_time";
     public static final String location_redetect = "location_redetect";
