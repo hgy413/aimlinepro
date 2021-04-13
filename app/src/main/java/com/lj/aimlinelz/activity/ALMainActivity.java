@@ -575,34 +575,12 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
                 appState.mIsSupportThreeLines = false;
                 MMKVUtils.putBoolean(Contants.three_lines, false);
             }
-            startGameInline();
         } else {
             MMKVUtils.putBoolean(Contants.bank_shot, false);
             MMKVUtils.putBoolean(Contants.three_lines, false);
             appState.setThreadLines(false);
-            if (!isFinishing() && !isDestroyed()) {
-                CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
-                builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
-                builder.setTitle(getString(R.string.enable_feature_title));
-                String strMsg = getString(R.string.enable_feature_message);
-                builder.setMessage(Html.fromHtml(strMsg));
-                builder.addButton(getResources().getString(R.string.try_premium),
-                        getResources().getColor(R.color.p_button_text_color),
-                        getResources().getColor(R.color.p_button_bg_color),
-                        CFAlertDialog.CFAlertActionStyle.POSITIVE,
-                        CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
-                        (dialog, which) -> { // try_premium
-                            mIsTryPremium = true;
-                            dialog.dismiss();
-                            Intent intent = new Intent(this, ALVipActivity.class);
-                            intent.putExtra("source", Contants.main_page_launch_game);
-                            startActivity(intent);
-                            ReportUtils.getInstance().report(Contants.launch_continue_dialog_try_premium, null);
-                        });
-                builder.show();
-                ReportUtils.getInstance().report(Contants.launch_continue_dialog_show, null);
-            }
         }
+        startGameInline();
     }
 
     public void startGameInline() {
