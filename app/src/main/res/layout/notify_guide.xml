@@ -16,8 +16,8 @@
         android:layout_alignParentTop="true"
         android:layout_alignParentRight="true"
         android:text="@string/notify_guide_subtitle"
-        android:textColor="#F9A825"
-        android:textSize="14sp"
+        android:textColor="#FFFFFF"
+        android:textSize="15sp"
         android:textStyle="bold" />
 
     <ImageView
