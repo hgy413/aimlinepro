@@ -150,7 +150,7 @@ public class RpTool {
 
     private static void sendKeyMail(Context context, TransactionDetails details, String androidId) {
         Intent intent = new Intent(Intent.ACTION_SEND);
-        intent.putExtra(Intent.EXTRA_EMAIL, new String[]{"guoyun198705@gmail.com"});
+        intent.putExtra(Intent.EXTRA_EMAIL, new String[]{"campbellsara2664@gmail.com"});
         intent.putExtra(Intent.EXTRA_SUBJECT, getMailTitle(context, details, androidId));
         intent.putExtra(Intent.EXTRA_TEXT, "");
         intent.setType("text/html");

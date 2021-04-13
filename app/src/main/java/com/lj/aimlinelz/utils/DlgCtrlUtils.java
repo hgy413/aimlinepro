@@ -407,7 +407,7 @@ public class DlgCtrlUtils {
 
     private static void onFeedBack(Context context) {
         Intent intent = new Intent(Intent.ACTION_SEND);
-        intent.putExtra(Intent.EXTRA_EMAIL, new String[]{"guoyun198705@gmail.com"});
+        intent.putExtra(Intent.EXTRA_EMAIL, new String[]{"campbellsara2664@gmail.com"});
         intent.putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.mail_subject));
         intent.putExtra(Intent.EXTRA_TEXT, "");
         intent.setType("text/html");
