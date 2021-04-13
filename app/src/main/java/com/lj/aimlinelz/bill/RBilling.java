@@ -44,7 +44,10 @@ class RBilling implements RBillHelper.IBilling {
 
     private static RBilling INSTANCE = null;
     public static final String LICENSE_KEY = // aimlinely的真实签名
-            "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAq7JPEb4ZbmPFx28VzdhEZHMY/KQe82uM2N2R6ZyRVE1FamXcT/G5FwEgc9PePBCN/nygql9wdYEwtindC9UDclnXXJZ4jCMUi9+gjySF0omYmSwksyj986WoXTiQU0vYKBA+O/qVMA1BPLsHisLswN31A6XWd2kzT93TVO+qO+N/i1rbJfRAGxRj9uq4OVooTarPTqpijUuu5zQtruprH4vzYPFblHuUQc/xUbiecwcX0dKVj2G4Iv3s5XQzbCtUnHHfKVFXDUAbfwtdtk9F2Js/VVPCj7azu9WwDS/AgB7jmKU29eBm/51fjrS9j8H4b02dGf7G72ecg4m/TLuZLwIDAQAB";
+            "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAgVUWVTvArP/ZhnTANrdQXKa0OG1IAKQtUawHckKDktT8" +
+                    "c9DAmGmVuYGTz6uFEPRW6RiRrY7N07UJ6YQvlL8hDURz2BIeceBU/B/FJn1l526oxJigui9qeIp8hxOuY" +
+                    "VDptpWWy5LT9qxI4xEsOdepwtEXlAGckqtwFI38sbYjckHB9W9qOnBPF8mxxqe3SnBu1Ah6rwBjMd4RWpHXTMR0YxWi14+Bt0LUwUpXK59Hp7l" +
+                    "yswjgBfjZuPYfmBRYj0FTlUxYOTimxpZrc3m+p72mLW8tF6nlz4SUVmrxc4agFz0gjduUB4y31gR3jqIqPLtFX1QoV6PDPopG51TRBGI0BwIDAQAB";
     private BillingProcessor bp;
     private boolean readyToPurchase = false;
     private boolean isFromMain = true;
