@@ -13,3 +13,6 @@ hgy413: ballsInfoEvent:ASafeBallsInfo{scene_category=1, white_ball=Point(1393, 8
 hgy413: ballsInfoEvent:ASafeBallsInfo{scene_category=1, white_ball=Point(1393, 825), white_circle=Point(2299, 399), shortline_angle1=318.58365, shortline_angle2=48.58365, line_angle=334.81714, shortline1_len=40, shortline2_len=40, roi=Rect(425, 341 - 2363, 1313), white_circle_close_edge=false}
 
 ==> 这时有用的是shortline_angle1 和 shortline_angle2 white_circle_close_edge被设置为false
+
+==> mLocation的作用
+Location{x=1354, y=825, width=-1, height=-1}

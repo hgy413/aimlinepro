@@ -38,7 +38,7 @@ public class ALineBlackFrame extends ALineBaseTask {
     }
 
     public String toString() {
-        StringBuilder a2 = CustomUtils.append("ASafeBlackFrame{coordinate=");
+        StringBuilder a2 = CustomUtils.append("ALineBlackFrame{coordinate=");
         a2.append(this.coordinate);
         a2.append(", imageWidth=");
         a2.append(this.imageWidth);

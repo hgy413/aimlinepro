@@ -11,7 +11,6 @@ import android.view.View;
 
 import com.lj.aimlinely.alinely.kernel.myinfo.ALineBallsInfo;
 import com.lj.aimlinely.alinely.kernel.myinfo.ALineBlackFrame;
-import com.lj.aimlinelz.process.surface.AssistLineView;
 import com.lj.aimlinelz.process.surface.Location;
 import com.lj.aimlinelz.utils.CustomUtils;
 import com.lj.aimlinelz.utils.MLog;
@@ -79,6 +78,34 @@ public class AILineView extends View {
         mBallSize = CustomUtils.dip2px(getContext(), 60f);
     }
 
+    @Override
+    protected void onDraw(Canvas canvas) {
+        super.onDraw(canvas);
+        canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+
+        try {
+            if (mBallsInfoEvent != null) {
+                drawGuideLine(canvas);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void setLineWidth(int lineType) {
+        switch (lineType) {
+            case 0:
+                mLinePaint.setStrokeWidth(1f);
+                break;
+            case 1:
+                mLinePaint.setStrokeWidth(getResources().getDisplayMetrics().density * 1.0f);
+                break;
+            default:
+                mLinePaint.setStrokeWidth(getResources().getDisplayMetrics().density * 2.0f);
+                break;
+        }
+    }
+
     public void startSufaceDraw(ALineBallsInfo ballsInfoEvent, ALineBlackFrame blackFrameEvent) {
         mBallsInfoEvent = ballsInfoEvent;
         if (blackFrameEvent != null) {
@@ -86,8 +113,8 @@ public class AILineView extends View {
         }
 
         if (ballsInfoEvent != null && mBallsInfoEvent != null) {
-            Log.e("hgy413", "ballsInfoEvent0:" + ballsInfoEvent
-                    + "\nblackFrameEvent0:" + blackFrameEvent);
+            Log.e("hgy413-AILineView", "ballsInfoEvent:" + ballsInfoEvent
+                    + "\nblackFrameEvent:" + blackFrameEvent);
         }
 
         if (mRect2 == null && ballsInfoEvent != null && blackFrameEvent != null && blackFrameEvent.getCoordinate() != null) {
@@ -133,21 +160,6 @@ public class AILineView extends View {
             iUnknown8 = v6_2.bottom - v0_4;
         }
     }
-
-    @Override
-    protected void onDraw(Canvas canvas) {
-        super.onDraw(canvas);
-        canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
-
-        try {
-            if (mBallsInfoEvent != null) {
-                drawGuideLine(canvas);
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
 
     public void drawGuideLine(Canvas canvas) {
 
