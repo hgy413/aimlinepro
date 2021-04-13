@@ -307,7 +307,7 @@ public class CustomUtils {
                                     RpHelper.uninstallPackage(activity, orPkg);
                                 });
                         builder.addButton(
-                                "Exit AimAssist",
+                                "Exit aimlinely",
                                 MainApp.getApp().getResources().getColor(R.color.p_button_text_color),
                                 MainApp.getApp().getResources().getColor(R.color.light_gray),
                                 CFAlertDialog.CFAlertActionStyle.POSITIVE,

@@ -24,7 +24,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:text="About Aimassist" />
+        tools:text="About AimLinely" />
 
     <TextView
         android:id="@+id/contentView"

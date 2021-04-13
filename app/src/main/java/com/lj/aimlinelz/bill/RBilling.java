@@ -43,7 +43,7 @@ class RBilling implements RBillHelper.IBilling {
     private static final String TAG = "APRBilling";
 
     private static RBilling INSTANCE = null;
-    public static final String LICENSE_KEY = // aimassist的真实签名
+    public static final String LICENSE_KEY = // aimlinely的真实签名
             "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAq7JPEb4ZbmPFx28VzdhEZHMY/KQe82uM2N2R6ZyRVE1FamXcT/G5FwEgc9PePBCN/nygql9wdYEwtindC9UDclnXXJZ4jCMUi9+gjySF0omYmSwksyj986WoXTiQU0vYKBA+O/qVMA1BPLsHisLswN31A6XWd2kzT93TVO+qO+N/i1rbJfRAGxRj9uq4OVooTarPTqpijUuu5zQtruprH4vzYPFblHuUQc/xUbiecwcX0dKVj2G4Iv3s5XQzbCtUnHHfKVFXDUAbfwtdtk9F2Js/VVPCj7azu9WwDS/AgB7jmKU29eBm/51fjrS9j8H4b02dGf7G72ecg4m/TLuZLwIDAQAB";
     private BillingProcessor bp;
     private boolean readyToPurchase = false;
@@ -333,7 +333,7 @@ class RBilling implements RBillHelper.IBilling {
                     return false;
                 }
                 long timout = 2592000; // 2592000 为30天， 过期了
-                if (subName.equals(Contants.aimassist_year)) {
+                if (subName.equals(Contants.aimlinely_year)) {
                     timout = 31536000; // 31536000 为365天， 过期了
                 }
                 for (int i = 0; i < inAppDataList.size(); i++) {

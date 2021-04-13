@@ -24,7 +24,7 @@
         android:name="com.lj.aimlinelz.MainApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="AimAssistPro"
+        android:label="AimLinelyPro"
         android:requestLegacyExternalStorage="true"
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
@@ -39,7 +39,7 @@
 
         <meta-data
             android:name="title"
-            android:value="Aiming AssistPro" />
+            android:value="Aiming LinelyPro" />
         <meta-data
             android:name="test1"
             android:value="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" />

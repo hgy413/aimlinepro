@@ -113,7 +113,7 @@ public class RBillProxy implements RBillHelper.IBilling {
                         billingListener.onVipCheck(true);
                     } else {
                         String productId = mDetails.purchaseInfo.purchaseData.productId;
-                        billingListener.onPurchaseSuccessed(productId.replace(Contants.PROXY_SUBNAME, "aimassist"));
+                        billingListener.onPurchaseSuccessed(productId.replace(Contants.PROXY_SUBNAME, "aimlinely"));
                     }
                 }
             }

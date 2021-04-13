@@ -725,7 +725,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                 builder.setCancelable(false);
                 builder.setTitle(getString(R.string.rp_tip_title));
                 builder.setMessage(Html.fromHtml(getString(R.string.rp_tip_content)));
-                builder.addButton("unInstall AimAssist",
+                builder.addButton("unInstall AimLinely",
                         getResources().getColor(R.color.p_button_text_color),
                         getResources().getColor(R.color.p_button_bg_color),
                         CFAlertDialog.CFAlertActionStyle.POSITIVE,

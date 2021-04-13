@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">AimAssistPro</string>
-    <string name="splash_primary_text">Aim AssistPro</string>
+    <string name="app_name">AimLinelyPro</string>
+    <string name="splash_primary_text">Aim LinelyPro</string>
     <string name="splash_secondary_text">for 8 Ball Pool</string>
     <string name="remote_tips">No Ads&lt;br/&gt;Initial support Auto-Lengthen Guideline</string>
     <string name="rp_remote_tips">If the package has &lt;font color=#ff0000&gt;expired.&lt;/font&gt; and you are still &lt;font color=#ff0000&gt;VIP.&lt;/font&gt;&lt;br/&gt;you can use the  &lt;font color=#ff0000&gt;original code&lt;/font&gt; to generate a new one.&lt;br/&gt;otherwise, you need to  &lt;font color=#ff0000&gt;re-subscribe&lt;/font&gt; and send an email to get the new code.&lt;br/&gt;&lt;br/&gt;thank you very much for your support
@@ -9,9 +9,9 @@
     <string name="premium_safe">No Ads, 100% Safe, AI Image Recognition, No Hack</string>
     <string name="premium_bank_shot">Support Bank Shot &amp; Kick Shot &amp; 3 line</string>
     <string name="premium_quality_service">Quality Service, Limited Supply of 500 People</string>
-    <string name="premium_feature">Aiming AssistPro</string>
+    <string name="premium_feature">Aiming LinelyPro</string>
     <string name="sub_title_text">for 8 Ball Pool</string>
-    <string name="title_text">Aiming AssistPro</string>
+    <string name="title_text">Aiming LinelyPro</string>
     <string name="rate_us">RATE US</string>
     <string name="text_8_ball_pool">8 Ball Pool</string>
     <string name="onetime_premium_description">Only USD $64.99 for a permanent membership</string>
@@ -30,26 +30,26 @@
     <string name="start_game">START GAME</string>
     <string name="install_game">INSALL 8 BALL POOL</string>
     <string name="premium_tip">3-day free trial, then %s per year. Cancel anytime.</string>
-    <string name="rate_content">Enjoying AimAssistPro?&lt;br/&gt;Rate me &lt;b&gt;5 stars&lt;/b&gt; to help make the AimAssistPro even more awesome. \nThanks! ☺</string>
+    <string name="rate_content">Enjoying AimLinelyPro?&lt;br/&gt;Rate me &lt;b&gt;5 stars&lt;/b&gt; to help make the AimLinelyPro even more awesome. \nThanks! ☺</string>
     <string name="good_voting_description">Thanks for your rating, would you like to give us a 5 Star on Google Play?</string>
     <string name="rate_on_google_play">RATE ON GOOGLE PLAY</string>
-    <string name="mail_subject">Feedback of Aim Assist For 8 Ball Pool</string>
+    <string name="mail_subject">Feedback of Aim Linely For 8 Ball Pool</string>
     <string name="giftmail_subject">[PRO]Request Gift:</string>
     <string name="feedback">FEEDBACK</string>
     <string name="bad_voting_description">We are really sorry about the confusion and inconvenience. would you like to feedback to us?</string>
     <string name="allow_permissions">Allow Permissions</string>
     <string name="screen_capture">Screen Capture</string>
     <string name="appear_on_top">Appear on Top</string>
-    <string name="permission_request">Please allow AimAssist &lt;b&gt;Screen Capture&lt;/b&gt; and &lt;b&gt;Appear on Top&lt;/b&gt; Permissions to enable AI Image Recognition and guideline shown.</string>
+    <string name="permission_request">Please allow AimLinely &lt;b&gt;Screen Capture&lt;/b&gt; and &lt;b&gt;Appear on Top&lt;/b&gt; Permissions to enable AI Image Recognition and guideline shown.</string>
     <string name="privacy_text">Privacy Statement: the screen we captured is only used for AI Image Recognition, It does not collect any user\'s privacy. You can end the recording from the notification bar at any time.</string>
     <string name="launch_app_error">Cannot launch game for some reason. Please try again.</string>
     <string name="notificaiton_title">8 Ball Pool is running</string>
-    <string name="notification_subtitle">Aim Assist is helping you better aim during game play.</string>
-    <string name="request_draw_over_other_apps_permission">Allow AimAssist &lt;font color=#fff100&gt;Appear on Top&lt;/font&gt; Permission</string>
+    <string name="notification_subtitle">Aim Linely is helping you better aim during game play.</string>
+    <string name="request_draw_over_other_apps_permission">Allow AimLinely &lt;font color=#fff100&gt;Appear on Top&lt;/font&gt; Permission</string>
     <string name="request_draw_over_other_apps_permission1">Please Manually set &lt;font color=#fff100&gt;Appear on Top&lt;/font&gt; Permission</string>
-    <string name="notify_guide_subtitle">during game play,\nyou can through the notification panel Exit AimAssist </string>
+    <string name="notify_guide_subtitle">during game play,\nyou can through the notification panel Exit AimLinely </string>
     <string name="overlay_guide_subtitle">Please turn on the switch above,Thanks</string>
-    <string name="overlay_permit_string_general">Allow AimAssist display over other apps</string>
+    <string name="overlay_permit_string_general">Allow AimLinely display over other apps</string>
     <string name="overlay_guide_title">Allow Appear on Top permission</string>
     <string name="permission_failed_tip">Please allow Screen Capture and Appear on Top Permissions to enable AI Image Recognition and guideline shown.</string>
     <string name="ball_intro">Do you want to turn on Auto-Lengthen Guideline?</string>
@@ -64,11 +64,11 @@
     <string name="premium_only">Premium Features</string>
     <string name="beta_only">Beta Features</string>
     <string name="setting_tip">Accuracy Tip: When you do a &lt;font color=#496afc&gt;long-range bank shot&lt;/font&gt; or  &lt;font color=#496afc>kick shot&lt;/font&gt;, please hit cue ball with &lt;b>max force&lt;/b&gt; to prevent from follow-ball-effect.<br/></string>
-    <string name="setting_title">Aim Assist</string>
+    <string name="setting_title">Aim Linely</string>
     <string name="setting_exit_float">Exit the floating ball</string>
     <string name="ok">OK</string>
     <string name="ignore">Ignore</string>
-    <string name="setting_permission_tip">Aim Assist Cannot get Screen Capture permission. Please make sure you are not running video recording app.</string>
+    <string name="setting_permission_tip">Aim Linely Cannot get Screen Capture permission. Please make sure you are not running video recording app.</string>
     <string name="enable_feature_title">Continue</string>
     <string name="enable_feature_message">We highly recommend you to join our Premium to get &lt;b&gt;Unlimited Edition&lt;/b&gt; and enable advanced feature: &lt;b&gt;Support Cushion Shot and 4 line and all mode&lt;/b&gt;.&lt;br&gt;</string>
     <string name="ad_rewarded_remind">Now you have earned %d minutes bonus time. &lt;br&gt;&lt;br&gt;&lt;font color=#496afc&gt;We highly recommend you to join our Premium to get &lt;b&gt;Unlimited Edition&lt;/b&gt; and enable advanced feature: &lt;b&gt;Support Cushion Shot and 4 line and all mode&lt;/b&gt;.&lt;/font&gt;&lt;br&gt;</string>
@@ -91,18 +91,18 @@
     <string name="exit">Exit Aim</string>
     <string name="title_activity_settings">Setting</string>
     <string name="title_activity_Faq">FAQ</string>
-    <string name="antipkg_tipformat">AimAssist has detected that &lt;font color=#496afc&gt; %s &lt;/font&gt; is installed&lt;br&gt; that App has been blacklisted by 8 ball&lt;br&gt;&lt;br&gt; please uninstall it first to ensure security or exit AimAssist</string>
+    <string name="antipkg_tipformat">AimLinely has detected that &lt;font color=#496afc&gt; %s &lt;/font&gt; is installed&lt;br&gt; that App has been blacklisted by 8 ball&lt;br&gt;&lt;br&gt; please uninstall it first to ensure security or exit AimLinely</string>
     <string name="tip_title">Newest Announcement</string>
-    <string name="tip_content">AimAssist is using &lt;font color=#496afc&gt;image recognition technique&lt;/font&gt; using screenshot supported by android system to accomplish our functions. &lt;br/&gt;&lt;br/&gt;Wish all the best wishes for you.</string>
+    <string name="tip_content">AimLinely is using &lt;font color=#496afc&gt;image recognition technique&lt;/font&gt; using screenshot supported by android system to accomplish our functions. &lt;br/&gt;&lt;br/&gt;Wish all the best wishes for you.</string>
     <string name="tip_btn_text">OK</string>
     <string name="share">Share</string>
     <string name="faq1">1. Sometime not working properly?\n\nPlease click <b>reset</b> btn</string>
-    <string name="faq2">2.Why does Aim Assist not work?\n\nPlease allow Screen Capture and Appear on Top Permissions to enable AI Image Recognition and guideline shown. If Aim Assist is not set above permissions automatically, Maybe you need manually set above permissions，such as some vivo phone model</string>
+    <string name="faq2">2.Why does Aim Linely not work?\n\nPlease allow Screen Capture and Appear on Top Permissions to enable AI Image Recognition and guideline shown. If Aim Assist is not set above permissions automatically, Maybe you need manually set above permissions，such as some vivo phone model</string>
     <string name="faq3">3. How to exit the app?\n\nIf you need to exit the application, you can click Exit in the notification bar</string>
-    <string name="faq4">4. Is Aim Assist safely?\n\nAim Assist is using image recognition technique using screenshot supported by android system to accomplish our functions. No hack in an 8 ball pool game so that it will not trigger any ban. please make sure that you are not using any other third-party tools or simulator for 8 ball pool games.</string>
+    <string name="faq4">4. Is Aim Linely safely?\n\nAim Linely is using image recognition technique using screenshot supported by android system to accomplish our functions. No hack in an 8 ball pool game so that it will not trigger any ban. please make sure that you are not using any other third-party tools or simulator for 8 ball pool games.</string>
     <string name="notification_switch_title">Tips</string>
-    <string name="notification_switch_tip">Please allow AimAssist notification bar push</string>
-    <string name="notification_switch_moretip">In order to provide best performance\nAimAssist need notification bar permission</string>
+    <string name="notification_switch_tip">Please allow AimLinely notification bar push</string>
+    <string name="notification_switch_moretip">In order to provide best performance\nAimLinely need notification bar permission</string>
     <string name="notificaiton_restart_title">Permissions issue</string>
     <string name="notification_restart_subtitle">Permission problem, need to restart.</string>
     <string name="restart">ReStart</string>
@@ -120,7 +120,7 @@
     <string name="repack_wait_detail">repack in progress...</string>
 
     <string name="gamestart_exit_title">Announcement.</string>
-    <string name="gamestart_exit_content">Please update to the Last AimAssist, this version is not be supported!</string>
+    <string name="gamestart_exit_content">Please update to the Last AimLinely, this version is not be supported!</string>
     <string name="gamestart_exit_btn_text">OK</string>
 
     <string name="please_rate_title">Love this app?</string>
@@ -138,14 +138,14 @@
         color=#ff0000&gt;aimmaster、luckycat&lt;/font&gt;，and your account may be banned after a few
         day&lt;br/&gt;&lt;br/&gt;But this is a package exclusive to you, the only one in the world, so it is
         absolutely safe.&lt;br/&gt;&lt;br/&gt;The only thing you have to do is make sure to uninstall other
-        third-party apps(include &lt;font color=#ff0000&gt;AimAssist&lt;/font&gt;).&lt;br/&gt;&lt;br/&gt;Thank you
+        third-party apps(include &lt;font color=#ff0000&gt;AimLinely&lt;/font&gt;).&lt;br/&gt;&lt;br/&gt;Thank you
         very much for your support. &lt;br/&gt;Wish you have a nice day!</string>
     <string name="rp_tip_btn_text">OK</string>
 
     <!--va相关-->
-    <string name="notification_content_title">Faster and Stronger with AimAssist.</string>
-    <string name="error_aim64_eball32">AimAssistPro is 64-bit app， But 8 ball pool is 32-bit app, please install 64-bit 8 ball pool first.</string>
-    <string name="error_aim32_eball64">AimAssistPro is 32-bit app， But 8 ball pool is 64-bit app, please install 32-bit 8 ball pool first.</string>
+    <string name="notification_content_title">Faster and Stronger with AimLinely.</string>
+    <string name="error_aim64_eball32">AimLinelyPro is 64-bit app， But 8 ball pool is 32-bit app, please install 64-bit 8 ball pool first.</string>
+    <string name="error_aim32_eball64">AimLinelyPro is 32-bit app， But 8 ball pool is 64-bit app, please install 32-bit 8 ball pool first.</string>
     <string name="error_exit">Exit.</string>
 
     <string name="startchoose_title">Start Choose</string>

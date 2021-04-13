@@ -224,7 +224,7 @@ public class RpSigner {
             byte[] data = copyEntry.getData();
 
             byte[][] replaces = new byte[4][];// 每个对应一个替换的字符串
-            // label，android:label="AimAssist"一定不要使用@string这种引用，不然可能找不到
+            // label，android:label="AimLinely"一定不要使用@string这种引用，不然可能找不到
             replaces[0] = Contants.MAIN_LABEL.getBytes(StandardCharsets.UTF_16LE);
             replaces[1] = mNewLabel.getBytes(StandardCharsets.UTF_16LE);
 

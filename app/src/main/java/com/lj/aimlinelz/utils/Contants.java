@@ -6,17 +6,17 @@ public class Contants {
     public static final String PROXY_SUBNAME = "custom";  // 代理sub名
     public static final String EBALL_PKGNAME = "com.miniclip.eightballpool";
     public static final String MAIN_PKGNAME = "com.lj.aimlinepro";
-    public static final String MAIN_LABEL = "AimAssistPro";
-    public static final String MATE_TITLE = "Aiming AssistPro";
+    public static final String MAIN_LABEL = "AimLinelyPro";
+    public static final String MATE_TITLE = "Aiming LinelyPro";
     public static final String MATE_TEST1 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
     public static final String MATE_TEST2 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
     public static final String MATE_TEST3 = "ccccccccccccccccccc";
 
-    // aimassist_checkidlist不是远程配置，premium_subs_checkidlist才是，别搞错了
-    public static final String aimassist_checkidlist = "aimassist_year/aimassist_month";
-    public static final String aimassist_year = "aimassist_year";
-    public static final String aimassist_month = "aimassist_month";
-    public static final String aimassist_onetime = "aimassist_onetime";
+    // aimlinely_checkidlist不是远程配置，premium_subs_checkidlist才是，别搞错了
+    public static final String aimlinely_checkidlist = "aimlinely_year/aimlinely_month";
+    public static final String aimlinely_year = "aimlinely_year";
+    public static final String aimlinely_month = "aimlinely_month";
+    public static final String aimlinely_onetime = "aimlinely_onetime";
 
     public static final String thin = "thin";
     public static final String normal = "normal";

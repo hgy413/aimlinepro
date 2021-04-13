@@ -83,7 +83,7 @@ public class ProxyActivity extends Activity {
             if (!mIsOnlyCheck) {
                 mSubName = intent.getStringExtra(tag_subname);
                 mIsOneTime = intent.getBooleanExtra(tag_isonetime, false);
-                toIntent.putExtra(tag_subname, mSubName.replace("aimassist", Contants.PROXY_SUBNAME));
+                toIntent.putExtra(tag_subname, mSubName.replace("aimlinely", Contants.PROXY_SUBNAME));
                 toIntent.putExtra(tag_isonetime, mIsOneTime);
             }
             toIntent.putExtra(tag_isonlycheck, mIsOnlyCheck);

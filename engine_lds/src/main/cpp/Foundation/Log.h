@@ -8,7 +8,7 @@
 #include <android/log.h>
 
 #define LOGOPEN 0
-#define TAG "AimAssist_Lib"
+#define TAG "AimLinely_Lib"
 
 #if LOGOPEN == 1
 #define ALOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG ,__VA_ARGS__)

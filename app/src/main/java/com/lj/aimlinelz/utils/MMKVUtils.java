@@ -13,7 +13,7 @@ public class MMKVUtils {
     public static void init(Context context) {
         try {
             MMKV.initialize(context);
-            mmkv = MMKV.mmkvWithID("aimassist",  MMKV.MULTI_PROCESS_MODE);
+            mmkv = MMKV.mmkvWithID("aimlinely",  MMKV.MULTI_PROCESS_MODE);
         } catch (Exception e) {
             MLog.e("", e.toString());
         }
