@@ -16,7 +16,7 @@
         android:layout_alignParentTop="true"
         android:layout_alignParentRight="true"
         android:text="@string/notify_guide_subtitle"
-        android:textColor="#FF9800"
+        android:textColor="#F9A825"
         android:textSize="14sp"
         android:textStyle="bold" />
 
@@ -24,7 +24,7 @@
         android:id="@+id/iv_notify_multarrow"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="30dp"
+        android:layout_marginTop="20dp"
         android:layout_marginRight="30dp"
         android:layout_below="@+id/tv_notifiy_guide"
         android:layout_alignParentRight="true"
@@ -34,7 +34,7 @@
         android:id="@+id/iv_notifiy_guide"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="30dp"
+        android:layout_marginTop="20dp"
         android:layout_below="@+id/iv_notify_multarrow"
         android:layout_centerInParent="true"
         android:src="@drawable/notify_guide" />
@@ -48,7 +48,7 @@
         android:layout_marginTop="30dp"
         android:layout_below="@+id/iv_notifiy_guide"
         android:background="@drawable/notify_btn_bg"
-        android:textColor="#FF9800"
+        android:textColor="#F9A825"
         android:text="OK" />
 
 </RelativeLayout>

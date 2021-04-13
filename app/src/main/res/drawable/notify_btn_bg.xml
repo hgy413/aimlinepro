@@ -2,5 +2,5 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <corners android:radius="60dp" />
     <!-- 边框粗细及颜色 -->
-    <stroke android:width="2dp" android:color="#FF9800" />
+    <stroke android:width="2dp" android:color="#F9A825" />
 </shape>
