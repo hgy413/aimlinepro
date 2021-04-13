@@ -48,6 +48,9 @@
     public <methods>;
 }
 
+-keep class com.swift.sandhook.** {*;}
+-keep class de.robv.android.xposed.** {*;}
+
 #-repackageclasses com.lj.aimline
 
 #-keepattributes SourceFile,LineNumberTable
