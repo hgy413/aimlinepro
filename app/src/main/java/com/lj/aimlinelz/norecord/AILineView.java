@@ -1,0 +1,837 @@
+package com.lj.aimlinelz.norecord;
+
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.Rect;
+import android.util.Log;
+import android.view.View;
+
+import com.lj.aimlinely.alinely.kernel.myinfo.ALineBallsInfo;
+import com.lj.aimlinely.alinely.kernel.myinfo.ALineBlackFrame;
+import com.lj.aimlinelz.process.surface.AssistLineView;
+import com.lj.aimlinelz.process.surface.Location;
+import com.lj.aimlinelz.utils.CustomUtils;
+import com.lj.aimlinelz.utils.MLog;
+
+public class AILineView extends View {
+    private Paint mLinePaint = new Paint();
+
+    public Location mLocation;
+    public Location mLocationSecond;
+    public Rect mRect;
+    public Rect mRect1;
+    public Rect mRect2;
+
+    public int mWidthPixels;
+    public int mHeighPixels;
+    public int mBallSize;
+
+    public int iUnknown1;
+    public int iUnknown2;
+    public int iUnKnown3;
+    public int iUnknown4;
+    public int iUnknown5;
+    public int iUnknown6;
+    public int iUnknown7;
+    public int iUnknown8;
+    public int iUnknown9;
+    public int iUnknown11;
+
+    public enum enumRebound {
+        HorizontalRebound,
+        VerticalRebound,
+        InvalidReboundDirection;
+    }
+
+    public enumRebound mEnumRebound;
+    public double dUnknown10 = 0.0D;
+
+    public ALineBallsInfo mBallsInfoEvent;
+    public ALineBlackFrame mBlackFrameEvent;
+
+    public boolean mIsSupportRefect = true;
+    public boolean mIsSupportThreeLines = true;
+
+    public AILineView(Context context) {
+        super(context);
+        initPaint();
+    }
+
+    private void initPaint() {
+        mLinePaint.setAntiAlias(true);
+        mLinePaint.setColor(Color.parseColor("#ff0000"));
+        mLinePaint.setStyle(Paint.Style.STROKE);
+
+        // 从AssistLineView来看，mLocation.width和mLocation.height好像没什么用
+        mLocation = new Location();
+        mLocation.x = mBallSize;
+        mLocation.y = 0;
+
+        mRect = new Rect();
+        mRect1 = new Rect();
+        mEnumRebound = enumRebound.InvalidReboundDirection;
+        //
+        mWidthPixels = CustomUtils.getWidthPixels(getContext());
+        mHeighPixels = CustomUtils.getHeightPixels(getContext());
+        mBallSize = CustomUtils.dip2px(getContext(), 60f);
+    }
+
+    public void startSufaceDraw(ALineBallsInfo ballsInfoEvent, ALineBlackFrame blackFrameEvent) {
+        mBallsInfoEvent = ballsInfoEvent;
+        if (blackFrameEvent != null) {
+            mBlackFrameEvent = blackFrameEvent;
+        }
+
+        if (ballsInfoEvent != null && mBallsInfoEvent != null) {
+            Log.e("hgy413", "ballsInfoEvent0:" + ballsInfoEvent
+                    + "\nblackFrameEvent0:" + blackFrameEvent);
+        }
+
+        if (mRect2 == null && ballsInfoEvent != null && blackFrameEvent != null && blackFrameEvent.getCoordinate() != null) {
+            mRect2 = new Rect();
+            mRect2.top = Math.round(((float) mHeighPixels) * 0.237037f);
+            mRect2.bottom = Math.round(((float) mHeighPixels) * 0.912963f);
+            Rect v0 = mRect2;
+            int v1 = (v0.bottom - v0.top) * 2;
+            int v2 = blackFrameEvent.getCoordinate().left;
+            v0.left = (mWidthPixels - blackFrameEvent.getCoordinate().left - v1) / 2 + v2;
+            mRect2.right = mWidthPixels - (mWidthPixels - blackFrameEvent.getCoordinate().left - v1) / 2;
+            ballsInfoEvent.getRoi();
+            iUnknown9 = Math.round(((float) mRect2.height()) * 0.03f);
+            iUnknown11 = iUnknown9 * 12 / 11;
+            Rect v6 = mRect1;
+            Rect v7 = mRect2;
+            int v0_1 = v7.left;
+            int v1_1 = mBallSize;
+            v6.left = v0_1 - v1_1;
+            v6.top = v7.top;
+            v6.bottom = v7.bottom;
+            v6.right = v7.right - v1_1;
+            Rect v0_2 = mRect;
+            int v2_1 = v7.left - v1_1;
+            int v3 = iUnknown9;
+            v0_2.left = v2_1 + v3;
+            v0_2.top = v7.top + v3;
+            v0_2.bottom = v7.bottom - v3;
+            v0_2.right = v7.right - v1_1 - v3;
+            iUnknown1 = Math.round(((float) v6.height()) * 0.073973f);
+            iUnknown2 = Math.round(((float) mRect1.height()) * 0.063f);
+            Rect v6_1 = mRect1;
+            int v7_1 = v6_1.left;
+            int v0_3 = iUnknown1;
+            iUnKnown3 = v7_1 + v0_3;
+            iUnknown4 = v6_1.right - v0_3;
+            iUnknown5 = v6_1.width() / 2 + v7_1 - iUnknown2;
+            iUnknown6 = mRect1.width() / 2 + mRect1.left + iUnknown2;
+            Rect v6_2 = mRect1;
+            int v7_2 = v6_2.top;
+            int v0_4 = iUnknown1;
+            iUnknown7 = v7_2 + v0_4;
+            iUnknown8 = v6_2.bottom - v0_4;
+        }
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        super.onDraw(canvas);
+        canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+
+        try {
+            if (mBallsInfoEvent != null) {
+                drawGuideLine(canvas);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+
+    public void drawGuideLine(Canvas canvas) {
+
+        mLinePaint.setColor(-1);
+        mLinePaint.setAlpha(0x80);
+
+        if (mBallsInfoEvent.getWhiteCircleCloseEdge() && mIsSupportRefect) {
+            mLocation.x = mBallsInfoEvent.getWhiteBall().x + mBlackFrameEvent.getCoordinate().left - mBallSize;
+            mLocation.y = mBallsInfoEvent.getWhiteBall().y + mBlackFrameEvent.getCoordinate().top;
+            adjustLocation(mLocation, mRect);
+            drawGuideLineInine(canvas, mLocation, -1f, mBallsInfoEvent.getLineAngle(), mRect, 4);
+            return;
+        }
+
+        mLocation.x = mBallsInfoEvent.getWhiteCircle().x + mBlackFrameEvent.getCoordinate().left - mBallSize;
+        mLocation.y = mBallsInfoEvent.getWhiteCircle().y + mBlackFrameEvent.getCoordinate().top;
+        adjustLocation(mLocation, mRect);
+        if (mBallsInfoEvent.getShortlineLen2() > 0f) {
+            drawGuideLineInine(canvas, mLocation, mBallsInfoEvent.getShortlineLen2() + ((float) CustomUtils.dip2px(getContext(), 4f)), mBallsInfoEvent.getShortlineAngle2(), mRect1, 1);
+        }
+
+        if (mBallsInfoEvent.getShortlineLen1() > 0f) {
+            if (mIsSupportRefect) {
+                drawGuideLineInine(canvas, mLocation, mBallsInfoEvent.getShortlineLen1() + ((float) CustomUtils.dip2px(getContext(), 4f)), mBallsInfoEvent.getShortlineAngle1(), mRect, 2);
+                return;
+            }
+
+            drawGuideLineInine(canvas, mLocation, mBallsInfoEvent.getShortlineLen1() + ((float) CustomUtils.dip2px(getContext(), 4f)), mBallsInfoEvent.getShortlineAngle1(), mRect1, 1);
+        }
+    }
+
+    public final void drawGuideLineInine(Canvas canvas, Location location, float shortLineLen, float shortLineAngle, Rect rect, int lineIndex) {
+        int v0_8;
+        float v14_6;
+        int v13_3;
+        float v14_5;
+        int v14_4;
+        float v18_1;
+        float v14_3;
+        int v13_1;
+        AILineView v8_2;
+        int v0_5;
+        int v14_2;
+        float v18;
+        int v13;
+        float v14_1;
+        AILineView v8_1;
+        int v0_2;
+        float v11;
+        float v12_1;
+        AILineView v8 = this;
+        Canvas v0 = canvas;
+        Location v9 = location;
+        float v1 = shortLineLen;
+        float v2 = shortLineAngle;
+        Rect v3 = rect;
+        int v10 = lineIndex;
+        if (v10 == 3 && Math.abs(mBallsInfoEvent.getLineAngle() - v2 - 180f) % 360f <= 1f && (mBallsInfoEvent.getLineAngle() <= 1f || mBallsInfoEvent.getLineAngle() >= 359f)) {
+            return;
+        }
+
+        double v12 = 180;
+        double v14 = Math.PI;
+        if (v10 != 5 && v10 != 3 && v1 >= 0f) {
+            double v4 = (double) v1;
+            double v6 = ((double) v2) * v14 / v12;
+            v12_1 = (float) (Math.abs(Math.sin(v6)) * v4);
+            v11 = (float) (Math.abs(Math.cos(v6)) * v4);
+        } else {
+            v11 = 0f;
+            v12_1 = 0f;
+        }
+
+        if (v2 >= 0f && v2 < 90f) {
+            int v4_1 = v3.right;
+            double v0_1 = ((double) v2) * v14 / 180;
+            int v5 = (int) (Math.abs(Math.tan(v0_1)) * ((double) (v4_1 - v9.x)) + ((double) v9.y));
+            int v6_1 = v3.bottom;
+            if (v5 > v6_1) {
+                v0_2 = (int) (((double) (v6_1 - v9.y)) / Math.abs(Math.tan(v0_1)) + ((double) v9.x));
+                if (v0_2 > v3.right) {
+                    v0_2 = -1;
+                    v8_1 = this;
+                    v14_1 = v2;
+                } else {
+                    v8_1 = this;
+                    v14_1 = v8_1.reflectionAngle(1f, v2, AILineView.enumRebound.HorizontalRebound, v10);
+                }
+
+                v13 = v6_1;
+            } else {
+                v8_1 = this;
+                v14_1 = v8_1.reflectionAngle(1f, v2, AILineView.enumRebound.VerticalRebound, v10);
+                v0_2 = v4_1;
+                v13 = v5;
+            }
+
+            if (v0_2 > 0 && v13 > 0) {
+                boolean v15 = v8_1.isUnknown(v0_2, v13, v3);
+                boolean v16 = v8_1.adjust(((float) v9.x) + v11, ((float) v9.y) + v12_1, v3);
+                if (v16) {
+                    if (v10 == 2 || (v8_1.mIsSupportThreeLines) && v10 == 3) {
+                        //goto label_125;
+                        if (v15) {
+                            this.drawCompaLine(canvas, location, shortLineLen, shortLineAngle);
+                        } else {
+                            v18 = v14_1;
+                            v14_2 = 5;
+                            this.drawLine(canvas, ((float) v9.x) + v11, ((float) v9.y) + v12_1, ((float) v0_2), ((float) v13), v8_1.mLinePaint);
+                            //goto label_147;
+                            if (!v8_1.mIsSupportThreeLines && v10 == 3 || (v8_1.mIsSupportThreeLines) && v10 == v14_2) {
+                                this.drawLine(canvas, ((float) v9.x) + v11, ((float) v9.y) + v12_1, ((float) v0_2), ((float) v13), v8_1.mLinePaint);
+                            }
+
+                            if ((v10 == 2 || (v8_1.mIsSupportThreeLines) && v10 == 3) && !v15) {
+                                if (v16) {
+                                    canvas.drawCircle(((float) v0_2), ((float) v13), ((float) v8_1.iUnknown9), v8_1.mLinePaint);
+                                }
+
+                                if (v8_1.mLocationSecond == null) {
+                                    v8_1.mLocationSecond = new Location();
+                                }
+
+                                Location v3_1 = v8_1.mLocationSecond;
+                                v3_1.x = v0_2;
+                                v3_1.y = v13;
+                                if (v10 != 2) {
+                                    this.drawGuideLineInine(canvas, v3_1, -1f, v18, v8_1.mRect1, 5);
+                                } else if (v8_1.mIsSupportThreeLines) {
+                                    this.drawGuideLineInine(canvas, v3_1, -1f, v18, v8_1.mRect, 3);
+                                } else {
+                                    this.drawGuideLineInine(canvas, v3_1, -1f, v18, v8_1.mRect1, 3);
+                                }
+                            }
+
+                            if (v10 == 4) {
+                                if (v8_1.mLocationSecond == null) {
+                                    v8_1.mLocationSecond = new Location();
+                                }
+
+                                Location v1_1 = v8_1.mLocationSecond;
+                                v1_1.x = v0_2;
+                                v1_1.y = v13;
+                                float v5_1 = v18;
+                                v8_1.adjust1(v1_1, v5_1, v8_1.iUnknown11);
+                                if (v8_1.mIsSupportThreeLines) {
+                                    this.drawGuideLineInine(canvas, v8_1.mLocationSecond, -1f, v5_1, v8_1.mRect, 3);
+                                    return;
+                                }
+
+                                this.drawGuideLineInine(canvas, v8_1.mLocationSecond, -1f, v5_1, v8_1.mRect1, 3);
+                                return;
+                            }
+                        }
+                    }
+
+                    if (v10 == 1) {
+                        this.drawCompaLine(canvas, location, shortLineLen, shortLineAngle);
+                    }
+                }
+
+                // label_145:
+                v18 = v14_1;
+                v14_2 = 5;
+
+                label_147:
+                if (!v8_1.mIsSupportThreeLines && v10 == 3 || (v8_1.mIsSupportThreeLines) && v10 == v14_2) {
+                    this.drawLine(canvas, ((float) v9.x) + v11, ((float) v9.y) + v12_1, ((float) v0_2), ((float) v13), v8_1.mLinePaint);
+                }
+
+                if ((v10 == 2 || (v8_1.mIsSupportThreeLines) && v10 == 3) && !v15) {
+                    if (v16) {
+                        canvas.drawCircle(((float) v0_2), ((float) v13), ((float) v8_1.iUnknown9), v8_1.mLinePaint);
+                    }
+
+                    if (v8_1.mLocationSecond == null) {
+                        v8_1.mLocationSecond = new Location();
+                    }
+
+                    Location v3_1 = v8_1.mLocationSecond;
+                    v3_1.x = v0_2;
+                    v3_1.y = v13;
+                    if (v10 != 2) {
+                        this.drawGuideLineInine(canvas, v3_1, -1f, v18, v8_1.mRect1, 5);
+                    } else if (v8_1.mIsSupportThreeLines) {
+                        this.drawGuideLineInine(canvas, v3_1, -1f, v18, v8_1.mRect, 3);
+                    } else {
+                        this.drawGuideLineInine(canvas, v3_1, -1f, v18, v8_1.mRect1, 3);
+                    }
+                }
+
+                if (v10 == 4) {
+                    if (v8_1.mLocationSecond == null) {
+                        v8_1.mLocationSecond = new Location();
+                    }
+
+                    Location v1_1 = v8_1.mLocationSecond;
+                    v1_1.x = v0_2;
+                    v1_1.y = v13;
+                    float v5_1 = v18;
+                    v8_1.adjust1(v1_1, v5_1, v8_1.iUnknown11);
+                    if (v8_1.mIsSupportThreeLines) {
+                        this.drawGuideLineInine(canvas, v8_1.mLocationSecond, -1f, v5_1, v8_1.mRect, 3);
+                        return;
+                    }
+
+                    this.drawGuideLineInine(canvas, v8_1.mLocationSecond, -1f, v5_1, v8_1.mRect1, 3);
+                    return;
+                }
+            }
+        } else {
+            Canvas v15_1 = v0;
+            double v0_3 = v14;
+            if (v2 >= 90f && v2 < 180f) {
+                int v6_2 = v3.left;
+                double v7 = ((double) v2) * v0_3 / 180;
+                int v0_4 = (int) (Math.abs(Math.tan(v7)) * ((double) (v9.x - v6_2)) + ((double) v9.y));
+                int v1_2 = v3.bottom;
+                if (v0_4 > v1_2) {
+                    v6_2 = (int) (((double) v9.x) - ((double) (v1_2 - v9.y)) / Math.abs(Math.tan(v7)));
+                    if (v6_2 < v3.left) {
+                        v0_5 = -1;
+                        v8_2 = this;
+                        v13_1 = v1_2;
+                        v14_3 = v2;
+                    } else {
+                        v8_2 = this;
+                        v14_3 = v8_2.reflectionAngle(1f, v2, AILineView.enumRebound.HorizontalRebound, v10);
+                        v13_1 = v1_2;
+                        v0_5 = v6_2;
+                    }
+                } else {
+                    v8_2 = this;
+                    v13_1 = v0_4;
+                    v14_3 = v8_2.reflectionAngle(1f, v2, AILineView.enumRebound.VerticalRebound, v10);
+                    v0_5 = v6_2;
+                }
+
+                if (v0_5 > 0 && v13_1 > 0) {
+                    boolean v15_2 = v8_2.isUnknown(v0_5, v13_1, v3);
+                    boolean v16_1 = v8_2.adjust(((float) v9.x) - v11, ((float) v9.y) + v12_1, v3);
+                    if (v16_1) {
+                        if (v10 == 2 || (v8_2.mIsSupportThreeLines) && v10 == 3) {
+                            // goto label_330;
+                            if (v15_2) {
+                                this.drawCompaLine(canvas, location, shortLineLen, shortLineAngle);
+                            } else {
+                                v18_1 = v14_3;
+                                v14_4 = 2;
+                                this.drawLine(canvas, ((float) v9.x) - v11, ((float) v9.y) + v12_1, ((float) v0_5), ((float) v13_1), v8_2.mLinePaint);
+                                //goto label_352;
+                                if (!v8_2.mIsSupportThreeLines && v10 == 3 || (v8_2.mIsSupportThreeLines) && v10 == 5) {
+                                    this.drawLine(canvas, ((float) v9.x) + v11, ((float) v9.y) + v12_1, ((float) v0_5), ((float) v13_1), v8_2.mLinePaint);
+                                }
+
+                                if ((v10 == v14_4 || (v8_2.mIsSupportThreeLines) && v10 == 3) && !v15_2) {
+                                    if (v16_1) {
+                                        canvas.drawCircle(((float) v0_5), ((float) v13_1), ((float) v8_2.iUnknown9), v8_2.mLinePaint);
+                                    }
+
+                                    if (v8_2.mLocationSecond == null) {
+                                        v8_2.mLocationSecond = new Location();
+                                    }
+
+                                    Location v3_2 = v8_2.mLocationSecond;
+                                    v3_2.x = v0_5;
+                                    v3_2.y = v13_1;
+                                    if (v10 != v14_4) {
+                                        this.drawGuideLineInine(canvas, v3_2, -1f, v18_1, v8_2.mRect1, 5);
+                                    } else if (v8_2.mIsSupportThreeLines) {
+                                        this.drawGuideLineInine(canvas, v3_2, -1f, v18_1, v8_2.mRect, 3);
+                                    } else {
+                                        this.drawGuideLineInine(canvas, v3_2, -1f, v18_1, v8_2.mRect1, 3);
+                                    }
+                                }
+
+                                if (v10 == 4) {
+                                    if (v8_2.mLocationSecond == null) {
+                                        v8_2.mLocationSecond = new Location();
+                                    }
+
+                                    Location v1_3 = v8_2.mLocationSecond;
+                                    v1_3.x = v0_5;
+                                    v1_3.y = v13_1;
+                                    float v5_2 = v18_1;
+                                    v8_2.adjust1(v1_3, v5_2, v8_2.iUnknown11);
+                                    if (v8_2.mIsSupportThreeLines) {
+                                        this.drawGuideLineInine(canvas, v8_2.mLocationSecond, -1f, v5_2, v8_2.mRect, 3);
+                                        return;
+                                    }
+
+                                    this.drawGuideLineInine(canvas, v8_2.mLocationSecond, -1f, v5_2, v8_2.mRect1, 3);
+                                    return;
+                                }
+                            }
+                        }
+
+                        if (v10 == 1) {
+                            this.drawCompaLine(canvas, location, shortLineLen, shortLineAngle);
+                        }
+                    }
+
+                    //goto label_350;
+                    v18_1 = v14_3;
+                    v14_4 = 2;
+
+                    label_352:
+                    if (!v8_2.mIsSupportThreeLines && v10 == 3 || (v8_2.mIsSupportThreeLines) && v10 == 5) {
+                        this.drawLine(canvas, ((float) v9.x) + v11, ((float) v9.y) + v12_1, ((float) v0_5), ((float) v13_1), v8_2.mLinePaint);
+                    }
+
+                    if ((v10 == v14_4 || (v8_2.mIsSupportThreeLines) && v10 == 3) && !v15_2) {
+                        if (v16_1) {
+                            canvas.drawCircle(((float) v0_5), ((float) v13_1), ((float) v8_2.iUnknown9), v8_2.mLinePaint);
+                        }
+
+                        if (v8_2.mLocationSecond == null) {
+                            v8_2.mLocationSecond = new Location();
+                        }
+
+                        Location v3_2 = v8_2.mLocationSecond;
+                        v3_2.x = v0_5;
+                        v3_2.y = v13_1;
+                        if (v10 != v14_4) {
+                            this.drawGuideLineInine(canvas, v3_2, -1f, v18_1, v8_2.mRect1, 5);
+                        } else if (v8_2.mIsSupportThreeLines) {
+                            this.drawGuideLineInine(canvas, v3_2, -1f, v18_1, v8_2.mRect, 3);
+                        } else {
+                            this.drawGuideLineInine(canvas, v3_2, -1f, v18_1, v8_2.mRect1, 3);
+                        }
+                    }
+
+                    if (v10 == 4) {
+                        if (v8_2.mLocationSecond == null) {
+                            v8_2.mLocationSecond = new Location();
+                        }
+
+                        Location v1_3 = v8_2.mLocationSecond;
+                        v1_3.x = v0_5;
+                        v1_3.y = v13_1;
+                        float v5_2 = v18_1;
+                        v8_2.adjust1(v1_3, v5_2, v8_2.iUnknown11);
+                        if (v8_2.mIsSupportThreeLines) {
+                            this.drawGuideLineInine(canvas, v8_2.mLocationSecond, -1f, v5_2, v8_2.mRect, 3);
+                            return;
+                        }
+
+                        this.drawGuideLineInine(canvas, v8_2.mLocationSecond, -1f, v5_2, v8_2.mRect1, 3);
+                        return;
+                    }
+                }
+            } else if (v2 >= 180f && v2 < 270f) {
+                int v13_2 = v3.left;
+                double v6_3 = ((double) v2) * v0_3 / 180;
+                int v0_6 = (int) (((double) v9.y) - Math.abs(Math.tan(v6_3)) * ((double) (v9.x - v3.left)));
+                int v1_4 = v3.top;
+                if (v0_6 < v1_4) {
+                    int v6_4 = (int) (((double) v9.x) - ((double) (v9.y - v1_4)) / Math.abs(Math.tan(v6_3)));
+                    if (v6_4 < v3.left) {
+                        v0_6 = v1_4;
+                        v14_5 = v2;
+                        v13_2 = -1;
+                    } else {
+                        v14_5 = reflectionAngle(1f, v2, AILineView.enumRebound.HorizontalRebound, v10);
+                        v0_6 = v1_4;
+                        v13_2 = v6_4;
+                    }
+                } else {
+                    v14_5 = reflectionAngle(1f, v2, AILineView.enumRebound.VerticalRebound, v10);
+                }
+
+                if (v13_2 > 0 && v0_6 > 0) {
+                    boolean v15_3 = isUnknown(v13_2, v0_6, v3);
+                    boolean v16_2 = adjust(((float) v9.x) - v11, ((float) v9.y) - v12_1, v3);
+                    if (v16_2) {
+                        if (v10 != 2 && (!mIsSupportThreeLines || v10 != 3)) {
+                            if (v10 == 1) {
+                                this.drawCompaLine(canvas, location, shortLineLen, shortLineAngle);
+                            }
+                        } else if (v15_3) {
+                            this.drawCompaLine(canvas, location, shortLineLen, shortLineAngle);
+                        } else {
+                            this.drawLine(canvas, ((float) v9.x) - v11, ((float) v9.y) - v12_1, ((float) v13_2), ((float) v0_6), mLinePaint);
+                        }
+                    }
+
+                    if (!mIsSupportThreeLines && v10 == 3 || (mIsSupportThreeLines) && v10 == 5) {
+                        this.drawLine(canvas, ((float) v9.x) + v11, ((float) v9.y) + v12_1, ((float) v13_2), ((float) v0_6), mLinePaint);
+                    }
+
+                    if ((v10 == 2 || (mIsSupportThreeLines) && v10 == 3) && !v15_3) {
+                        if (v16_2) {
+                            canvas.drawCircle(((float) v13_2), ((float) v0_6), ((float) iUnknown9), mLinePaint);
+                        }
+
+                        if (mLocationSecond == null) {
+                            mLocationSecond = new Location();
+                        }
+
+                        Location v3_3 = mLocationSecond;
+                        v3_3.x = v13_2;
+                        v3_3.y = v0_6;
+                        if (v10 != 2) {
+                            this.drawGuideLineInine(canvas, v3_3, -1f, v14_5, mRect1, 5);
+                        } else if (mIsSupportThreeLines) {
+                            this.drawGuideLineInine(canvas, v3_3, -1f, v14_5, mRect, 3);
+                        } else {
+                            this.drawGuideLineInine(canvas, v3_3, -1f, v14_5, mRect1, 3);
+                        }
+                    }
+
+                    if (v10 == 4) {
+                        if (mLocationSecond == null) {
+                            mLocationSecond = new Location();
+                        }
+
+                        Location v1_5 = mLocationSecond;
+                        v1_5.x = v13_2;
+                        v1_5.y = v0_6;
+                        adjust1(v1_5, v14_5, iUnknown11);
+                        if (mIsSupportThreeLines) {
+                            this.drawGuideLineInine(canvas, mLocationSecond, -1f, v14_5, mRect, 3);
+                            return;
+                        }
+
+                        this.drawGuideLineInine(canvas, mLocationSecond, -1f, v14_5, mRect1, 3);
+                        return;
+                    }
+                }
+            } else if (v2 >= 270f && v2 < 360f) {
+                int v17 = v3.right;
+                double v6_5 = ((double) v2) * v0_3 / 180;
+                int v0_7 = (int) (((double) v9.y) - Math.abs(Math.tan(v6_5)) * ((double) (v3.right - v9.x)));
+                int v1_6 = v3.top;
+                if (v0_7 < v1_6) {
+                    int v6_6 = (int) (((double) (v9.y - v1_6)) / Math.abs(Math.tan(v6_5)) + ((double) v9.x));
+                    if (v6_6 > v3.right) {
+                        v13_3 = v1_6;
+                        v14_6 = v2;
+                        v0_8 = -1;
+                    } else {
+                        v14_6 = reflectionAngle(1f, v2, AILineView.enumRebound.HorizontalRebound, v10);
+                        v13_3 = v1_6;
+                        v0_8 = v6_6;
+                    }
+                } else {
+                    v13_3 = v0_7;
+                    v14_6 = reflectionAngle(1f, v2, AILineView.enumRebound.VerticalRebound, v10);
+                    v0_8 = v17;
+                }
+
+                if (v0_8 > 0 && v13_3 > 0) {
+                    boolean v16_3 = isUnknown(v0_8, v13_3, v3);
+                    boolean v17_1 = adjust(((float) v9.x) + v11, ((float) v9.y) - v12_1, v3);
+                    if (v17_1) {
+                        if (v10 != 2 && (!mIsSupportThreeLines || v10 != 3)) {
+                            if (v10 == 1) {
+                                this.drawCompaLine(canvas, location, shortLineLen, shortLineAngle);
+                            }
+                        } else if (v16_3) {
+                            this.drawCompaLine(canvas, location, shortLineLen, shortLineAngle);
+                        } else {
+                            this.drawLine(canvas, ((float) v9.x) + v11, ((float) v9.y) - v12_1, ((float) v0_8), ((float) v13_3), mLinePaint);
+                        }
+                    }
+
+                    if (!mIsSupportThreeLines && v10 == 3 || (mIsSupportThreeLines) && v10 == 5) {
+                        this.drawLine(canvas, ((float) v9.x) + v11, ((float) v9.y) + v12_1, ((float) v0_8), ((float) v13_3), mLinePaint);
+                    }
+
+                    if ((v10 == 2 || (mIsSupportThreeLines) && v10 == 3) && !v16_3) {
+                        if (v17_1) {
+                            v15_1.drawCircle(((float) v0_8), ((float) v13_3), ((float) iUnknown9), mLinePaint);
+                        }
+
+                        if (mLocationSecond == null) {
+                            mLocationSecond = new Location();
+                        }
+
+                        Location v3_4 = mLocationSecond;
+                        v3_4.x = v0_8;
+                        v3_4.y = v13_3;
+                        if (v10 != 2) {
+                            this.drawGuideLineInine(canvas, v3_4, -1f, v14_6, mRect1, 5);
+                        } else if (mIsSupportThreeLines) {
+                            this.drawGuideLineInine(canvas, v3_4, -1f, v14_6, mRect, 3);
+                        } else {
+                            this.drawGuideLineInine(canvas, v3_4, -1f, v14_6, mRect1, 3);
+                        }
+                    }
+
+                    if (v10 == 4) {
+                        if (mLocationSecond == null) {
+                            mLocationSecond = new Location();
+                        }
+
+                        Location v1_7 = mLocationSecond;
+                        v1_7.x = v0_8;
+                        v1_7.y = v13_3;
+                        adjust1(v1_7, v14_6, iUnknown11);
+                        if (mIsSupportThreeLines) {
+                            this.drawGuideLineInine(canvas, mLocationSecond, -1f, v14_6, mRect, 3);
+                            return;
+                        }
+
+                        Location v3_5 = mLocationSecond;
+                        Rect v6_7 = mRect1;
+                        AILineView v1_8 = this;
+                        Canvas v2_1 = canvas;
+                        float v5_3 = v14_6;
+                        try {
+                            v1_8.drawGuideLineInine(v2_1, v3_5, -1f, v5_3, v6_7, 3);
+                            return;
+                        } catch (Throwable v0_9) {
+                            throw v0_9;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public void adjust1(Location location, float angle, int lineLen) {
+        double len = ((float) lineLen);
+        double anglePI = ((double) angle) * Math.PI / 180.0D;
+        int sinLen = (int) (Math.sin(anglePI) * len);
+        int cosLen = (int) (Math.cos(anglePI) * len);
+        location.x = location.x + cosLen;
+        location.y = location.y + sinLen;
+    }
+
+    private void drawCompaLine(Canvas canvas, Location location, float lineLen, float angle) {
+        double anglePI = ((double) angle) * Math.PI / 180.0D;
+        float sinLen;
+        float cosLen;
+        float cosLen_w;
+        float sinLen_w;
+
+        if (lineLen > 0.0f) {
+            sinLen = (float) (Math.abs(Math.sin(anglePI)) * lineLen);
+            cosLen = (float) (Math.abs(Math.cos(anglePI)) * lineLen);
+            sinLen_w = sinLen * 200.0f;
+            cosLen_w = 200.0f * cosLen;
+        } else {
+            sinLen_w = ((float) (Math.abs(Math.sin(anglePI)) * 50.0d)) * 200.0f;
+            cosLen_w = 200.0f * ((float) (Math.abs(Math.cos(anglePI)) * 50.0d));
+            sinLen = 0.0f;
+            cosLen = 0.0f;
+        }
+
+        if (angle >= 0f && angle < 90f) {
+            float x = (float) location.x;
+            float y = (float) location.y;
+            drawLine(canvas, cosLen + x, y + sinLen, x + cosLen_w, y + sinLen_w, mLinePaint);
+        } else if (angle >= 90.0f && angle < 180.0f) {
+            float x = (float) location.x;
+            float y = (float) location.y;
+            drawLine(canvas, x - cosLen, y + sinLen, x - cosLen_w, y + sinLen_w, mLinePaint);
+        } else if (angle >= 180.0f && angle < 270.0f) {
+            float x = (float) location.x;
+            float y = (float) location.y;
+            drawLine(canvas, x - cosLen, y - sinLen, x - cosLen_w, y - sinLen_w, mLinePaint);
+        } else if (angle >= 270.0f && angle < 360.0f) {
+            float x = (float) location.x;
+            float y = (float) location.y;
+            drawLine(canvas, cosLen + x, y - sinLen, x + cosLen_w, y - sinLen_w, mLinePaint);
+        }
+    }
+
+    private void drawLine(Canvas canvas, float startX, float startY, float stopX, float stopY, Paint paint) {
+        canvas.drawLine(startX, startY, stopX, stopY, paint);
+    }
+
+    private void adjustLocation(Location location, Rect rect) {
+        int v0 = location.x;
+        int v1 = location.y;
+        int v2 = rect.left;
+        if (v0 < v2 && v2 - v0 < 4) {
+            location.x = v2;
+        } else {
+            int v2_1 = rect.right;
+            if (v0 > v2_1 && v0 - v2_1 < 4) {
+                location.x = v2_1;
+            }
+        }
+
+        int v0_1 = rect.top;
+        if (v1 < v0_1 && v0_1 - v1 < 4) {
+            location.y = v0_1;
+            return;
+        }
+
+        int v7 = rect.bottom;
+        if (v1 > v7 && v1 - v7 < 4) {
+            location.y = v7;
+        }
+    }
+
+    public boolean isUnknown(int arg3, int arg4, Rect rect) {
+        if (arg3 != rect.right && arg3 != rect.left) {
+            return arg4 != rect.top && arg4 != rect.bottom || arg3 >= iUnKnown3 && arg3 <= iUnknown4 && (arg3 <= iUnknown5 || arg3 >= iUnknown6) ? false : true;
+        }
+
+        return arg4 < iUnknown7 || arg4 > iUnknown8 ? true : false;
+    }
+
+    public boolean adjust(float arg2, float arg3, Rect rect) {
+        // return arg2 < ((float) rect.left) || arg2 > ((float) rect.right) || arg3 < ((float) rect.top) || arg3 > ((float) rect.bottom) ? false : true;
+        return arg2 < ((float) (rect.left - iUnknown9)) || arg2 > ((float) (rect.right + iUnknown9)) || arg3 < ((float) (rect.top - iUnknown9)) || arg3 > ((float) (rect.bottom + iUnknown9)) ? false : true;
+    }
+    
+    public final float reflectionAngle(float arg16, float arg17, enumRebound arg18, int arg19) {
+        float v0_1;
+        float v4;
+        if (arg19 != 1 && arg19 != 2) {
+            v4 = 90f;
+        } else {
+            float v3 = mBallsInfoEvent.getLineAngle() - mBallsInfoEvent.getShortlineAngle1();
+            v4 = ((float) Math.cos(((double) v3) * 3.141593 / 180)) * 90f;
+            MLog.e("ReflectionAngle", String.format("line_angle: %f, theta: %f, velocity: %f, new_velocity: %f", ((float) mBallsInfoEvent.getShortlineAngle1()), ((float) v3), ((float) 90f), ((float) v4)));
+        }
+
+        if (arg17 >= 0f && arg17 < 90f) {
+            float v0 = reviseAngle(((double) v4), (arg18 == enumRebound.HorizontalRebound ? 180f - arg17 * 2f : arg17 * 2f), arg19, arg18);
+            v0_1 = arg18 == enumRebound.HorizontalRebound ? (180f - v0) / 2f : v0 / 2f;
+        } else if (arg17 >= 90f && arg17 < 180f) {
+            float v0_2 = reviseAngle(((double) v4), (arg18 == enumRebound.HorizontalRebound ? arg17 * 2f - 180f : 360f - arg17 * 2f), arg19, arg18);
+            v0_1 = arg18 == enumRebound.HorizontalRebound ? (v0_2 + 180f) / 2f : (360f - v0_2) / 2f;
+        } else if (arg17 > 180f && arg17 < 270f) {
+            float v0_3 = reviseAngle(((double) v4), (arg18 == enumRebound.HorizontalRebound ? 540f - arg17 * 2f : arg17 * 2f - 360f), arg19, arg18);
+            v0_1 = arg18 == enumRebound.HorizontalRebound ? (540f - v0_3) / 2f : (v0_3 + 360f) / 2f;
+        } else if (arg17 >= 270f && arg17 < 360f) {
+            float v0_4 = reviseAngle(((double) v4), (arg18 == enumRebound.HorizontalRebound ? arg17 * 2f - 540f : 720f - arg17 * 2f), arg19, arg18);
+            v0_1 = arg18 == enumRebound.HorizontalRebound ? (v0_4 + 540f) / 2f : (720f - v0_4) / 2f;
+        } else {
+            v0_1 = arg17;
+        }
+
+        float v0_5 = arg18 == enumRebound.HorizontalRebound ? 360f - v0_1 : 180f - v0_1;
+        return v0_5 >= 0f ? v0_5 : v0_5 + 360f;
+    }
+
+    public final float reviseAngle(double arg1, double arg2, int arg3, enumRebound iRebound) {
+        double v10;
+        double v1;
+        if (arg3 == 4) {
+            v1 = (3.0E-4d * arg2 * arg2) + (1.0005d * arg2);
+            mEnumRebound = iRebound;
+            dUnknown10 = arg2;
+        } else if (arg3 == 2) {
+            if (iRebound == enumRebound.HorizontalRebound) {
+                v10 = ((((Math.pow(arg1, 2.0d) * 0.0020056917d) + ((Math.pow(arg1, 4.0d) * 6.36E-8d) - (Math.pow(arg1, 3.0d) * 1.83873E-5d))) - (arg1 * 0.0974962959d)) + 2.7922389487d) * arg2;
+            } else {
+                v10 = ((((9.2393E-6d * arg1) * arg1) - (arg1 * 6.002806E-4d)) + 0.9999949915d) * arg2;
+            }
+
+            mEnumRebound = iRebound;
+            dUnknown10 = arg2;
+            v1 = v10;
+        } else if (arg3 != 3) {
+            v1 = arg2;
+        } else if (mEnumRebound == enumRebound.HorizontalRebound && iRebound == enumRebound.HorizontalRebound) {
+            v1 = (dUnknown10 * 0.8822089285d) + (((Math.pow(dUnknown10, 3.0d) * 2.811864E-4d) + (Math.pow(dUnknown10, 4.0d) * -1.5698E-6d)) - (Math.pow(dUnknown10, 2.0d) * 0.0107807312d));
+        } else if (mEnumRebound == enumRebound.VerticalRebound && iRebound == enumRebound.VerticalRebound) {
+            v1 = -0.0071650614d * dUnknown10 * dUnknown10 + dUnknown10 * 0.9359630168d;
+        } else if (mEnumRebound == enumRebound.VerticalRebound && iRebound == enumRebound.HorizontalRebound) {
+            double v3_1 = Math.pow(dUnknown10, 4) * -7.948E-7d;
+            v1 = 179.8054699962d + (Math.pow(dUnknown10, 3) * 1.8661E-4d + v3_1 - Math.pow(dUnknown10, 2.0d) * 0.0135976114d - dUnknown10 * 0.5269061041d);
+        } else if (mEnumRebound == enumRebound.HorizontalRebound && iRebound == enumRebound.VerticalRebound) {
+            double v3_2 = Math.pow(dUnknown10, 3.0d) * -7.48091E-5d;
+            v1 = 378.1665339508d + (Math.pow(dUnknown10, 2) * 0.0307228063d + v3_2 - dUnknown10 * 5.2072128783d);
+        } else {
+            v1 = arg2;
+        }
+
+        double v0 = 0;
+        if (v1 >= v0) {
+            v0 = v1 <= 180 ? v1 : arg2;
+        }
+
+        if (arg3 == 3) {
+            MLog.e("reviseAngle", String.format("%f", ((double) v0)));
+        }
+
+        return (float) v0;
+    }
+}
