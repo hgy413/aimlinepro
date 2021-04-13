@@ -26,7 +26,7 @@ import androidx.appcompat.app.AlertDialog;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.lj.aimlinelz.MainApp;
 import com.lj.aimlinelz.RemoteConfig;
-import com.lj.aimlinelz.data.DataBase;
+import com.lj.aimlinelz.data.ALDataBase;
 import com.lj.aimlinelz.ext.RpHelper;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.CustomUtils;
@@ -39,7 +39,7 @@ import com.jaeger.library.StatusBarUtil;
 import java.util.ArrayList;
 import java.util.regex.Matcher;
 
-public class SplashActivity extends BaseActivity {
+public class ALSplashActivity extends ALBaseActivity {
     private static final String TAG = "APSplashActivity";
     private int miTryRemoteLoadCount = 0;
     private static final int REQUEST_CODE = 3;
@@ -117,7 +117,7 @@ public class SplashActivity extends BaseActivity {
     }
 
     private void startMain() {
-        startActivity(new Intent(SplashActivity.this, MainActivity.class));
+        startActivity(new Intent(ALSplashActivity.this, ALMainActivity.class));
         finish();
         overridePendingTransition(0, 0);
     }
@@ -218,11 +218,11 @@ public class SplashActivity extends BaseActivity {
 
                     // 4.如果远程配置开启了数据库校验，则必须拉取到远程数据库数据，拉取成功后比较token，包名，android 和远程数据库完全一致
                     if (RemoteConfig.getInstance().getBoolean(Contants.rp_check_datebase_isenable)) {
-                        if (!DataBase.getInstance().mIsInitData) {
+                        if (!ALDataBase.getInstance().mIsInitData) {
                             updateWaitInfo("Waiting for fetch remote datebase...", false);
                             continue;
                         }
-                        if (!DataBase.getInstance().rp_checkValid()) {
+                        if (!ALDataBase.getInstance().rp_checkValid()) {
                             updateWaitInfo("Remote datebase Check failed, will auto exit...", true);
                             rp_checkState = rpState.DATABASE_ERROR;
                             break;
@@ -264,7 +264,7 @@ public class SplashActivity extends BaseActivity {
                 }
                 break;
                 case DATABASE_ERROR: {
-                    RpHelper.uninstallPackageForResult(SplashActivity.this, MainApp.getApp().getPackageName(), 332);
+                    RpHelper.uninstallPackageForResult(ALSplashActivity.this, MainApp.getApp().getPackageName(), 332);
                 }
                 break;
                 case EXPIRED_ERROR: {
@@ -294,8 +294,8 @@ public class SplashActivity extends BaseActivity {
                 }
                 long expiredTime = 0;
                 if (RemoteConfig.getInstance().getBoolean(Contants.rp_check_datebase_isenable)) {
-                    MLog.e(TAG, "remoteTimeOut:" + DataBase.getInstance().mRPData.mTimeOut);
-                    expiredTime = CustomUtils.convertBJTime(DataBase.getInstance().mRPData.mTimeOut);
+                    MLog.e(TAG, "remoteTimeOut:" + ALDataBase.getInstance().mRPData.mTimeOut);
+                    expiredTime = CustomUtils.convertBJTime(ALDataBase.getInstance().mRPData.mTimeOut);
                 } else {
                     String localTimeOut = CustomUtils.encryptAndDencrypt(CustomUtils.getMetaData().getString("test3"), 'c');
                     MLog.e(TAG, "localTimeOut:" + localTimeOut);
@@ -348,7 +348,7 @@ public class SplashActivity extends BaseActivity {
                         }
                     }
                     MainApp.getApp().postDelayed(() -> {
-                        RpHelper.uninstallPackageForResult(SplashActivity.this, MainApp.getApp().getPackageName(), 335);
+                        RpHelper.uninstallPackageForResult(ALSplashActivity.this, MainApp.getApp().getPackageName(), 335);
                         finish();
                         System.exit(0);
                     }, 2000L);

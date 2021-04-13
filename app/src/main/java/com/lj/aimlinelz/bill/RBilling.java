@@ -18,7 +18,7 @@ import com.lj.aimlinelz.BuildConfig;
 import com.lj.aimlinelz.MainApp;
 import com.lj.aimlinelz.RemoteConfig;
 import com.lj.aimlinelz.R;
-import com.lj.aimlinelz.activity.MainActivity;
+import com.lj.aimlinelz.activity.ALMainActivity;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.DlgCtrlUtils;
 import com.lj.aimlinelz.utils.MLog;
@@ -175,7 +175,7 @@ class RBilling implements RBillHelper.IBilling {
     @Override
     public void payVip(Activity activity, RBillHelper.IBillingListener listener) {
         billingListener = listener;
-        isFromMain = (activity instanceof MainActivity);
+        isFromMain = (activity instanceof ALMainActivity);
         if (!BillingProcessor.isIabServiceAvailable(activity)) {
             DlgCtrlUtils.showToast("Google payment environment is not ready");
         }
@@ -219,7 +219,7 @@ class RBilling implements RBillHelper.IBilling {
     @Override
     public void payOneTime(Activity activity, RBillHelper.IBillingListener listener) {
         billingListener = listener;
-        isFromMain = (activity instanceof MainActivity);
+        isFromMain = (activity instanceof ALMainActivity);
         if (!BillingProcessor.isIabServiceAvailable(activity)) {
             DlgCtrlUtils.showToast("Google payment environment is not ready");
         }

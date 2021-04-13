@@ -9,9 +9,9 @@ import androidx.annotation.Nullable;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.ReportUtils;
 
-public class HPremiumActivity extends BasePremiumActivity {
+public class ALHVipActivity extends ALBaseVipActivity {
     public static void start(Context context) {
-        Intent intent = new Intent(context, HPremiumActivity.class);
+        Intent intent = new Intent(context, ALHVipActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
         intent.putExtra("source", "in_game");
         try {

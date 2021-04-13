@@ -27,8 +27,8 @@ import com.lj.aimlinelz.utils.MMKVUtils;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 
-public class DataBase {
-    private static volatile DataBase instance;
+public class ALDataBase {
+    private static volatile ALDataBase instance;
     private static final String TAG = "APDataBase";
     private static final String RPData = "RPData1";
     private static final String NRData = "NRData";
@@ -37,7 +37,7 @@ public class DataBase {
     public boolean mIsInitData = false;
     private FirebaseAuth mAuth;
     private DatabaseReference mDatabase;
-    public com.lj.aimlinelz.data.RPData mRPData;
+    public ALRPData mRPData;
     public String mVipToken;
     public String mstrTimeOut;
     public boolean mIsNeedSave = true;
@@ -47,11 +47,11 @@ public class DataBase {
     public String mEBallVersionName;
     public String mEBallNoRecordJson = "";
 
-    public static DataBase getInstance() {
+    public static ALDataBase getInstance() {
         if (instance == null) {
-            synchronized (DataBase.class) {
+            synchronized (ALDataBase.class) {
                 if (instance == null) {
-                    instance = new DataBase();
+                    instance = new ALDataBase();
                 }
             }
         }
@@ -134,7 +134,7 @@ public class DataBase {
                 ValueEventListener postListener = new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        mRPData = snapshot.getValue(com.lj.aimlinelz.data.RPData.class);
+                        mRPData = snapshot.getValue(ALRPData.class);
                         if (MainApp.getApp().isMainApp()) {
                             fetchMainRPData();
                         } else {
@@ -161,7 +161,7 @@ public class DataBase {
 
     private void fetchMainRPData() {
         if (mRPData == null) { // 如果数据库没有，就构建一个新的
-            mRPData = new RPData();
+            mRPData = new ALRPData();
             mRpPkgName = RpHelper.getNewPackageName();
             mRPData.mMap.put(mAndroidId, mRpPkgName);
             MLog.e(TAG, "[fetchMainRPData] [new]mRPData-" + mRPData + "(" + mRpPkgName + ")");

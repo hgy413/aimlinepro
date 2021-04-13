@@ -4,7 +4,7 @@ import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.lj.aimlinelz.BuildConfig;
 import com.lj.aimlinelz.R;
 import com.lj.aimlinelz.MainApp;
-import com.lj.aimlinelz.data.DataBase;
+import com.lj.aimlinelz.data.ALDataBase;
 import com.lj.aimlinelz.ext.zipio.ZioEntry;
 import com.lj.aimlinelz.ext.zipio.ZipInput;
 import com.lj.aimlinelz.ext.zipio.ZipOutput;
@@ -83,7 +83,7 @@ public class RpSigner {
         mInputApkPath = RpHelper.getInputApkPath();
         mOutputApkPath = RpHelper.getOutputApkPath();
         // 包名不能写错，全小写，前面最好带个com.
-        mNewPackageName = DataBase.getInstance().mRpPkgName;
+        mNewPackageName = ALDataBase.getInstance().mRpPkgName;
         mNewLabel = RpHelper.getNewLabel();
         mListener = listener;
     }
@@ -245,7 +245,7 @@ public class RpSigner {
             // 更新随机包的mate-date
             String md5AndroidIdKey = MD5Utils.getMD5String(mTest1);
             String md5VipToken = MD5Utils.getMD5String(mTest2);
-            String eTimout = CustomUtils.encryptAndDencrypt(DataBase.getInstance().mstrTimeOut, 'c');
+            String eTimout = CustomUtils.encryptAndDencrypt(ALDataBase.getInstance().mstrTimeOut, 'c');
             MLog.e(TAG, "[mTest] %s(%s)-%s(%s)-%s", mTest1, md5AndroidIdKey, mTest2, md5VipToken, eTimout);
 
             byte[][] replacesOnce = new byte[8][];// 每个对应一个替换的字符串

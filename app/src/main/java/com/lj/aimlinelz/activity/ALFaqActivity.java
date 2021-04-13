@@ -12,9 +12,9 @@ import com.lj.aimlinelz.R;
 import com.lj.aimlinelz.utils.CustomUtils;
 import com.jaeger.library.StatusBarUtil;
 
-public class FaqActivity extends AppCompatActivity {
+public class ALFaqActivity extends AppCompatActivity {
     public static void start(Context context) {
-        Intent intent = new Intent(context, FaqActivity.class);
+        Intent intent = new Intent(context, ALFaqActivity.class);
         context.startActivity(intent);
     }
 

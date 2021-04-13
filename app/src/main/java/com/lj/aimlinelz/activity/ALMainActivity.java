@@ -27,8 +27,8 @@ import com.lj.aimlinelz.AppState;
 import com.lj.aimlinelz.MainApp;
 import com.lj.aimlinelz.RemoteConfig;
 import com.lj.aimlinelz.bill.RBillHelper;
-import com.lj.aimlinelz.bill.VPremiumActivity;
-import com.lj.aimlinelz.data.DataBase;
+import com.lj.aimlinelz.bill.ALVipActivity;
+import com.lj.aimlinelz.data.ALDataBase;
 import com.lj.aimlinelz.engine.ALManager;
 import com.lj.aimlinelz.ext.IRpListener;
 import com.lj.aimlinelz.ext.RpHelper;
@@ -56,7 +56,7 @@ import com.kaopiz.kprogresshud.KProgressHUD;
 
 import java.util.List;
 
-public class MainActivity extends BaseActivity implements View.OnClickListener, MySwitchButton.OnCheckedChangeListener {
+public class ALMainActivity extends ALBaseActivity implements View.OnClickListener, MySwitchButton.OnCheckedChangeListener {
     private static final String TAG = "APMainActivity";
     private TextView mTitle;
     private HighlightRippleButton mSubBtn;
@@ -80,7 +80,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     private Button mResetBtn;
     private TextView mTips;
 
-    public MainActivity() {
+    public ALMainActivity() {
         mHandler = new Handler();
     }
 
@@ -203,7 +203,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             }
             break;
             case R.id.faq_us: {
-                FaqActivity.start(this);
+                ALFaqActivity.start(this);
             }
             break;
             case R.id.rate_us: {
@@ -247,7 +247,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                         bundle.putString("model", Build.MODEL);
                         bundle.putString("brand", Build.BRAND);
                         bundle.putString("apiVer", String.valueOf(Build.VERSION.SDK_INT));
-                        bundle.putString("verCode", String.valueOf(VersionUtils.getVersionCode(MainActivity.this)));
+                        bundle.putString("verCode", String.valueOf(VersionUtils.getVersionCode(ALMainActivity.this)));
                         ReportUtils.getInstance().report(Contants.devices_info, bundle);
                     }
                 }
@@ -412,7 +412,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                     CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
                     (dialog, which) -> {
                         dialog.dismiss();
-                        NotificationPageHelper.open(MainActivity.this);
+                        NotificationPageHelper.open(ALMainActivity.this);
                         //APPermissionRequestInstance.getInstance().goNotificationSwitch(APMainActivity);
                     });
             builder.addButton(getResources().getString(R.string.ignore),
@@ -551,7 +551,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
     public void onCheckedChanged(MySwitchButton view, boolean isChecked) {
         if (view == mSwitchButton) {
             if (isChecked && !CustomUtils.isPay()) {
-                Intent intent = new Intent(this, VPremiumActivity.class);
+                Intent intent = new Intent(this, ALVipActivity.class);
                 intent.putExtra("source", Contants.main_page_switch);
                 startActivity(intent);
             }
@@ -559,7 +559,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
             boolean isEnable = notificationManager.areNotificationsEnabled();
             if (!isEnable) {
-                NotificationPageHelper.open(MainActivity.this);
+                NotificationPageHelper.open(ALMainActivity.this);
             }
         }
     }
@@ -594,7 +594,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                         (dialog, which) -> { // try_premium
                             mIsTryPremium = true;
                             dialog.dismiss();
-                            Intent intent = new Intent(this, VPremiumActivity.class);
+                            Intent intent = new Intent(this, ALVipActivity.class);
                             intent.putExtra("source", Contants.main_page_launch_game);
                             startActivity(intent);
                             ReportUtils.getInstance().report(Contants.launch_continue_dialog_try_premium, null);
@@ -687,12 +687,12 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                     ReportUtils.getInstance().report(Contants.main_page_launch_error, bundle);
                     return;
                 }
-                GameService.reStart(MainActivity.this);
+                GameService.reStart(ALMainActivity.this);
                 finish();
             }, 2000L);
         } else if (startType == 1) {
             mHandler.postDelayed(() -> { // 考虑到va启动比较慢，延迟5秒启动service
-                GameService.reStart(MainActivity.this);
+                GameService.reStart(ALMainActivity.this);
                 finish();
             }, 5000L);
         }
@@ -707,7 +707,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
                     .setPositiveButton(getString(R.string.download), (dialog, which) -> {
                         // 跳转到安装
                         CustomUtils.launchAppMarketAction(
-                                MainActivity.this,
+                                ALMainActivity.this,
                                 Contants.EBALL_PKGNAME,
                                 "",
                                 "");
@@ -762,7 +762,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
         }, 30000L);
         MLog.e(TAG, "[rpStart] start");
         mLottieGift.setVisibility(View.GONE);
-        DataBase.getInstance().trySaveRPDataBeforeRepack();
+        ALDataBase.getInstance().trySaveRPDataBeforeRepack();
         new rpTask().execute(strParams);
     }
 
@@ -775,7 +775,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             if (lists == null || lists.length != 1 || lists[0].size() != 2) {
                 MLog.e(TAG, "[rpTask]-[doInBackground] params is invalid");
             } else {
-                while (!DataBase.getInstance().mIsSaveSuccessed.compareAndSet(true, false)) {
+                while (!ALDataBase.getInstance().mIsSaveSuccessed.compareAndSet(true, false)) {
                     try {
                         Thread.sleep(1000);
                     } catch (InterruptedException e) {
@@ -828,7 +828,7 @@ public class MainActivity extends BaseActivity implements View.OnClickListener, 
             }
             mRepackSigner = null;
             mLottieGift.setVisibility(View.VISIBLE);
-            MainApp.getApp().postDelayed(() -> CustomUtils.openApp(MainActivity.this, DataBase.getInstance().mRpPkgName), 2000);
+            MainApp.getApp().postDelayed(() -> CustomUtils.openApp(ALMainActivity.this, ALDataBase.getInstance().mRpPkgName), 2000);
         }
     }
 }

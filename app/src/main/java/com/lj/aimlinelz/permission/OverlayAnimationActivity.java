@@ -10,9 +10,9 @@ import android.view.WindowManager;
 import androidx.annotation.Nullable;
 
 import com.lj.aimlinelz.R;
-import com.lj.aimlinelz.activity.BaseActivity;
+import com.lj.aimlinelz.activity.ALBaseActivity;
 
-public class OverlayAnimationActivity extends BaseActivity {
+public class OverlayAnimationActivity extends ALBaseActivity {
 
     public static void start(Context context) {
         Intent intent = new Intent(context, OverlayAnimationActivity.class);

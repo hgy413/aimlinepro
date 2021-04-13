@@ -19,7 +19,7 @@ import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.ValueEventListener;
 import com.lj.aimlinelz.R;
-import com.lj.aimlinelz.data.RPData;
+import com.lj.aimlinelz.data.ALRPData;
 import com.lj.aimlinelz.utils.CustomUtils;
 import com.lj.aimlinelz.utils.MD5Utils;
 import com.lj.aimlinelz.utils.MLog;
@@ -45,7 +45,7 @@ public class DataManagerActivity extends AppCompatActivity {
     private RelativeLayout rlWait;
     private Handler mHandler;
     private String mCurrentToken;
-    private RPData mCurrentRPData;
+    private ALRPData mCurrentRPData;
     private HighlightRippleButton btnSaveNoRecord;
     private HighlightRippleButton btnQueryRecord;
 
@@ -119,7 +119,7 @@ public class DataManagerActivity extends AppCompatActivity {
     private void queryByOrderId() {
         String strOrderId = etQuery.getText().toString();
         if (!TextUtils.isEmpty(strOrderId)) {
-            for (Map.Entry<String, RPData> entry : DataManager.getInstance().mRPDataMap.entrySet()) {
+            for (Map.Entry<String, ALRPData> entry : DataManager.getInstance().mRPDataMap.entrySet()) {
                 if (TextUtils.equals(entry.getValue().mOrderId, strOrderId)) {
                     updateInfo(entry.getKey(), entry.getValue());
                     return;
@@ -133,7 +133,7 @@ public class DataManagerActivity extends AppCompatActivity {
         String strToken = etQuery.getText().toString();
         if (!TextUtils.isEmpty(strToken)) {
             String strTokenMd5 =  MD5Utils.getMD5String(strToken);
-            for (Map.Entry<String, RPData> entry : DataManager.getInstance().mRPDataMap.entrySet()) {
+            for (Map.Entry<String, ALRPData> entry : DataManager.getInstance().mRPDataMap.entrySet()) {
                 if (TextUtils.equals(entry.getKey(), strTokenMd5)) {
                     updateInfo(entry.getKey(), entry.getValue());
                     return;
@@ -182,7 +182,7 @@ public class DataManagerActivity extends AppCompatActivity {
         }
     }
 
-    private void updateInfo(String token, RPData rpData) {
+    private void updateInfo(String token, ALRPData rpData) {
         if (rpData != null) {
             mCurrentToken = token;
             mCurrentRPData = rpData;

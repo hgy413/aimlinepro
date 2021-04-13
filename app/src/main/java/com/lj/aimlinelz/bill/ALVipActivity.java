@@ -7,7 +7,7 @@ import androidx.annotation.Nullable;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.ReportUtils;
 
-public class VPremiumActivity extends BasePremiumActivity {
+public class ALVipActivity extends ALBaseVipActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

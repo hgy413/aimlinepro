@@ -14,7 +14,7 @@ import androidx.core.app.NotificationCompat;
 
 import com.lj.aimlinelz.MainApp;
 import com.lj.aimlinelz.R;
-import com.lj.aimlinelz.activity.ReStartActivity;
+import com.lj.aimlinelz.activity.ALReStartActivity;
 import com.lj.aimlinelz.broadcast.NotificationClickReceiver;
 import com.lj.aimlinelz.process.service.GameService;
 
@@ -106,7 +106,7 @@ public class NotificationUtils {
         String title = MainApp.getApp().getString(R.string.notificaiton_restart_title);
         String text = MainApp.getApp().getString(R.string.notification_restart_subtitle);
 
-        Intent nfIntent = new Intent(MainApp.getApp(), ReStartActivity.class);
+        Intent nfIntent = new Intent(MainApp.getApp(), ALReStartActivity.class);
         PendingIntent
                 pendingIntent = PendingIntent.getActivity(MainApp.getApp().getApplicationContext(), 0, nfIntent, PendingIntent.FLAG_CANCEL_CURRENT);
 

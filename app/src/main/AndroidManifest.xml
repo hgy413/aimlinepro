@@ -57,7 +57,7 @@
             android:foregroundServiceType="mediaProjection" />
 
         <activity
-            android:name="com.lj.aimlinelz.activity.SplashActivity"
+            android:name="com.lj.aimlinelz.activity.ALSplashActivity"
             android:theme="@style/AppTheme.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -65,13 +65,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name="com.lj.aimlinelz.activity.ReStartActivity"></activity>
+        <activity android:name="com.lj.aimlinelz.activity.ALReStartActivity"></activity>
         <activity
-            android:name="com.lj.aimlinelz.activity.MainActivity"
+            android:name="com.lj.aimlinelz.activity.ALMainActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.CommonActivity" />
         <activity
-            android:name="com.lj.aimlinelz.activity.FaqActivity"
+            android:name="com.lj.aimlinelz.activity.ALFaqActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.CommonActivity" />
         <activity
@@ -79,10 +79,10 @@
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.CommonActivity" />
         <activity
-            android:name="com.lj.aimlinelz.bill.VPremiumActivity"
+            android:name="com.lj.aimlinelz.bill.ALVipActivity"
             android:theme="@style/MyDialogStyleBottom" />
         <activity
-            android:name="com.lj.aimlinelz.bill.HPremiumActivity"
+            android:name="com.lj.aimlinelz.bill.ALHVipActivity"
             android:theme="@style/MyDialogStyleBottom" />
         <activity
             android:name="com.lj.aimlinelz.permission.RequestCaptureActivity"

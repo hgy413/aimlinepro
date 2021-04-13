@@ -8,7 +8,7 @@ import com.anjlab.android.iab.v3.PurchaseInfo;
 import com.anjlab.android.iab.v3.TransactionDetails;
 import com.lj.aimlinelz.MainApp;
 import com.lj.aimlinelz.RemoteConfig;
-import com.lj.aimlinelz.activity.MainActivity;
+import com.lj.aimlinelz.activity.ALMainActivity;
 import com.lj.aimlinelz.bill.RBillHelper;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.DlgCtrlUtils;
@@ -48,7 +48,7 @@ public class RBillProxy implements RBillHelper.IBilling {
     @Override
     public void payVip(Activity activity, RBillHelper.IBillingListener listener) {
         billingListener = listener;
-        boolean isFromMain = (activity instanceof MainActivity);
+        boolean isFromMain = (activity instanceof ALMainActivity);
         String subName = RemoteConfig.getInstance().getSubsName(isFromMain);
         ProxyActivity.payVip(false, false, subName, new IActivityResult.Stub() {
             @Override

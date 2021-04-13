@@ -8,11 +8,11 @@ import android.os.Bundle;
 import androidx.annotation.Nullable;
 
 import com.lj.aimlinelz.MainApp;
-import com.lj.aimlinelz.activity.BaseActivity;
+import com.lj.aimlinelz.activity.ALBaseActivity;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.ReportUtils;
 
-public class RequestCaptureActivity extends BaseActivity {
+public class RequestCaptureActivity extends ALBaseActivity {
 
     private static final int REQUEST_MEDIA_PROJECTION = 101;
 

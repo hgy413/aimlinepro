@@ -19,7 +19,7 @@ import androidx.annotation.NonNull;
 import com.lj.aimlinelz.AppState;
 import com.lj.aimlinelz.MainApp;
 import com.lj.aimlinelz.RemoteConfig;
-import com.lj.aimlinelz.bill.HPremiumActivity;
+import com.lj.aimlinelz.bill.ALHVipActivity;
 import com.lj.aimlinelz.process.ScreenLocationManager;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.CustomUtils;
@@ -359,7 +359,7 @@ public class APSettingView extends BaseFloatingView implements View.OnClickListe
 
     private void goPay() {
         DlgCtrlUtils.showToast("Need to be a vip!!");
-        HPremiumActivity.start(this.getContext());
+        ALHVipActivity.start(this.getContext());
     }
 
     public void setWidgetGuidelineStyle(String style) {

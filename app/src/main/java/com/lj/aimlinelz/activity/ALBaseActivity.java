@@ -7,7 +7,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import static android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION;
 import static android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
 
-public class BaseActivity extends AppCompatActivity {
+public class ALBaseActivity extends AppCompatActivity {
 
     public void setFullScreenMode(Activity activity) {
         activity.getWindow().getDecorView().setSystemUiVisibility(SYSTEM_UI_FLAG_IMMERSIVE_STICKY | SYSTEM_UI_FLAG_HIDE_NAVIGATION);

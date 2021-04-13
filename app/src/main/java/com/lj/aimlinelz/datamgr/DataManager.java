@@ -9,6 +9,7 @@ import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
+import com.lj.aimlinelz.data.ALRPData;
 import com.lj.aimlinelz.utils.DlgCtrlUtils;
 import com.lj.aimlinelz.utils.MLog;
 
@@ -28,7 +29,7 @@ public class DataManager {
     public boolean mIsInit = false;
     public boolean mIsFetchData = false;
     public boolean mIsUpdate = false;
-    public Map<String, com.lj.aimlinelz.data.RPData> mRPDataMap = new HashMap<>();
+    public Map<String, ALRPData> mRPDataMap = new HashMap<>();
 
     public static DataManager getInstance() {
         if (instance == null) {
@@ -79,7 +80,7 @@ public class DataManager {
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         for (DataSnapshot child: snapshot.getChildren()) {
                             String key = child.getKey();
-                            com.lj.aimlinelz.data.RPData rpData = child.getValue(com.lj.aimlinelz.data.RPData.class);
+                            ALRPData rpData = child.getValue(ALRPData.class);
                             mRPDataMap.put(key, rpData);
                         }
                         mIsFetchData = true;

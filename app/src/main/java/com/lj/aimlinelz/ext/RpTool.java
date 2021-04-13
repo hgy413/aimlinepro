@@ -19,8 +19,8 @@ import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.lj.aimlinelz.R;
 import com.lj.aimlinelz.MainApp;
 import com.lj.aimlinelz.RemoteConfig;
-import com.lj.aimlinelz.activity.MainActivity;
-import com.lj.aimlinelz.data.DataBase;
+import com.lj.aimlinelz.activity.ALMainActivity;
+import com.lj.aimlinelz.data.ALDataBase;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.CustomUtils;
 import com.lj.aimlinelz.utils.DlgCtrlUtils;
@@ -36,22 +36,22 @@ public class RpTool {
     public static boolean isSupportRP() {
         // 需要网络时间指定过期时间
         if (MainApp.getApp().isMainApp() // 1.仅在主包中出现
-                && DataBase.getInstance().isValid() // 2. 远程数据库连接成功，远程数据库的初始化仅在setVipState为true调用，仅初始化一次
+                && ALDataBase.getInstance().isValid() // 2. 远程数据库连接成功，远程数据库的初始化仅在setVipState为true调用，仅初始化一次
                 && RemoteConfig.getInstance().mInitNetTime != 0) { // 3.获取网络时间成功，网络时间用于在生成随机包时设置过期时间点
             return true;
         }
         return false;
     }
 
-    public static void showGiftBox(MainActivity activity) {
+    public static void showGiftBox(ALMainActivity activity) {
         try {
             if (!isSupportRP()) {
                 DlgCtrlUtils.showToast("Only For VIP!");
                 return;
             }
 
-            if (CustomUtils.isAppInstalled(MainApp.getApp(), DataBase.getInstance().mRpPkgName)) {
-                openExistRpPkg(activity, DataBase.getInstance().mRpPkgName);
+            if (CustomUtils.isAppInstalled(MainApp.getApp(), ALDataBase.getInstance().mRpPkgName)) {
+                openExistRpPkg(activity, ALDataBase.getInstance().mRpPkgName);
                 return;
             }
 
@@ -64,8 +64,8 @@ public class RpTool {
                 buttonRight.setVisibility(View.GONE);
                 String strRemoteContent = RemoteConfig.getInstance().getString(Contants.rp_giftbox_content);
                 dialogContent.setText(Html.fromHtml(strRemoteContent));
-                btnSendMail.setOnClickListener(v -> sendKeyMail(activity, DataBase.getInstance().mDetails, DataBase.getInstance().mAndroidId));
-                String matchKey = String.format("%08x", DataBase.getInstance().mAndroidId.hashCode()).toLowerCase();
+                btnSendMail.setOnClickListener(v -> sendKeyMail(activity, ALDataBase.getInstance().mDetails, ALDataBase.getInstance().mAndroidId));
+                String matchKey = String.format("%08x", ALDataBase.getInstance().mAndroidId.hashCode()).toLowerCase();
                 etKey.addTextChangedListener(new TextWatcher() {
                     @Override
                     public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -99,7 +99,7 @@ public class RpTool {
                 buttonRight.setOnClickListener(v -> {
                     List<String> strParams = new ArrayList<>();
                     strParams.add(matchKey);
-                    strParams.add(DataBase.getInstance().mDetails.purchaseToken);
+                    strParams.add(ALDataBase.getInstance().mDetails.purchaseToken);
                     activity.rpStart(strParams);
                     dialog.dismiss();
                 });
@@ -109,7 +109,7 @@ public class RpTool {
         }
     }
 
-    private static void openExistRpPkg(MainActivity activity, String pkgName) {
+    private static void openExistRpPkg(ALMainActivity activity, String pkgName) {
         try {
             CFAlertDialog.Builder builder = new CFAlertDialog.Builder(activity);
             builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);

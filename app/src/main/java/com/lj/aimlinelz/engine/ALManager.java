@@ -19,11 +19,11 @@ import com.aimline.pro.remote.InstalledAppInfo;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.lj.aimlinelz.R;
 import com.lj.aimlinelz.MainApp;
-import com.lj.aimlinelz.data.DataBase;
+import com.lj.aimlinelz.data.ALDataBase;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.CustomUtils;
 import com.lj.aimlinelz.utils.MLog;
-import com.lj.aimlinelz.activity.MainActivity;
+import com.lj.aimlinelz.activity.ALMainActivity;
 import com.kaopiz.kprogresshud.KProgressHUD;
 import com.lj.aimlinelz.utils.ReportUtils;
 
@@ -48,9 +48,9 @@ public class ALManager {
         return instance;
     }
 
-    public void startGameInVbox(MainActivity activity) {
+    public void startGameInVbox(ALMainActivity activity) {
         if (installGameInVbox(activity)) {
-            DataBase.getInstance().tryFetchNRData();
+            ALDataBase.getInstance().tryFetchNRData();
             VActivityManager.get().launchApp(0, Contants.EBALL_PKGNAME);
             Bundle bundle = new Bundle();
             bundle.putString("method", "initParam");
@@ -58,7 +58,7 @@ public class ALManager {
         }
     }
 
-    private boolean installGameInVbox(MainActivity activity) {
+    private boolean installGameInVbox(ALMainActivity activity) {
         Context context = MainApp.getApp();
         InstalledAppInfo installedAppInfo = PCore.get().getInstalledAppInfo(Contants.EBALL_PKGNAME, 0);
         if (null != installedAppInfo) {

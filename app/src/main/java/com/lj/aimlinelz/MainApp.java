@@ -11,9 +11,9 @@ import androidx.multidex.MultiDexApplication;
 import com.aimline.pro.client.Reflection;
 import com.aimline.pro.client.core.PCore;
 import com.lj.aimlinely.alinely.kernel.ALinely;
-import com.lj.aimlinelz.activity.MainActivity;
+import com.lj.aimlinelz.activity.ALMainActivity;
 import com.lj.aimlinelz.cmd.proxy.ProxyActivity;
-import com.lj.aimlinelz.data.DataBase;
+import com.lj.aimlinelz.data.ALDataBase;
 import com.lj.aimlinelz.engine.ALCallback;
 import com.lj.aimlinelz.engine.ALConfig;
 import com.lj.aimlinelz.engine.ALSetting;
@@ -33,7 +33,7 @@ public class MainApp extends MultiDexApplication {
     private volatile AppState mAppState;
     private Handler mHandler;
     public  Handler mGameLoopHandler;
-    public MainActivity mMainActivity;
+    public ALMainActivity mMainActivity;
 
     public static MainApp getApp() {
         return sApp;
@@ -67,7 +67,7 @@ public class MainApp extends MultiDexApplication {
         }
         CustomUtils.updateGuideLineStyleAndState(isVip);
         if (isVip) { // 仅在VIP时，才尝试拉取数据库内容
-            DataBase.getInstance().init();
+            ALDataBase.getInstance().init();
         }
     }
 
@@ -211,7 +211,7 @@ public class MainApp extends MultiDexApplication {
                         || RemoteConfig.getInstance().getString(Contants.premium_onetime_id).equalsIgnoreCase(productId)) {
                     ReportUtils.getInstance().report(Contants.oldvip_checkok, null);
                     setVipState(true);
-                    DataBase.getInstance().init();
+                    ALDataBase.getInstance().init();
                 }
             }
 
@@ -230,7 +230,7 @@ public class MainApp extends MultiDexApplication {
                 if (RemoteConfig.getInstance().getCheckSubsList().contains(productId)
                         || RemoteConfig.getInstance().getString(Contants.premium_onetime_id).equalsIgnoreCase(productId)) {
                     setVipState(true);
-                    DataBase.getInstance().init();
+                    ALDataBase.getInstance().init();
                 }
             }
 

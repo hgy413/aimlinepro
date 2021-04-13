@@ -13,7 +13,7 @@ import com.lj.aimlinelz.MainApp;
 import com.lj.aimlinelz.RemoteConfig;
 import com.lj.aimlinelz.BuildConfig;
 import com.lj.aimlinelz.R;
-import com.lj.aimlinelz.activity.BaseActivity;
+import com.lj.aimlinelz.activity.ALBaseActivity;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.CustomUtils;
 import com.lj.aimlinelz.utils.DlgCtrlUtils;
@@ -21,7 +21,7 @@ import com.lj.aimlinelz.utils.ReportUtils;
 import com.lj.aimlinelz.view.VIPIntroView;
 import com.gw.swipeback.SwipeBackLayout;
 
-public class BasePremiumActivity extends BaseActivity {
+public class ALBaseVipActivity extends ALBaseActivity {
 
     private VIPIntroView mVipIntroView;
     private String mSource;
@@ -56,7 +56,7 @@ public class BasePremiumActivity extends BaseActivity {
         mVipIntroView.setListener(new VIPIntroView.VIPCallback() {
             @Override
             public void onPayViClick() {
-                RBillHelper.getBill2().payVip(BasePremiumActivity.this, new RBillHelper.IBillingListener() {
+                RBillHelper.getBill2().payVip(ALBaseVipActivity.this, new RBillHelper.IBillingListener() {
                     @Override
                     public void onPurchaseSuccessed(String productId) {
                         if (BuildConfig.DEBUG) {
@@ -102,7 +102,7 @@ public class BasePremiumActivity extends BaseActivity {
 
             @Override
             public void onPayOneTimeClick() {
-                RBillHelper.getBill2().payOneTime(BasePremiumActivity.this, new RBillHelper.IBillingListener() {
+                RBillHelper.getBill2().payOneTime(ALBaseVipActivity.this, new RBillHelper.IBillingListener() {
                     @Override
                     public void onPurchaseSuccessed(String productId) {
                         if (BuildConfig.DEBUG) {

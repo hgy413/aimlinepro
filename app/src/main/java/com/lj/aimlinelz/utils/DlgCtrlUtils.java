@@ -32,9 +32,9 @@ import androidx.appcompat.app.AlertDialog;
 
 import com.lj.aimlinelz.MainApp;
 import com.lj.aimlinelz.RemoteConfig;
-import com.lj.aimlinelz.bill.VPremiumActivity;
+import com.lj.aimlinelz.bill.ALVipActivity;
 import com.lj.aimlinelz.R;
-import com.lj.aimlinelz.activity.MainActivity;
+import com.lj.aimlinelz.activity.ALMainActivity;
 
 import java.util.regex.Matcher;
 
@@ -44,7 +44,7 @@ public class DlgCtrlUtils {
         showToast(text, 80, 1);
     }
 
-    public static void tryShowInstallProxyPkg(MainActivity activity) {
+    public static void tryShowInstallProxyPkg(ALMainActivity activity) {
         if (!CustomUtils.isPay()) {
             String proxyPkgName = RemoteConfig.getInstance().getString(Contants.proxy_pkgname);
             try {
@@ -75,7 +75,7 @@ public class DlgCtrlUtils {
         }
     }
 
-    public static boolean tryShowTip(MainActivity activity) {
+    public static boolean tryShowTip(ALMainActivity activity) {
         if (!MainApp.getApp().isMainApp()) {
             return rp_tryShowTip(activity);
         }
@@ -131,7 +131,7 @@ public class DlgCtrlUtils {
         return bRet;
     }
 
-    public static boolean rp_tryShowTip(MainActivity activity) {
+    public static boolean rp_tryShowTip(ALMainActivity activity) {
         boolean bRet = false;
         String strText = MMKVUtils.getString(Contants.rp_tip_content, "");
         String strRemoteTitle = RemoteConfig.getInstance().getString(Contants.rp_tip_title);
@@ -197,7 +197,7 @@ public class DlgCtrlUtils {
         }
     }
 
-    public static void showGameExitDlg(MainActivity activity) {
+    public static void showGameExitDlg(ALMainActivity activity) {
         try {
             String strRemoteTitle = RemoteConfig.getInstance().getString(Contants.gamestart_exit_title);
             String strRemoteText = RemoteConfig.getInstance().getString(Contants.gamestart_exit_content);
@@ -235,7 +235,7 @@ public class DlgCtrlUtils {
         }
     }
 
-    public static void showStartChooseDlg(MainActivity activity) {
+    public static void showStartChooseDlg(ALMainActivity activity) {
         try {
             showMiddleDialog(activity, R.layout.dialog_startchoose, (dialog, view) -> {
                 dialog.setCancelable(true);
@@ -261,7 +261,7 @@ public class DlgCtrlUtils {
                         MMKVUtils.putLong(Contants.startchoose_gametype, 1);
                         activity.startGameByType(1);
                     } else {
-                        Intent intent = new Intent(activity, VPremiumActivity.class);
+                        Intent intent = new Intent(activity, ALVipActivity.class);
                         intent.putExtra("source", Contants.main_page_launch_game);
                         activity.startActivity(intent);
                         ReportUtils.getInstance().report(Contants.launch_continue_dialog_try_premium, null);

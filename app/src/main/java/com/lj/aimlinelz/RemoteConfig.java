@@ -5,7 +5,7 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
-import com.lj.aimlinelz.data.DataBase;
+import com.lj.aimlinelz.data.ALDataBase;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.CustomUtils;
 import com.lj.aimlinelz.utils.MMKVUtils;
@@ -70,7 +70,7 @@ public class RemoteConfig {
                 MainApp.getApp().InitBilling();
             } else {
                 MainApp.getApp().setVipState(true);// 强制设置vip为true
-                DataBase.getInstance().init(); // rp在远程配置拉取成功后，开始初始化
+                ALDataBase.getInstance().init(); // rp在远程配置拉取成功后，开始初始化
             }
         });
     }

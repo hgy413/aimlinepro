@@ -8,14 +8,14 @@ import android.os.Handler;
 
 import androidx.annotation.Nullable;
 
-import com.lj.aimlinelz.activity.BaseActivity;
+import com.lj.aimlinelz.activity.ALBaseActivity;
 import com.lj.aimlinelz.newpermission.RomUtils;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.MMKVUtils;
 import com.lj.aimlinelz.utils.ReportUtils;
 import com.lj.aimlinelz.newpermission.FloatWindowManager;
 
-public class RequestOverlayActivity extends BaseActivity {
+public class RequestOverlayActivity extends ALBaseActivity {
 
     public static int REQUESTOVERLAY_CODE = 101;
     public Handler handler = new Handler();

@@ -28,7 +28,7 @@ import com.lj.aimlinelz.RemoteConfig;
 import com.lj.aimlinelz.ext.RpHelper;
 import com.lj.aimlinelz.BuildConfig;
 import com.lj.aimlinelz.R;
-import com.lj.aimlinelz.activity.MainActivity;
+import com.lj.aimlinelz.activity.ALMainActivity;
 import com.lj.aimlinelz.newpermission.RomUtils;
 
 import java.io.File;
@@ -279,7 +279,7 @@ public class CustomUtils {
         }
     }
 
-    public static boolean checkBadAntiPkgEnv(MainActivity activity) {
+    public static boolean checkBadAntiPkgEnv(ALMainActivity activity) {
         try {
             if (RemoteConfig.getInstance().getBoolean(Contants.antipkg_ischeck)) {
                 List<String> strOrList = RemoteConfig.getInstance().getAntiPkgOrList();
