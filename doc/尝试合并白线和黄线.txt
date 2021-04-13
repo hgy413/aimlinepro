@@ -1,0 +1,15 @@
+hgy413: rcFrame:RectF(451.58707, 371.08713, 2337.413, 1284.913) lineRebound:X1:2337.413086 Y1:526.628662
+	
+hgy413: ballsInfoEvent:ASafeBallsInfo{scene_category=1, white_ball=Point(1393, 825), white_circle=Point(2337, 527), shortline_angle1=-1.0, shortline_angle2=-1.0, line_angle=342.48022, shortline1_len=-1, shortline2_len=-1, roi=Rect(425, 341 - 2363, 1313), white_circle_close_edge=true}
+    blackFrameEvent:ALineBlackFrame{coordinate=Rect(171, 0 - 2960, 1440), imageWidth=2960, imageHeight=1440}
+	
+	
+===> lineRebound(x1, y1) = white_circle
+===> rcFrame = roi 左右缩小了26，上下缩小了29，可以认为就是缩小了球的半径吧, right取负值
+===> line_angle 是从右下角开始，以水平线算夹角
+===> white_circle_close_edge被设置为true
+
+当遇到球后：
+hgy413: ballsInfoEvent:ASafeBallsInfo{scene_category=1, white_ball=Point(1393, 825), white_circle=Point(2299, 399), shortline_angle1=318.58365, shortline_angle2=48.58365, line_angle=334.81714, shortline1_len=40, shortline2_len=40, roi=Rect(425, 341 - 2363, 1313), white_circle_close_edge=false}
+
+==> 这时有用的是shortline_angle1 和 shortline_angle2 white_circle_close_edge被设置为false
