@@ -7,7 +7,6 @@ import com.lj.aimlinelz.utils.CustomUtils;
 import com.lj.aimlinelz.utils.MMKVUtils;
 import com.lj.aimlinelz.utils.ReportUtils;
 import com.lj.aimlinelz.process.surface.AssistLineView;
-import com.lj.aimlinelz.process.ui.BallIntroView;
 import com.lj.aimlinely.alinely.kernel.myinfo.ALineBallsInfo;
 import com.lj.aimlinely.alinely.kernel.myinfo.ALineBlackFrame;
 import com.lj.aimlinelz.process.ui.FloatingBall;
@@ -21,7 +20,6 @@ public class BallGame implements BallInterface, BaseObservable.BaseObservableCal
     public ALineBlackFrame mBlackFrameEvent;
     private boolean mIsRewardState;
     private FloatingBall mFloatingBall;
-    private BallIntroView mBallIntroView;
     public AtomicBoolean mIsShowAssistLine;
     public AssistLineView mAssistLineView;
     private APSettingView mSettingView;
@@ -45,7 +43,6 @@ public class BallGame implements BallInterface, BaseObservable.BaseObservableCal
         mIsShowAssistLine = new AtomicBoolean(false);
         mLastBubbleTime = MMKVUtils.getLong(Contants.time_last_bubble, -1L);
         mFloatingBall = new FloatingBall(MainApp.getApp());
-        mBallIntroView = new BallIntroView(MainApp.getApp());
         mAssistLineView = new AssistLineView(MainApp.getApp());
         mAppState = MainApp.getApp().getAppState();
         mAppState.registerCallBack((this));
@@ -54,44 +51,17 @@ public class BallGame implements BallInterface, BaseObservable.BaseObservableCal
                 return;
             }
             ReportUtils.getInstance().report(Contants.floating_ball_click, null);
-            if (mBallIntroView.isShown()) {
-                mBallIntroView.removeView();
-                mFloatingBall.setMoveEnable(true);
-            }
             ReportUtils.getInstance().report(Contants.settings_dialog_show, null);
             if (mSettingView == null) {
                 mSettingView = new APSettingView(MainApp.getApp());
             }
             mSettingView.showOrHideView();
         });
-        mBallIntroView.setBallIntroListener(new BallIntroView.BallIntroViewListener() {
-            @Override
-            public void ballBubbleClose() {
-                ReportUtils.getInstance().report(Contants.floating_ball_bubble_close, null);
-                mLastBubbleTime = System.currentTimeMillis();
-                mFloatingBall.setMoveEnable(true);
-            }
-
-            @Override
-            public void ballBubbleClick() {
-                ReportUtils.getInstance().report(Contants.floating_ball_bubble_click, null);
-                mLastBubbleTime = System.currentTimeMillis();
-                if (mSettingView == null) {
-                    mSettingView = new APSettingView(MainApp.getApp());
-                }
-                mSettingView.showOrHideView();
-                mFloatingBall.setMoveEnable(true);
-            }
-        });
     }
 
     public void removeView() {
         if (mFloatingBall != null && (mFloatingBall.isShown())) {
             mFloatingBall.removeView();
-        }
-
-        if (mBallIntroView != null && (mBallIntroView.isShown())) {
-            mBallIntroView.removeView();
         }
 
         if (mAssistLineView != null && (mAssistLineView.isShown())) {
