@@ -212,6 +212,7 @@ public class Contants {
     public static final String oldvip_checkok = "oldvip_checkok";
 
     // officeline
+    public static final String proxy_isenable = "proxy_isenable"; // 是否开启代理收费模式，默认不开启
     public static final String proxy_pkgname = "proxy_pkgname";  // 代理包名
     public static final String proxy_clsname = "proxy_clsname";  // 代理类名
     public static final String proxy_install_tips = "proxy_install_tips";  // 代理包安装的提示
