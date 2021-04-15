@@ -133,8 +133,8 @@ public class LineFragment extends Fragment {
                 float ctan_b = (float) ((lineP.getX1() - lineP.getX2()) / (lineP.getY2() - lineP.getY1()));
 
                 // Log.e("hgy413", "cos_b:" + cos_b + " sin_b:" + sin_b + " tan_b:" + tan_b + " ctan_b:" + ctan_b);
-                if (lineP.getY2() - lineP.getY1() < 0.0) { // 箭头向左边
-                    if (cos_b > cos_b_leftTop && cos_b < cos_b_rightTop) { // 上边界
+                if (lineP.getY2() - lineP.getY1() < 0.0) {
+                    if (cos_b > cos_b_leftTop && cos_b < cos_b_rightTop) { // lineRet的x1,x2落在上边界
                         // Log.e("hgy413", "触碰上边界");
                         lineRet.setX1((float) (-ctan_b * (rcFrame.top - lineP.getY1()) + lineP.getX1()));
                         lineRet.setY1(rcFrame.top);
@@ -148,8 +148,8 @@ public class LineFragment extends Fragment {
                             lineRet.setY2(lineRet.getY1());
                         }
                     }
-                } else { // 箭头向左边
-                    if (cos_b > cos_b_leftBottom && cos_b < cos_b_rightBottom) { // 下边界
+                } else {
+                    if (cos_b > cos_b_leftBottom && cos_b < cos_b_rightBottom) { // lineRet的x1,x2落在下边界
                         // Log.e("hgy413", "触碰下边界");
                         lineRet.setX1(-ctan_b * (rcFrame.bottom - lineP.getY1()) + lineP.getX1());
                         lineRet.setY1(rcFrame.bottom);
@@ -164,8 +164,8 @@ public class LineFragment extends Fragment {
                         }
                     }
                 }
-                if (lineP.getX2() - lineP.getX1() > 0.0) { // 箭头向上方
-                    if (sin_b > sin_b_rightBottom && sin_b < sin_b_rightTop) { // 右边界
+                if (lineP.getX2() - lineP.getX1() > 0.0) {
+                    if (sin_b > sin_b_rightBottom && sin_b < sin_b_rightTop) {  // lineRet的x1,x2落在右边界
                         // Log.e("hgy413", "触碰右边界");
                         lineRet.setX1(rcFrame.right);
                         lineRet.setY1((rcFrame.right - lineP.getX1()) * -tan_b + lineP.getY1());
@@ -178,7 +178,7 @@ public class LineFragment extends Fragment {
                         }
                     }
                 } else {// 箭头向下方
-                    if (sin_b > sin_b_leftBottom && sin_b < sin_b_leftTop) { // 左边界
+                    if (sin_b > sin_b_leftBottom && sin_b < sin_b_leftTop) { // lineRet的x1,x2落在左边界
                         // Log.e("hgy413", "触碰左边界");
                         lineRet.setX1(rcFrame.left);
                         lineRet.setY1((rcFrame.left - lineP.getX1()) * -tan_b + lineP.getY1());
