@@ -5,7 +5,7 @@ hgy413: ballsInfoEvent:ASafeBallsInfo{scene_category=1, white_ball=Point(1393, 8
 	
 	
 ===> lineRebound(x1, y1) = white_circle
-===> rcFrame = roi 左右缩小了26，上下缩小了29，可以认为就是缩小了球的半径吧, right取负值
+===> rcFrame = roi 左右缩小了26，上下缩小了29，可以认为就是缩小了球的半径吧,
 ===> line_angle 是从右下角开始，以水平线算夹角
 ===> white_circle_close_edge被设置为true
 
@@ -16,3 +16,37 @@ hgy413: ballsInfoEvent:ASafeBallsInfo{scene_category=1, white_ball=Point(1393, 8
 
 ==> mLocation的作用
 Location{x=1354, y=825, width=-1, height=-1}
+
+
+reflectionAngle 分析：
+关键是弄清 arg19，在 arg19 不同时 arg17 对应不同的值
+==>
+也就是drawGuideLineInine的最后一个参数值
+==>
+1.当白球遇到边时
+if (mBallsInfoEvent.getWhiteCircleCloseEdge() && mAppState.mIsSupportRefect) {
+arg19 = 4
+arg17 = mBallsInfoEvent.getLineAngle()
+}
+
+2.当击球时，而且有偏角，支持二次反射
+if (mBallsInfoEvent.getShortlineLen1() > 0f) {
+	arg19 = 2
+	arg17 = mBallsInfoEvent.getShortlineAngle1()
+}
+
+3.当 arg19 = 2 时，再次反射
+if (v8_1.mIsDraw3) {
+arg19 = 3
+arg17 = 上次reflectionAngle 反射的结果
+}
+
+4.之后就是 arg19 = 3 时，再次反射
+arg19 = 5
+arg17 = 上次reflectionAngle 反射的结果
+
+
+ 
+
+
+
