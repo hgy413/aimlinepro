@@ -1,8 +1,42 @@
+
+解释下黄线各位置的作用：
+
+if (lineIndx == 3) {
+	double delta = 0;
+	double pi_angle =  Math.acos(cos_b);
+	double angle = pi_angle*180/Math.PI;
+	angle += delta;
+	cos_b = (float) Math.cos(angle*Math.PI / 180);
+
+	pi_angle =  Math.asin(sin_b);
+	angle = pi_angle*180/Math.PI;
+	angle += delta;
+	sin_b = (float) Math.sin(angle*Math.PI / 180);
+
+	pi_angle =  Math.atan(tan_b);
+	angle = pi_angle*180/Math.PI;
+	angle += delta;
+	tan_b = (float) Math.tan(angle*Math.PI / 180);
+
+	ctan_b = 1/tan_b;
+	Log.e("hgy413--1", "cos_b:" + cos_b + " sin_b:" + sin_b + " tan_b:" + tan_b + " ctan_b:" + ctan_b);
+}
+
 hgy413: rcFrame:RectF(451.58707, 371.08713, 2337.413, 1284.913) lineRebound:X1:2337.413086 Y1:526.628662
 	
 hgy413: ballsInfoEvent:ASafeBallsInfo{scene_category=1, white_ball=Point(1393, 825), white_circle=Point(2337, 527), shortline_angle1=-1.0, shortline_angle2=-1.0, line_angle=342.48022, shortline1_len=-1, shortline2_len=-1, roi=Rect(425, 341 - 2363, 1313), white_circle_close_edge=true}
     blackFrameEvent:ALineBlackFrame{coordinate=Rect(171, 0 - 2960, 1440), imageWidth=2960, imageHeight=1440}
+
 	
+	
+	
+1. 白球遇到边时
+===> white_ball = lineA(x1,y1)
+===> white_circle = lineRebound(x1,y1)		
+2. 白球遇到球时
+===> white_ball 没用
+===> white_circle = 
+
 	
 ===> lineRebound(x1, y1) = white_circle
 ===> rcFrame = roi 左右缩小了26，上下缩小了29，可以认为就是缩小了球的半径吧,

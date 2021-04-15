@@ -99,7 +99,7 @@ public class LineFragment extends Fragment {
     }
 
     // 返回的x1 y1是遇到边上的坐标，x2, y2为二次反射的终点坐标，和linB的x1,y1成对称关系
-    private BallData.BallBean.LineBean parsePt(RectF rcFrame, BallData.BallBean.LineBean lineP, float radius) {
+    private BallData.BallBean.LineBean parsePt(RectF rcFrame, BallData.BallBean.LineBean lineP, float radius, int lineIndx) {
         BallData.BallBean.LineBean lineRet = new BallData.BallBean.LineBean();
         try {
             if (!rcFrame.isEmpty() && (lineP.getX1() != lineP.getX2() || lineP.getY1() != lineP.getY2())) {
@@ -235,7 +235,7 @@ public class LineFragment extends Fragment {
                             lineB = lineRebound; // 直接使用lineB来统一代替 lineB 或 lineRebound
                         }
 
-                        BallData.BallBean.LineBean lineRet = parsePt(rcFrame, lineB, mLineView.getRadius());
+                        BallData.BallBean.LineBean lineRet = parsePt(rcFrame, lineB, mLineView.getRadius(), 1);
                         mPosArr[2] = (float) lineRet.getX1();
                         mPosArr[3] = (float) lineRet.getY1();
 
@@ -245,7 +245,7 @@ public class LineFragment extends Fragment {
                             lineP.setY1(mPosArr[3]);
                             lineP.setX2(lineRet.getX2());
                             lineP.setY2(lineRet.getY2());
-                            lineRet = parsePt(rcFrame, lineP, mLineView.getRadius());
+                            lineRet = parsePt(rcFrame, lineP, mLineView.getRadius(), 2);
 
                             mPosArr[4] = mPosArr[2];
                             mPosArr[5] = mPosArr[3];
@@ -257,7 +257,7 @@ public class LineFragment extends Fragment {
                                 lineP.setY1(mPosArr[7]);
                                 lineP.setX2(lineRet.getX2());
                                 lineP.setY2(lineRet.getY2());
-                                lineRet = parsePt(rcFrame, lineP, mLineView.getRadius());
+                                lineRet = parsePt(rcFrame, lineP, mLineView.getRadius(), 3);
 
                                 mPosArr[8] = mPosArr[6];
                                 mPosArr[9] = mPosArr[7];
@@ -269,7 +269,7 @@ public class LineFragment extends Fragment {
                                     lineP.setY1(mPosArr[11]);
                                     lineP.setX2(lineRet.getX2());
                                     lineP.setY2(lineRet.getY2());
-                                    lineRet = parsePt(rcFrame, lineP, mLineView.getRadius());
+                                    lineRet = parsePt(rcFrame, lineP, mLineView.getRadius(), 4);
 
                                     mPosArr[12] = mPosArr[10];
                                     mPosArr[13] = mPosArr[11];
@@ -285,7 +285,7 @@ public class LineFragment extends Fragment {
                     if (!rcFrame.isEmpty() && !lineWhite.isDot()) {
                         mWhitePosArr[0] = (float) lineWhite.getX2();
                         mWhitePosArr[1] = (float) lineWhite.getY2();
-                        BallData.BallBean.LineBean lineRet = parsePt(rcFrame, lineWhite, mLineView.getRadius());
+                        BallData.BallBean.LineBean lineRet = parsePt(rcFrame, lineWhite, mLineView.getRadius(), 1);
                         mWhitePosArr[2] = (float) lineRet.getX1();
                         mWhitePosArr[3] = (float) lineRet.getY1();
                     }
