@@ -112,11 +112,15 @@ public class DlgCtrlUtils {
                                 okButton.setOnClickListener(v -> {
                                     dialog.dismiss();
                                     if (!TextUtils.isEmpty(strRemoteUrl)) {
-                                        Matcher matcher = Patterns.WEB_URL.matcher(strRemoteUrl);
-                                        if (matcher.find()) {
-                                            Uri uri = Uri.parse(matcher.group());
-                                            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
-                                            activity.startActivity(intent);
+                                        try {
+                                            Matcher matcher = Patterns.WEB_URL.matcher(strRemoteUrl);
+                                            if (matcher.find()) {
+                                                Uri uri = Uri.parse(matcher.group());
+                                                Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                                                activity.startActivity(intent);
+                                            }
+                                        } catch (Exception e) {
+                                            //
                                         }
                                     }
                                 });
