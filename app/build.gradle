@@ -18,11 +18,11 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.lj.aimlinepro"
+        applicationId "com.bestlinepro.hideapp"
         minSdkVersion 21
         targetSdkVersion 29
-        versionCode 100
-        versionName "1.0.0"
+        versionCode 2003
+        versionName "20.0.3"
     }
 
     splits {

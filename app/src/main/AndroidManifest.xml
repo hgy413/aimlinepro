@@ -24,7 +24,7 @@
         android:name="com.lj.aimlinelz.MainApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="AimLinelyPro"
+        android:label="LinelyPro Hide"
         android:requestLegacyExternalStorage="true"
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
@@ -39,16 +39,27 @@
 
         <meta-data
             android:name="title"
-            android:value="Aiming LinelyPro" />
+            android:value="Aiming Hide Pro Plus" />
+
+        <!--test1为我们回复邮件的解密key的小写md5值,注意要先改成小写，再算md5-->
         <meta-data
             android:name="test1"
-            android:value="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" />
+            android:value="d9670122ffa99dceb40a5b5b73ff3700" />
+
+        <!--test2为订阅对应的token的md5-->
         <meta-data
             android:name="test2"
-            android:value="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" />
+            android:value="79397758c1d4f03062fa98ca5bb587d2" />
+
+        <!--test3为时间的异或encryptAndDencrypt-->
         <meta-data
             android:name="test3"
-            android:value="ccccccccccccccccccc" />
+            android:value="QSQRNSVNRWNQSYVQYVS" />
+
+        <!--test4为随机包名的md5-->
+        <meta-data
+            android:name="test4"
+            android:value="ee87954e14f0fbf554c227875d0bbf66" />
 
         <service
             android:name="com.lj.aimlinelz.process.service.GameService"

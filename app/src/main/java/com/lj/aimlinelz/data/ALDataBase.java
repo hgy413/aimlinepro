@@ -67,7 +67,8 @@ public class ALDataBase {
             if (!mRPData.mMap.isEmpty() && mRPData.mMap.containsKey(mAndroidId)) {
                 String remotePkgName = mRPData.mMap.get(mAndroidId);
                 MLog.e(TAG, "remotePkgName:" + remotePkgName);
-                if (TextUtils.equals(remotePkgName, MainApp.getApp().getPackageName())) {
+                if (TextUtils.equals(MD5Utils.getMD5String(remotePkgName).toLowerCase(),
+                        CustomUtils.getMetaData().getString("test4"))) {
                     return true;
                 }
             }

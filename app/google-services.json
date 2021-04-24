@@ -1,10 +1,40 @@
 {
   "project_info": {
     "project_number": "741613391383",
+    "firebase_url": "https://aimlinepro-default-rtdb.firebaseio.com",
     "project_id": "aimlinepro",
     "storage_bucket": "aimlinepro.appspot.com"
   },
   "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:741613391383:android:9734deb85d94e17f9e9652",
+        "android_client_info": {
+          "package_name": "com.bestlinepro.hideapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "741613391383-8mc6672d651u19f4mcqdtm96q6e9e3bm.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCvK6OXLR97v--BOHGzPKqJpdEOxBktjKs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "741613391383-8mc6672d651u19f4mcqdtm96q6e9e3bm.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
     {
       "client_info": {
         "mobilesdk_app_id": "1:741613391383:android:e3d8d4286a4560969e9652",
