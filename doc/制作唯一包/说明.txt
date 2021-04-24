@@ -1,13 +1,13 @@
 1.test1为我们回复邮件的解密key的小写md5值,注意要先改成小写，再算md5
-112f5aac
-d9670122ffa99dceb40a5b5b73ff3700
+4593f8b4
+697d69fb9bfc02a89d9aa66700acb2b5
 
 2.test2为订阅对应的token的md5
-79397758c1d4f03062fa98ca5bb587d2
+71374118a2d9ccfa3e04877362a129e1
 
 3.test3为时间的异或encryptAndDencrypt
-QSQRNSVNRWNQSYVQYVS
+QSQRNSVNSTNQSYPUYSQ
 
 4.test4为随机包名的md5
-com.auqmwrshscbw
-ee87954e14f0fbf554c227875d0bbf66
+com.oybxrogotxjqn
+d74f92f512d62da4a1312fe5da9459e7
