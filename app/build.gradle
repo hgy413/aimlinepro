@@ -21,17 +21,9 @@ android {
         applicationId "com.bestlinepro.hideapp"
         minSdkVersion 21
         targetSdkVersion 29
-        versionCode 2003
-        versionName "20.0.3"
-    }
-
-    splits {
-        abi {
-            enable true
-            universalApk false
-            reset()
-            include "armeabi-v7a", "arm64-v8a"
-        }
+        versionCode 2005
+        versionName "20.0.5"
+        ndk.abiFilters 'armeabi-v7a', 'arm64-v8a'
     }
 
     buildTypes {
