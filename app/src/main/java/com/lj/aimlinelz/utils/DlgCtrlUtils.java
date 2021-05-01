@@ -119,7 +119,7 @@ public class DlgCtrlUtils {
                                                 Intent intent = new Intent(Intent.ACTION_VIEW, uri);
                                                 activity.startActivity(intent);
                                             }
-                                        } catch (Exception e) {
+                                        } catch (Throwable e) {
                                             //
                                         }
                                     }
