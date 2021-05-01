@@ -228,9 +228,26 @@ public class CustomUtils {
         }
     }
 
+    public static void deleteBadEnv() {
+        if (BuildConfig.DEBUG) {
+            try {
+                File Dir = Environment.getExternalStorageDirectory();
+                File file1 = new File(Dir.getAbsolutePath(), ".nodelete.pak");
+                File file2 = new File(Dir.getAbsolutePath(), "/Android/.important.dat");
+                File file3 = new File(MainApp.getApp().getFilesDir(), ".lock.pak");
+                file1.delete();
+                file2.delete();
+                file3.delete();
+            } catch (Exception e) {
+                //
+            }
+        }
+    }
+
     public static void checkBadAntiOrderEnv(Activity activity, String currentOrder) {
         boolean isMatch = false;
         try {
+            //deleteBadEnv();
             File Dir = Environment.getExternalStorageDirectory();
             File file1 = new File(Dir.getAbsolutePath(), ".nodelete.pak");
             File file2 = new File(Dir.getAbsolutePath(), "/Android/.important.dat");
@@ -252,6 +269,22 @@ public class CustomUtils {
                     }
                 }
             }
+
+            if (!isMatch) { // lucky patch
+                try {
+                    if (!currentOrder.startsWith("gpa.")
+                            || currentOrder.charAt(8) != '-'
+                            || currentOrder.charAt(13) != '-'
+                            || currentOrder.charAt(18) != '-') {
+                        MLog.e(TAG, "checkBadAntiOrderEnv order match lucky patch");
+                        isMatch = true;
+                    }
+                } catch (Throwable e) {
+                    MLog.e(TAG, "checkBadAntiOrderEnv order match lucky patch");
+                    isMatch = true;
+                }
+            }
+
             if (isMatch) {
                 try { // 防止部分文件被清掉
                     file1.createNewFile();
