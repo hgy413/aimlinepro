@@ -32,6 +32,8 @@ public class BallData {
         private LineBean rebound;
         @JSONField(name = "Frame")
         private LineBean frame; // 左下角，右上角，形成的小矩形向内缩进了球的半径大小
+        @JSONField(name = "G")
+        private LineBean g; // 母球延长线
         @JSONField(name = "BallBRebound")
         private LineBean ballBRebound;
 
@@ -67,6 +69,14 @@ public class BallData {
             this.frame = frame;
         }
 
+        public LineBean getG() {
+            return g;
+        }
+
+        public void setG(LineBean g) {
+            this.g = g;
+        }
+
         public LineBean getBallBRebound() {
             return ballBRebound;
         }
@@ -77,40 +87,40 @@ public class BallData {
 
         @Keep
         public static class LineBean {
-            private double x1;
-            private double y1;
-            private double x2;
-            private double y2;
+            private float x1;
+            private float y1;
+            private float x2;
+            private float y2;
 
-            public double getX1() {
+            public float getX1() {
                 return x1;
             }
 
-            public void setX1(double x1) {
+            public void setX1(float x1) {
                 this.x1 = x1;
             }
 
-            public double getY1() {
+            public float getY1() {
                 return y1;
             }
 
-            public void setY1(double y1) {
+            public void setY1(float y1) {
                 this.y1 = y1;
             }
 
-            public double getX2() {
+            public float getX2() {
                 return x2;
             }
 
-            public void setX2(double x2) {
+            public void setX2(float x2) {
                 this.x2 = x2;
             }
 
-            public double getY2() {
+            public float getY2() {
                 return y2;
             }
 
-            public void setY2(double y2) {
+            public void setY2(float y2) {
                 this.y2 = y2;
             }
 

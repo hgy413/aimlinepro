@@ -332,24 +332,27 @@ jstring jni_getEBallPos(JNIEnv *env, jclass instance, jfloat screenWidth,
     }
     if(help && help->handleandroid && help->tmpdata && help->size_data)
     {
+        float BallBase[4] = {0.0f,0.0f,0.0f,0.0f};
         float BallA[4] = {0.0f,0.0f,0.0f,0.0f};
         float BallB[4] = {0.0f,0.0f,0.0f,0.0f};
         float Frame[4] = {0.0f,0.0f,0.0f,0.0f};
         float Rebound[4] = {0.0f,0.0f,0.0f,0.0f};
         float BallBRebound[4] = {0.0f, 0.0f, 0.0f, 0.0f};
-        help->Get_BallA_BallB(BallA, BallB,BallBRebound, Frame, screenWidth, screenheight);
+        help->Get_BallA_BallB(BallBase,BallA, BallB,BallBRebound, Frame, screenWidth, screenheight);
         help->Get_Rebound_line(Rebound,screenWidth,screenheight);
 
         snprintf(help->tmpdata, help->size_data,
                  "{\"Ball\":{\"A\":{\"x1\":%f,\"y1\":%f,\"x2\":%f,\"y2\":%f},\"B\":{"
                  "\"x1\":%f,\"y1\":%f,\"x2\":%f,\"y2\":%f},\"Rebound\":{\"x1\":%f,"
                  "\"y1\":%f,\"x2\":%f,\"y2\":%f},\"Frame\":{\"x1\":%f,"
+                 "\"y1\":%f,\"x2\":%f,\"y2\":%f},\"G\":{\"x1\":%f,"
                  "\"y1\":%f,\"x2\":%f,\"y2\":%f},\"BallBRebound\":{\"x1\":%f,"
                  "\"y1\":%f,\"x2\":%f,\"y2\":%f}}}",
                  BallA[0], BallA[1], BallA[2], BallA[3],
                  BallB[0], BallB[1], BallB[2], BallB[3],
                  Rebound[0], Rebound[1], Rebound[2], Rebound[3],
                  Frame[0], Frame[1], Frame[2], Frame[3],
+                 BallBase[0], BallBase[1], BallBase[2], BallBase[3],
                  BallBRebound[0], BallBRebound[1], BallBRebound[2], BallBRebound[3]
         );
         hello = help->tmpdata;

@@ -235,7 +235,7 @@ u_long  EBallHelper::MY_findFirstCollisionBall_timeSliceFraction_playSound_func(
     return  Ret_ball;
 }
 
-void  EBallHelper::MY_get_BallA_BallB_line(u_long visualGuide_add,double * BallA,double * BallB)
+void  EBallHelper::MY_get_BallA_BallB_line(u_long visualGuide_add,double * BallBase,double * BallA,double * BallB)
 {
     u_long (*getCueBall_func)(u_long);
     u_long (*findFirstCollisionBall_timeSliceFraction_playSound_func)(u_long table_1, u_long a2, u_long movingBall, double *a4, u_long a5);
@@ -316,6 +316,8 @@ void  EBallHelper::MY_get_BallA_BallB_line(u_long visualGuide_add,double * BallA
     double y_distance = ((double*)(virtureCueBall+Ball_Velocity_off))[1] * Moving_time;
     //MyLOGE("%s x_distance %lf y_distance%lf",__FUNCTION__,x_distance,y_distance);
     double line_percent = 1.0l / sqrt(x_distance * x_distance + y_distance * y_distance);
+    double BallBase_position[2] = {CueBall_position[0],
+                                   CueBall_position[1]};
     double BallA_position[2] = {CueBall_position[0] + x_distance ,
                                 CueBall_position[1] + y_distance };
     double BallB_position[2] = {((double*)(ballB + Ball_position_off))[0],
@@ -358,6 +360,11 @@ void  EBallHelper::MY_get_BallA_BallB_line(u_long visualGuide_add,double * BallA
     double BallA_line_Y_length = BallA_line_Y_real_length * percent;
     double BallB_line_X_length = BallB_line_X_real_length * percent_b;
     double BallB_line_Y_length = BallB_line_Y_real_length * percent_b;
+
+    BallBase[0] = BallBase_position[0];
+    BallBase[1] = BallBase_position[1];
+    BallBase[2] = BallA_position[0];
+    BallBase[3] = BallA_position[1];
     ///
     BallA[0] = BallA_position[0];
     BallA[1] = BallA_position[1];
@@ -379,7 +386,7 @@ void  EBallHelper::MY_get_BallA_BallB_line(u_long visualGuide_add,double * BallA
     ////
     return;
 }
-void  EBallHelper::Get_BallA_BallB(float * BallALinePosition,float * BallBLinePosition,float * BallBRebound_Position,float * Frame_Position, float width ,float height)
+void  EBallHelper::Get_BallA_BallB(float * BallBaseLinePosition, float * BallALinePosition,float * BallBLinePosition,float * BallBRebound_Position,float * Frame_Position, float width ,float height)
 {
     if(!handleandroid || inited == false)
         return;
@@ -404,16 +411,20 @@ void  EBallHelper::Get_BallA_BallB(float * BallALinePosition,float * BallBLinePo
                 {
 //                    double * BallALinePos = (double*)(visualGuide_add + BallALinePos_off );
 //                    double * BallBLinePos = (double*)(visualGuide_add + BallBLinePos_off );
+                    double Ball_base[4] = {0.0l};
                     double Ball_a[4] = {0.0l};
                     double Ball_b[4] = {0.0l};
+                    float Ball_base_gl[4] = {0.0f};
                     float Ball_a_gl[4] = {0.0f};
                     float Ball_b_gl[4] = {0.0f};
-                    MY_get_BallA_BallB_line(visualGuide_add,Ball_a,Ball_b);
+                    MY_get_BallA_BallB_line(visualGuide_add,Ball_base,Ball_a,Ball_b);
                     safe_read(u_long,Table,visualGuide_add,visualGuide_Table_off)
                     //u_long Table = *(u_long*)(visualGuide_add + visualGuide_Table_off);
                     if(!isValidPtr(Table))
                         return;
                     Gl_type * visualTableOrigin =  (Gl_type * )(Table + Table_visualTableOrigin_off);
+                    Table_Positon_2_GL_Position(&Ball_base_gl[0],&Ball_base_gl[1],Ball_base[0],Ball_base[1],visualTableOrigin[0],visualTableOrigin[1]);
+                    Table_Positon_2_GL_Position(&Ball_base_gl[2],&Ball_base_gl[3],Ball_base[2],Ball_base[3],visualTableOrigin[0],visualTableOrigin[1]);
                     Table_Positon_2_GL_Position(&Ball_a_gl[0],&Ball_a_gl[1],Ball_a[0],Ball_a[1],visualTableOrigin[0],visualTableOrigin[1]);
                     Table_Positon_2_GL_Position(&Ball_a_gl[2],&Ball_a_gl[3],Ball_a[2],Ball_a[3],visualTableOrigin[0],visualTableOrigin[1]);
                     Table_Positon_2_GL_Position(&Ball_b_gl[0],&Ball_b_gl[1],Ball_b[0],Ball_b[1],visualTableOrigin[0],visualTableOrigin[1]);
@@ -492,6 +503,8 @@ void  EBallHelper::Get_BallA_BallB(float * BallALinePosition,float * BallBLinePo
 #endif
                     //MyLOGE("%s BallA (%lf,%lf,%lf,%lf)",__FUNCTION__,BallALinePos[0],BallALinePos[1],BallALinePos[2],BallALinePos[3]);
                     //MyLOGE("%s Ball_a_gl (%f,%f,%f,%f)",__FUNCTION__,Ball_a_gl[0],Ball_a_gl[1],Ball_a_gl[2],Ball_a_gl[3]);
+                    GL_Positon_2_Screen_Position(&BallBaseLinePosition[0],&BallBaseLinePosition[1],Ball_base_gl[0],Ball_base_gl[1],width,height);
+                    GL_Positon_2_Screen_Position(&BallBaseLinePosition[2],&BallBaseLinePosition[3],Ball_base_gl[2],Ball_base_gl[3],width,height);
                     GL_Positon_2_Screen_Position(&BallALinePosition[0],&BallALinePosition[1],Ball_a_gl[0],Ball_a_gl[1],width,height);
                     GL_Positon_2_Screen_Position(&BallALinePosition[2],&BallALinePosition[3],Ball_a_gl[2],Ball_a_gl[3],width,height);
                     GL_Positon_2_Screen_Position(&BallBLinePosition[0],&BallBLinePosition[1],Ball_b_gl[0],Ball_b_gl[1],width,height);

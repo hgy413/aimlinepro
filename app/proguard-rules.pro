@@ -121,6 +121,8 @@
 
 -keep class cn.jzvd.** {*;}
 
+-keep class com.alibaba.fastjson.**{*;}
+
 # 友盟统计
 -keep class com.umeng.** {*;}
 

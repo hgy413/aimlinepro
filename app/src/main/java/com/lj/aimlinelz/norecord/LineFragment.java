@@ -5,6 +5,7 @@ import android.app.Fragment;
 import android.content.Context;
 import android.content.res.XmlResourceParser;
 import android.graphics.Point;
+import android.graphics.PointF;
 import android.graphics.RectF;
 import android.os.Bundle;
 import android.os.Handler;
@@ -22,6 +23,8 @@ import com.aimline.pro.client.ipc.VirtualEngineCall;
 import com.aimline.pro.norecord.BallDataNative;
 import com.alibaba.fastjson.JSON;
 import com.lj.aimlinelz.R;
+import com.lj.aimlinelz.norecord.BallData.BallBean.LineBean;
+import com.lj.aimlinelz.norecord.calcLineHelper.calcLineData;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.MLog;
 
@@ -99,8 +102,8 @@ public class LineFragment extends Fragment {
     }
 
     // 返回的x1 y1是遇到边上的坐标，x2, y2为二次反射的终点坐标，和linB的x1,y1成对称关系
-    private BallData.BallBean.LineBean parsePt(RectF rcFrame, BallData.BallBean.LineBean lineP, float radius, int lineIndx) {
-        BallData.BallBean.LineBean lineRet = new BallData.BallBean.LineBean();
+    private LineBean parsePt(RectF rcFrame, LineBean lineP, float radius) {
+        LineBean lineRet = new LineBean();
         try {
             if (!rcFrame.isEmpty() && (lineP.getX1() != lineP.getX2() || lineP.getY1() != lineP.getY2())) {
                 // 2.计算角度, 和NDK比较，发现sin值和NDK刚好相反，cos和NDK一样，所以sin都加个-号
@@ -133,8 +136,8 @@ public class LineFragment extends Fragment {
                 float ctan_b = (float) ((lineP.getX1() - lineP.getX2()) / (lineP.getY2() - lineP.getY1()));
 
                 // Log.e("hgy413", "cos_b:" + cos_b + " sin_b:" + sin_b + " tan_b:" + tan_b + " ctan_b:" + ctan_b);
-                if (lineP.getY2() - lineP.getY1() < 0.0) {
-                    if (cos_b > cos_b_leftTop && cos_b < cos_b_rightTop) { // lineRet的x1,x2落在上边界
+                if (lineP.getY2() - lineP.getY1() < 0.0) { // 箭头向左边
+                    if (cos_b > cos_b_leftTop && cos_b < cos_b_rightTop) { // 上边界
                         // Log.e("hgy413", "触碰上边界");
                         lineRet.setX1((float) (-ctan_b * (rcFrame.top - lineP.getY1()) + lineP.getX1()));
                         lineRet.setY1(rcFrame.top);
@@ -148,8 +151,8 @@ public class LineFragment extends Fragment {
                             lineRet.setY2(lineRet.getY1());
                         }
                     }
-                } else {
-                    if (cos_b > cos_b_leftBottom && cos_b < cos_b_rightBottom) { // lineRet的x1,x2落在下边界
+                } else { // 箭头向左边
+                    if (cos_b > cos_b_leftBottom && cos_b < cos_b_rightBottom) { // 下边界
                         // Log.e("hgy413", "触碰下边界");
                         lineRet.setX1(-ctan_b * (rcFrame.bottom - lineP.getY1()) + lineP.getX1());
                         lineRet.setY1(rcFrame.bottom);
@@ -164,8 +167,8 @@ public class LineFragment extends Fragment {
                         }
                     }
                 }
-                if (lineP.getX2() - lineP.getX1() > 0.0) {
-                    if (sin_b > sin_b_rightBottom && sin_b < sin_b_rightTop) {  // lineRet的x1,x2落在右边界
+                if (lineP.getX2() - lineP.getX1() > 0.0) { // 箭头向上方
+                    if (sin_b > sin_b_rightBottom && sin_b < sin_b_rightTop) { // 右边界
                         // Log.e("hgy413", "触碰右边界");
                         lineRet.setX1(rcFrame.right);
                         lineRet.setY1((rcFrame.right - lineP.getX1()) * -tan_b + lineP.getY1());
@@ -178,7 +181,7 @@ public class LineFragment extends Fragment {
                         }
                     }
                 } else {// 箭头向下方
-                    if (sin_b > sin_b_leftBottom && sin_b < sin_b_leftTop) { // lineRet的x1,x2落在左边界
+                    if (sin_b > sin_b_leftBottom && sin_b < sin_b_leftTop) { // 左边界
                         // Log.e("hgy413", "触碰左边界");
                         lineRet.setX1(rcFrame.left);
                         lineRet.setY1((rcFrame.left - lineP.getX1()) * -tan_b + lineP.getY1());
@@ -215,79 +218,78 @@ public class LineFragment extends Fragment {
                         ((ViewGroup) mView).addView(mLineView, layoutParams);
                     }
 
-                    //Log.e("MyTest", "json:" + json);
-                    final int per = 100000;
+                    // Log.e("MyTest", "json:" + json);
                     BallData ballBean = JSON.parseObject(json, BallData.class);
-                    BallData.BallBean.LineBean lineFrame = ballBean.getBall().getFrame();
+                    LineBean lineFrame = ballBean.getBall().getFrame();
                     RectF rcFrame = new RectF();
-                    rcFrame.set((float) lineFrame.getX1(), (float) lineFrame.getY2(), (float) lineFrame.getX2(), (float) lineFrame.getY1());
-                    BallData.BallBean.LineBean lineB = ballBean.getBall().getB();
-                    BallData.BallBean.LineBean lineRebound = ballBean.getBall().getRebound();
-
-                    // 1.画被击球的四次反射线 以及 画白球遇到边，白球的四次反射线
+                    rcFrame.set(lineFrame.getX1(), lineFrame.getY2(), lineFrame.getX2(), lineFrame.getY1());
+                    LineBean lineBase = ballBean.getBall().getG();
+                    LineBean lineB = ballBean.getBall().getB();
+                    LineBean lineRebound = ballBean.getBall().getRebound();
                     if (!rcFrame.isEmpty() && (!lineB.isDot() || !lineRebound.isDot())) { // 四线反射
-                        if (!lineB.isDot()) {
-                            mPosArr[0] = (float) lineB.getX2();
-                            mPosArr[1] = (float) lineB.getY2();
-                        } else {
-                            mPosArr[0] = (float) lineRebound.getX1();
-                            mPosArr[1] = (float) lineRebound.getY1();
-                            lineB = lineRebound; // 直接使用lineB来统一代替 lineB 或 lineRebound
+                        PointF centerPoint = new PointF(lineB.getX1(), lineB.getY1());
+                        PointF touchPoint = new PointF(lineB.getX2(), lineB.getY2());
+                        if (!lineRebound.isDot()) {
+                            centerPoint.set(lineRebound.getX1(), lineRebound.getY1());
+                            touchPoint.set(lineRebound.getX2(), lineRebound.getY2());
                         }
 
-                        BallData.BallBean.LineBean lineRet = parsePt(rcFrame, lineB, mLineView.getRadius(), 1);
-                        mPosArr[2] = (float) lineRet.getX1();
-                        mPosArr[3] = (float) lineRet.getY1();
+                        // 1.第一个坐标延长到边框上
+                        calcLineData oneLineData = calcLineHelper.calcTouchFramePoint(centerPoint, touchPoint, rcFrame);
+                        mPosArr[0] = centerPoint.x;
+                        mPosArr[1] = centerPoint.y;
+                        mPosArr[2] = oneLineData.mPoint.x;
+                        mPosArr[3] = oneLineData.mPoint.y;
+                        if (calcLineHelper.isCanReflect(oneLineData, rcFrame, mLineView.getRadius())) { // 1次反射
+                            float oneAngle = calcLineHelper.calcAngle(centerPoint, touchPoint);
+                            int local_type = lineB.isDot() ? 4 : 2;
 
-                        if (!lineRet.isDot() && mIsSupportRefect) {
-                            BallData.BallBean.LineBean lineP = new BallData.BallBean.LineBean();
-                            lineP.setX1(mPosArr[2]);
-                            lineP.setY1(mPosArr[3]);
-                            lineP.setX2(lineRet.getX2());
-                            lineP.setY2(lineRet.getY2());
-                            lineRet = parsePt(rcFrame, lineP, mLineView.getRadius(), 2);
+                            float lineAngle = calcLineHelper.calcAngle(new PointF(lineBase.getX1(), lineBase.getY1()), new PointF(lineBase.getX2(), lineBase.getY2()));
+                            float shortLneAngle = oneAngle;
+                            //Log.e("hgy415", "NO la:" + lineAngle + " sa:" + shortLneAngle);
 
+                            float oneReflectAngle = calcLineHelper.calcReflectionAngle(oneAngle, oneLineData.mType, local_type, lineAngle,shortLneAngle);
+                            centerPoint.set(mPosArr[2], mPosArr[3]);
+                            calcLineData twoLineData = calcLineHelper.calcTouchFramePoint(centerPoint, oneReflectAngle, rcFrame);
                             mPosArr[4] = mPosArr[2];
                             mPosArr[5] = mPosArr[3];
-                            mPosArr[6] = (float) lineRet.getX1();
-                            mPosArr[7] = (float) lineRet.getY1();
+                            mPosArr[6] = twoLineData.mPoint.x;
+                            mPosArr[7] = twoLineData.mPoint.y;
 
-                            if (!lineRet.isDot() && mIsSupportThreeLines) {
-                                lineP.setX1(mPosArr[6]);
-                                lineP.setY1(mPosArr[7]);
-                                lineP.setX2(lineRet.getX2());
-                                lineP.setY2(lineRet.getY2());
-                                lineRet = parsePt(rcFrame, lineP, mLineView.getRadius(), 3);
-
+                            if (calcLineHelper.isCanReflect(twoLineData, rcFrame, mLineView.getRadius())) { // 2次反射
+                                float twoAngle = calcLineHelper.calcAngle(centerPoint, twoLineData.mPoint);
+                                float twoReflectAngle = calcLineHelper.calcReflectionAngle(twoAngle, twoLineData.mType, 3, lineAngle,shortLneAngle);
+                                centerPoint.set(mPosArr[6], mPosArr[7]);
+                                calcLineData threeLineData = calcLineHelper.calcTouchFramePoint(centerPoint, twoReflectAngle, rcFrame);
                                 mPosArr[8] = mPosArr[6];
                                 mPosArr[9] = mPosArr[7];
-                                mPosArr[10] = (float) lineRet.getX1();
-                                mPosArr[11] = (float) lineRet.getY1();
+                                mPosArr[10] = threeLineData.mPoint.x;
+                                mPosArr[11] = threeLineData.mPoint.y;
 
-                                if (!lineRet.isDot()) {
-                                    lineP.setX1(mPosArr[10]);
-                                    lineP.setY1(mPosArr[11]);
-                                    lineP.setX2(lineRet.getX2());
-                                    lineP.setY2(lineRet.getY2());
-                                    lineRet = parsePt(rcFrame, lineP, mLineView.getRadius(), 4);
-
+                                if (calcLineHelper.isCanReflect(threeLineData, rcFrame, mLineView.getRadius())) { // 3次反射
+                                    float threeAngle = calcLineHelper.calcAngle(centerPoint, threeLineData.mPoint);
+                                    float threeReflectAngle = calcLineHelper.calcReflectionAngle(threeAngle, threeLineData.mType, 5, lineAngle,shortLneAngle);
+                                    centerPoint.set(mPosArr[10], mPosArr[11]);
+                                    calcLineData fourLineData = calcLineHelper.calcTouchFramePoint(centerPoint, threeReflectAngle, rcFrame);
                                     mPosArr[12] = mPosArr[10];
                                     mPosArr[13] = mPosArr[11];
-                                    mPosArr[14] = (float) lineRet.getX1();
-                                    mPosArr[15] = (float) lineRet.getY1();
+                                    mPosArr[14] = fourLineData.mPoint.x;
+                                    mPosArr[15] = fourLineData.mPoint.y;
                                 }
                             }
                         }
                     }
 
                     // 2.画白球的二次反射线
-                    BallData.BallBean.LineBean lineWhite = ballBean.getBall().getA();
+                    LineBean lineWhite = ballBean.getBall().getA();
                     if (!rcFrame.isEmpty() && !lineWhite.isDot()) {
-                        mWhitePosArr[0] = (float) lineWhite.getX2();
-                        mWhitePosArr[1] = (float) lineWhite.getY2();
-                        BallData.BallBean.LineBean lineRet = parsePt(rcFrame, lineWhite, mLineView.getRadius(), 1);
-                        mWhitePosArr[2] = (float) lineRet.getX1();
-                        mWhitePosArr[3] = (float) lineRet.getY1();
+                        PointF centerPoint = new PointF(lineWhite.getX1(), lineWhite.getY1());
+                        PointF touchPoint = new PointF(lineWhite.getX2(), lineWhite.getY2());
+                        calcLineData oneLineData = calcLineHelper.calcTouchFramePoint(centerPoint, touchPoint, rcFrame);
+                        mWhitePosArr[0] = centerPoint.x;
+                        mWhitePosArr[1] = centerPoint.y;
+                        mWhitePosArr[2] = oneLineData.mPoint.x;
+                        mWhitePosArr[3] = oneLineData.mPoint.y;
                     }
 
                     if (mLineView != null) {

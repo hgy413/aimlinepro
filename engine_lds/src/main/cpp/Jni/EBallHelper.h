@@ -101,8 +101,8 @@ public:
     bool  My_isKindOfClass(u_long class1);
     u_long  my_Get_Time_B2Ball(double *time, u_long BallA, u_long BallB);
     u_long  MY_findFirstCollisionBall_timeSliceFraction_playSound_func(u_long table_1, u_long a2, u_long movingBall, double *lasttime);
-    void  MY_get_BallA_BallB_line(u_long visualGuide,double * BallA,double * BallB);
-    void  Get_BallA_BallB(float * BallALinePosition,float * BallBLinePosition,float * BallBRebound_Position,float * Frame_Position,float width ,float height);
+    void  MY_get_BallA_BallB_line(u_long visualGuide,double * BallBase,double * BallA,double * BallB);
+    void  Get_BallA_BallB(float * BallBaseLinePosition,float * BallALinePosition,float * BallBLinePosition,float * BallBRebound_Position,float * Frame_Position,float width ,float height);
     void  Table_Positon_2_GL_Position(float * GL_x,float * GL_y, double Table_X , double Table_Y,float Origin_x,float Origin_y);
     void  Get_Rebound_line(float * Get_Rebound_line,float width ,float height);
     static void *  worker_V_16_176(void*);
