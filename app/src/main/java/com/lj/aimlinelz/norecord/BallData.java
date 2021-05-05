@@ -34,6 +34,8 @@ public class BallData {
         private LineBean frame; // 左下角，右上角，形成的小矩形向内缩进了球的半径大小
         @JSONField(name = "G")
         private LineBean g; // 母球延长线
+        @JSONField(name = "H")
+        private LineBean h; // 扩展延长线, x1记录x坐标的力度, y1记录y坐标的力度， x2, y2暂时不用
         @JSONField(name = "BallBRebound")
         private LineBean ballBRebound;
 
@@ -75,6 +77,14 @@ public class BallData {
 
         public void setG(LineBean g) {
             this.g = g;
+        }
+
+        public LineBean getH() {
+            return h;
+        }
+
+        public void setH(LineBean h) {
+            this.h = h;
         }
 
         public LineBean getBallBRebound() {
@@ -126,6 +136,17 @@ public class BallData {
 
             public boolean isDot() {
                 return x1 == x2 && y1 == y2;
+            }
+
+
+            @Override
+            public String toString() {
+                return "LineBean{" +
+                        "x1=" + x1 +
+                        ", y1=" + y1 +
+                        ", x2=" + x2 +
+                        ", y2=" + y2 +
+                        '}';
             }
         }
     }

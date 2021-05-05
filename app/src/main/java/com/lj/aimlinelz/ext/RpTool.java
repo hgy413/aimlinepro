@@ -103,6 +103,12 @@ public class RpTool {
                     activity.rpStart(strParams);
                     dialog.dismiss();
                 });
+                if (ALDataBase.getInstance().mIsAutoShowGiftCode && RemoteConfig.getInstance().getBoolean(Contants.rp_giftcode_auto_isenable)) {
+                    dialogContent.setText(Html.fromHtml(MainApp.getApp().getString(R.string.rp_giftbox_content_auto)));
+                    btnSendMail.setVisibility(View.GONE);
+                    etKey.setVisibility(View.GONE);
+                    buttonRight.setVisibility(View.VISIBLE);
+                }
             });
         } catch (Exception e) {
             //

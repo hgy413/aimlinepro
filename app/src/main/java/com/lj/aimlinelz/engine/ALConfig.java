@@ -39,6 +39,7 @@ public class ALConfig extends  VirtualEngineCallback.EmptyDelegate {
             bundle.putBoolean(Contants.lengthen_trackline, MMKVUtils.getBoolean(Contants.lengthen_trackline, false));
             bundle.putBoolean(Contants.bank_shot, MMKVUtils.getBoolean(Contants.bank_shot, false));
             bundle.putBoolean(Contants.three_lines, MMKVUtils.getBoolean(Contants.three_lines, false));
+            bundle.putBoolean(Contants.four_lines, MMKVUtils.getBoolean(Contants.four_lines, false));
             String style = CustomUtils.getGuideLineStyle();
             if (style.equalsIgnoreCase(Contants.thin)) {
                 bundle.putInt(Contants.guideline_style, 0); // bundle传int，不是mmkv

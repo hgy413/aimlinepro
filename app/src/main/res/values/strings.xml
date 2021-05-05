@@ -56,6 +56,7 @@
     <string name="setting_vafullmode">fast full mode(only for virtual start)</string>
     <string name="setting_reflection">Cushion Shot Guideline</string>
     <string name="setting_3lines">Show 3 Lines</string>
+    <string name="setting_4lines">Show 4 Lines(beta,unstable)</string>
     <string name="setting_des">Auto-Lengthen Guideline</string>
     <string name="setting_bold">Thick</string>
     <string name="setting_normal">Normal</string>
@@ -121,6 +122,7 @@
 
     <!--rp相关-->
     <string name="rp_giftbox_content">&lt;font color=#496afc&gt;Officially paid VIP users&lt;/font&gt; &lt;br/&gt; can send an email to get &lt;font color=#496afc&gt;invitation code&lt;/font&gt; to ensure 100% security.&lt;br/&gt;&lt;br/&gt; Important Tips:&lt;font color=#ff0000&gt;do not modify the subject line of email&lt;/font&gt;</string>
+    <string name="rp_giftbox_content_auto">Click &lt;font color=#496afc&gt;CONTINUE&lt;/font&gt; to generate  a package exclusive to you, the only one in the world.</string>
     <string name="rp_exit_tip">Verification failed, Automatically exit!!</string>
     <string name="rp_expired_title">Expired</string>
     <string name="rp_expired_message">This package has &lt;b&gt;expired&lt;/b&gt;&lt;br/&gt; &lt;br/&gt;if you are still &lt;font color=#ff0000&gt;VIP.&lt;/font&gt;&lt;br/&gt;you can use the  &lt;font color=#ff0000&gt;original code&lt;/font&gt; to generate a new one.&lt;br/&gt;</string>

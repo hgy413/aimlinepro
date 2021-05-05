@@ -221,6 +221,7 @@ public class RemoteConfig {
         // 随机包
         hashMap.put(Contants.rp_vafullmode_isenable, true); // 随机包默认开启
         hashMap.put(Contants.rp_giftbox_isenable, false);// 默认不开启，由后台开启
+        hashMap.put(Contants.rp_giftcode_auto_isenable, false);// 默认不开启，由后台开启
         hashMap.put(Contants.rp_giftbox_content, MainApp.getApp().getString(R.string.rp_giftbox_content));
         hashMap.put(Contants.rp_maxcount, 5);
         hashMap.put(Contants.rp_check_datebase_isenable, true);

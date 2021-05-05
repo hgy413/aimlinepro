@@ -26,7 +26,6 @@ import com.lj.aimlinelz.R;
 import com.lj.aimlinelz.norecord.BallData.BallBean.LineBean;
 import com.lj.aimlinelz.norecord.calcLineHelper.calcLineData;
 import com.lj.aimlinelz.utils.Contants;
-import com.lj.aimlinelz.utils.MLog;
 
 public class LineFragment extends Fragment {
     private static final String TAG = "LineFragment";
@@ -42,6 +41,7 @@ public class LineFragment extends Fragment {
     private boolean mIsEnableTraceline = true;
     private boolean mIsSupportRefect = true;
     private boolean mIsSupportThreeLines = true;
+    private boolean mIsSupportFourLines = true;
     private int miLineStyle; // 0为thin 1为normal 2为bold
     private String mEBallNoRecordJson; // 取得一次后就不再获取
     private int miEBallNoRecordRet = 0;
@@ -123,11 +123,11 @@ public class LineFragment extends Fragment {
                 float sin_b_leftTop = (float) ((lineP.getY1() - rcFrame.top) / Math.sqrt(Math.pow(rcFrame.left - lineP.getX1(), 2) + Math.pow(rcFrame.top - lineP.getY1(), 2)));
                 float cos_b_leftTop = (float) ((rcFrame.left - lineP.getX1()) / Math.sqrt(Math.pow(rcFrame.left - lineP.getX1(), 2) + Math.pow(rcFrame.top - lineP.getY1(), 2)));
 
-    //            Log.e("hgy413",
-    //                    "sin_b_rightTop:" + sin_b_rightTop + " cos_b_rightTop:" + cos_b_rightTop +
-    //                            " sin_b_rightBottom:" + sin_b_rightBottom + " cos_b_rightBottom:" + cos_b_rightBottom +
-    //                            " sin_b_leftBottom:" + sin_b_leftBottom + " cos_b_leftBottom:" + cos_b_leftBottom
-    //                            + " sin_b_leftTop:" + sin_b_leftTop + " cos_b_leftTop:" + cos_b_leftTop);
+                //            Log.e("hgy413",
+                //                    "sin_b_rightTop:" + sin_b_rightTop + " cos_b_rightTop:" + cos_b_rightTop +
+                //                            " sin_b_rightBottom:" + sin_b_rightBottom + " cos_b_rightBottom:" + cos_b_rightBottom +
+                //                            " sin_b_leftBottom:" + sin_b_leftBottom + " cos_b_leftBottom:" + cos_b_leftBottom
+                //                            + " sin_b_leftTop:" + sin_b_leftTop + " cos_b_leftTop:" + cos_b_leftTop);
 
                 // 发现sin值和NDK刚好相反,同样tan和ctan也是和NDK相反，所以三者都都加个-号
                 float cos_b = (float) ((lineP.getX2() - lineP.getX1()) / Math.sqrt(Math.pow(lineP.getX2() - lineP.getX1(), 2) + Math.pow(lineP.getY2() - lineP.getY1(), 2)));
@@ -225,6 +225,7 @@ public class LineFragment extends Fragment {
                     rcFrame.set(lineFrame.getX1(), lineFrame.getY2(), lineFrame.getX2(), lineFrame.getY1());
                     LineBean lineBase = ballBean.getBall().getG();
                     LineBean lineB = ballBean.getBall().getB();
+                    LineBean lineH = ballBean.getBall().getH();
                     LineBean lineRebound = ballBean.getBall().getRebound();
                     if (!rcFrame.isEmpty() && (!lineB.isDot() || !lineRebound.isDot())) { // 四线反射
                         PointF centerPoint = new PointF(lineB.getX1(), lineB.getY1());
@@ -240,42 +241,52 @@ public class LineFragment extends Fragment {
                         mPosArr[1] = centerPoint.y;
                         mPosArr[2] = oneLineData.mPoint.x;
                         mPosArr[3] = oneLineData.mPoint.y;
-                        if (calcLineHelper.isCanReflect(oneLineData, rcFrame, mLineView.getRadius())) { // 1次反射
-                            float oneAngle = calcLineHelper.calcAngle(centerPoint, touchPoint);
-                            int local_type = lineB.isDot() ? 4 : 2;
+                        if (mIsSupportRefect && calcLineHelper.isCanReflect(oneLineData, rcFrame, mLineView.getRadius())) { // 1次反射
+                            try {
+                                float oneAngle = calcLineHelper.calcAngle(centerPoint, touchPoint);
+                                int local_type = lineB.isDot() ? 4 : 2;
 
-                            float lineAngle = calcLineHelper.calcAngle(new PointF(lineBase.getX1(), lineBase.getY1()), new PointF(lineBase.getX2(), lineBase.getY2()));
-                            float shortLneAngle = oneAngle;
-                            //Log.e("hgy415", "NO la:" + lineAngle + " sa:" + shortLneAngle);
+                                float lineAngle = calcLineHelper.calcAngle(new PointF(lineBase.getX1(), lineBase.getY1()), new PointF(lineBase.getX2(), lineBase.getY2()));
+                                float shortLneAngle = oneAngle;
+                                float oneReflectAngle = calcLineHelper.calcReflectionAngle_Direct(oneAngle, oneLineData.mType, local_type, lineH.getX1(), lineH.getY1());
+                                centerPoint.set(mPosArr[2], mPosArr[3]);
+                                calcLineData twoLineData = calcLineHelper.calcTouchFramePoint(centerPoint, oneReflectAngle, rcFrame);
+                                mPosArr[4] = mPosArr[2];
+                                mPosArr[5] = mPosArr[3];
+                                mPosArr[6] = twoLineData.mPoint.x;
+                                mPosArr[7] = twoLineData.mPoint.y;
 
-                            float oneReflectAngle = calcLineHelper.calcReflectionAngle(oneAngle, oneLineData.mType, local_type, lineAngle,shortLneAngle);
-                            centerPoint.set(mPosArr[2], mPosArr[3]);
-                            calcLineData twoLineData = calcLineHelper.calcTouchFramePoint(centerPoint, oneReflectAngle, rcFrame);
-                            mPosArr[4] = mPosArr[2];
-                            mPosArr[5] = mPosArr[3];
-                            mPosArr[6] = twoLineData.mPoint.x;
-                            mPosArr[7] = twoLineData.mPoint.y;
+                                if (mIsSupportThreeLines && calcLineHelper.isCanReflect(twoLineData, rcFrame, mLineView.getRadius())) { // 2次反射
+                                    try {
+                                        float twoAngle = calcLineHelper.calcAngle(centerPoint, twoLineData.mPoint);
+                                        float twoReflectAngle = calcLineHelper.calcReflectionAngle(twoAngle, twoLineData.mType, 3, lineAngle,shortLneAngle);
+                                        centerPoint.set(mPosArr[6], mPosArr[7]);
+                                        calcLineData threeLineData = calcLineHelper.calcTouchFramePoint(centerPoint, twoReflectAngle, rcFrame);
+                                        mPosArr[8] = mPosArr[6];
+                                        mPosArr[9] = mPosArr[7];
+                                        mPosArr[10] = threeLineData.mPoint.x;
+                                        mPosArr[11] = threeLineData.mPoint.y;
 
-                            if (calcLineHelper.isCanReflect(twoLineData, rcFrame, mLineView.getRadius())) { // 2次反射
-                                float twoAngle = calcLineHelper.calcAngle(centerPoint, twoLineData.mPoint);
-                                float twoReflectAngle = calcLineHelper.calcReflectionAngle(twoAngle, twoLineData.mType, 3, lineAngle,shortLneAngle);
-                                centerPoint.set(mPosArr[6], mPosArr[7]);
-                                calcLineData threeLineData = calcLineHelper.calcTouchFramePoint(centerPoint, twoReflectAngle, rcFrame);
-                                mPosArr[8] = mPosArr[6];
-                                mPosArr[9] = mPosArr[7];
-                                mPosArr[10] = threeLineData.mPoint.x;
-                                mPosArr[11] = threeLineData.mPoint.y;
-
-                                if (calcLineHelper.isCanReflect(threeLineData, rcFrame, mLineView.getRadius())) { // 3次反射
-                                    float threeAngle = calcLineHelper.calcAngle(centerPoint, threeLineData.mPoint);
-                                    float threeReflectAngle = calcLineHelper.calcReflectionAngle(threeAngle, threeLineData.mType, 5, lineAngle,shortLneAngle);
-                                    centerPoint.set(mPosArr[10], mPosArr[11]);
-                                    calcLineData fourLineData = calcLineHelper.calcTouchFramePoint(centerPoint, threeReflectAngle, rcFrame);
-                                    mPosArr[12] = mPosArr[10];
-                                    mPosArr[13] = mPosArr[11];
-                                    mPosArr[14] = fourLineData.mPoint.x;
-                                    mPosArr[15] = fourLineData.mPoint.y;
+                                        try {
+                                            if (mIsSupportFourLines && calcLineHelper.isCanReflect(threeLineData, rcFrame, mLineView.getRadius())) { // 3次反射
+                                                float threeAngle = calcLineHelper.calcAngle(centerPoint, threeLineData.mPoint);
+                                                float threeReflectAngle = calcLineHelper.calcReflectionAngle(threeAngle, threeLineData.mType, 5, lineAngle,shortLneAngle);
+                                                centerPoint.set(mPosArr[10], mPosArr[11]);
+                                                calcLineData fourLineData = calcLineHelper.calcTouchFramePoint(centerPoint, threeReflectAngle, rcFrame);
+                                                mPosArr[12] = mPosArr[10];
+                                                mPosArr[13] = mPosArr[11];
+                                                mPosArr[14] = fourLineData.mPoint.x;
+                                                mPosArr[15] = fourLineData.mPoint.y;
+                                            }
+                                        } catch (Throwable e) { // 第四次反射
+                                            //
+                                        }
+                                    } catch (Throwable e) { // mIsSupportThreeLines
+                                        //
+                                    }
                                 }
+                            } catch (Throwable e) { // mIsSupportRefect
+                                //
                             }
                         }
                     }
@@ -305,7 +316,7 @@ public class LineFragment extends Fragment {
                     }
                 }
             } catch (Throwable e) {
-                MLog.e("", e.toString());
+                Log.e("MyTest", e.toString());
             }
         }
 
@@ -331,6 +342,7 @@ public class LineFragment extends Fragment {
             mIsEnableTraceline = ret.getBoolean(Contants.lengthen_trackline);
             mIsSupportRefect = ret.getBoolean(Contants.bank_shot);
             mIsSupportThreeLines = ret.getBoolean(Contants.three_lines);
+            mIsSupportFourLines = ret.getBoolean(Contants.four_lines);
             miLineStyle = ret.getInt(Contants.guideline_style);
             if (TextUtils.isEmpty(mEBallNoRecordJson)) {
                 mEBallNoRecordJson = ret.getString("json"); // 尝试去取，对面也只尝试传一次过来

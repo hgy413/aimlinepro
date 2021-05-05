@@ -35,6 +35,7 @@ public class APSettingView extends BaseFloatingView implements View.OnClickListe
     private Switch mAimSwitch;
     private Switch mRefectionSwitch;
     public Switch mThreeLinesSwitch;
+    public Switch mFourLinesSwitch;
     public Switch mVAFullModeSwitch;
     private TextView mTvTip;
     private RadioButton mThinBtn;
@@ -50,6 +51,7 @@ public class APSettingView extends BaseFloatingView implements View.OnClickListe
         mAimSwitch = inflate.findViewById(R.id.aim_switch);
         mRefectionSwitch = inflate.findViewById(R.id.refection_switch);
         mThreeLinesSwitch = inflate.findViewById(R.id.three_lines_switch);
+        mFourLinesSwitch = inflate.findViewById(R.id.four_lines_switch);
         mVAFullModeSwitch = inflate.findViewById(R.id.vafullmode_switch);
         mTvTip = findViewById(R.id.tip);
         mThinBtn = inflate.findViewById(R.id.setting_thin);
@@ -89,14 +91,18 @@ public class APSettingView extends BaseFloatingView implements View.OnClickListe
         }
 
         mThreeLinesSwitch.setOnCheckedChangeListener(this);
+        mFourLinesSwitch.setOnCheckedChangeListener(this);
+        MMKVUtils.putBoolean(Contants.four_lines, mFourLinesSwitch.isChecked());
 
         if (!CustomUtils.isSupportVAFullMode()) {
             inflate.findViewById(R.id.rl_vafullmode).setVisibility(GONE);
+            inflate.findViewById(R.id.rl_four_lines).setVisibility(GONE);
             MMKVUtils.putBoolean(Contants.vafullmode_lines, false);
             mAppState.mIsUseAI = true;
             mVAFullModeSwitch.setChecked(false);
         } else {
             inflate.findViewById(R.id.rl_vafullmode).setVisibility(VISIBLE);
+            inflate.findViewById(R.id.rl_four_lines).setVisibility(VISIBLE);
             if (mAppState.miCurrentStartType == 1) {
                 if (MMKVUtils.getBoolean(Contants.vafullmode_lines, false)) {
                     mAppState.mIsUseAI = false;
@@ -327,6 +333,22 @@ public class APSettingView extends BaseFloatingView implements View.OnClickListe
                     mThreeLinesSwitch.setOnCheckedChangeListener(null);
                     mThreeLinesSwitch.setChecked(false);
                     mThreeLinesSwitch.setOnCheckedChangeListener(this);
+                    removeView();
+                    mAppState.setGamePauseState();
+                    // 跳转到付款页面
+                    goPay();
+                }
+            }
+            break;
+            case R.id.four_lines_switch: {
+                if (!isChecked) {
+                    MMKVUtils.putBoolean(Contants.four_lines, false);
+                } else if (mAppState.mIsVip || RemoteConfig.getInstance().isTryVip()) {
+                    MMKVUtils.putBoolean(Contants.four_lines, true);
+                } else {
+                    mFourLinesSwitch.setOnCheckedChangeListener(null);
+                    mFourLinesSwitch.setChecked(false);
+                    mFourLinesSwitch.setOnCheckedChangeListener(this);
                     removeView();
                     mAppState.setGamePauseState();
                     // 跳转到付款页面

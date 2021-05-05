@@ -35,6 +35,7 @@ public class Contants {
     public static final String pay_status = "pay_status";
     public static final String bank_shot = "bank_shot";
     public static final String three_lines = "three_lines";
+    public static final String four_lines = "four_lines";
     public static final String vafullmode_lines = "vafullmode_lines";
     public static final String lengthen_trackline = "lengthen_trackline";
     public static final String guideline_style = "guideline_style";
@@ -130,6 +131,7 @@ public class Contants {
     public static final String rp_vafullmode_isenable = "rp_vafullmode_isenable"; // 随机包是否支持va full mode
     public static final String rp_giftbox_isenable = "rp_giftbox_isenable"; // 是否支持显示随机包
     public static final String rp_giftbox_content = "rp_giftbox_content"; // giftbox弹框内容
+    public static final String rp_giftcode_auto_isenable = "rp_giftcode_auto_isenable"; // 如果本手机已申请过gift code，是否支持自动显示，不用再次申请
 
     public static final String rp_maxcount = "rp_maxcount"; // 最多能生成随机包的个数
     public static final String rp_check_datebase_isenable = "rp_check_datebase_isenable"; // 是否启用远程数据库校验

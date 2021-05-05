@@ -41,6 +41,7 @@ public class ALDataBase {
     public String mVipToken;
     public String mstrTimeOut;
     public boolean mIsNeedSave = true;
+    public boolean mIsAutoShowGiftCode = false;
     public String mAndroidId;
     public String mRpPkgName;
     public TransactionDetails mDetails;
@@ -184,6 +185,7 @@ public class ALDataBase {
                     }
                 } else {
                     mIsNeedSave = false;
+                    mIsAutoShowGiftCode = true; // 后台已存在，说明原来申请过了
                     mRpPkgName = mRPData.mMap.get(mAndroidId);
                     MLog.e(TAG, "[fetchMainRPData] [server]mRPData-exist:" + mRPData + "(" + mRpPkgName + ")");
                 }

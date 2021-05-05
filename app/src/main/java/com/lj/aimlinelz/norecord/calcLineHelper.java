@@ -120,25 +120,59 @@ public class calcLineHelper {
     }
 
     public static boolean isCanReflect(calcLineData lineData, RectF rcFrame, float radius) {
-        if (lineData.mType == typeRebound.HorizontalRebound) {
-            if (lineData.mPoint.x > rcFrame.left + 1.5 * radius && lineData.mPoint.x < (rcFrame.left + rcFrame.width() / 2 - 1.5 * radius)) {
-                return true;
-            } else if (lineData.mPoint.x > (rcFrame.left + rcFrame.width() / 2 + 1.5 * radius) && lineData.mPoint.x < (rcFrame.right - 1.5 * radius)) {
-                return true;
+        try {
+            if (lineData.mType == typeRebound.HorizontalRebound) {
+                if (lineData.mPoint.x > rcFrame.left + 1.5 * radius && lineData.mPoint.x < (rcFrame.left + rcFrame.width() / 2 - 1.5 * radius)) {
+                    return true;
+                } else if (lineData.mPoint.x > (rcFrame.left + rcFrame.width() / 2 + 1.5 * radius) && lineData.mPoint.x < (rcFrame.right - 1.5 * radius)) {
+                    return true;
+                }
+            } else if (lineData.mType == typeRebound.VerticalRebound) {
+                if (lineData.mPoint.y < rcFrame.bottom - 1.5*radius && lineData.mPoint.y > rcFrame.top + 1.5*radius) {
+                    return true;
+                }
             }
-        } else if (lineData.mType == typeRebound.VerticalRebound) {
-            if (lineData.mPoint.y < rcFrame.bottom - 1.5*radius && lineData.mPoint.y > rcFrame.top + 1.5*radius) {
-                return true;
-            }
+        } catch (Throwable e) {
+            //
         }
         return false;
+    }
+
+    public static float calcReflectionAngle_Direct(float incomingAngle, typeRebound reboundOrientation, int local_type, float xVelocity, float yVelocity) {
+        float v0_1;
+        float new_velocity;
+        if (local_type != 1 && local_type != 2) {
+            new_velocity = 90f;
+        } else {
+            new_velocity = (float) (Math.sqrt(xVelocity * xVelocity + yVelocity * yVelocity) * 90f);
+            MLog.e("ReflectionAngle", String.format("velocity: %f, new_velocity: %f", 90f, new_velocity));
+        }
+
+        if (incomingAngle >= 0f && incomingAngle < 90f) {
+            float reviseAngle = reviseAngle(new_velocity, (reboundOrientation == typeRebound.HorizontalRebound ? 180f - incomingAngle * 2f : incomingAngle * 2f), local_type, reboundOrientation);
+            v0_1 = reboundOrientation == typeRebound.HorizontalRebound ? (180f - reviseAngle) / 2f : reviseAngle / 2f;
+        } else if (incomingAngle >= 90f && incomingAngle < 180f) {
+            float reviseAngle = reviseAngle(new_velocity, (reboundOrientation == typeRebound.HorizontalRebound ? incomingAngle * 2f - 180f : 360f - incomingAngle * 2f), local_type, reboundOrientation);
+            v0_1 = reboundOrientation == typeRebound.HorizontalRebound ? (reviseAngle + 180f) / 2f : (360f - reviseAngle) / 2f;
+        } else if (incomingAngle > 180f && incomingAngle < 270f) {
+            float reviseAngle = reviseAngle(new_velocity, (reboundOrientation == typeRebound.HorizontalRebound ? 540f - incomingAngle * 2f : incomingAngle * 2f - 360f), local_type, reboundOrientation);
+            v0_1 = reboundOrientation == typeRebound.HorizontalRebound ? (540f - reviseAngle) / 2f : (reviseAngle + 360f) / 2f;
+        } else if (incomingAngle >= 270f && incomingAngle < 360f) {
+            float reviseAngle = reviseAngle(new_velocity, (reboundOrientation == typeRebound.HorizontalRebound ? incomingAngle * 2f - 540f : 720f - incomingAngle * 2f), local_type, reboundOrientation);
+            v0_1 = reboundOrientation == typeRebound.HorizontalRebound ? (reviseAngle + 540f) / 2f : (720f - reviseAngle) / 2f;
+        } else {
+            v0_1 = incomingAngle;
+        }
+
+        float v0_5 = reboundOrientation == typeRebound.HorizontalRebound ? 360f - v0_1 : 180f - v0_1;
+        return v0_5 >= 0f ? v0_5 : v0_5 + 360f;
     }
 
     public static float calcReflectionAngle(float incomingAngle, typeRebound reboundOrientation, int local_type, float lineAngle, float shortLineAngle1) {
         float v0_1;
         float new_velocity;
         if (local_type != 1 && local_type != 2) {
-         new_velocity = 90f;
+            new_velocity = 90f;
         } else {
             float theta = lineAngle - shortLineAngle1;
             new_velocity = ((float) Math.cos(theta * Math.PI / 180)) * 90f;
