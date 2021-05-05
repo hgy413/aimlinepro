@@ -34,7 +34,7 @@ EBallHelper::~EBallHelper()
 
 EBallHelper::EBallHelper()
 {
-    size_data = 500;
+    size_data = 700;
     tmpdata = (char*)malloc(size_data);
     virtureCueBall_size = (BallSize+(5* sizeof(u_long)));
     virtureCueBall = (u_long)malloc(virtureCueBall_size);
@@ -235,7 +235,7 @@ u_long  EBallHelper::MY_findFirstCollisionBall_timeSliceFraction_playSound_func(
     return  Ret_ball;
 }
 
-void  EBallHelper::MY_get_BallA_BallB_line(u_long visualGuide_add,double * BallBase,double * BallA,double * BallB)
+void  EBallHelper::MY_get_BallA_BallB_line(u_long visualGuide_add,double * BallBase,double * BallH,double * BallA,double * BallB)
 {
     u_long (*getCueBall_func)(u_long);
     u_long (*findFirstCollisionBall_timeSliceFraction_playSound_func)(u_long table_1, u_long a2, u_long movingBall, double *a4, u_long a5);
@@ -365,6 +365,9 @@ void  EBallHelper::MY_get_BallA_BallB_line(u_long visualGuide_add,double * BallB
     BallBase[1] = BallBase_position[1];
     BallBase[2] = BallA_position[0];
     BallBase[3] = BallA_position[1];
+
+    BallH[0] = BallB_run_x_Speed;
+    BallH[1] = BallB_run_y_Speed;
     ///
     BallA[0] = BallA_position[0];
     BallA[1] = BallA_position[1];
@@ -386,7 +389,7 @@ void  EBallHelper::MY_get_BallA_BallB_line(u_long visualGuide_add,double * BallB
     ////
     return;
 }
-void  EBallHelper::Get_BallA_BallB(float * BallBaseLinePosition, float * BallALinePosition,float * BallBLinePosition,float * BallBRebound_Position,float * Frame_Position, float width ,float height)
+void  EBallHelper::Get_BallA_BallB(float * BallBaseLinePosition, float * BallHPosition,float * BallALinePosition,float * BallBLinePosition,float * BallBRebound_Position,float * Frame_Position, float width ,float height)
 {
     if(!handleandroid || inited == false)
         return;
@@ -414,10 +417,14 @@ void  EBallHelper::Get_BallA_BallB(float * BallBaseLinePosition, float * BallALi
                     double Ball_base[4] = {0.0l};
                     double Ball_a[4] = {0.0l};
                     double Ball_b[4] = {0.0l};
+                    double Ball_h[4] = {0.0l};
                     float Ball_base_gl[4] = {0.0f};
                     float Ball_a_gl[4] = {0.0f};
                     float Ball_b_gl[4] = {0.0f};
-                    MY_get_BallA_BallB_line(visualGuide_add,Ball_base,Ball_a,Ball_b);
+                    MY_get_BallA_BallB_line(visualGuide_add,Ball_base,Ball_h,Ball_a,Ball_b);
+                    // 记录x, y的击球力度
+                    BallHPosition[0] = Ball_h[0];
+                    BallHPosition[1] = Ball_h[1];
                     safe_read(u_long,Table,visualGuide_add,visualGuide_Table_off)
                     //u_long Table = *(u_long*)(visualGuide_add + visualGuide_Table_off);
                     if(!isValidPtr(Table))
