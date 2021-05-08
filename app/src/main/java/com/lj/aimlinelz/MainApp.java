@@ -51,6 +51,7 @@ public class MainApp extends MultiDexApplication {
         }
         if (!isVip && !isTryBill2Init) {
             isTryBill2Init = true;
+            MainApp.getApp().postDelayed(() -> tryBill2Init(), 2000);
             MLog.e(ProxyActivity.TAG, " isTryBill2Init = true");
         }
         CustomUtils.setPay(isVip);
