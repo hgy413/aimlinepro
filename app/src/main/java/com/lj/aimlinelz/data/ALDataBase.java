@@ -69,6 +69,7 @@ public class ALDataBase {
                 String remotePkgName = mRPData.mMap.get(mAndroidId);
                 MLog.e(TAG, "remotePkgName:" + remotePkgName);
                 if (TextUtils.equals(remotePkgName, MainApp.getApp().getPackageName())) {
+                    mIsAutoShowGiftCode = true; // 设置这个，允许随机包用户直接启动virtual start
                     return true;
                 }
             }
@@ -81,12 +82,7 @@ public class ALDataBase {
             return;
         }
         mIsInit = true;
-        mEBallVersionName = CustomUtils.getEBallVersionName(MainApp.getApp());
-        if (!TextUtils.isEmpty(mEBallVersionName)) {
-            Log.e(TAG, "mEBallVersionName:" + mEBallVersionName);
-            MMKVUtils.putString(Contants.eball_curversion, mEBallVersionName); // 保存当前版本号，再根据版本号取json
-            mEBallNoRecordJson = MMKVUtils.getString(mEBallVersionName, ""); // 尝试从MMKV取
-        }
+        tryInitEBallVersionName();
         mAndroidId = CustomUtils.getAndroidId(MainApp.getApp());
         if (TextUtils.isEmpty(mAndroidId)) {
             MLog.e(TAG, "getAndroidId is NULL");
@@ -239,6 +235,7 @@ public class ALDataBase {
         if (!CustomUtils.isSupportVAFullMode()) {
             return;
         }
+        tryInitEBallVersionName();
         if (!TextUtils.isEmpty(mEBallVersionName)
             && TextUtils.isEmpty(mEBallNoRecordJson)) {
             try {
@@ -266,6 +263,17 @@ public class ALDataBase {
                 }
             } catch (Exception e) {
                 MLog.e(TAG, e.toString());
+            }
+        }
+    }
+
+    public void tryInitEBallVersionName() {
+        if (TextUtils.isEmpty(mEBallVersionName)) {
+            mEBallVersionName = CustomUtils.getEBallVersionName(MainApp.getApp());
+            if (!TextUtils.isEmpty(mEBallVersionName)) {
+                Log.e(TAG, "mEBallVersionName:" + mEBallVersionName);
+                MMKVUtils.putString(Contants.eball_curversion, mEBallVersionName); // 保存当前版本号，再根据版本号取json
+                mEBallNoRecordJson = MMKVUtils.getString(mEBallVersionName, ""); // 尝试从MMKV取
             }
         }
     }

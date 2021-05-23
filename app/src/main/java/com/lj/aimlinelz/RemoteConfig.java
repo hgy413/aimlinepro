@@ -222,6 +222,8 @@ public class RemoteConfig {
         hashMap.put(Contants.rp_vafullmode_isenable, true); // 随机包默认开启
         hashMap.put(Contants.rp_giftbox_isenable, false);// 默认不开启，由后台开启
         hashMap.put(Contants.rp_giftcode_auto_isenable, false);// 默认不开启，由后台开启
+        hashMap.put(Contants.rp_vstart_giftcode_isenable, false);// 默认开启
+        hashMap.put(Contants.rp_updatepkg_isenable, true);// 默认开启
         hashMap.put(Contants.rp_giftbox_content, MainApp.getApp().getString(R.string.rp_giftbox_content));
         hashMap.put(Contants.rp_maxcount, 5);
         hashMap.put(Contants.rp_check_datebase_isenable, true);
@@ -241,6 +243,9 @@ public class RemoteConfig {
         //hashMap.put(Contants.proxy_pkgname, "com.top4d4k.wallpaper");
         hashMap.put(Contants.proxy_clsname, "com.custom.PayActivity");
         hashMap.put(Contants.proxy_install_tips, MainApp.getApp().getString(R.string.proxy_install_tips));
+        hashMap.put(Contants.proxy_update_tips, MainApp.getApp().getString(R.string.proxy_update_tips));
+        hashMap.put(Contants.proxy_ischeckupdate, true);
+        hashMap.put(Contants.proxy_lastversion, 107);
 
         firebaseRemoteConfig.setDefaults(hashMap);
     }

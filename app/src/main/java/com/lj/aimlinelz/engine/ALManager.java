@@ -19,9 +19,12 @@ import com.aimline.pro.remote.InstalledAppInfo;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.lj.aimlinelz.R;
 import com.lj.aimlinelz.MainApp;
+import com.lj.aimlinelz.RemoteConfig;
 import com.lj.aimlinelz.data.ALDataBase;
+import com.lj.aimlinelz.ext.RpTool;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.CustomUtils;
+import com.lj.aimlinelz.utils.DlgCtrlUtils;
 import com.lj.aimlinelz.utils.MLog;
 import com.lj.aimlinelz.activity.ALMainActivity;
 import com.kaopiz.kprogresshud.KProgressHUD;
@@ -48,7 +51,36 @@ public class ALManager {
         return instance;
     }
 
-    public void startGameInVbox(ALMainActivity activity) {
+    public boolean startGameInVbox(ALMainActivity activity) {
+        if (MainApp.getApp().isMainApp() && RemoteConfig.getInstance().getBoolean(Contants.rp_vstart_giftcode_isenable)) { // 仅主包做判断
+            if (!ALDataBase.getInstance().isValid()) {
+                DlgCtrlUtils.showToast(activity.getString(R.string.waiting_gp_network));
+                return false;
+            }
+
+            if (!ALDataBase.getInstance().mIsAutoShowGiftCode) { // 未申请过gift code
+                if (RpTool.isSupportRP() && RemoteConfig.getInstance().getBoolean(Contants.rp_giftbox_isenable)) { // gift code可以显示
+                    CFAlertDialog.Builder builder = new CFAlertDialog.Builder(activity);
+                    builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
+                    String strMsg = activity.getString(R.string.need_giftcode);
+                    builder.setMessage(Html.fromHtml(strMsg));
+                    builder.addButton(activity.getResources().getString(R.string.enable_feature_title),
+                            activity.getResources().getColor(R.color.p_button_text_color),
+                            activity.getResources().getColor(R.color.p_button_bg_color),
+                            CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                            CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                            (dialog, which) -> { // try_premium
+                                dialog.dismiss();
+                                RpTool.showGiftBoxForVStart(activity);
+                            });
+                    builder.show();
+                } else {
+                    DlgCtrlUtils.showToast(activity.getString(R.string.waiting_gp_network));
+                }
+                return false;
+            }
+        }
+
         if (installGameInVbox(activity)) {
             ALDataBase.getInstance().tryFetchNRData();
             VActivityManager.get().launchApp(0, Contants.EBALL_PKGNAME);
@@ -56,6 +88,7 @@ public class ALManager {
             bundle.putString("method", "initParam");
             VActivityManager.get().invokeVApp(Contants.EBALL_PKGNAME, 0, bundle);
         }
+        return  true;
     }
 
     private boolean installGameInVbox(ALMainActivity activity) {

@@ -79,6 +79,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     private RpSigner mRepackSigner;
     private Button mResetBtn;
     private TextView mTips;
+    private ImageView mFollowFacebookIv;
 
     public ALMainActivity() {
         mHandler = new Handler();
@@ -151,6 +152,10 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         mIsFront = true;
         reflashUI();
         MainApp.getApp().tryBill2Init();
+        DlgCtrlUtils.tryShowInstallProxyPkg(this, false);
+        if (CustomUtils.isNeedUpdateProxyPkg()) {
+            DlgCtrlUtils.tryShowInstallProxyPkg(this, true);
+        }
         super.onResume();
         if (!CustomUtils.isPay()) {
             // todo
@@ -198,6 +203,10 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     @Override
     public void onClick(View v) {
         switch (v.getId()) {
+            case R.id.followFacebookIv:{
+                CustomUtils.showFbFollow(this);
+            }
+            break;
             case R.id.gift_box: {
                 RpTool.showGiftBox(this);
             }
@@ -445,6 +454,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         mVipTitle = findViewById(R.id.tv_viptitle);
         mResetBtn = findViewById(R.id.button_reset);
         mTips = findViewById(R.id.tvTips);
+        mFollowFacebookIv = findViewById(R.id.followFacebookIv);
 
         mSubBtn.setOnClickListener(this);
         mOneTimeConsumeBtn.setOnClickListener(this);
@@ -456,6 +466,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         mLottieGift.setOnClickListener(this);
         mNotificationSwitch.setOnCheckedChangeListener(this);
         mResetBtn.setOnClickListener(this);
+        mFollowFacebookIv.setOnClickListener(this);
 
         try {
             if (MainApp.getApp().isMainApp()) {
@@ -608,6 +619,9 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
             long curVerCode = CustomUtils.getVerCode();
             if (curVerCode < minVerCode || curVerCode > maxVerCode) {
                 startType = 0;
+                if (CustomUtils.isPay() || RemoteConfig.getInstance().isTryVip()) {
+                    startType = 1; // 旧版本卸载后，新版本启动时如果是VIP就默认以虚拟化运行
+                }
             }
         }
 
@@ -646,7 +660,9 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         } else if (startType == 1) {
             ReportUtils.getInstance().report(Contants.gamestart_type1, null);
             MainApp.getApp().getAppState().miCurrentStartType = 1;
-            ALManager.getInstance().startGameInVbox(this);
+            if (!ALManager.getInstance().startGameInVbox(this)) {
+                return;
+            }
         } else {
             ReportUtils.getInstance().report(Contants.gamestart_type2, null);
             DlgCtrlUtils.showGameExitDlg(this);
@@ -737,6 +753,27 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
             }
         }
         return true;
+    }
+
+    public void rpUpdate(List<String> strParams) { // 仅尝试上传数据到后台
+        mRpKPHUGD = new KProgressHUD(this);
+        mRpKPHUGD.setStyle(KProgressHUD.Style.SPIN_INDETERMINATE)
+                .setDetailsLabel(getString(R.string.waiting_network_repack))
+                .setLabel(getString(R.string.wait))
+                .setCancellable(true)
+                .setDimAmount(0.5f)
+                .setAnimationSpeed(2);
+        if (!mRpKPHUGD.isShowing()) {
+            mRpKPHUGD.show();
+        }
+        mHandler.postDelayed(() -> {
+            if (mRpKPHUGD != null && mRpKPHUGD.isShowing() && !isFinishing() && !isDestroyed()) {
+                mRpKPHUGD.dismiss();
+            }
+        }, 5000L); // 5秒
+        MLog.e(TAG, "[rpUpdate] start");
+        mLottieGift.setVisibility(View.GONE);
+        ALDataBase.getInstance().trySaveRPDataBeforeRepack();
     }
 
     // repack

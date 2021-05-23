@@ -1,0 +1,15 @@
+胡俊:
+这个是主流程的
+
+胡俊:
+1. 拉起games，getPackageForUid处理
+2. games登录签名校验
+3. gms服务代理，以及一些服务阻断
+4. mobstore_accounts.pb生成
+
+胡俊:
+我还解决了多开大师第一次几乎必现卡死的问题
+
+这是临时文件，最终会改名为/data/user/0/com.multiple.cloner/virtual/data/user/0/com.google.android.gms/files/mobstore/shared/mobstore_accounts.pb
+
+没有这个文件，gp又要再登录，所以很慢

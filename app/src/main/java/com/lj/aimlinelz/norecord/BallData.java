@@ -1,6 +1,7 @@
 package com.lj.aimlinelz.norecord;
 
-import com.aimline.pro.helper.Keep;
+import androidx.annotation.Keep;
+
 import com.alibaba.fastjson.annotation.JSONField;
 
 @Keep

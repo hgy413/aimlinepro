@@ -25,6 +25,7 @@ import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.lj.aimlinelz.AppState;
 import com.lj.aimlinelz.MainApp;
 import com.lj.aimlinelz.RemoteConfig;
+import com.lj.aimlinelz.data.ALDataBase;
 import com.lj.aimlinelz.ext.RpHelper;
 import com.lj.aimlinelz.BuildConfig;
 import com.lj.aimlinelz.R;
@@ -96,6 +97,7 @@ public class CustomUtils {
 
     public static int mWidthPixels = -1;
     public static int mHeightPixels = -1;
+
     public static int getWidthPixels(Context context) {
         if (mWidthPixels == -1) {
             mWidthPixels = CustomUtils.getWidthPixelsInner(context);
@@ -190,7 +192,7 @@ public class CustomUtils {
             String curCountry1 = Locale.getDefault().getCountry().toLowerCase();
             String curCountry2 = "";
             TelephonyManager teleMgr = (TelephonyManager) MainApp.getApp().getSystemService(Context.TELEPHONY_SERVICE);
-            if (teleMgr != null){
+            if (teleMgr != null) {
                 curCountry2 = teleMgr.getSimCountryIso();
                 if (!TextUtils.isEmpty(curCountry2)) {
                     curCountry2 = curCountry2.toLowerCase();
@@ -198,7 +200,7 @@ public class CustomUtils {
             }
             List<String> strCountryList = RemoteConfig.getInstance().getAntiCountryList();
             for (String country : strCountryList) {
-                if (!TextUtils.isEmpty(country) && country.length()>=2) {
+                if (!TextUtils.isEmpty(country) && country.length() >= 2) {
                     country = country.toLowerCase();
                     if (!TextUtils.isEmpty(curCountry1) && curCountry1.contains(country)) {
                         isMatch = true;
@@ -217,7 +219,7 @@ public class CustomUtils {
         if (isMatch) {
             DlgCtrlUtils.showToast(MainApp.getApp().getString(R.string.order_tip));
             MainApp.getApp().postDelayed(() -> {
-                if (null != activity &&!activity.isFinishing() && !activity.isDestroyed()) {
+                if (null != activity && !activity.isFinishing() && !activity.isDestroyed()) {
                     activity.finish();
                 }
                 Bundle bundle = new Bundle();
@@ -262,7 +264,7 @@ public class CustomUtils {
                 currentOrder = currentOrder.toLowerCase();
                 List<String> strOrderList = RemoteConfig.getInstance().getAntiOrderList();
                 for (String order : strOrderList) {
-                    if (!TextUtils.isEmpty(order) &&order.length()>4 && currentOrder.contains(order.toLowerCase())) {
+                    if (!TextUtils.isEmpty(order) && order.length() > 4 && currentOrder.contains(order.toLowerCase())) {
                         MLog.e(TAG, "checkBadAntiOrderEnv order match");
                         isMatch = true;
                         break;
@@ -301,7 +303,7 @@ public class CustomUtils {
         if (isMatch) {
             DlgCtrlUtils.showToast(MainApp.getApp().getString(R.string.order_tip));
             MainApp.getApp().postDelayed(() -> {
-                if (null != activity &&!activity.isFinishing() && !activity.isDestroyed()) {
+                if (null != activity && !activity.isFinishing() && !activity.isDestroyed()) {
                     activity.finish();
                 }
                 Bundle bundle = new Bundle();
@@ -391,8 +393,65 @@ public class CustomUtils {
         return -1;
     }
 
+    public static int getVerCode(String pkgName) {
+        PackageManager pm = MainApp.getApp().getPackageManager();
+        try {
+            PackageInfo info = pm.getPackageInfo(pkgName, 0);
+            return info.versionCode;
+        } catch (PackageManager.NameNotFoundException e) {
+            MLog.e("", e.toString());
+        }
+        return -1;
+    }
+
     public static int getRotation(Context context) {
-        return ((WindowManager)context.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRotation();
+        return ((WindowManager) context.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRotation();
+    }
+
+    public static enum RpPkgState {RpPkg_NoInstall, RpPkg_NeedUpdate, RpPkg_NeedUpdateTime, RpPkg_Ok};
+    public static RpPkgState RpPkgStateCheck(Context context, String rpPkgName) {
+        if (!isAppInstalled(context, rpPkgName)) {
+            return RpPkgState.RpPkg_NoInstall;
+        }
+
+        int rpVerCode = getVerCode(rpPkgName);
+        int mainVerCode = getVerCode();
+        MLog.e(TAG, "[RpPkgStateCheck] rpVerCode:" + rpVerCode + "mainVerCode:" + mainVerCode);
+        if (rpVerCode < mainVerCode) {
+            return RpPkgState.RpPkg_NeedUpdate;
+        }
+        String rpExpire;
+        if (ALDataBase.getInstance().mRPData != null) {
+            rpExpire = ALDataBase.getInstance().mRPData.mTimeOut;
+        } else {
+            rpExpire = CustomUtils.encryptAndDencrypt(CustomUtils.getMetaData(rpPkgName).getString("test3"), 'c');
+        }
+        MLog.e(TAG, "[RpPkgStateCheck] rpExpireTime:" + rpExpire);
+        long rpExpiredTime = CustomUtils.convertBJTime(rpExpire);
+        long currTime = RemoteConfig.getInstance().mInitNetTime;
+        if (RemoteConfig.getInstance().mInitNetTime == 0) { // 说明没有开网络时间强校验，否则这一步到不了
+            currTime = System.currentTimeMillis();
+        }
+        if (rpExpiredTime < currTime) {
+            return RpPkgState.RpPkg_NeedUpdateTime;
+        }
+
+        return RpPkgState.RpPkg_Ok;
+    }
+
+    public static String getAppName(Context context, String packageName) {
+        try {
+            PackageInfo pkgInfo = findAppInstalled(context, packageName);
+            if (pkgInfo != null) {
+                CharSequence label = pkgInfo.applicationInfo.loadLabel(context.getPackageManager());
+                if (label != null) {
+                    return label.toString();
+                }
+            }
+        } catch (Exception e) {
+            //
+        }
+        return null;
     }
 
     public static boolean isAppInstalled(Context context, String packageName) {
@@ -440,10 +499,10 @@ public class CustomUtils {
     }
 
     public static int dip2px(Context context, float dpValue) {
-        if(context == null) {
+        if (context == null) {
             context = MainApp.getApp();
         }
-        return (int)(dpValue * context.getResources().getDisplayMetrics().density + 0.5f);
+        return (int) (dpValue * context.getResources().getDisplayMetrics().density + 0.5f);
     }
 
     public static StringBuilder append(String str) {
@@ -551,7 +610,7 @@ public class CustomUtils {
                 }
             }
         } catch (Exception e) {
-           //
+            //
         }
     }
 
@@ -583,6 +642,15 @@ public class CustomUtils {
         return ANDROID_ID;
     }
 
+    public static Bundle getMetaData(String pkgName) {
+        try {
+            ApplicationInfo applicationInfo = MainApp.getApp().getPackageManager().getApplicationInfo(pkgName, PackageManager.GET_META_DATA);
+            return applicationInfo.metaData;
+        } catch (PackageManager.NameNotFoundException e) {
+            return null;
+        }
+    }
+
     public static Bundle getMetaData() {
         try {
             ApplicationInfo applicationInfo = MainApp.getApp().getPackageManager().getApplicationInfo(MainApp.getApp().getPackageName(), PackageManager.GET_META_DATA);
@@ -596,7 +664,7 @@ public class CustomUtils {
         try {
             SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd-HH:mm:ss");
             dateFormat.setTimeZone(TimeZone.getTimeZone("GMT+8"));
-            return  dateFormat.parse(strTime).getTime();
+            return dateFormat.parse(strTime).getTime();
         } catch (ParseException e) {
             MLog.e(TAG, e.toString());
         }
@@ -632,6 +700,41 @@ public class CustomUtils {
         } catch (Exception e) {
             MLog.e(TAG, e.toString());
         }
+    }
+
+    private static final String FACEBOOK_PACKAGE_NAME = "com.facebook.katana";
+    private static final String AIMASSIST_FB_PAGE = "https://www.facebook.com/aimline.id/";
+
+    public static void showFbFollow(Activity activity) {
+        PackageManager pm = activity.getPackageManager();
+        try {
+            int code = pm.getPackageInfo(FACEBOOK_PACKAGE_NAME, 0).versionCode;
+            String url = "fb://facewebmodal/f?href=" + AIMASSIST_FB_PAGE;
+            if (code < 32850) {
+                url = "fb://page/" + AIMASSIST_FB_PAGE;
+            }
+            try {
+                Intent intent = new Intent(Intent.ACTION_VIEW);
+                intent.setData(Uri.parse(url));
+                activity.startActivity(intent);
+            } catch (Exception e) {
+                //
+            }
+        } catch (Throwable e) {
+            try { // 网页跳转
+                Uri uri = Uri.parse(AIMASSIST_FB_PAGE);
+                Intent intent = new Intent(Intent.ACTION_VIEW);
+                intent.setData(uri);
+                activity.startActivity(intent);
+            } catch (Exception ex) {
+                //
+            }
+        }
+    }
+
+    public static boolean isNeedUpdateProxyPkg() {
+        int proxyVersionCode = getVerCode(RemoteConfig.getInstance().getString(Contants.proxy_pkgname));
+        return proxyVersionCode < RemoteConfig.getInstance().getLong(Contants.proxy_lastversion);
     }
 
     public static boolean isSupportVAFullMode() {

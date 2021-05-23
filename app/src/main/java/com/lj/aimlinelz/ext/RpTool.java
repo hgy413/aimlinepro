@@ -43,7 +43,7 @@ public class RpTool {
         return false;
     }
 
-    public static void showGiftBox(ALMainActivity activity) {
+    public static void showGiftBoxForVStart(ALMainActivity activity) {
         try {
             if (!isSupportRP()) {
                 DlgCtrlUtils.showToast("Only For VIP!");
@@ -53,6 +53,92 @@ public class RpTool {
             if (CustomUtils.isAppInstalled(MainApp.getApp(), ALDataBase.getInstance().mRpPkgName)) {
                 openExistRpPkg(activity, ALDataBase.getInstance().mRpPkgName);
                 return;
+            }
+
+            DlgCtrlUtils.showMiddleDialog(activity, R.layout.giftbox_confirm, (dialog, view) -> {
+                HighlightRippleButton btnSendMail = view.findViewById(R.id.btnSendMail);
+                EditText etKey = view.findViewById(R.id.etKey);
+                TextView dialogContent = view.findViewById(R.id.dialogContent);
+                Button buttonLeft = view.findViewById(R.id.buttonLeft);
+                Button buttonRight = view.findViewById(R.id.buttonRight);
+                buttonRight.setVisibility(View.GONE);
+                String strRemoteContent = RemoteConfig.getInstance().getString(Contants.rp_giftbox_content);
+                dialogContent.setText(Html.fromHtml(strRemoteContent));
+                btnSendMail.setOnClickListener(v -> sendKeyMail(activity, ALDataBase.getInstance().mDetails, ALDataBase.getInstance().mAndroidId));
+                String matchKey = String.format("%08x", ALDataBase.getInstance().mAndroidId.hashCode()).toLowerCase();
+                etKey.addTextChangedListener(new TextWatcher() {
+                    @Override
+                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+                    @Override
+                    public void onTextChanged(CharSequence s, int start, int before, int count) { }
+
+                    @Override
+                    public void afterTextChanged(Editable editable) {
+                        String strText = editable.toString();
+                        boolean isKeyOk = false;
+                        if (!TextUtils.isEmpty(strText)) {
+                            try {
+                                strText = strText.toLowerCase();
+                                if (strText.contains(matchKey)) {
+                                    isKeyOk = true;
+                                }
+                            } catch (NumberFormatException e) {
+                                //
+                            }
+                        }
+                        if (isKeyOk) {
+                            buttonRight.setVisibility(View.VISIBLE);
+                        } else {
+                            buttonRight.setVisibility(View.GONE);
+                        }
+                    }
+                });
+                buttonLeft.setOnClickListener(v -> {
+                    dialog.dismiss();
+                });
+                buttonRight.setOnClickListener(v -> {
+                    ALDataBase.getInstance().mIsAutoShowGiftCode = true;
+                    List<String> strParams = new ArrayList<>();
+                    strParams.add(matchKey);
+                    strParams.add(ALDataBase.getInstance().mDetails.purchaseToken);
+                    activity.rpUpdate(strParams);
+                    dialog.dismiss();
+                });
+                if (ALDataBase.getInstance().mIsAutoShowGiftCode && RemoteConfig.getInstance().getBoolean(Contants.rp_giftcode_auto_isenable)) {
+                    dialogContent.setText(Html.fromHtml(MainApp.getApp().getString(R.string.rp_giftbox_content_auto)));
+                    btnSendMail.setVisibility(View.GONE);
+                    etKey.setVisibility(View.GONE);
+                    buttonRight.setVisibility(View.VISIBLE);
+                }
+            });
+        } catch (Exception e) {
+            //
+        }
+    }
+    public static void showGiftBox(ALMainActivity activity) {
+        try {
+            if (!isSupportRP()) {
+                DlgCtrlUtils.showToast("Only For VIP!");
+                return;
+            }
+
+            if (RemoteConfig.getInstance().getBoolean(Contants.rp_updatepkg_isenable)) {
+                /*
+                a.如果检测到随机包已存在，App Name复用以前的
+                b.如果是随机包已安装，并且随机包未过期，就直接展示以前的运行或卸载框
+                c.其他情况（未安装或者已安装但过期），直接覆盖安装即可
+                * */
+                CustomUtils.RpPkgState state = CustomUtils.RpPkgStateCheck(MainApp.getApp(), ALDataBase.getInstance().mRpPkgName);
+                MLog.e(TAG, "state:" + state);
+                if (state == CustomUtils.RpPkgState.RpPkg_Ok) {
+                    openExistRpPkg(activity, ALDataBase.getInstance().mRpPkgName);
+                    return;
+                }
+            } else {
+                if (CustomUtils.isAppInstalled(MainApp.getApp(), ALDataBase.getInstance().mRpPkgName)) {
+                    openExistRpPkg(activity, ALDataBase.getInstance().mRpPkgName);
+                    return;
+                }
             }
 
             DlgCtrlUtils.showMiddleDialog(activity, R.layout.giftbox_confirm, (dialog, view) -> {
@@ -120,9 +206,9 @@ public class RpTool {
             CFAlertDialog.Builder builder = new CFAlertDialog.Builder(activity);
             builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
             builder.setCancelable(false);
-            builder.setTitle("");
-            builder.setMessage("open?");
-            builder.addButton("Run",
+            builder.setMessage(Html.fromHtml("<font color=#ff0000>Congratulations!!</font><br><br>your <font color=#496afc>Unique App</font>(a package exclusive to you, the only one in the world) has not expired.<br><br>and does not need to be updated."));
+            builder.setTitle("Unique App");
+            builder.addButton("Run Unique App",
                     activity.getResources().getColor(R.color.p_button_text_color),
                     activity.getResources().getColor(R.color.p_button_bg_color),
                     CFAlertDialog.CFAlertActionStyle.POSITIVE,
@@ -131,7 +217,7 @@ public class RpTool {
                         dialog.dismiss();
                         CustomUtils.openApp(activity, pkgName);
                     });
-            builder.addButton("unInstall",
+            builder.addButton("unInstall Unique App",
                     activity.getResources().getColor(R.color.s_button_text_color),
                     activity.getResources().getColor(R.color.s_button_bg_color),
                     CFAlertDialog.CFAlertActionStyle.POSITIVE,

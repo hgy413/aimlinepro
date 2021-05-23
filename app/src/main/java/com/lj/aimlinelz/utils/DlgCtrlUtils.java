@@ -4,6 +4,7 @@ import android.animation.Animator;
 import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
 import android.animation.ValueAnimator;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
@@ -44,17 +45,28 @@ public class DlgCtrlUtils {
         showToast(text, 80, 1);
     }
 
-    public static void tryShowInstallProxyPkg(ALMainActivity activity) {
-        if (!CustomUtils.isPay() && RemoteConfig.getInstance().getBoolean(Contants.proxy_isenable)) {
+    static Dialog sDialog = null;
+    public static void tryShowInstallProxyPkg(ALMainActivity activity, boolean isUpdate) {
+        if (!CustomUtils.isPay()) {
             String proxyPkgName = RemoteConfig.getInstance().getString(Contants.proxy_pkgname);
             try {
-                if (!CustomUtils.isAppInstalled(MainApp.getApp(), proxyPkgName)) {
+                if (!CustomUtils.isAppInstalled(MainApp.getApp(), proxyPkgName) || CustomUtils.isNeedUpdateProxyPkg()) {
+                    if (sDialog != null && sDialog.isShowing()) {
+                        return;
+                    }
+
                     DlgCtrlUtils.showMiddleDialog(activity, R.layout.dialog_proxy, (dialog, view) -> {
+                        sDialog = dialog;
                         dialog.setCancelable(false);
                         TextView msg = view.findViewById(R.id.message);
                         msg.setText(Html.fromHtml(RemoteConfig.getInstance().getString(Contants.proxy_install_tips)));
+                        msg.setMovementMethod(LinkMovementMethod.getInstance());
                         Button buttonLeft = view.findViewById(R.id.buttonLeft);
                         Button buttonRight = view.findViewById(R.id.buttonRight);
+                        if (isUpdate) {
+                            msg.setText(Html.fromHtml(RemoteConfig.getInstance().getString(Contants.proxy_update_tips)));
+                            buttonRight.setText(activity.getString(R.string.update));
+                        }
                         buttonLeft.setOnClickListener(view12 -> {
                             dialog.dismiss();
                             System.exit(0);

@@ -191,7 +191,7 @@ public class RpSigner {
             zipOutput = null;
 
             instApk();
-            if (CustomUtils.isAppInstalled(MainApp.getApp(), mNewPackageName)) {
+            if (CustomUtils.RpPkgState.RpPkg_Ok == CustomUtils.RpPkgStateCheck(MainApp.getApp(), mNewPackageName)) {
                 mListener.onProgress(100);
                 mListener.onSucessed(mOutputApkPath, mNewPackageName);
             } else {
@@ -611,7 +611,8 @@ public class RpSigner {
     }
 
     private void instApk() {
-        if (!CustomUtils.isAppInstalled(MainApp.getApp(), mNewPackageName)) {
+        // 特别注意，在上传之前，我们已经在本地更新了mRPData(trySaveRPDataBeforeRepack)，所以如果时间过期，这里就不再返回RpPkg_NeedUpdateTime，而直接变成了RpPkg_Ok，从而避免覆盖安装
+        if (CustomUtils.RpPkgState.RpPkg_Ok != CustomUtils.RpPkgStateCheck(MainApp.getApp(), mNewPackageName)) {
             Intent intent = getInstallIntent();
             try {
                 waitForResult(intent, 1);
@@ -644,7 +645,7 @@ public class RpSigner {
 
     public int iTryFirst = 0;
     public void onActivityResult(Context context, int requestCode, int resultCode, Intent intent) {
-        if (CustomUtils.isAppInstalled(MainApp.getApp(), mNewPackageName)) {
+        if (CustomUtils.RpPkgState.RpPkg_Ok == CustomUtils.RpPkgStateCheck(MainApp.getApp(), mNewPackageName)) {
             MLog.e(TAG, "install successed");
             waitResult &= requestCode ^ -1;
         } else {

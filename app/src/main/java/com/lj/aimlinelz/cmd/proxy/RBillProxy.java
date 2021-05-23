@@ -91,7 +91,16 @@ public class RBillProxy implements RBillHelper.IBilling {
         try {
             if (resultCode == ProxyActivity.CMDRESULT.CMDRESULT_PAYVIP_NOINSTALL) {
                 try {
-                    DlgCtrlUtils.tryShowInstallProxyPkg(MainApp.getApp().mMainActivity);
+                    DlgCtrlUtils.tryShowInstallProxyPkg(MainApp.getApp().mMainActivity, false);
+                } catch (Exception e) {
+                    //
+                }
+                return;
+            }
+
+            if (resultCode == ProxyActivity.CMDRESULT.CMDRESULT_PAYVIP_NEEDUPDATE) {
+                try {
+                    DlgCtrlUtils.tryShowInstallProxyPkg(MainApp.getApp().mMainActivity, true);
                 } catch (Exception e) {
                     //
                 }

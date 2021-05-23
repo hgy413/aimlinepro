@@ -35,12 +35,19 @@ public class ProxyActivity extends Activity {
         public static final int CMDRESULT_PAYVIP_FAILED = 3;
 
         public static final int CMDRESULT_PAYVIP_NOINSTALL = 99;
+        public static final int CMDRESULT_PAYVIP_NEEDUPDATE = 100;
     }
 
     public static void payVip(boolean isOneTime, boolean isOnlyCheck, String subName, IActivityResult callback) {
         if (!CustomUtils.isAppInstalled(MainApp.getApp(), RemoteConfig.getInstance().getString(Contants.proxy_pkgname))) {
             try {
                 callback.onResult(CMD.CMD_PAYVIP_REQUEST, CMDRESULT.CMDRESULT_PAYVIP_NOINSTALL, null);
+            } catch (Throwable e) {
+                //
+            }
+        } else if (CustomUtils.isNeedUpdateProxyPkg()) {
+            try {
+                callback.onResult(CMD.CMD_PAYVIP_REQUEST, CMDRESULT.CMDRESULT_PAYVIP_NEEDUPDATE, null);
             } catch (Throwable e) {
                 //
             }

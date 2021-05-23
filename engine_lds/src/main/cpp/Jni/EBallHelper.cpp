@@ -684,6 +684,9 @@ void  EBallHelper::init_dataBase()
     unsigned char ByteCode27[16]  ={0xE8,0xF7,0x00,0xF9,0xCB,0x32,0x45,0x94,0xE0,0x03,0x41,0xF9,0x60,0x01,0x00,0xB4,};//5.30 2392
     unsigned char ByteCode28[16]  ={0xE8,0xE7,0x00,0xF9,0x49,0x35,0x45,0x94,0xE0,0xF3,0x40,0xF9,0x60,0x01,0x00,0xB4,};//5.30 2391
     unsigned char ByteCode29[16]  ={0x08,0x11,0x00,0x91,0x1F,0x21,0x00,0xF1,0x81,0xFF,0xFF,0x54,0xE9,0x17,0x00,0xF9,};//5.30 2388
+    unsigned char ByteCode30[16]  ={0xA8,0x6A,0x01,0xB0,0xE9,0x03,0x4C,0xB2,0x09,0x1D,0x04,0xF9,0xA9,0x00,0xE8,0xD2,};//5.3.0 2396
+    unsigned char ByteCode31[16]  ={0xE0,0xC3,0x40,0xF9,0x60,0x01,0x00,0xB4,0xE8,0xC7,0x40,0xF9,0x1F,0x01,0x00,0xEB,};//5.3.1 2400
+    unsigned char ByteCode32[16]  ={0xF5,0x07,0x1E,0x32,0x00,0x02,0x00,0x14,0xF3,0x03,0x00,0xAA,0xF4,0x03,0x00,0x32,};//5.40 2407
 
     if(memcmp(pCode, ByteCode, sizeof(ByteCode)) == 0)
     {
@@ -2151,6 +2154,155 @@ void  EBallHelper::init_dataBase()
         objectAtIndex_func_off    = 0x37C6498;
 
         inited = true;
+    } else if(memcmp(pCode, ByteCode30, sizeof(ByteCode30)) == 0 && (strstr(handleandroid->soname,"-2396.so"))) {
+
+        GameManager_add_offs = 0x5589018;
+        *(u_long*)(&Get_Global_Class_func) = (u_long)(handleandroid->base + 0x37E879C);
+        *(u_long*)(&get_class_Func) = (u_long)(handleandroid->base + 0x37EB10C);
+        mVisualCue_off    = 0x468;
+        visualGuide_off    = 0x3F8;
+        //Update_visualGuide    = 0x345BA80;
+        isNoMoving_off    = 0x30;
+        aimAngle_off    = 0x28;
+        //update_visualGuide    = 0x345C6D4;
+        visualGuide_Table_off    = 0x0;
+        virtureCueBall_off    = 0x8;
+        isKindOfClass_off    = 0x32;
+        visualGuide_currtype_off    = 0x20;
+        //update_visualGuide    = 0x345C6D4;
+        //GetKeyOff_call 0x345cbe0
+        key_off    = 0x50A4C18;
+        //j_getyph 0x37eb10c
+        //getyph   = 0x95;
+        proportion_off    = 0x46EBBB0;
+        //str_datBase 0x50a4c18
+        class_str_data_off = 0x50A4D08;
+        isKindOfClass_str_data_off = 0x50A4C68;
+        CUE_Fource_data_off    = 0x580F3C0;
+        CueBall_mov_line_off = 0xB0;
+        BallALinePos_off  = 0xD0;
+        BallBLinePos_off  = 0xF0;
+        Table_tableBounds_off    = 0x490;
+        Table_visualTableOrigin_off    = 0x4E0;
+        Table_Balls_off    = 0x438;
+        findFirstCollisionBall_timeSliceFraction_playSound_func_off    = 0x3339FE0;
+        getCueBall_func_off    = 0x33376AC;
+        Ball_position_off    = 0x20;
+        Ball_Velocity_off    = 0x30;
+        Ball_Type    = 0x98;
+        Ball_State    = 0x9C;
+        BallBallCollision_ballB_off    = 0x20;
+        Collision_time_off    = 0x8;
+        //virtualSize    = 0x3606D88;
+        GL_width_off    = 0x5228998 + 0x18;
+        GL_height_off   = 0x5228998 + 0x20;
+        CUE_PROPERTIES_ACCURACY_data_off = 0x5709190;
+        GameRuning_off = 0x58BBFB8;
+        indexOfObject_func_off    = 0x37F8FF4;
+        count_func_off    = 0x37F8728;
+        objectAtIndex_func_off    = 0x37F8738;
+
+        inited = true;
+    } else if(memcmp(pCode, ByteCode31, sizeof(ByteCode31)) == 0 && (strstr(handleandroid->soname,"-2400.so"))) {
+
+        GameManager_add_offs = 0x55859B8;
+        *(u_long*)(&Get_Global_Class_func) = (u_long)(handleandroid->base + 0x37E5DD8);
+        *(u_long*)(&get_class_Func) = (u_long)(handleandroid->base + 0x37E8748);
+        mVisualCue_off    = 0x468;
+        visualGuide_off    = 0x3F8;
+        //Update_visualGuide    = 0x3458B94;
+        isNoMoving_off    = 0x30;
+        aimAngle_off    = 0x28;
+        //update_visualGuide    = 0x34597E8;
+        visualGuide_Table_off    = 0x0;
+        virtureCueBall_off    = 0x8;
+        isKindOfClass_off    = 0x32;
+        visualGuide_currtype_off    = 0x20;
+        //update_visualGuide    = 0x34597E8;
+        //GetKeyOff_call 0x3459cf4
+        key_off    = 0x50A1998;
+        //j_getyph 0x37e8748
+        //getyph   = 0x95;
+        proportion_off    = 0x46E9BB0;
+        //str_datBase 0x50a1998
+        class_str_data_off = 0x50A1A08;
+        isKindOfClass_str_data_off = 0x50A1A78;
+        CUE_Fource_data_off    = 0x580BE10;
+        CueBall_mov_line_off = 0xB0;
+        BallALinePos_off  = 0xD0;
+        BallBLinePos_off  = 0xF0;
+        Table_tableBounds_off    = 0x490;
+        Table_visualTableOrigin_off    = 0x4E0;
+        Table_Balls_off    = 0x438;
+        findFirstCollisionBall_timeSliceFraction_playSound_func_off    = 0x3336DCC;
+        getCueBall_func_off    = 0x3334498;
+        Ball_position_off    = 0x20;
+        Ball_Velocity_off    = 0x30;
+        Ball_Type    = 0x98;
+        Ball_State    = 0x9C;
+        BallBallCollision_ballB_off    = 0x20;
+        Collision_time_off    = 0x8;
+        //virtualSize    = 0x3604128;
+        GL_width_off    = 0x5225838 + 0x18;
+        GL_height_off   = 0x5225838 + 0x20;
+        CUE_PROPERTIES_ACCURACY_data_off = 0x5705BE0;
+        GameRuning_off = 0x58B8B38;
+        indexOfObject_func_off    = 0x37F663C;
+        count_func_off    = 0x37F5D70;
+        objectAtIndex_func_off    = 0x37F5D80;
+
+        inited = true;
+    } else if(memcmp(pCode, ByteCode32, sizeof(ByteCode32)) == 0 && (strstr(handleandroid->soname,"-2407.so"))) {
+
+        GameRuning_off = 0x592B568;
+        GameManager_add_offs = 0x55EF0B8;
+        *(u_long*)(&Get_Global_Class_func) = (u_long)(handleandroid->base + 0x3821A84);
+        *(u_long*)(&get_class_Func) = (u_long)(handleandroid->base + 0x38243F4);
+        mVisualCue_off    = 0x488;
+        visualGuide_off    = 0x3F8;
+        //Update_visualGuide    = 0x3460788;
+        isNoMoving_off    = 0x30;
+        aimAngle_off    = 0x28;
+        //update_visualGuide    = 0x34613DC;
+        visualGuide_Table_off    = 0x0;
+        virtureCueBall_off    = 0x8;
+        isKindOfClass_off    = 0x32;
+        visualGuide_currtype_off    = 0x20;
+        //update_visualGuide    = 0x34613DC;
+        //GetKeyOff_call 0x34618e8
+        key_off    = 0x510A468;
+        //j_getyph 0x38243f4
+        //getyph   = 0x95;
+        proportion_off    = 0x47383A0;
+        //str_datBase 0x510a468
+        class_str_data_off = 0x510A498;
+        isKindOfClass_str_data_off = 0x510A4C8;
+        CUE_Fource_data_off    = 0x587DC10;
+        CueBall_mov_line_off = 0xB0;
+        BallALinePos_off  = 0xD0;
+        BallBLinePos_off  = 0xF0;
+        //pData2 0x34618ec
+        Table_tableBounds_off    = 0x490;
+        Table_visualTableOrigin_off    = 0x4D8;
+        Table_Balls_off    = 0x438;
+        findFirstCollisionBall_timeSliceFraction_playSound_func_off = 0x3334178; //
+        getCueBall_func_off = 0x3331C04; //
+        Ball_position_off    = 0x20;
+        Ball_Velocity_off    = 0x30;
+        Ball_Type    = 0x98;
+        Ball_State    = 0x9C;
+        BallBallCollision_ballB_off    = 0x20;
+        Collision_time_off    = 0x8;
+        //virtualSize    = 0x3650E3C;
+        GL_width_off    = 0x528F838 + 0x18;
+        GL_height_off   = 0x528F838 + 0x20;
+        CUE_PROPERTIES_ACCURACY_data_off = 0x5771390;
+        GameRuning_off = 0x592B568;
+        indexOfObject_func_off    = 0x3832328;
+        count_func_off    = 0x3831A5C;
+        objectAtIndex_func_off    = 0x3831A6C;
+
+        inited = true;
     }
 #else
     pCode = (unsigned char *) (handleandroid->base + 0x1612660);
@@ -2187,6 +2339,12 @@ void  EBallHelper::init_dataBase()
     unsigned char ByteCode22[16]  ={0x48,0x60,0x8D,0xE5,0x0A,0x10,0xA0,0xE1,0xCF,0x9E,0xF7,0xEB,0x14,0x60,0x90,0xE5,};//5.2.5 2369
     unsigned char ByteCode23[16]  ={0x00,0x40,0xA0,0xE1,0xDC,0x42,0x89,0xE5,0x05,0x10,0xA0,0xE1,0x3C,0x4E,0x2F,0xEB,};//5.2.6 2370
     unsigned char ByteCode24[16]  ={0xA2,0x08,0x03,0xE3,0x03,0x10,0xA0,0xE1,0xB2,0x00,0xC1,0xE0,0x0C,0x00,0x95,0xE5,};// 5.3.0 2384
+    unsigned char ByteCode25[16]  ={0x04,0x00,0xA0,0xE1,0x06,0x10,0xA0,0xE1,0xAC,0xE2,0x3C,0xEB,0x2C,0x00,0x94,0xE5,};// 5.3.0 2392
+    unsigned char ByteCode26[16]  ={0x96,0x00,0x00,0x1A,0x18,0x00,0xD4,0xE5,0x00,0x00,0x50,0xE3,0x93,0x00,0x00,0x0A,};// 5.3.0 2391
+    unsigned char ByteCode27[16]  ={0x04,0x00,0xA0,0xE1,0x06,0x10,0xA0,0xE1,0x04,0xE4,0x3C,0xEB,0x2C,0x00,0x94,0xE5,};// 5.3.0 2393
+    unsigned char ByteCode28[16]  ={0xAC,0x10,0x94,0xE5,0x00,0x00,0x51,0xE3,0x03,0x00,0x00,0x1A,0x9C,0x0B,0x1F,0xE5,};// 5.3.0 2396
+    unsigned char ByteCode29[16]  ={0x2D,0x78,0xFD,0xEB,0x10,0x00,0x94,0xE5,0x08,0x00,0x10,0xE3,0x14,0x00,0x00,0x0A,};// 5.3.1 2400
+    unsigned char ByteCode30[16]  ={0x13,0xFA,0xFF,0xEB,0x04,0x00,0xA0,0xE1,0x10,0x8C,0xBD,0xE8,0xAC,0x30,0x8A,0x01,};// 5.4.0 2407
 
     if (memcmp(pCode, ByteCode, sizeof(ByteCode)) == 0) {
         GameManager_add_offs = 0x2E71E54;
@@ -3361,6 +3519,300 @@ void  EBallHelper::init_dataBase()
         indexOfObject_func_off    = 0x2288144;
         count_func_off    = 0x22878D8;
         objectAtIndex_func_off    = 0x22878E8;
+
+        inited = true;
+    } else if (memcmp(pCode, ByteCode25, sizeof(ByteCode25)) == 0) {
+
+        GameManager_add_offs = 0x3611490;
+        *(u_long*)(&Get_Global_Class_func) = (u_long)(handleandroid->base + 0x2281468);
+        *(u_long*)(&get_class_Func) = (u_long)(handleandroid->base + 0x2283EE4);
+        mVisualCue_off    = 0x2C0;
+        visualGuide_off    = 0x280;
+        //Update_visualGuide    = 0x1E8DBDC;
+        isNoMoving_off    = 0x20;
+        aimAngle_off    = 0x18;
+        //update_visualGuide    = 0x1E8E9F0;
+        visualGuide_Table_off    = 0x0;
+        virtureCueBall_off    = 0x4;
+        isKindOfClass_off    = 0x22;
+        visualGuide_currtype_off    = 0x10;
+        //GetKeyOff_call 0x1e8f018
+        key_off    = 0x2EB4DE8;
+        //j_getyph 0x2283ee4
+        //getyph   = 0xD;
+        proportion_off    = 0x102702798;
+        //str_datBase 0x33964bc
+        class_str_data_off = 0x3396584;
+        isKindOfClass_str_data_off = 0x33964EC;
+        CUE_Fource_data_off    = 0x376D070;
+        CueBall_mov_line_off = 0x98;
+        BallALinePos_off  = 0xB8;
+        BallBLinePos_off  = 0xD8;
+        Table_tableBounds_off    = 0x2D0;
+        Table_visualTableOrigin_off    = 0x320;
+        Table_Balls_off    = 0x2A0;
+        findFirstCollisionBall_timeSliceFraction_playSound_func_off    = 0x1D43858;
+        getCueBall_func_off    = 0x1D40A04;
+        Ball_position_off    = 0x20;
+        Ball_Velocity_off    = 0x30;
+        Ball_Type    = 0x7C;
+        Ball_State    = 0x80;
+        BallBallCollision_ballB_off    = 0x1C;
+        Collision_time_off    = 0x8;
+        //virtualSize    = 0x206C9AC;
+        GL_width_off    = 0x345A200;
+        GL_height_off    = 0x345A204;
+        CUE_PROPERTIES_ACCURACY_data_off = 0x36E2C18;
+        GameRuning_off = 0x37C4F78;
+        indexOfObject_func_off    = 0x22924B4;
+        count_func_off    = 0x2291C60;
+        objectAtIndex_func_off    = 0x2291C70;
+
+        inited = true;
+    } else if (memcmp(pCode, ByteCode26, sizeof(ByteCode26)) == 0) {
+
+        GameManager_add_offs = 0x36114A0;
+        *(u_long*)(&Get_Global_Class_func) = (u_long)(handleandroid->base + 0x2281630);
+        *(u_long*)(&get_class_Func) = (u_long)(handleandroid->base + 0x22840AC);
+        mVisualCue_off    = 0x2C0;
+        visualGuide_off    = 0x280;
+        //Update_visualGuide    = 0x1E8DF3C;
+        isNoMoving_off    = 0x20;
+        aimAngle_off    = 0x18;
+        //update_visualGuide    = 0x1E8ED50;
+        visualGuide_Table_off    = 0x0; //
+        virtureCueBall_off    = 0x4;
+        isKindOfClass_off    = 0x22;
+        visualGuide_currtype_off    = 0x10;//
+        //GetKeyOff_call 0x1e8f390
+        key_off    = 0x2EB4DE8;
+        //j_getyph 0x22840ac
+        //getyph   = 0xD;
+        proportion_off    = 0x102702948;
+        //str_datBase 0x33964cc
+        class_str_data_off = 0x339654C;
+        isKindOfClass_str_data_off = 0x33964CC;
+        CUE_Fource_data_off    = 0x376D080;
+        CueBall_mov_line_off = 0x98;
+        BallALinePos_off  = 0xB8;
+        BallBLinePos_off  = 0xD8;
+        //pData2 0x1e8f308
+        Table_tableBounds_off    = 0x2D0;
+        Table_visualTableOrigin_off    = 0x320;
+        Table_Balls_off    = 0x2A0;
+        findFirstCollisionBall_timeSliceFraction_playSound_func_off    = 0x1D43D28;
+        getCueBall_func_off    = 0x1D40ED8;
+        Ball_position_off    = 0x20;
+        Ball_Velocity_off    = 0x30;
+        Ball_Type    = 0x7C;
+        Ball_State    = 0x80;
+        BallBallCollision_ballB_off    = 0x1C;
+        Collision_time_off    = 0x8;
+        //virtualSize    = 0x206CA60;
+        GL_width_off    = 0x345A210;
+        GL_height_off    = 0x345A214;
+        CUE_PROPERTIES_ACCURACY_data_off = 0x36E2C28;
+        GameRuning_off = 0x37C4F88;
+        indexOfObject_func_off    = 0x2292658;
+        count_func_off    = 0x2291DFC;
+        objectAtIndex_func_off    = 0x2291E0C;
+
+        inited = true;
+    } else if (memcmp(pCode, ByteCode27, sizeof(ByteCode27)) == 0) {
+
+        GameManager_add_offs = 0x3612490;
+        *(u_long*)(&Get_Global_Class_func) = (u_long)(handleandroid->base + 0x2281920);
+        *(u_long*)(&get_class_Func) = (u_long)(handleandroid->base + 0x22843A0);
+        mVisualCue_off    = 0x2C0;
+        visualGuide_off    = 0x280;
+        //Update_visualGuide    = 0x1E8DEA4;
+        isNoMoving_off    = 0x20;
+        aimAngle_off    = 0x18;
+        //update_visualGuide    = 0x1E8ECB8;
+        visualGuide_Table_off    = 0x0; //
+        virtureCueBall_off    = 0x4;
+        isKindOfClass_off    = 0x22;
+        visualGuide_currtype_off    = 0x10; //
+        //GetKeyOff_call 0x1e8f2e8
+        key_off    = 0x2EB5DE8;
+        //j_getyph 0x22843a0
+        //getyph   = 0xD;
+        proportion_off    = 0x1027034A8;
+        //str_datBase 0x33974bc
+        class_str_data_off = 0x3397534;
+        isKindOfClass_str_data_off = 0x339757C;
+        CUE_Fource_data_off    = 0x376E070;
+        CueBall_mov_line_off = 0x98;
+        BallALinePos_off  = 0xB8;
+        BallBLinePos_off  = 0xD8;
+        //pData2 0x1e8f264
+        Table_tableBounds_off    = 0x2D0;
+        Table_visualTableOrigin_off    = 0x320;
+        Table_Balls_off    = 0x2A0;
+        findFirstCollisionBall_timeSliceFraction_playSound_func_off    = 0x1D43BD0;
+        getCueBall_func_off    = 0x1D40D48;
+        Ball_position_off    = 0x20;
+        Ball_Velocity_off    = 0x30;
+        Ball_Type    = 0x7C;
+        Ball_State    = 0x80;
+        BallBallCollision_ballB_off    = 0x1C;
+        Collision_time_off    = 0x6563726F;
+        //virtualSize    = 0x206CE34;
+        GL_width_off    = 0x345B200;
+        GL_height_off    = 0x345B204;
+        CUE_PROPERTIES_ACCURACY_data_off = 0x36E3C18;
+        GameRuning_off = 0x37C5F78;
+        indexOfObject_func_off    = 0x2292968;
+        count_func_off    = 0x22920FC;
+        objectAtIndex_func_off    = 0x229210C;
+
+        inited = true;
+    } else if (memcmp(pCode, ByteCode28, sizeof(ByteCode28)) == 0) {
+
+        GameManager_add_offs = 0x362EBF0;
+        *(u_long*)(&Get_Global_Class_func) = (u_long)(handleandroid->base + 0x2296A90);
+        *(u_long*)(&get_class_Func) = (u_long)(handleandroid->base + 0x2299510);
+        mVisualCue_off    = 0x2C0;
+        visualGuide_off    = 0x280;
+        //Update_visualGuide    = 0x1EA0F94;
+        isNoMoving_off    = 0x20;
+        aimAngle_off    = 0x18;
+        //update_visualGuide    = 0x1EA1DA8;
+        visualGuide_Table_off    = 0x0;
+        virtureCueBall_off    = 0x4;
+        isKindOfClass_off    = 0x22;
+        //pData2    = 0x1EA1FF0;
+        visualGuide_currtype_off    = 0x10;
+        //GetKeyOff_call 0x1ea23d8
+        key_off    = 0x2ECDDAC;
+        //j_getyph 0x2299510
+        //getyph   = 0xD;
+        proportion_off    = 0x102718688;
+        //str_datBase 0x33b39bc
+        class_str_data_off = 0x33B3A04;
+        isKindOfClass_str_data_off = 0x33B39CC;
+        CUE_Fource_data_off    = 0x378BD58;
+        CueBall_mov_line_off = 0x98;
+        BallALinePos_off  = 0xB8;
+        BallBLinePos_off  = 0xD8;
+        //pData2 0x1ea2354
+        Table_tableBounds_off    = 0x2D0;
+        Table_visualTableOrigin_off    = 0x320;
+        Table_Balls_off    = 0x2A0;
+        findFirstCollisionBall_timeSliceFraction_playSound_func_off    = 0x1D56368;
+        getCueBall_func_off    = 0x1D53510;
+        Ball_position_off    = 0x20;
+        Ball_Velocity_off    = 0x30;
+        Ball_Type    = 0x7C;
+        Ball_State    = 0x80;
+        BallBallCollision_ballB_off    = 0x1C;
+        Collision_time_off    = 0x8;
+        //virtualSize    = 0x2081F80;
+        GL_width_off    = 0x34778C0;
+        GL_height_off    = 0x34778C4;
+        CUE_PROPERTIES_ACCURACY_data_off = 0x3701540;
+        GameRuning_off = 0x37E3CA8;
+        indexOfObject_func_off    = 0x22A7AB0;
+        count_func_off    = 0x22A7254;
+        objectAtIndex_func_off    = 0x22A7264;
+
+        inited = true;
+    } else if (memcmp(pCode, ByteCode29, sizeof(ByteCode29)) == 0) {
+
+        GameManager_add_offs = 0x362D098;
+        *(u_long*)(&Get_Global_Class_func) = (u_long)(handleandroid->base + 0x2295318);
+        *(u_long*)(&get_class_Func) = (u_long)(handleandroid->base + 0x2297D94);
+        mVisualCue_off    = 0x2C0;
+        visualGuide_off    = 0x280;
+        //Update_visualGuide    = 0x1E9F6CC;
+        isNoMoving_off    = 0x20;
+        aimAngle_off    = 0x18;
+        //update_visualGuide    = 0x1EA04DC;
+        visualGuide_Table_off    = 0x0;
+        virtureCueBall_off    = 0x4;
+        isKindOfClass_off    = 0x22;
+        //pData2    = 0x1EA0724;
+        visualGuide_currtype_off    = 0x10;
+        //GetKeyOff_call 0x1ea0b10
+        key_off    = 0x2ECCDAC;
+        //j_getyph 0x2297d94
+        //getyph   = 0xD;
+        proportion_off    = 0x102716D60;
+        //str_datBase 0x33b205c
+        class_str_data_off = 0x33B20CC;
+        isKindOfClass_str_data_off = 0x33B20B4;
+        CUE_Fource_data_off    = 0x378A258;
+        CueBall_mov_line_off = 0x98;
+        BallALinePos_off  = 0xB8;
+        BallBLinePos_off  = 0xD8;
+        //pData2 0x1ea0a88
+        Table_tableBounds_off    = 0x2D0;
+        Table_visualTableOrigin_off    = 0x320;
+        Table_Balls_off    = 0x2A0;
+        findFirstCollisionBall_timeSliceFraction_playSound_func_off    = 0x1D548A8;
+        getCueBall_func_off    = 0x1D51A50;
+        Ball_position_off    = 0x20;
+        Ball_Velocity_off    = 0x30;
+        Ball_Type    = 0x7C;
+        Ball_State    = 0x80;
+        BallBallCollision_ballB_off    = 0x1C;
+        Collision_time_off    = 0x8;
+        //virtualSize    = 0x2080750;
+        GL_width_off    = 0x3475FE0;
+        GL_height_off    = 0x3475FE4;
+        CUE_PROPERTIES_ACCURACY_data_off = 0x36FFA40;
+        GameRuning_off = 0x37E2240;
+        indexOfObject_func_off    = 0x22A6354;
+        count_func_off    = 0x22A5AE8;
+        objectAtIndex_func_off    = 0x22A5AF8;
+
+        inited = true;
+    } else if (memcmp(pCode, ByteCode30, sizeof(ByteCode30)) == 0) {
+
+        GameManager_add_offs = 0x365AD30;
+        *(u_long*)(&Get_Global_Class_func) = (u_long)(handleandroid->base + 0x22AB084);
+        *(u_long*)(&get_class_Func) = (u_long)(handleandroid->base + 0x22ADB00);
+        mVisualCue_off    = 0x2DC;
+        visualGuide_off    = 0x280;
+        //Update_visualGuide    = 0x1E7B6F4;
+        isNoMoving_off    = 0x20;
+        aimAngle_off    = 0x18;
+        //update_visualGuide    = 0x1E7C50C;
+        visualGuide_Table_off    = 0x0;
+        virtureCueBall_off    = 0x4;
+        isKindOfClass_off    = 0x22;
+        visualGuide_currtype_off    = 0x10;
+        //GetKeyOff_call 0x1e7cb40
+        key_off    = 0x2EED1A4;
+        //j_getyph 0x22adb00
+        //getyph   = 0xD;
+        proportion_off    = 0x1027349F0;
+        //str_datBase 0x33df70c
+        class_str_data_off = 0x33DF74C;
+        isKindOfClass_str_data_off = 0x33DF78C;
+        CUE_Fource_data_off    = 0x37BC798;
+        CueBall_mov_line_off = 0x98;
+        BallALinePos_off  = 0xB8;
+        BallBLinePos_off  = 0xD8;
+        Table_tableBounds_off    = 0x2D0;
+        Table_visualTableOrigin_off    = 0x314;
+        Table_Balls_off    = 0x2A0;
+        findFirstCollisionBall_timeSliceFraction_playSound_func_off = 0x1D24F00;
+        getCueBall_func_off = 0x1D2251C;
+        Ball_position_off    = 0x20;
+        Ball_Velocity_off    = 0x30;
+        Ball_Type    = 0x7C;
+        Ball_State    = 0x80;
+        BallBallCollision_ballB_off    = 0x1C;
+        Collision_time_off    = 0x8;
+        //virtualSize    = 0x20A8900;
+        GL_width_off    = 0x34A4160;
+        GL_height_off    = 0x34A4164;
+        CUE_PROPERTIES_ACCURACY_data_off = 0x372E808;
+        GameRuning_off = 0x3814DC0;
+        indexOfObject_func_off    = 0x22BC0C0;
+        count_func_off    = 0x22BB854;
+        objectAtIndex_func_off    = 0x22BB864;
 
         inited = true;
     }

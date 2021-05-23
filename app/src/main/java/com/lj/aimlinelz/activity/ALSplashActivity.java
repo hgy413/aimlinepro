@@ -319,7 +319,7 @@ public class ALSplashActivity extends ALBaseActivity {
         String mainPkgName = RemoteConfig.getInstance().getString(Contants.rp_mainapp_pkgname);
         MLog.e(TAG, "mainPkgName:" + mainPkgName);
         boolean isInstallMain = CustomUtils.isAppInstalled(this, mainPkgName);
-        String strBtn = "OPen MainApp to generate";
+        String strBtn = "Open MainApp to generate";
         if (!isInstallMain) {
             strBtn = "Download MainApp to generate";
         }
@@ -348,7 +348,8 @@ public class ALSplashActivity extends ALBaseActivity {
                         }
                     }
                     MainApp.getApp().postDelayed(() -> {
-                        RpHelper.uninstallPackageForResult(ALSplashActivity.this, MainApp.getApp().getPackageName(), 335);
+                        // 砍掉立即卸载随机包的流程 改为覆盖升级
+                        // RpHelper.uninstallPackageForResult(ALSplashActivity.this, MainApp.getApp().getPackageName(), 335);
                         finish();
                         System.exit(0);
                     }, 2000L);

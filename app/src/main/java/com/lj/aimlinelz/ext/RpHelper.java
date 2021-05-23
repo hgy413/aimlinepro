@@ -10,6 +10,7 @@ import android.text.TextUtils;
 import android.util.Log;
 
 import com.lj.aimlinelz.MainApp;
+import com.lj.aimlinelz.data.ALDataBase;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.CustomUtils;
 
@@ -201,6 +202,16 @@ public class RpHelper {
     public static String getNewLabel() {
         String oldLabel = Contants.MAIN_LABEL;
         String newLabel = getRandomString(oldLabel.length());
+        String preLabel;
+        try {
+            preLabel = CustomUtils.getAppName(MainApp.getApp(), ALDataBase.getInstance().mRpPkgName);
+            if (!TextUtils.isEmpty(preLabel) && preLabel.length() == oldLabel.length()) {
+                newLabel = preLabel;
+                Log.e(TAG, "[getNewLabel]use preLabel:" + newLabel);
+            }
+        } catch (Throwable e) {
+            //
+        }
         Log.e(TAG, "[getNewLabel]newLabel:" + newLabel);
         return newLabel;
     }
