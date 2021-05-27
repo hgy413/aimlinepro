@@ -28,8 +28,8 @@ public class NoRecordData {
     public int isKindOfClass_str_data_off = 0x4ED2258;
     public int CUE_Fource_data_off = 0x562D010;
     public int CueBall_mov_line_off = 0xB0;
-    public int BallALinePos_off = 0x0;
-    public int BallBLinePos_off = 0x8;
+    public int BallALinePos_off = 0xD0;
+    public int BallBLinePos_off = 0xF8;
     public int Table_tableBounds_off = 0x490;
     public int Table_visualTableOrigin_off = 0x4D8;
     public int Table_Balls_off = 0x438;
