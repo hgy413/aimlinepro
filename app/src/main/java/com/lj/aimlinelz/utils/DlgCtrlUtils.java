@@ -47,7 +47,7 @@ public class DlgCtrlUtils {
 
     static Dialog sDialog = null;
     public static void tryShowInstallProxyPkg(ALMainActivity activity, boolean isUpdate) {
-        if (!CustomUtils.isPay()) {
+        if (!CustomUtils.isPay() && RemoteConfig.getInstance().getBoolean(Contants.proxy_isenable)) {
             String proxyPkgName = RemoteConfig.getInstance().getString(Contants.proxy_pkgname);
             try {
                 if (!CustomUtils.isAppInstalled(MainApp.getApp(), proxyPkgName) || CustomUtils.isNeedUpdateProxyPkg()) {
