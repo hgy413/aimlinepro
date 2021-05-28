@@ -212,10 +212,10 @@ public class DataManagerActivity extends AppCompatActivity {
     }
 
     private void saveNRData() {
-//        APNoRecordData data = new APNoRecordData();
-//        APDataManager.getInstance().trySaveNRData(data);
-        NoRecordData32 data = new NoRecordData32();
-        DataManager.getInstance().trySaveNRData32(data);
+        NoRecordData data = new NoRecordData();
+        DataManager.getInstance().trySaveNRData(data);
+//        NoRecordData32 data = new NoRecordData32();
+//        DataManager.getInstance().trySaveNRData32(data);
     }
 
     private void queryNRData() {
