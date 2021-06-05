@@ -5,8 +5,8 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
-import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.PClient;
+import com.aimline.pro.client.core.PCore;
 
 /**
  * @author 247321543

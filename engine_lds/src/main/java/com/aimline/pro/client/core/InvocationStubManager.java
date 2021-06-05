@@ -14,6 +14,11 @@ import com.aimline.pro.client.hook.proxies.appops.AppOpsManagerStub;
 import com.aimline.pro.client.hook.proxies.appops.FlymePermissionServiceStub;
 import com.aimline.pro.client.hook.proxies.appops.SmtOpsManagerStub;
 import com.aimline.pro.client.hook.proxies.appwidget.AppWidgetManagerStub;
+import com.aimline.pro.client.hook.proxies.content.integrity.AppIntegrityManagerStub;
+import com.aimline.pro.client.hook.proxies.network.TetheringServiceStub;
+import com.aimline.pro.client.hook.proxies.os.StatsManagerStub;
+import com.aimline.pro.client.hook.proxies.os.UpdateEngineStub;
+import com.aimline.pro.client.hook.proxies.slice.SliceManagerStub;
 import com.aimline.pro.client.hook.proxies.task.ActivityTaskManagerStub;
 import com.aimline.pro.client.hook.proxies.audio.AudioManagerStub;
 import com.aimline.pro.client.hook.proxies.backup.BackupManagerStub;
@@ -223,6 +228,7 @@ public final class InvocationStubManager {
                 addInjector(new ShortcutServiceStub());
                 addInjector(new DevicePolicyManagerStub());
                 addInjector(new BatteryStatsHub());
+                addInjector(new UpdateEngineStub());
             }
             if (BuildCompat.isOreo()) {
                 addInjector(new AutoFillManagerStub());
@@ -231,6 +237,7 @@ public final class InvocationStubManager {
             if (BuildCompat.isPie()) {
                 addInjector(new SystemUpdateStub());
                 addInjector(new LockSettingsStub());
+                addInjector(new SliceManagerStub());
             }
             if (mirror.oem.IFlymePermissionService.TYPE != null) {
                 addInjector(new FlymePermissionServiceStub());
@@ -252,6 +259,9 @@ public final class InvocationStubManager {
             }
             if (Build.VERSION.SDK_INT >= 30) {
                 addInjector(new PermissionManagerStub());
+                addInjector(new AppIntegrityManagerStub());
+                addInjector(new TetheringServiceStub());
+                addInjector(new StatsManagerStub());
             }
             if ("samsung".equalsIgnoreCase(Build.BRAND) && BuildCompat.isQ()) {  // lds
                 addInjector(new SemClipboardStub());

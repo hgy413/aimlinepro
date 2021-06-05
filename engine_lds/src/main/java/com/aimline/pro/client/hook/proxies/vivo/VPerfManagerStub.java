@@ -4,8 +4,8 @@ package com.aimline.pro.client.hook.proxies.vivo;
 import com.aimline.pro.client.hook.base.BinderInvocationProxy;
 import com.aimline.pro.client.hook.base.BinderInvocationStub;
 import com.aimline.pro.client.hook.base.StaticMethodProxy;
-import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.feature.Features;
+import com.aimline.pro.helper.utils.VLog;
 
 import java.lang.reflect.Method;
 

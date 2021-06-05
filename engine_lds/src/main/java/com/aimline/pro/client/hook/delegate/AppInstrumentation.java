@@ -9,14 +9,14 @@ import android.content.res.TypedArray;
 import android.os.Build;
 import android.os.Bundle;
 
+import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.core.InvocationStubManager;
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.fixer.ActivityFixer;
 import com.aimline.pro.client.fixer.ContextFixer;
+import com.aimline.pro.client.hook.proxies.am.HCallbackStub;
 import com.aimline.pro.client.interfaces.IInjector;
 import com.aimline.pro.helper.compat.ActivityManagerCompat;
-import com.aimline.pro.client.PClient;
-import com.aimline.pro.client.hook.proxies.am.HCallbackStub;
 import com.aimline.pro.helper.utils.Reflect;
 
 import java.lang.reflect.Field;

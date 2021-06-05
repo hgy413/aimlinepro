@@ -56,7 +56,11 @@ public class MethodProxies {
 
     public static Object noteOperation(Object who, Method method, Object[] args) throws Throwable {
         replaceUidAndPackage(args, 2);
-        return method.invoke(who, args);
+        try {
+            return method.invoke(who, args);
+        } catch (Throwable ignore) {
+            return null;
+        }
     }
 
 

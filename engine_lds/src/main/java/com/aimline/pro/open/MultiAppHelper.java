@@ -1,14 +1,28 @@
 package com.aimline.pro.open;
 
+import android.text.TextUtils;
+
 import com.aimline.pro.client.core.PCore;
+import com.aimline.pro.client.ipc.VDeviceManager;
+import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.os.VUserInfo;
 import com.aimline.pro.os.VUserManager;
 import com.aimline.pro.remote.InstalledAppInfo;
+
+import java.util.List;
 
 /**
  *
  */
 public class MultiAppHelper {
+    public static int installPackageAsUser(int userId, String pkgName) throws IllegalStateException {
+        if (!TextUtils.isEmpty(pkgName)) {
+            PCore.get().installPackageAsUser(userId, pkgName);
+            VLog.d("VaPkgManager", "install " + pkgName + " userId " + userId + " success ");
+            return userId;
+        }
+        throw new IllegalStateException("pkg must not be empty");
+    }
 
     public static int installExistedPackage(String pkg) throws IllegalStateException {
         return installExistedPackage(PCore.get().getInstalledAppInfo(pkg, 0));
@@ -44,4 +58,53 @@ public class MultiAppHelper {
         }
         return nextUserId;
     }
+
+    public static int getNextUserId(String packageName) {
+        int[] userIds = PCore.get().getPackageInstalledUsers(packageName);
+        int i;
+        for(i = 0; i < userIds.length; ++i) {
+            if(userIds[i] != i) {
+                return i;
+            }
+        }
+
+        return userIds.length;
+    }
+
+    public static int initNextUserId(String pkgName) {
+        int nextUserId;
+        synchronized (MultiAppHelper.class) {
+            nextUserId = MultiAppHelper.getNextUserId(pkgName);
+            if (VUserManager.get().getUserInfo(nextUserId) == null) {
+                String strUserName = "Space " + (nextUserId + 1);
+                VUserInfo newUserInfo = VUserManager.get().createUser(strUserName, VUserInfo.FLAG_ADMIN);
+                if (newUserInfo == null) {
+                    VUserManager.get().removeUser(nextUserId);
+                    newUserInfo = VUserManager.get().createUser(strUserName, 2);
+                    if (newUserInfo == null) {
+                        throw new IllegalStateException();
+                    }
+                }
+                if (newUserInfo != null) {
+                    VDeviceManager.get().setEnable(newUserInfo.id, true);
+                }
+            }
+        }
+        return nextUserId;
+    }
+
+    public static int[] getUserIdList() {
+        List userInfos = VUserManager.get().getUsers();
+        int[] v1 = new int[userInfos.size()];
+        int v2;
+        for (v2 = 0; v2 < userInfos.size(); ++v2) {
+            v1[v2] = ((VUserInfo) userInfos.get(v2)).id;
+        }
+
+        return v1;
+    }
+
+
+
+
 }

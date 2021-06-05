@@ -2,8 +2,8 @@ package com.aimline.pro.server.device;
 
 import android.os.Parcel;
 
-import com.aimline.pro.helper.collection.SparseArray;
 import com.aimline.pro.helper.PersistenceLayer;
+import com.aimline.pro.helper.collection.SparseArray;
 import com.aimline.pro.os.VEnvironment;
 import com.aimline.pro.remote.VDeviceConfig;
 

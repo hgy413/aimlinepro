@@ -28,7 +28,6 @@ import android.os.Message;
 import android.os.Process;
 import android.os.StrictMode;
 
-import com.aimline.pro.GmsSupport;
 import com.aimline.pro.SandXposed;
 import com.aimline.pro.client.core.CrashHandler;
 import com.aimline.pro.client.core.InvocationStubManager;
@@ -38,13 +37,17 @@ import com.aimline.pro.client.env.SpecialComponentList;
 import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.client.fixer.ContextFixer;
 import com.aimline.pro.client.hook.delegate.AppInstrumentation;
+import com.aimline.pro.client.hook.providers.ProviderHook;
+import com.aimline.pro.client.hook.proxies.am.HCallbackStub;
+import com.aimline.pro.client.hook.secondary.ProxyServiceFactory;
 import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.client.ipc.VDeviceManager;
 import com.aimline.pro.client.ipc.VPackageManager;
 import com.aimline.pro.client.ipc.VirtualStorageManager;
 import com.aimline.pro.client.stub.StubManifest;
+import com.aimline.pro.feature.Features;
+import com.aimline.pro.feature.LdsHookMethod;
 import com.aimline.pro.helper.collection.ArrayMap;
-import com.aimline.pro.helper.compat.ActivityManagerCompat;
 import com.aimline.pro.helper.compat.BuildCompat;
 import com.aimline.pro.helper.compat.NativeLibraryHelperCompat;
 import com.aimline.pro.helper.compat.StorageManagerCompat;
@@ -52,11 +55,6 @@ import com.aimline.pro.helper.compat.StrictModeCompat;
 import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.os.VEnvironment;
 import com.aimline.pro.os.VUserHandle;
-import com.aimline.pro.client.hook.providers.ProviderHook;
-import com.aimline.pro.client.hook.proxies.am.HCallbackStub;
-import com.aimline.pro.client.hook.secondary.ProxyServiceFactory;
-import com.aimline.pro.feature.Features;
-import com.aimline.pro.feature.LdsHookMethod;
 import com.aimline.pro.remote.ClientConfig;
 import com.aimline.pro.remote.InstalledAppInfo;
 import com.aimline.pro.remote.PendingResultData;
@@ -93,11 +91,17 @@ import mirror.android.view.DisplayAdjustments;
 import mirror.android.view.HardwareRenderer;
 import mirror.android.view.RenderScript;
 import mirror.android.view.ThreadedRenderer;
+import mirror.android.webkit.WebViewFactory;
 import mirror.com.android.internal.content.ReferrerIntent;
 import mirror.dalvik.system.VMRuntime;
 import mirror.huawei.android.app.HwApiCacheManagerEx;
 import mirror.java.lang.ThreadGroupN;
 
+import static com.aimline.pro.client.core.PCore.getConfig;
+import static com.aimline.pro.helper.compat.ActivityManagerCompat.SERVICE_DONE_EXECUTING_ANON;
+import static com.aimline.pro.helper.compat.ActivityManagerCompat.SERVICE_DONE_EXECUTING_START;
+import static com.aimline.pro.helper.compat.ActivityManagerCompat.SERVICE_DONE_EXECUTING_STOP;
+import static com.aimline.pro.os.VUserHandle.getUserId;
 import static com.aimline.pro.remote.InstalledAppInfo.MODE_APP_USE_OUTSIDE_APK;
 
 /**
@@ -145,7 +149,7 @@ public final class PClient extends IVClient.Stub {
     }
 
     public VDeviceConfig getDeviceConfig() {
-        return VDeviceManager.get().getDeviceConfig(VUserHandle.getUserId(getVUid()));
+        return VDeviceManager.get().getDeviceConfig(getUserId(getVUid()));
     }
 
     public Application getCurrentApplication() {
@@ -330,7 +334,7 @@ public final class PClient extends IVClient.Stub {
         } catch (Throwable e) {
             e.printStackTrace();
         }
-        final int userId = VUserHandle.getUserId(getVUid());
+        final int userId = getUserId(getVUid());
         try {
             fixInstalledProviders();
         } catch (Throwable e) {
@@ -401,7 +405,7 @@ public final class PClient extends IVClient.Stub {
                     new File(VEnvironment.getDataUserPackageDirectory(userId, info.packageName), "cache").getAbsolutePath());
         }
         ProNEngine.launchEngine();
-        if (PCore.getConfig().isEnableIORedirect()) {
+        if (getConfig().isEnableIORedirect()) {
             if (PCore.get().isIORelocateWork()) {
                 startIORelocater(info, is32Bit);
             } else {
@@ -518,21 +522,7 @@ public final class PClient extends IVClient.Stub {
         if (Build.VERSION.SDK_INT >= 24 && "com.tencent.mm:recovery".equals(processName)) {
             fixWeChatRecovery(mInitialApplication);
         }
-        if (GmsSupport.VENDING_PKG.equals(packageName)) {
-            try {
-                context.getSharedPreferences("vending_preferences", 0)
-                        .edit()
-                        .putBoolean("notify_updates", false)
-                        .putBoolean("notify_updates_completion", false)
-                        .apply();
-                context.getSharedPreferences("finsky", 0)
-                        .edit()
-                        .putBoolean("auto_update_enabled", false)
-                        .apply();
-            } catch (Throwable e) {
-                e.printStackTrace();
-            }
-        }
+        setGmsPrefs(context, packageName);
         /*
          * Support Atlas plugin framework
          * see:
@@ -545,6 +535,9 @@ public final class PClient extends IVClient.Stub {
         LdsHookMethod.start();  // lds
         PCore.get().getAppCallback().beforeApplicationCreate(packageName, processName, mInitialApplication); // my
         try {
+            if (Build.VERSION.SDK_INT >= 28) {
+                WebViewFactory.sDataDirectorySuffix.set("_multi_" + VUserHandle.myUserId());
+            }
             mInstrumentation.callApplicationOnCreate(mInitialApplication);
             InvocationStubManager.getInstance().checkEnv(HCallbackStub.class);
             Application createdApp = ActivityThread.mInitialApplication.get(mainThread);
@@ -558,6 +551,27 @@ public final class PClient extends IVClient.Stub {
         }
         PCore.get().getAppCallback().afterApplicationCreate(packageName, processName, mInitialApplication); // my
         VActivityManager.get().appDoneExecuting(info.packageName);
+    }
+
+    public final void setGmsPrefs(Context context, String pkg) {
+        if("com.android.vending".equals(pkg)) {
+            try {
+                context.getSharedPreferences("vending_preferences", 0).edit().putBoolean("notify_updates", false).putBoolean("notify_updates_completion", false).apply();
+                context.getSharedPreferences("finsky", 0).edit().putBoolean("auto_update_enabled", false).apply();
+            } catch(Throwable v0) {
+                //
+            }
+        }
+
+        if("com.google.android.gms".equals(pkg)) {
+            try {
+                context.getSharedPreferences("googlecast-setting-prefs", 0).edit().putBoolean("googlecast-isEnabled", false).apply();
+                context.getSharedPreferences("gms_chimera_phenotype_flags", 0).edit().putBoolean("enable_usage_reporting", false).putBoolean("CommonAnalytics__system_health_log_post_chimera_update_enabled", false).putBoolean("CommonAnalytics__system_health_log_post_gservice_update_enabled", false).putBoolean("CommonAnalytics__system_health_log_post_gms_core_update_enabled", false).putBoolean("ClientLogging__enable_client_logging", false).apply();
+                context.getSharedPreferences("MediastoreIndexerSharedPrefs", 0).edit().putBoolean("id_based_mediastore_indexing_enabled", false).putBoolean("non_media_files_indexing_enabled", false).putBoolean("audio_media_files_indexing_enabled", false).apply();
+            } catch(Throwable v4) {
+                //
+            }
+        }
     }
 
     private void initDataStorage(boolean is32bit, int userId, String pkg) {
@@ -689,7 +703,7 @@ public final class PClient extends IVClient.Stub {
             ProNEngine.redirectDirectory("/data/user_de/" + VUserHandle.realUserId() + "/" + packageName, de_dataDir);
         }
 
-        SettingConfig.AppLibConfig appLibConfig = PCore.getConfig().getAppLibConfig(packageName);
+        SettingConfig.AppLibConfig appLibConfig = getConfig().getAppLibConfig(packageName);
         if (appLibConfig == SettingConfig.AppLibConfig.UseRealLib) {
             if (info.appMode != MODE_APP_USE_OUTSIDE_APK
                     || !PCore.get().isOutsideInstalled(info.packageName)) {
@@ -718,7 +732,7 @@ public final class PClient extends IVClient.Stub {
         if (Build.VERSION.SDK_INT >= 30 && (SpecialComponentList.isInstargamAppSetContains(info.packageName))) {
             NativeHook.init(PCore.get().getContext(), userId, packageName);
         }
-        ProNEngine.enableIORedirect();
+        ProNEngine.enableIORedirect(info);
     }
 
     private void forbidHost() {
@@ -1011,7 +1025,7 @@ public final class PClient extends IVClient.Stub {
             ContextFixer.fixContext(service);
             service.onCreate();
             mServices.put(data.token, service);
-            VActivityManager.get().serviceDoneExecuting(data.token, ActivityManagerCompat.SERVICE_DONE_EXECUTING_ANON, 0, 0);
+            VActivityManager.get().serviceDoneExecuting(data.token, SERVICE_DONE_EXECUTING_ANON, 0, 0);
         } catch (Exception e) {
             VLog.e(TAG, e);
         }
@@ -1028,7 +1042,7 @@ public final class PClient extends IVClient.Stub {
                 } else {
                     s.onRebind(data.intent);
                     VActivityManager.get().serviceDoneExecuting(
-                            data.token, ActivityManagerCompat.SERVICE_DONE_EXECUTING_ANON, 0, 0);
+                            data.token, SERVICE_DONE_EXECUTING_ANON, 0, 0);
                 }
             } catch (Exception e) {
                 VLog.e(TAG, e);
@@ -1047,7 +1061,7 @@ public final class PClient extends IVClient.Stub {
                             data.token, data.intent, true);
                 } else {
                     VActivityManager.get().serviceDoneExecuting(
-                            data.token, ActivityManagerCompat.SERVICE_DONE_EXECUTING_ANON, 0, 0);
+                            data.token, SERVICE_DONE_EXECUTING_ANON, 0, 0);
                 }
             } catch (Exception e) {
                 VLog.e(TAG, e);
@@ -1070,7 +1084,7 @@ public final class PClient extends IVClient.Stub {
                     res = 0;
                 }
                 VActivityManager.get().serviceDoneExecuting(
-                        data.token, ActivityManagerCompat.SERVICE_DONE_EXECUTING_START, data.startId, res);
+                        data.token, SERVICE_DONE_EXECUTING_START, data.startId, res);
             } catch (Exception e) {
                 VLog.e(TAG, e);
             }
@@ -1083,7 +1097,7 @@ public final class PClient extends IVClient.Stub {
             try {
                 s.onDestroy();
                 VActivityManager.get().serviceDoneExecuting(
-                        token, ActivityManagerCompat.SERVICE_DONE_EXECUTING_STOP, 0, 0);
+                        token, SERVICE_DONE_EXECUTING_STOP, 0, 0);
             } catch (Exception e) {
                 if (!mInstrumentation.onException(s, e)) {
                     VLog.e(TAG, e);

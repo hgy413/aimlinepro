@@ -31,7 +31,7 @@ public class ActivityTaskManagerStub extends BinderInvocationProxy {
     protected void onBindMethods() {
         super.onBindMethods();
 		// lds
-        addMethodProxy(new StaticMethodProxy("activityDestroyed") {
+        addMethodProxy(new StaticMethodProxy("activityDestroyed") { 
             @Override
             public Object call(Object who, Method method, Object... args) throws Throwable {
                 IBinder token = (IBinder) args[0];
@@ -72,5 +72,6 @@ public class ActivityTaskManagerStub extends BinderInvocationProxy {
                 return isAppProcess();
             }
         });
+        addMethodProxy(new StaticMethodProxy("requestAutofillData"));
     }
 }

@@ -11,18 +11,18 @@ import android.os.Binder;
 import android.util.SparseArray;
 import android.util.Xml;
 
+import com.aimline.pro.R;
 import com.aimline.pro.client.env.Constants;
 import com.aimline.pro.helper.compat.ActivityManagerCompat;
 import com.aimline.pro.helper.utils.ArrayUtils;
 import com.aimline.pro.helper.utils.AtomicFile;
 import com.aimline.pro.helper.utils.FastXmlSerializer;
 import com.aimline.pro.helper.utils.VLog;
-import com.aimline.pro.server.am.VActivityManagerService;
-import com.aimline.pro.R;
 import com.aimline.pro.os.VEnvironment;
 import com.aimline.pro.os.VUserHandle;
 import com.aimline.pro.os.VUserInfo;
 import com.aimline.pro.os.VUserManager;
+import com.aimline.pro.server.am.VActivityManagerService;
 import com.aimline.pro.server.interfaces.IUserManager;
 
 import org.xmlpull.v1.XmlPullParser;

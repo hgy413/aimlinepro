@@ -32,22 +32,22 @@ import android.os.Looper;
 import android.os.Process;
 import android.os.RemoteException;
 import android.os.ResultReceiver;
-
-import com.aimline.pro.client.env.Constants;
-import com.aimline.pro.client.env.SpecialComponentList;
-import com.aimline.pro.client.env.VirtualRuntime;
-import com.aimline.pro.client.ipc.BaseVManager;
-import com.aimline.pro.client.ipc.ServiceManagerNative;
-import com.aimline.pro.client.ipc.VActivityManager;
-import com.aimline.pro.client.ipc.VPackageManager;
 import com.aimline.pro.BuildConfig;
 import com.aimline.pro.R;
 import com.aimline.pro.SandXposed;
 import com.aimline.pro.client.PClient;
+import com.aimline.pro.client.env.Constants;
+import com.aimline.pro.client.env.SpecialComponentList;
+import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.client.fixer.ContextFixer;
 import com.aimline.pro.client.hook.delegate.TaskDescriptionDelegate;
+import com.aimline.pro.client.ipc.BaseVManager;
+import com.aimline.pro.client.ipc.ServiceManagerNative;
+import com.aimline.pro.client.ipc.VActivityManager;
+import com.aimline.pro.client.ipc.VPackageManager;
 import com.aimline.pro.client.stub.StubManifest;
 import com.aimline.pro.helper.compat.BuildCompat;
+import com.aimline.pro.helper.compat.PermissionCompat;
 import com.aimline.pro.helper.utils.BitmapUtils;
 import com.aimline.pro.helper.utils.FileUtils;
 import com.aimline.pro.helper.utils.VLog;
@@ -66,6 +66,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 import mirror.android.app.ActivityThread;
@@ -116,6 +117,7 @@ public final class PCore extends BaseVManager<IAppManager> {
     private SettingConfig mConfig;
     private AppRequestListener mAppRequestListener;
     private String mWhatsAppPath;
+    private HashSet<String> mHostDangerousPermission;
 
     private PCore() {
     }
@@ -139,6 +141,21 @@ public final class PCore extends BaseVManager<IAppManager> {
             }
         }
         return get().mainThread;
+    }
+
+    public final synchronized HashSet<String> getHostDangerousPermission() {
+        if (mHostDangerousPermission == null) {
+            mHostDangerousPermission = new HashSet<>();
+            if (this.mHostPkgInfo.requestedPermissions != null
+                    && this.mHostPkgInfo.requestedPermissions.length > 0) {
+                for (String str : this.mHostPkgInfo.requestedPermissions) {
+                    if (PermissionCompat.DANGEROUS_PERMISSION.contains(str)) {
+                        mHostDangerousPermission.add(str);
+                    }
+                }
+            }
+        }
+        return mHostDangerousPermission;
     }
 
     public ConditionVariable getInitLock() {

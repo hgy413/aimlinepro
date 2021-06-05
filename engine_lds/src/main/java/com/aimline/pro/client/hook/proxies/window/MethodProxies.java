@@ -33,7 +33,7 @@ class MethodProxies {
         @Override
         public Object call(Object who, Method method, Object... args) throws Throwable {
             if (args[0] instanceof String) {
-                args[0] = MethodProxy.getHostPkg();
+                args[0] = getHostPkg();
             }
             return super.call(who, method, args);
         }

@@ -14,12 +14,12 @@ import android.os.RemoteException;
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.Constants;
 import com.aimline.pro.client.stub.StubManifest;
+import com.aimline.pro.helper.collection.SparseArray;
 import com.aimline.pro.helper.compat.BuildCompat;
 import com.aimline.pro.helper.compat.ObjectsCompat;
 import com.aimline.pro.helper.utils.ArrayUtils;
 import com.aimline.pro.helper.utils.ClassUtils;
 import com.aimline.pro.helper.utils.ComponentUtils;
-import com.aimline.pro.helper.collection.SparseArray;
 import com.aimline.pro.remote.AppTaskInfo;
 import com.aimline.pro.remote.StubActivityRecord;
 
@@ -264,13 +264,17 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
             // lds
             if ((PCore.get().isRun32BitPlugin(intent.getComponent().getPackageName()))
                     && !Intent.ACTION_MAIN.equals(intent.getAction())) {
-                Intent intent_2 = startActivityProcess(userId, newActivityRecord(intent, info, null), intent, info, callingUid);
+                Intent intent_2 = startActivityProcess(userId, sourceRecord,
+                        newActivityRecord(sourceRecord, intent, info, null), intent, info,
+                        callingUid);
                 if (intent_2 != null) {
                     startActivityFromSourceTask(null, null, intent_2, resultWho, requestCode, options, StubManifest.PACKAGE_NAME_32BIT);
                 }
                 return 0;
             }
-            return startActivityInNewTaskLocked(mLauncherFlags, userId, intent, info, options, callingUid);
+            return startActivityInNewTaskLocked(mLauncherFlags, sourceRecord, userId, intent, info
+                    , options,
+                    callingUid);
         }
 
         mAM.moveTaskToFront(reuseTask.taskId, 0);
@@ -386,8 +390,9 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
                 return 0;
             }
         }
-        ActivityRecord targetRecord = newActivityRecord(intent, info, resultTo);
-        Intent destIntent = startActivityProcess(userId, targetRecord, intent, info, callingUid);
+        ActivityRecord targetRecord = newActivityRecord(sourceRecord, intent, info, resultTo);
+        Intent destIntent = startActivityProcess(userId, sourceRecord, targetRecord, intent, info,
+                callingUid);
 
         if (destIntent != null) {
             destIntent.addFlags(mLauncherFlags);
@@ -400,7 +405,7 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
                 startFrom = reuseTask.getTopActivityRecord(true);
             }
             if (startFrom != null) {
-                String hostPkg = PCore.get().getHostPackageName(sourceRecord.info.packageName);
+                String hostPkg = PCore.get().getHostPackageName(startFrom.info.packageName);
                 if (Build.VERSION.SDK_INT >= 30) {
                     hostPkg = StubManifest.PACKAGE_NAME;
                 }
@@ -417,8 +422,9 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
         }
     }
 
-    private ActivityRecord newActivityRecord(Intent intent, ActivityInfo info, IBinder resultTo) {
-        ActivityRecord targetRecord = new ActivityRecord(intent, info, resultTo);
+    private ActivityRecord newActivityRecord(ActivityRecord sourceRecord, Intent intent, ActivityInfo info, IBinder resultTo) {
+        ComponentName caller = sourceRecord != null ? sourceRecord.component : null;
+        ActivityRecord targetRecord = new ActivityRecord(caller, intent, info, resultTo);
         synchronized (mLaunchingActivities) {
             mLaunchingActivities.add(targetRecord);
         }
@@ -426,9 +432,12 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
     }
 
 
-    private int startActivityInNewTaskLocked(int launcherFlags, final int userId, Intent intent, final ActivityInfo info, final Bundle options, int callingUid) {
-        ActivityRecord targetRecord = newActivityRecord(intent, info, null);
-        final Intent destIntent = startActivityProcess(userId, targetRecord, intent, info, callingUid);
+    private int startActivityInNewTaskLocked(int launcherFlags, ActivityRecord sourceRecord,
+                                             final int userId, Intent intent, final ActivityInfo info, final Bundle options, int callingUid) {
+        ActivityRecord targetRecord = newActivityRecord(sourceRecord, intent, info, null);
+        final Intent destIntent = startActivityProcess(userId, sourceRecord, targetRecord, intent,
+                info,
+                callingUid);
         if (destIntent != null) {
             destIntent.addFlags(launcherFlags);
             destIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -578,15 +587,19 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
         }
     }
 
-    private Intent startActivityProcess(int userId, ActivityRecord targetRecord, Intent intent, ActivityInfo info, int callingUid) {
+    private Intent startActivityProcess(int userId, ActivityRecord sourceRecord,
+                                        ActivityRecord targetRecord, Intent intent, ActivityInfo info, int callingUid) {
         ProcessRecord targetApp = mService.startProcessIfNeedLocked(info.processName, userId, info.packageName, -1, callingUid);
         if (targetApp == null) {
             return null;
         }
-        return getStartStubActivityIntentInner(intent, targetApp.is32bit, targetApp.vpid, userId, targetRecord, info);
+        return getStartStubActivityIntentInner(intent, sourceRecord, targetApp.is32bit,
+                targetApp.vpid, userId
+                , targetRecord, info);
     }
 
-    private Intent getStartStubActivityIntentInner(Intent intent, boolean is32bit, int vpid, int userId, ActivityRecord targetRecord, ActivityInfo info) {
+    private Intent getStartStubActivityIntentInner(Intent intent, ActivityRecord sourceRecord,
+                                                   boolean is32bit, int vpid, int userId, ActivityRecord targetRecord, ActivityInfo info) {
         intent = new Intent(intent);
         Intent targetIntent = new Intent();
         targetIntent.setClassName(StubManifest.getStubPackageName(is32bit), fetchStubActivity(vpid, info));
@@ -595,7 +608,9 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
             component = ComponentUtils.toComponentName(info);
         }
         targetIntent.setType(component.flattenToString());
-        StubActivityRecord saveInstance = new StubActivityRecord(intent, info, userId, targetRecord);
+        ComponentName caller = sourceRecord != null ? sourceRecord.component : null;
+        StubActivityRecord saveInstance = new StubActivityRecord(intent, info, userId,
+                targetRecord, caller);
         saveInstance.saveToIntent(targetIntent);
         return targetIntent;
     }
@@ -696,22 +711,24 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
         }
     }
 
-    private ActivityRecord getCallingRecordLocked(int userId, IBinder token) {
-        ActivityRecord r = findActivityByToken(userId, token);
-        if (r == null) {
+    ComponentName getCallingActivity(int userId, IBinder token) {
+        synchronized (mHistory) {
+            ActivityRecord r = findActivityByToken(userId, token);
+            if (r != null) {
+                return r.caller != null ? r.caller : r.component;
+            }
             return null;
         }
-        return findActivityByToken(userId, r.resultTo);
     }
 
-    ComponentName getCallingActivity(int userId, IBinder token) {
-        ActivityRecord r = getCallingRecordLocked(userId, token);
-        return r != null ? r.intent.getComponent() : null;
-    }
-
-    String getCallingPackage(int userId, IBinder token) {
-        ActivityRecord r = getCallingRecordLocked(userId, token);
-        return r != null ? r.info.packageName : null;
+    public String getCallingPackage(int userId, IBinder token) {
+        synchronized (mHistory) {
+            ActivityRecord r = findActivityByToken(userId, token);
+            if (r != null) {
+                return r.caller != null ? r.caller.getPackageName() : "android";
+            }
+            return "android";
+        }
     }
 
     AppTaskInfo getTaskInfo(int taskId) {

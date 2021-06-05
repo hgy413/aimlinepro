@@ -13,8 +13,8 @@ import android.content.pm.ServiceInfo;
 import android.os.IInterface;
 import android.os.RemoteException;
 
-import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.client.core.PCore;
+import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.server.IPackageInstaller;
 import com.aimline.pro.server.interfaces.IPackageManager;
 

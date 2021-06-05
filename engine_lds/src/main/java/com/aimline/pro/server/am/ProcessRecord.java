@@ -9,10 +9,10 @@ import android.os.IBinder;
 import android.os.IInterface;
 import android.os.Process;
 
-import com.aimline.pro.client.core.PCore;
-import com.aimline.pro.client.stub.StubManifest;
 import com.aimline.pro.client.IVClient;
 import com.aimline.pro.client.ad.IAdProxyManager;
+import com.aimline.pro.client.core.PCore;
+import com.aimline.pro.client.stub.StubManifest;
 import com.aimline.pro.os.VUserHandle;
 import com.aimline.pro.remote.ClientConfig;
 import com.aimline.pro.server.bit32.V32BitPluginHelper;

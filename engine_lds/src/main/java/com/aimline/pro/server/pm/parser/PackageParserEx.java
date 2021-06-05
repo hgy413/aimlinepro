@@ -28,10 +28,10 @@ import com.aimline.pro.helper.compat.PackageParserCompat;
 import com.aimline.pro.helper.utils.FileUtils;
 import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.os.VEnvironment;
+import com.aimline.pro.remote.InstalledAppInfo;
 import com.aimline.pro.server.pm.PackageCacheManager;
 import com.aimline.pro.server.pm.PackageSetting;
 import com.aimline.pro.server.pm.PackageUserState;
-import com.aimline.pro.remote.InstalledAppInfo;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -44,6 +44,8 @@ import java.util.List;
 
 import mirror.android.content.pm.ApplicationInfoL;
 import mirror.android.content.pm.ApplicationInfoN;
+import mirror.android.content.pm.ApplicationInfoO;
+import mirror.android.content.pm.ApplicationInfoP;
 
 /**
  *
@@ -190,7 +192,9 @@ public class PackageParserEx {
             cache.activities.add(new VPackage.ActivityComponent(activity));
         }
         for (PackageParser.Service service : p.services) {
-            cache.services.add(new VPackage.ServiceComponent(service));
+            if (!service.getComponentName().getClassName().equals("com.google.android.gms.phenotype.service.sync.PackageUpdateTaskService")) {
+                cache.services.add(new VPackage.ServiceComponent(service));
+            }
         }
         for (PackageParser.Activity receiver : p.receivers) {
             cache.receivers.add(new VPackage.ActivityComponent(receiver));
@@ -311,7 +315,7 @@ public class PackageParserEx {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     ai.splitNames = outside.splitNames;
                 }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) { // 修正UseOwnLib 运行不了的bug, lds没有，我们自己原代码
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     ai.splitPublicSourceDirs = outside.splitPublicSourceDirs;
                     ai.splitSourceDirs = outside.splitSourceDirs;
                 }
@@ -347,6 +351,16 @@ public class PackageParserEx {
             }
             if (Build.VERSION.SDK_INT >= 26 && outside != null) {
                 ai.splitNames = outside.splitNames;
+                ApplicationInfoO.privateFlags.get(ai);
+                if (ApplicationInfoO.splitDependencies != null) {
+                    Object objSplitDependencies = ApplicationInfoO.splitDependencies.get(outside);
+                    ApplicationInfoO.splitDependencies.set(ai, objSplitDependencies);
+                }
+                if (ApplicationInfoP.splitClassLoaderNames != null) {
+                    Object objSplitClassLoaderNames =
+                            ApplicationInfoP.splitClassLoaderNames.get(outside);
+                    ApplicationInfoP.splitClassLoaderNames.set(ai, objSplitClassLoaderNames);
+                }
             }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {

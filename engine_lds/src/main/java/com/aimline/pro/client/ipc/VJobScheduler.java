@@ -7,8 +7,8 @@ import android.os.Build;
 import android.os.IInterface;
 import android.os.RemoteException;
 
-import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.client.PClient;
+import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.helper.compat.BuildCompat;
 import com.aimline.pro.remote.VJobWorkItem;
 import com.aimline.pro.server.interfaces.IJobService;

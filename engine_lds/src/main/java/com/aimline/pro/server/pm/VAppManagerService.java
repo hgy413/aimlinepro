@@ -14,10 +14,12 @@ import android.os.ResultReceiver;
 import android.text.TextUtils;
 
 import com.aimline.pro.GmsSupport;
+import com.aimline.pro.R;
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.SpecialComponentList;
 import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.client.stub.StubManifest;
+import com.aimline.pro.helper.ArtDexOptimizer;
 import com.aimline.pro.helper.collection.IntArray;
 import com.aimline.pro.helper.compat.BuildCompat;
 import com.aimline.pro.helper.compat.NativeLibraryHelperCompat;
@@ -25,11 +27,6 @@ import com.aimline.pro.helper.utils.ArrayUtils;
 import com.aimline.pro.helper.utils.FileUtils;
 import com.aimline.pro.helper.utils.Singleton;
 import com.aimline.pro.helper.utils.VLog;
-import com.aimline.pro.server.am.BroadcastSystem;
-import com.aimline.pro.server.am.UidSystem;
-import com.aimline.pro.server.am.VActivityManagerService;
-import com.aimline.pro.R;
-import com.aimline.pro.helper.ArtDexOptimizer;
 import com.aimline.pro.os.VEnvironment;
 import com.aimline.pro.os.VUserHandle;
 import com.aimline.pro.os.VUserInfo;
@@ -38,6 +35,9 @@ import com.aimline.pro.remote.InstallOptions;
 import com.aimline.pro.remote.InstallResult;
 import com.aimline.pro.remote.InstalledAppInfo;
 import com.aimline.pro.server.accounts.VAccountManagerService;
+import com.aimline.pro.server.am.BroadcastSystem;
+import com.aimline.pro.server.am.UidSystem;
+import com.aimline.pro.server.am.VActivityManagerService;
 import com.aimline.pro.server.bit32.V32BitPluginHelper;
 import com.aimline.pro.server.interfaces.IAppManager;
 import com.aimline.pro.server.interfaces.IAppRequestListener;
@@ -46,7 +46,9 @@ import com.aimline.pro.server.notification.VNotificationManagerService;
 import com.aimline.pro.server.pm.parser.PackageParserEx;
 import com.aimline.pro.server.pm.parser.VPackage;
 
+import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -377,7 +379,10 @@ public class VAppManagerService extends IAppManager.Stub {
         } else {
             support64bit = true;
         }
-        ps.is32Bit = (VirtualRuntime.is64bit()) && support64bit == false;
+        if (GmsSupport.VENDING_PKG.equals(pkg.packageName)) {
+            support64bit = true;
+        }
+        ps.is32Bit = (VirtualRuntime.is64bit()) && !support64bit;
         if (!ps.is32Bit) {
             NativeLibraryHelperCompat.copyNativeBinaries(packageFile, VEnvironment.getAppLibDirectory(pkg.packageName));
         }
@@ -431,10 +436,42 @@ public class VAppManagerService extends IAppManager.Stub {
             this.notifyAppInstalled(ps, -1);
         }
         if (SpecialComponentList.isSocialAppListContains(ps.packageName)) {
-            GmsSupport.installGms(0); // lds 自动安装gms
+            GmsSupport.installGApps(0); // lds 自动安装gms
+        }
+        if (ps.packageName.equals(GmsSupport.GMS_PKG)) {
+            writeGmsMobStoreAccount(0, ps.packageName);
         }
         res.isSuccess = true;
         return res;
+    }
+
+    private void writeGmsMobStoreAccount(int userId, String packageName) {
+        File file = new File(VEnvironment.getDataUserPackageDirectory(userId, packageName),
+                "files");
+        File fileMobStore = new File(file, "mobstore");
+        File fileShared = new File(fileMobStore, "shared");
+        if (!fileShared.exists()) {
+            fileShared.mkdirs();
+        }
+
+        File fileAccount = new File(fileShared, "mobstore_accounts.pb");
+        if (!fileAccount.exists()) {
+            writeLine(fileAccount, "hello gms");
+        }
+    }
+
+    private void writeLine(File file, String line) {
+        try {
+            file.createNewFile();
+        } catch (IOException ex) {
+            //
+        }
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
+            writer.write(line);
+            writer.flush();
+        } catch (Throwable throwable) {
+            //
+        }
     }
 
     @Override
@@ -445,6 +482,9 @@ public class VAppManagerService extends IAppManager.Stub {
                 if (!ps.isInstalled(userId)) {
                     ps.setInstalled(userId, true);
                     notifyAppInstalled(ps, userId);
+                    if (ps.packageName.equals(GmsSupport.GMS_PKG)) {
+                        writeGmsMobStoreAccount(userId, ps.packageName);
+                    }
                     mPersistenceLayer.save();
                     return true;
                 }

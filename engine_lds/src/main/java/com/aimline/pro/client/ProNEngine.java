@@ -167,7 +167,7 @@ public class ProNEngine {
         }
     }
 
-    public static void enableIORedirect() {
+    public static void enableIORedirect(InstalledAppInfo appInfo)  {
         if (sEnabled) {
             return;
         }

@@ -12,13 +12,13 @@ import android.os.Parcelable;
 import android.text.TextUtils;
 import android.widget.RemoteViews;
 
+import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.ipc.VPackageManager;
 import com.aimline.pro.helper.compat.NotificationChannelCompat;
 import com.aimline.pro.helper.compat.ProxyFCPUriCompat;
 import com.aimline.pro.helper.utils.ArrayUtils;
 import com.aimline.pro.helper.utils.Reflect;
-import com.aimline.pro.client.PClient;
 
 import java.util.List;
 

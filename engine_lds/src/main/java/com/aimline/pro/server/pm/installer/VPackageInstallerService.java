@@ -22,12 +22,12 @@ import android.util.SparseArray;
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.compat.ObjectsCompat;
 import com.aimline.pro.helper.utils.Singleton;
+import com.aimline.pro.os.VBinder;
 import com.aimline.pro.os.VEnvironment;
 import com.aimline.pro.os.VUserHandle;
-import com.aimline.pro.server.pm.VAppManagerService;
-import com.aimline.pro.os.VBinder;
 import com.aimline.pro.remote.VParceledListSlice;
 import com.aimline.pro.server.IPackageInstaller;
+import com.aimline.pro.server.pm.VAppManagerService;
 
 import java.io.IOException;
 import java.security.SecureRandom;
@@ -35,6 +35,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import static com.aimline.pro.server.pm.installer.PackageHelper.installStatusToPublicStatus;
 import static com.aimline.pro.server.pm.installer.PackageHelper.installStatusToString;
 
 /**
@@ -391,9 +392,9 @@ public class VPackageInstallerService extends IPackageInstaller.Stub {
             fillIn.putExtra(PackageInstaller.EXTRA_PACKAGE_NAME, basePackageName);
             fillIn.putExtra(PackageInstaller.EXTRA_SESSION_ID, mSessionId);
             fillIn.putExtra(PackageInstaller.EXTRA_STATUS,
-                    PackageHelper.installStatusToPublicStatus(returnCode));
+                    installStatusToPublicStatus(returnCode));
             fillIn.putExtra(PackageInstaller.EXTRA_STATUS_MESSAGE,
-                    PackageHelper.installStatusToString(returnCode, msg));
+                    installStatusToString(returnCode, msg));
             fillIn.putExtra("android.content.pm.extra.LEGACY_STATUS", returnCode);
             if (extras != null) {
                 final String existing = extras.getString("android.content.pm.extra.FAILURE_EXISTING_PACKAGE");

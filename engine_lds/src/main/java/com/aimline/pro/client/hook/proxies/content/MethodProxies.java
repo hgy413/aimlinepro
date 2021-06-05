@@ -51,6 +51,22 @@ public class MethodProxies {
         return method.invoke(who, args);
     }
 
+    public static Object setSyncAutomaticallyAsUser(Object who, Method method, Object[] args) {
+        try {
+            return method.invoke(who, args);
+        } catch (Throwable unused) {
+            return null;
+        }
+    }
+
+    public static Object setIsSyncable(Object who, Method method, Object[] args) {
+        try {
+            return method.invoke(who, args);
+        } catch (Throwable unused) {
+            return null;
+        }
+    }
+
     public static Object notifyChange(Object who, Method method, Object[] args) throws Throwable {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             if (args.length >= 6) {

@@ -33,6 +33,7 @@ public class TelephonyStub extends BinderInvocationProxy {
         addMethodProxy(new MethodProxies.GetNeighboringCellInfo());
 
         addMethodProxy(new MethodProxies.GetDeviceId());
+        addMethodProxy(new MethodProxies.GetDeviceIdWithFeature());
         addMethodProxy(new MethodProxies.GetImeiForSlot());
         addMethodProxy(new MethodProxies.GetMeidForSlot());
         addMethodProxy(new ReplaceCallingPkgMethodProxy("call"));

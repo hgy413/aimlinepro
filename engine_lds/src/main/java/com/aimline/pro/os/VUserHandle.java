@@ -22,8 +22,8 @@ import android.os.Parcelable;
 import android.os.Process;
 import android.util.SparseArray;
 
-import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.PClient;
+import com.aimline.pro.client.core.PCore;
 
 import java.io.PrintWriter;
 

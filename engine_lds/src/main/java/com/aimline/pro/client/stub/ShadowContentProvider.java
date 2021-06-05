@@ -7,9 +7,9 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Process;
 
+import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.ad.AdProxyManager;
 import com.aimline.pro.client.core.PCore;
-import com.aimline.pro.client.PClient;
 import com.aimline.pro.helper.compat.BundleCompat;
 import com.aimline.pro.remote.ClientConfig;
 

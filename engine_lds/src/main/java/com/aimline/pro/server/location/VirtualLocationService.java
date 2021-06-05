@@ -4,11 +4,11 @@ import android.os.Parcel;
 import android.os.Parcelable;
 
 import com.aimline.pro.client.ipc.VirtualLocationManager;
+import com.aimline.pro.helper.PersistenceLayer;
 import com.aimline.pro.helper.collection.SparseArray;
+import com.aimline.pro.os.VEnvironment;
 import com.aimline.pro.remote.vloc.VCell;
 import com.aimline.pro.remote.vloc.VLocation;
-import com.aimline.pro.helper.PersistenceLayer;
-import com.aimline.pro.os.VEnvironment;
 import com.aimline.pro.server.interfaces.IVirtualLocationManager;
 
 import java.util.HashMap;

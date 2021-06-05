@@ -2,6 +2,8 @@ package com.aimline.pro.helper.dedex;
 
 import java.io.IOException;
 
+import static com.aimline.pro.helper.dedex.DataReader.toInt;
+
 
 // See art/runtime/vdex_file.cc
 public class Vdex {
@@ -30,7 +32,7 @@ public class Vdex {
                 throw new IOException("Invalid dex magic '" + magic + "'");
             }
             r.readBytes(version_);
-            version = DataReader.toInt(new String(version_));
+            version = toInt(new String(version_));
             number_of_dex_files_ = r.readInt();
             dex_size_ = r.readInt();
             dex_shared_data_size_ = versionNears(VERSION_P_018) ? r.readInt() : 0;

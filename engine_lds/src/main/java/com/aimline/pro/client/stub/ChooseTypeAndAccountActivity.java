@@ -22,8 +22,8 @@ import android.widget.Button;
 import android.widget.ListView;
 import android.widget.TextView;
 
-import com.aimline.pro.client.ipc.VAccountManager;
 import com.aimline.pro.R;
+import com.aimline.pro.client.ipc.VAccountManager;
 import com.aimline.pro.helper.utils.VLog;
 
 import java.io.IOException;

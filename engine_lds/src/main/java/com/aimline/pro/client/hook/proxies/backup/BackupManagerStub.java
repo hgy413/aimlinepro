@@ -48,5 +48,8 @@ public class BackupManagerStub extends BinderInvocationProxy {
 			addMethodProxy(new ResultStaticMethodProxy("updateTransportAttributes", null));
 			addMethodProxy(new ResultStaticMethodProxy("isBackupServiceActive", false)); // lds
 		}
+		if (BuildCompat.isQ()) {
+			addMethodProxy(new ResultStaticMethodProxy("updateTransportAttributesForUser", null));
+		}
 	}
 }

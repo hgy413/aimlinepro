@@ -12,8 +12,10 @@ import com.aimline.pro.client.hook.base.StaticMethodProxy;
 import com.aimline.pro.client.hook.utils.MethodParameterUtils;
 import com.aimline.pro.helper.compat.BuildCompat;
 import com.aimline.pro.helper.compat.NotificationChannelCompat;
+import com.aimline.pro.helper.compat.ParceledListSliceCompat;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 
 import mirror.android.app.NotificationManager;
 import mirror.android.widget.Toast;
@@ -77,7 +79,11 @@ public class NotificationManagerStub extends MethodInvocationProxy<MethodInvocat
                     public Object call(Object who, Method method, Object... args) throws Throwable {
                         args[0] = PCore.get().getHostPkg();
                         args[1] = PCore.get().getHostPkg();
-                        return super.call(who, method, args);
+                        try {
+                            return super.call(who, method, args);
+                        } catch (Throwable ignore) {
+                            return ParceledListSliceCompat.create(new ArrayList());
+                        }
                     }
                 });
             } else {
@@ -90,7 +96,11 @@ public class NotificationManagerStub extends MethodInvocationProxy<MethodInvocat
                     public Object call(Object who, Method method, Object... args) throws Throwable {
                         args[0] = PCore.get().getHostPkg();
                         args[2] = PCore.get().getHostPkg();
-                        return super.call(who, method, args);
+                        try {
+                            return super.call(who, method, args);
+                        } catch (Throwable ignore) {
+                            return ParceledListSliceCompat.create(new ArrayList());
+                        }
                     }
                 });
             } else {
@@ -117,7 +127,12 @@ public class NotificationManagerStub extends MethodInvocationProxy<MethodInvocat
                 public Object call(Object who, Method method, Object... args) throws Throwable {
                     args[0] = PCore.get().getHostPkg();
                     args[2] = PCore.get().getHostPkg();
-                    return super.call(who, method, args);
+                    args[1] = PCore.get().myUserId();
+                    try {
+                        return super.call(who, method, args);
+                    } catch (Exception unused) {
+                        return null;
+                    }
                 }
             });
         }

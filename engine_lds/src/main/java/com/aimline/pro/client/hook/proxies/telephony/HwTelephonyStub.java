@@ -1,7 +1,7 @@
 package com.aimline.pro.client.hook.proxies.telephony;
 
-import com.aimline.pro.client.hook.annotations.Inject;
 import com.aimline.pro.client.hook.base.BinderInvocationProxy;
+import com.aimline.pro.client.hook.annotations.Inject;
 
 import mirror.com.android.internal.telephony.IHwTelephony;
 

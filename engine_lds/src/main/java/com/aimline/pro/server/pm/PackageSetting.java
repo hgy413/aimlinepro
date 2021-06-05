@@ -7,6 +7,7 @@ import android.os.Parcelable;
 import android.util.SparseArray;
 
 import com.aimline.pro.client.core.PCore;
+import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.os.VEnvironment;
 import com.aimline.pro.remote.InstalledAppInfo;
 
@@ -117,8 +118,27 @@ public class PackageSetting implements Parcelable {
         modifyUserState(userId).installed = installed;
     }
 
+    // public boolean isRunOn32BitProcess() {
+    //     return this.is32Bit; // lds
+    // }
+
     public boolean isRunOn32BitProcess() {
-        return this.is32Bit; // lds
+        boolean isRuntime32 = !VirtualRuntime.is64bit();
+        boolean isApp32 = !isRunOn64BitProcess(flag);
+        if (isRuntime32 == isApp32) {
+            return false;
+        }
+        return isApp32;
+    }
+
+    public static boolean isRunOn64BitProcess(int flag) {
+        switch (flag) {
+            case FLAG_RUN_64BIT:
+            case FLAG_RUN_BOTH_32BIT_64BIT:
+                return true;
+            default:
+                return false;
+        }
     }
 
     @Override

@@ -23,6 +23,7 @@ import com.aimline.pro.server.am.BroadcastSystem;
 import com.aimline.pro.server.am.VActivityManagerService;
 import com.aimline.pro.server.content.VContentService;
 import com.aimline.pro.server.device.VDeviceManagerService;
+import com.aimline.pro.server.interfaces.IServiceFetcher;
 import com.aimline.pro.server.job.VJobSchedulerService;
 import com.aimline.pro.server.location.VirtualLocationService;
 import com.aimline.pro.server.notification.VNotificationManagerService;
@@ -30,7 +31,6 @@ import com.aimline.pro.server.pm.VAppManagerService;
 import com.aimline.pro.server.pm.VPackageManagerService;
 import com.aimline.pro.server.pm.VUserManagerService;
 import com.aimline.pro.server.vs.VirtualStorageService;
-import com.aimline.pro.server.interfaces.IServiceFetcher;
 
 /**
  *

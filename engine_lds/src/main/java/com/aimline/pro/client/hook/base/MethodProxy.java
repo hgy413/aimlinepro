@@ -6,17 +6,17 @@ import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 
+import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.ad.AdProxyManager;
 import com.aimline.pro.client.core.SettingConfig;
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.VirtualRuntime;
+import com.aimline.pro.client.hook.annotations.LogInvocation;
 import com.aimline.pro.client.ipc.VirtualLocationManager;
 import com.aimline.pro.helper.utils.ComponentUtils;
-import com.aimline.pro.server.pm.PackageSetting;
-import com.aimline.pro.client.PClient;
-import com.aimline.pro.client.hook.annotations.LogInvocation;
 import com.aimline.pro.os.VUserHandle;
 import com.aimline.pro.remote.VDeviceConfig;
+import com.aimline.pro.server.pm.PackageSetting;
 
 import java.lang.reflect.Method;
 

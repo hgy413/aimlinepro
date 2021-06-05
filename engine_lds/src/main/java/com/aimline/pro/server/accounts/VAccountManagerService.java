@@ -25,7 +25,6 @@ import android.os.RemoteException;
 import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.AttributeSet;
-import android.util.Log;
 import android.util.SparseArray;
 import android.util.Xml;
 
@@ -33,12 +32,12 @@ import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.compat.AccountManagerCompat;
 import com.aimline.pro.helper.utils.Singleton;
 import com.aimline.pro.helper.utils.VLog;
-import com.aimline.pro.server.am.VActivityManagerService;
-import com.aimline.pro.server.pm.VPackageManagerService;
 import com.aimline.pro.os.VBinder;
 import com.aimline.pro.os.VEnvironment;
 import com.aimline.pro.os.VUserHandle;
+import com.aimline.pro.server.am.VActivityManagerService;
 import com.aimline.pro.server.interfaces.IAccountManager;
+import com.aimline.pro.server.pm.VPackageManagerService;
 
 import org.xmlpull.v1.XmlPullParser;
 
@@ -68,7 +67,7 @@ public class VAccountManagerService extends IAccountManager.Stub {
         }
     };
     private static final long CHECK_IN_TIME = 30 * 24 * 60 * 1000L;
-    private static final String TAG = VAccountManagerService.class.getSimpleName();
+    private static final String TAG = "VAccountManagerService";
     private final SparseArray<List<VAccount>> accountsByUserId = new SparseArray<>();
     private final SparseArray<List<VAccountVisibility>> accountsVisibilitiesByUserId = new SparseArray<>();
     private final LinkedList<AuthTokenRecord> authTokenRecords = new LinkedList<>();
@@ -579,6 +578,10 @@ public class VAccountManagerService extends IAccountManager.Stub {
         if (accountType == null) throw new IllegalArgumentException("accountType is null");
         AuthenticatorInfo info = getAuthenticatorInfo(accountType);
         if (info == null) {
+            systemReady();
+            info = getAuthenticatorInfo(accountType);
+        }
+        if (info == null) {
             try {
                 Bundle result = new Bundle();
                 result.putString(AccountManager.KEY_AUTHTOKEN, authTokenType);
@@ -594,8 +597,14 @@ public class VAccountManagerService extends IAccountManager.Stub {
 
             @Override
             public void run() throws RemoteException {
-                mAuthenticator.addAccount(this, mAuthenticatorInfo.desc.type, authTokenType, requiredFeatures,
-                        optionsIn);
+                try {
+                    mAuthenticator.addAccount(this, mAuthenticatorInfo.desc.type, authTokenType, requiredFeatures,
+                            optionsIn);
+                } catch (Throwable e) {
+                    VLog.e(TAG, "", e);
+                    mAuthenticator.addAccount(this, mAuthenticatorInfo.desc.type, authTokenType, requiredFeatures,
+                            optionsIn);
+                }
             }
 
             @Override
@@ -815,7 +824,7 @@ public class VAccountManagerService extends IAccountManager.Stub {
                 if (one.expiryEpochMillis > 0 && one.expiryEpochMillis < now) {
                     iterator.remove();
                 } else if (record.equals(one)) {
-                    authToken = record.authToken;
+                    authToken = one.authToken;
                 }
             }
         }
@@ -864,9 +873,10 @@ public class VAccountManagerService extends IAccountManager.Stub {
             List<VAccount> accounts = accountsByUserId.get(userId);
             if (accounts == null) {
                 accounts = new ArrayList<>();
-                accountsByUserId.put(userId, accounts);
             }
             accounts.add(vAccount);
+            accountsByUserId.put(userId, accounts);
+
             saveAllAccounts();
             sendAccountsChangedBroadcast(vAccount.userId);
             return true;
@@ -1521,8 +1531,13 @@ public class VAccountManagerService extends IAccountManager.Stub {
             intent.setClassName(mAuthenticatorInfo.serviceInfo.packageName, mAuthenticatorInfo.serviceInfo.name);
             intent.putExtra("_VA_|_user_id_", mUserId);
 
-            if (!mContext.bindService(intent, this, Context.BIND_AUTO_CREATE)) {
-                Log.d(TAG, "bind attempt failed for " + toDebugString());
+            try {
+                if (!mContext.bindService(intent, this, Context.BIND_AUTO_CREATE)) {
+                    VLog.d(TAG, "bind attempt failed for " + toDebugString());
+                    onError(AccountManager.ERROR_CODE_REMOTE_EXCEPTION, "bind failure");
+                }
+            } catch (Throwable e) {
+                VLog.e(TAG, e);
                 onError(AccountManager.ERROR_CODE_REMOTE_EXCEPTION, "bind failure");
             }
         }

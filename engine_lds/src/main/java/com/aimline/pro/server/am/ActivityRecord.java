@@ -15,6 +15,7 @@ import android.os.IBinder;
     public TaskRecord task;
     public ActivityInfo info;
     public ComponentName component;
+    public ComponentName caller;
     public Intent intent;
     public IBinder token;
     public IBinder resultTo;
@@ -23,7 +24,9 @@ import android.os.IBinder;
     public boolean marked;
 
 
-    public ActivityRecord(Intent intent, ActivityInfo info, IBinder resultTo) {
+    public ActivityRecord(ComponentName caller, Intent intent, ActivityInfo info,
+                          IBinder resultTo) {
+        this.caller = caller;
         this.intent = intent;
         this.info = info;
         if (info.targetActivity != null) {

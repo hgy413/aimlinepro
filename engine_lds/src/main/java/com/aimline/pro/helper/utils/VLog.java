@@ -3,8 +3,8 @@ package com.aimline.pro.helper.utils;
 import android.os.Bundle;
 import android.util.Log;
 
-import com.aimline.pro.ILog;
 import com.aimline.pro.BuildConfig;
+import com.aimline.pro.ILog;
 
 import java.util.Set;
 

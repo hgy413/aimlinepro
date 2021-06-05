@@ -77,7 +77,15 @@ class MethodProxies {
                     return iccId;
                 }
             }
-            return super.call(who, method, args);
+            try {
+                return super.call(who, method, args);
+            } catch (Throwable ignore) {
+                String iccId = getDeviceConfig().iccId;
+                if (!TextUtils.isEmpty(iccId)) {
+                    return iccId;
+                }
+                return "";
+            }
         }
     }
 

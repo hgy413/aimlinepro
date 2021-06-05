@@ -3,8 +3,8 @@ package com.aimline.pro.client.hook.proxies.window;
 import android.content.Context;
 import android.os.Build;
 
-import com.aimline.pro.client.hook.annotations.Inject;
 import com.aimline.pro.client.hook.base.BinderInvocationProxy;
+import com.aimline.pro.client.hook.annotations.Inject;
 import com.aimline.pro.client.hook.base.StaticMethodProxy;
 
 import mirror.android.view.Display;

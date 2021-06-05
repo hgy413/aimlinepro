@@ -788,10 +788,12 @@ public class VPackageManagerService extends IPackageManager.Stub {
         synchronized (this) {
             List<String> pkgList = new ArrayList<>(2);
             for (VPackage p : mPackages.values()) {
-                PackageSetting settings = (PackageSetting) p.mExtras;
-                if (VUserHandle.getUid(userId, settings.appId) == uid) { // lds
-                    pkgList.add(p.packageName);
-                }
+                // todo hujun 注释了games才能弹出GP登录界面
+                // PackageSetting settings = (PackageSetting) p.mExtras;
+                // if (VUserHandle.getUid(userId, settings.appId) == uid) { // lds
+                //     pkgList.add(p.packageName);
+                // }
+                pkgList.add(p.packageName);
             }
             if (pkgList.isEmpty()) {
                 VLog.e(TAG, "getPackagesForUid return an empty result.");

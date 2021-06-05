@@ -4,8 +4,8 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.BuildConfig;
+import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.helper.compat.IntentCompat;
 import com.aimline.pro.helper.utils.ComponentUtils;
 import com.aimline.pro.remote.IntentSenderData;

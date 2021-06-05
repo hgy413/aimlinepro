@@ -176,8 +176,12 @@ public class WifiManagerStub extends BinderInvocationProxy {
             addMethodProxy(new RemoveWorkSourceMethodProxy("startScan") {
                 @Override
                 public Object call(Object who, Method method, Object... args) throws Throwable {
-                    MethodParameterUtils.replaceFirstAppPkg(args);
-                    return super.call(who, method, args);
+                    try {
+                        MethodParameterUtils.replaceFirstAppPkg(args);
+                        return super.call(who, method, args);
+                    } catch (Throwable ignore) {
+                        return  null;
+                    }
                 }
             });
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
@@ -200,7 +204,12 @@ public class WifiManagerStub extends BinderInvocationProxy {
             if (status != null) {
                 return createWifiInfo(status);
             }
-            WifiInfo wifiInfo = (WifiInfo) method.invoke(who, args);
+            WifiInfo wifiInfo = null;
+            try {
+                wifiInfo = (WifiInfo) method.invoke(who, args);
+            } catch (Throwable ignore) {
+                //
+            }
             if (wifiInfo != null) {
                 if (isFakeLocationEnable()) {
                     mirror.android.net.wifi.WifiInfo.mBSSID.set(wifiInfo, "00:00:00:00:00:00");

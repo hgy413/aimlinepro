@@ -2,6 +2,7 @@ package com.aimline.pro.client.hook.utils;
 
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.utils.ArrayUtils;
+import com.aimline.pro.os.VUserHandle;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -20,6 +21,16 @@ public class MethodParameterUtils {
             return (T) args[index];
         }
         return null;
+    }
+
+    public static void replaceLastAppUid(Object[] args) {
+        int index = ArrayUtils.indexOfLast(args, Integer.class);
+        if (index != -1) {
+            int uid = (int) args[index];
+            if (uid == VUserHandle.myUserId()) {
+                args[index] = PCore.get().myUserId();
+            }
+        }
     }
 
     public static String replaceFirstAppPkg(Object[] args) {

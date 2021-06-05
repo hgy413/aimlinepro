@@ -13,9 +13,9 @@ import android.widget.FrameLayout;
 import android.widget.RemoteViews;
 import android.widget.TextView;
 
+import com.aimline.pro.R;
 import com.aimline.pro.helper.utils.Reflect;
 import com.aimline.pro.helper.utils.VLog;
-import com.aimline.pro.R;
 
 import java.util.ArrayList;
 import java.util.HashMap;

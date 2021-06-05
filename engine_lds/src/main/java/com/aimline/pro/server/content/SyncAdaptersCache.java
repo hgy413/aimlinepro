@@ -15,8 +15,8 @@ import android.util.AttributeSet;
 import android.util.Xml;
 
 import com.aimline.pro.helper.utils.ComponentUtils;
-import com.aimline.pro.server.pm.VPackageManagerService;
 import com.aimline.pro.server.accounts.RegisteredServicesParser;
+import com.aimline.pro.server.pm.VPackageManagerService;
 
 import org.xmlpull.v1.XmlPullParser;
 

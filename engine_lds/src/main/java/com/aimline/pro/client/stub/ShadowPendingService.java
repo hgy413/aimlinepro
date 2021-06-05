@@ -4,8 +4,8 @@ import android.app.Service;
 import android.content.Intent;
 import android.os.IBinder;
 
-import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.BuildConfig;
+import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.helper.compat.IntentCompat;
 import com.aimline.pro.remote.IntentSenderData;
 import com.aimline.pro.remote.IntentSenderExtData;

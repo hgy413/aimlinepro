@@ -21,6 +21,7 @@ import com.aimline.pro.remote.BroadcastIntentData;
 import java.util.Set;
 
 import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_INSTANCE;
+import static com.aimline.pro.client.env.SpecialComponentList.protectAction;
 
 /**
  *
@@ -138,7 +139,7 @@ public class ComponentUtils {
                 targetPackage = component.getPackageName();
             }
         } else {
-            newIntent.setAction(SpecialComponentList.protectAction(intent.getAction()));
+            newIntent.setAction(protectAction(intent.getAction()));
         }
         BroadcastIntentData data = new BroadcastIntentData(userId, intent, targetPackage);
         newIntent.putExtra("_VA_|_data_", data);

@@ -18,6 +18,7 @@ import android.content.pm.PermissionInfo;
 import android.content.pm.ProviderInfo;
 import android.content.pm.ResolveInfo;
 import android.content.pm.ServiceInfo;
+import android.content.pm.Signature;
 import android.graphics.Bitmap;
 import android.os.Build;
 import android.os.IInterface;
@@ -36,11 +37,11 @@ import com.aimline.pro.helper.compat.ParceledListSliceCompat;
 import com.aimline.pro.helper.utils.ArrayUtils;
 import com.aimline.pro.helper.utils.FileUtils;
 import com.aimline.pro.helper.utils.VLog;
+import com.aimline.pro.os.VBinder;
 import com.aimline.pro.os.VUserHandle;
+import com.aimline.pro.server.IPackageInstaller;
 import com.aimline.pro.server.pm.installer.SessionInfo;
 import com.aimline.pro.server.pm.installer.SessionParams;
-import com.aimline.pro.os.VBinder;
-import com.aimline.pro.server.IPackageInstaller;
 
 import java.io.File;
 import java.lang.reflect.InvocationHandler;
@@ -51,6 +52,7 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 
+import mirror.android.content.pm.PackageInfoP;
 import mirror.android.content.pm.ParceledListSlice;
 
 /**
@@ -643,32 +645,19 @@ class MethodProxies {
             int userId = VUserHandle.myUserId();
             List<ResolveInfo> appResult = VPackageManager.get().queryIntentActivities((Intent) args[0],
                     (String) args[1], (Integer) args[2], userId);
-            if (appResult != null) { // lds
-                Iterator<ResolveInfo> iterator = appResult.iterator();
-                while (iterator.hasNext()) {
-                    ResolveInfo info = iterator.next();
-                    if (info == null || (info.activityInfo == null || isFaceBookFilter(info.activityInfo.packageName))) { // lds
-                        continue;
-                    }
-                    iterator.remove();
-                }
-            }
-
             Object _hostResult = method.invoke(who, args);
-            if (_hostResult != null && appResult != null) {
-                if (slice) { // lds
-                    _hostResult = ParceledListSlice.getList.call(_hostResult);
-                }
+            if (_hostResult != null) {
                 List<ResolveInfo> hostResult = slice ? ParceledListSlice.getList.call(_hostResult)
                         : (List) _hostResult;
-                if (appResult.size() == 0 && hostResult != null) {
+                if (hostResult != null) {
                     Iterator<ResolveInfo> iterator = hostResult.iterator();
                     while (iterator.hasNext()) {
                         ResolveInfo info = iterator.next();
-                        if (info != null && info.activityInfo != null && !PCore.get().isAppInstalled(info.activityInfo.packageName)) { // lds
-                            continue;
+                        if (info == null || info.activityInfo == null || !isVisiblePackage(info.activityInfo.applicationInfo)) {
+                            iterator.remove();
+                        } else {
+                            ComponentFixer.fixOutsideComponentInfo(info.activityInfo);
                         }
-                        iterator.remove();
                     }
                     appResult.addAll(hostResult);
                 }
@@ -794,6 +783,9 @@ class MethodProxies {
 
             int flags = (int) args[1];
             int userId = VUserHandle.myUserId();
+            boolean z = true;
+            int intValue = flags & -4194305;
+
             // lds
             if (isAppProcess() && GmsSupport.GMS_PKG.equals(pkg)
                     && !SpecialComponentList.isGmsOrSocialAppListContains(PClient.get().getCurrentPackage())) {
@@ -808,8 +800,30 @@ class MethodProxies {
             }
             PackageInfo packageInfo = VPackageManager.get().getPackageInfo(pkg, flags, userId);
             if (packageInfo != null && isFaceBookFilter(packageInfo.packageName)) { // lds
+                if (Build.VERSION.SDK_INT < 28 || (134217728 & intValue) == 0) {
+                    z = false;
+                }
+                if (Build.VERSION.SDK_INT >= 28 && ((intValue & 64) != 0 || z)) {
+                    MethodParameterUtils.replaceLastAppUid(args);
+                    try {
+                        PackageInfo outPackageInfo = (PackageInfo) method.invoke(who, args);
+                        if (outPackageInfo != null) {
+                            PackageInfoP.signingInfo.set(packageInfo,
+                                    PackageInfoP.signingInfo.get(outPackageInfo));
+                            int length = outPackageInfo.signatures != null ? outPackageInfo.signatures.length : 0;
+                            if (length > 0) {
+                                Signature[] signatureArr = new Signature[length];
+                                packageInfo.signatures = signatureArr;
+                                System.arraycopy(outPackageInfo.signatures, 0, signatureArr, 0, length);
+                            }
+                        }
+                    } catch (Throwable unused) {
+                        //
+                    }
+                }
                 return packageInfo;
             }
+            MethodParameterUtils.replaceLastAppUid(args); // dk
             packageInfo = (PackageInfo) method.invoke(who, args);
             if (packageInfo != null) {
                 if (isVisiblePackage(packageInfo.applicationInfo)) {
@@ -945,6 +959,9 @@ class MethodProxies {
         @Override
         public Object call(Object who, Method method, Object... args) throws Throwable {
             String permName = (String) args[0];
+            if ("android.permission.ACCOUNT_MANAGER".equals(permName) || !permName.startsWith("android.permission")) {
+                return PackageManager.PERMISSION_GRANTED;
+            }
             String pkgName = (String) args[1];
             int userId = VUserHandle.myUserId();
             return VPackageManager.get().checkPermission(permName, pkgName, userId);

@@ -2,10 +2,10 @@ package com.aimline.pro.client.hook.providers;
 
 import android.os.Bundle;
 
+import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.hook.base.MethodBox;
 import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.os.VUserHandle;
-import com.aimline.pro.client.PClient;
 import com.aimline.pro.remote.BadgerInfo;
 
 import java.lang.reflect.InvocationTargetException;

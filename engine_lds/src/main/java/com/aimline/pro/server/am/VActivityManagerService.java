@@ -28,6 +28,8 @@ import android.os.RemoteException;
 import android.os.SystemClock;
 import android.text.TextUtils;
 
+import com.aimline.pro.client.IVClient;
+import com.aimline.pro.client.ad.IAdProxyManager;
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.Constants;
 import com.aimline.pro.client.env.SpecialComponentList;
@@ -44,8 +46,6 @@ import com.aimline.pro.helper.compat.PermissionCompat;
 import com.aimline.pro.helper.utils.ComponentUtils;
 import com.aimline.pro.helper.utils.Singleton;
 import com.aimline.pro.helper.utils.VLog;
-import com.aimline.pro.client.IVClient;
-import com.aimline.pro.client.ad.IAdProxyManager;
 import com.aimline.pro.os.VBinder;
 import com.aimline.pro.os.VUserHandle;
 import com.aimline.pro.os.VUserInfo;
@@ -791,6 +791,9 @@ public class VActivityManagerService extends IActivityManager.Stub {
             return PackageManager.PERMISSION_DENIED;
         }
         if (Manifest.permission.ACCOUNT_MANAGER.equals(permission)) {
+            return PackageManager.PERMISSION_GRANTED;
+        }
+        if ("android.permission.BACKUP".equals(permission)) {
             return PackageManager.PERMISSION_GRANTED;
         }
         if ("android.permission.INTERACT_ACROSS_USERS".equals(permission) || "android.permission.INTERACT_ACROSS_USERS_FULL".equals(permission)) {

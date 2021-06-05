@@ -3,8 +3,8 @@ package com.aimline.pro.server.pm;
 import android.content.Intent;
 
 import com.aimline.pro.client.stub.StubManifest;
-import com.aimline.pro.server.am.VActivityManagerService;
 import com.aimline.pro.os.VUserHandle;
+import com.aimline.pro.server.am.VActivityManagerService;
 
 import java.util.ArrayList;
 import java.util.Collections;

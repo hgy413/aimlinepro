@@ -31,7 +31,7 @@ public class VEnvironment {
     private static final File DALVIK_CACHE_DIRECTORY32;
 
     static {
-        File host = new File("/data/data/" + StubManifest.PACKAGE_NAME);
+        File host = new File(getContext().getApplicationInfo().dataDir);
         // Point to: /
         ROOT = ensureCreated(new File(host, "virtual"));
         // Point to: /data/

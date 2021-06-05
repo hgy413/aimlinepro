@@ -5,9 +5,9 @@ import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 
+import com.aimline.pro.BuildConfig;
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.ipc.VActivityManager;
-import com.aimline.pro.BuildConfig;
 import com.aimline.pro.helper.compat.IntentCompat;
 import com.aimline.pro.remote.IntentSenderData;
 import com.aimline.pro.remote.IntentSenderExtData;

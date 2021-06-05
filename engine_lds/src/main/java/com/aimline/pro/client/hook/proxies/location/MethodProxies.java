@@ -4,9 +4,9 @@ import android.location.LocationManager;
 import android.location.LocationRequest;
 import android.os.Build;
 
-import com.aimline.pro.client.hook.annotations.SkipInject;
 import com.aimline.pro.client.hook.base.MethodProxy;
 import com.aimline.pro.client.hook.base.ReplaceLastPkgMethodProxy;
+import com.aimline.pro.client.hook.annotations.SkipInject;
 import com.aimline.pro.client.ipc.VLocationManager;
 import com.aimline.pro.helper.utils.Reflect;
 import com.aimline.pro.remote.vloc.VLocation;

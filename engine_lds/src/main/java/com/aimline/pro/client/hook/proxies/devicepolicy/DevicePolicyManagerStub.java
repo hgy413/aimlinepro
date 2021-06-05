@@ -1,11 +1,15 @@
 package com.aimline.pro.client.hook.proxies.devicepolicy;
 
-import android.content.ComponentName;
 import android.content.Context;
 
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.base.BinderInvocationProxy;
+import com.aimline.pro.client.hook.base.FallbackReplaceLastUserIdMethodProxy;
+import com.aimline.pro.client.hook.base.FallbackResultMethodProxy;
 import com.aimline.pro.client.hook.base.MethodProxy;
+import com.aimline.pro.client.hook.base.ReplaceLastUidMethodProxy;
+import com.aimline.pro.client.hook.base.ResultStaticMethodProxy;
+import com.aimline.pro.helper.compat.BuildCompat;
 
 import java.lang.reflect.Method;
 
@@ -24,32 +28,71 @@ public class DevicePolicyManagerStub extends BinderInvocationProxy {
     protected void onBindMethods() {
         super.onBindMethods();
         addMethodProxy(new GetStorageEncryptionStatus());
-        addMethodProxy(new GetDeviceOwnerComponent());
+        addMethodProxy(new ResultStaticMethodProxy("getDeviceOwnerComponent", null));
+        addMethodProxy(new ReplaceLastUidMethodProxy("getAccountTypesWithManagementDisabledAsUser"));
+        addMethodProxy(new FallbackReplaceLastUserIdMethodProxy("getProfileOwnerName", "unknown"));
+        addMethodProxy(new FallbackReplaceLastUserIdMethodProxy("getProfileOwnerAsUser",null));
+        addMethodProxy(new ResultStaticMethodProxy("notifyPendingSystemUpdate", null));
+        addMethodProxy(new ResultStaticMethodProxy("getActiveAdmins", null));
+        addMethodProxy(new ResultStaticMethodProxy("isAdminActive", false));
+        addMethodProxy(new ResultStaticMethodProxy("isDeviceProvisioned", true));
+        addMethodProxy(new ResultStaticMethodProxy("getDeviceOwnerName", "unknown"));
+        addMethodProxy(new ResultStaticMethodProxy("clearDeviceOwner", null));
+        addMethodProxy(new FallbackResultMethodProxy("hasDeviceOwner", false));
+        addMethodProxy(new FallbackResultMethodProxy("removeActiveAdmin", null));
+        addMethodProxy(new FallbackResultMethodProxy("getDeviceOwnerUserId",
+                PCore.get().myUserId()));
+        addMethodProxy(new FallbackResultMethodProxy("setProfileEnabled", null));
+        addMethodProxy(new FallbackResultMethodProxy("setProfileName", null));
+        addMethodProxy(new FallbackResultMethodProxy("clearProfileOwner", null));
+        addMethodProxy(new FallbackResultMethodProxy("hasUserSetupCompleted",null));
+        addMethodProxy(new FallbackResultMethodProxy("setUserRestriction",null));
+        addMethodProxy(new FallbackResultMethodProxy("getUserRestrictions",null));
+        addMethodProxy(new FallbackResultMethodProxy("addCrossProfileIntentFilter",null));
+        addMethodProxy(new FallbackResultMethodProxy("clearCrossProfileIntentFilters",null));
+        addMethodProxy(new FallbackResultMethodProxy("createAndManageUser",null));
+        addMethodProxy(new FallbackResultMethodProxy("removeUser", false));
+        addMethodProxy(new FallbackResultMethodProxy("switchUser", false));
+        addMethodProxy(new FallbackResultMethodProxy("startUserInBackground", 0));
+        addMethodProxy(new FallbackResultMethodProxy("stopUser", 0));
+        addMethodProxy(new FallbackResultMethodProxy("logoutUser", 0));
+        addMethodProxy(new ResultStaticMethodProxy("setGlobalSetting",null));
+        addMethodProxy(new ResultStaticMethodProxy("setSystemSetting",null));
+        addMethodProxy(new ResultStaticMethodProxy("setSecureSetting",null));
+        addMethodProxy(new ResultStaticMethodProxy("setLocationEnabled",null));
+        addMethodProxy(new ResultStaticMethodProxy("setBackupServiceEnabled",null));
+        addMethodProxy(new ResultStaticMethodProxy("setLogoutEnabled",null));
+        addMethodProxy(new FallbackResultMethodProxy("isBackupServiceEnabled", false));
+        addMethodProxy(new FallbackResultMethodProxy("isLogoutEnabled", false));
+        addMethodProxy(new ResultStaticMethodProxy("setActiveAdmin",null));
+        addMethodProxy(new GetKeyguardDisabledFeatures());
+        if (BuildCompat.isR()) {
+            addMethodProxy(new ResultStaticMethodProxy("getFactoryResetProtectionPolicy", null));
+        }
     }
 
-    private static class GetDeviceOwnerComponent extends MethodProxy {
-        @Override
+    public class GetKeyguardDisabledFeatures extends MethodProxy {
+        public Object call(Object obj, Method method, Object... objArr) throws Throwable {
+            try {
+                return super.call(obj, method, objArr);
+            } catch (Throwable unused) {
+                return 0;
+            }
+        }
+
         public String getMethodName() {
-            return "getDeviceOwnerComponent";
-        }
-
-        @Override
-        public Object call(Object who, Method method, Object... args) throws Throwable {
-            return new ComponentName(getAppPkg(), "");
+            return "getKeyguardDisabledFeatures";
         }
     }
 
-    private static class GetStorageEncryptionStatus extends MethodProxy {
+    public static class GetStorageEncryptionStatus extends MethodProxy {
+        public Object call(Object obj, Method method, Object... objArr) throws Throwable {
+            objArr[0] = PCore.get().getHostPkg();
+            return method.invoke(obj, objArr);
+        }
 
-        @Override
         public String getMethodName() {
             return "getStorageEncryptionStatus";
-        }
-
-        @Override
-        public Object call(Object who, Method method, Object... args) throws Throwable {
-            args[0] = PCore.get().getHostPkg();
-            return method.invoke(who, args);
         }
     }
 }

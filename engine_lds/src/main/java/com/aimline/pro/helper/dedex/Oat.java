@@ -5,6 +5,8 @@ import com.aimline.pro.helper.utils.FileUtils;
 import java.io.File;
 import java.io.IOException;
 
+import static com.aimline.pro.helper.dedex.DataReader.toInt;
+
 @SuppressWarnings("unused")
 public class Oat {
     public final static String SECTION_RODATA = ".rodata";
@@ -88,7 +90,7 @@ public class Oat {
                 throw new IOException(String.format("Invalid art magic %c%c%c", magic_[0], magic_[1], magic_[2]));
             }
             r.readBytes(version_);
-            artVersion = DataReader.toInt(new String(version_));
+            artVersion = toInt(new String(version_));
 
             adler32_checksum_ = r.readInt();
             instruction_set_ = r.readInt();

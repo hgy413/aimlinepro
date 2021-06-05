@@ -62,9 +62,10 @@ public class NotificationChannelCompat {
         }
     }
 
+
     public static Notification.Builder createBuilder(Context context, String channelId){
         if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                 && PCore.get().getTargetSdkVersion() >= android.os.Build.VERSION_CODES.O) {
+                 && context.getApplicationInfo().targetSdkVersion >= android.os.Build.VERSION_CODES.O) { // lds在4.0.2改动，因为守护service起得比较早，所以getTargetSdkVersion可能为-1
             return new Notification.Builder(context, channelId);
         }else{
             return new Notification.Builder(context);

@@ -44,4 +44,8 @@
     public <methods>;
 }
 
+
+-keep class com.swift.sandhook.** {*;}
+-keep class de.robv.android.xposed.** {*;}
+
 #-keepattributes SourceFile,LineNumberTable

@@ -4,7 +4,6 @@ import android.os.Build;
 
 import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.helper.compat.BuildCompat;
-
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;

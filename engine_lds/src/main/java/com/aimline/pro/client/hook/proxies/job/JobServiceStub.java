@@ -10,7 +10,6 @@ import com.aimline.pro.client.hook.base.BinderInvocationProxy;
 import com.aimline.pro.client.hook.base.MethodProxy;
 import com.aimline.pro.client.ipc.VJobScheduler;
 import com.aimline.pro.helper.compat.BuildCompat;
-import com.aimline.pro.helper.compat.JobWorkItemCompat;
 
 import java.lang.reflect.Method;
 import java.util.List;
@@ -130,7 +129,8 @@ public class JobServiceStub extends BinderInvocationProxy {
         @Override
         public Object call(Object who, Method method, Object... args) throws Throwable {
             JobInfo jobInfo = (JobInfo) args[0];
-            JobWorkItem workItem = JobWorkItemCompat.redirect((JobWorkItem)args[1], getAppPkg());
+            JobWorkItem workItem = (JobWorkItem)args[1]; //todo 多开大师
+            // JobWorkItem workItem = JobWorkItemCompat.redirect((JobWorkItem)args[1], getAppPkg());
             return VJobScheduler.get().enqueue(jobInfo, workItem);
         }
     }

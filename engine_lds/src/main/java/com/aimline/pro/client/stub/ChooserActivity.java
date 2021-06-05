@@ -6,8 +6,8 @@ import android.os.Bundle;
 import android.os.Parcelable;
 import android.text.TextUtils;
 
-import com.aimline.pro.client.env.Constants;
 import com.aimline.pro.R;
+import com.aimline.pro.client.env.Constants;
 import com.aimline.pro.helper.compat.BundleCompat;
 import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.os.VUserHandle;

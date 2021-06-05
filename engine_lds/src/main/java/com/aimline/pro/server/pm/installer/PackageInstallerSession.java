@@ -19,9 +19,9 @@ import android.text.TextUtils;
 
 import com.aimline.pro.helper.utils.FileUtils;
 import com.aimline.pro.helper.utils.VLog;
-import com.aimline.pro.server.pm.VAppManagerService;
 import com.aimline.pro.remote.InstallOptions;
 import com.aimline.pro.remote.InstallResult;
+import com.aimline.pro.server.pm.VAppManagerService;
 
 import java.io.File;
 import java.io.FileDescriptor;

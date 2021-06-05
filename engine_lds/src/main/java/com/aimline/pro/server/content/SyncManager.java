@@ -34,13 +34,13 @@ import android.util.Pair;
 
 import com.aimline.pro.client.env.Constants;
 import com.aimline.pro.helper.compat.ContentResolverCompat;
-import com.aimline.pro.server.am.VActivityManagerService;
 import com.aimline.pro.os.BackgroundThread;
 import com.aimline.pro.os.VUserHandle;
 import com.aimline.pro.os.VUserInfo;
 import com.aimline.pro.os.VUserManager;
 import com.aimline.pro.server.accounts.AccountAndUser;
 import com.aimline.pro.server.accounts.VAccountManagerService;
+import com.aimline.pro.server.am.VActivityManagerService;
 
 import java.util.ArrayList;
 import java.util.Collection;

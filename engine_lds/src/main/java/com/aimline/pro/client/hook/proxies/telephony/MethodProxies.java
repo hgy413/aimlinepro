@@ -13,14 +13,14 @@ import android.telephony.cdma.CdmaCellLocation;
 import android.telephony.gsm.GsmCellLocation;
 import android.text.TextUtils;
 
-import com.aimline.pro.client.hook.annotations.SkipInject;
 import com.aimline.pro.client.hook.base.ReplaceCallingPkgMethodProxy;
 import com.aimline.pro.client.hook.base.ReplaceLastPkgMethodProxy;
+import com.aimline.pro.client.hook.annotations.SkipInject;
 import com.aimline.pro.client.ipc.VirtualLocationManager;
 import com.aimline.pro.helper.utils.marks.FakeDeviceMark;
 import com.aimline.pro.helper.utils.marks.FakeLocMark;
-import com.aimline.pro.remote.vloc.VCell;
 import com.aimline.pro.remote.VDeviceConfig;
+import com.aimline.pro.remote.vloc.VCell;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -48,7 +48,11 @@ class MethodProxies {
                     return imei;
                 }
             }
-            return super.call(who, method, args);
+            try {
+                return super.call(who, method, args);
+            } catch (Throwable ignore) {
+                return config.deviceId;
+            }
         }
     }
 
@@ -215,6 +219,20 @@ class MethodProxies {
             mirror.android.telephony.CellSignalStrengthGsm.mSignalStrength.set(strengthGsm, 20);
             mirror.android.telephony.CellSignalStrengthGsm.mBitErrorRate.set(strengthGsm, 0);
             return gsm;
+        }
+    }
+
+    public static class GetDeviceIdWithFeature extends ReplaceLastPkgMethodProxy {
+        public GetDeviceIdWithFeature() {
+            super("getDeviceIdWithFeature");
+        }
+
+        public Object call(Object obj, Method method, Object... objArr) throws Throwable {
+            try {
+                return method.invoke(obj, objArr);
+            } catch (Throwable ignore) {
+                return getDeviceConfig().deviceId;
+            }
         }
     }
 

@@ -9,6 +9,7 @@ import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.annotations.Inject;
 import com.aimline.pro.client.hook.base.BinderInvocationProxy;
 import com.aimline.pro.client.hook.base.ReplaceCallingPkgMethodProxy;
+import com.aimline.pro.client.hook.base.ResultStaticMethodProxy;
 
 import mirror.com.android.internal.app.IAppOpsService;
 
@@ -42,9 +43,10 @@ public class AppOpsManagerStub extends BinderInvocationProxy {
     @Override
     protected void onBindMethods() {
         super.onBindMethods();
-        // lds
         addMethodProxy(new ReplaceCallingPkgMethodProxy("startWatchingAsyncNoted"));
+        addMethodProxy(new ReplaceCallingPkgMethodProxy("stopWatchingAsyncNoted"));
         addMethodProxy(new ReplaceCallingPkgMethodProxy("extractAsyncOps"));
+        addMethodProxy(new ResultStaticMethodProxy("collectNoteOpCallsForValidation", null));
     }
 
 }

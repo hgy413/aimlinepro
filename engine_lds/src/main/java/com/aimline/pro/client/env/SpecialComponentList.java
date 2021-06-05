@@ -2,9 +2,12 @@ package com.aimline.pro.client.env;
 
 import android.Manifest;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.os.Build;
+import android.content.SharedPreferences;
+
+import com.aimline.pro.client.core.PCore;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -14,9 +17,6 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.Map;
 import java.util.Set;
-
-import mirror.android.webkit.IWebViewUpdateService;
-import mirror.android.webkit.WebViewFactory;
 
 /**
  *
@@ -105,14 +105,14 @@ public final class SpecialComponentList {
         SPEC_SYSTEM_APP_LIST.add("android");
         SPEC_SYSTEM_APP_LIST.add("com.google.android.webview");
 
-        if (Build.VERSION.SDK_INT >= 24) {
-            try {
-                String getCurrentWebViewPackageName = IWebViewUpdateService.getCurrentWebViewPackageName.call(WebViewFactory.getUpdateService.call());
-                SPEC_SYSTEM_APP_LIST.add(getCurrentWebViewPackageName);
-            } catch (Throwable e) {
-                e.printStackTrace();
-            }
-        }
+        // if (Build.VERSION.SDK_INT >= 24) {
+        //     try {
+        //         String getCurrentWebViewPackageName = IWebViewUpdateService.getCurrentWebViewPackageName.call(WebViewFactory.getUpdateService.call());
+        //         SPEC_SYSTEM_APP_LIST.add(getCurrentWebViewPackageName);
+        //     } catch (Throwable e) {
+        //         //
+        //     }
+        // }
         PRE_INSTALL_PACKAGES.add("com.huawei.hwid");
 
         SOCIAL_APP_LIST.add("com.snapchat.android");
@@ -255,21 +255,40 @@ public final class SpecialComponentList {
 
     // lds
     public static boolean isWhatsAppMapContains(String key, int value) {
-        return WHATSAPP_MAP.get(key) == null ? false : WHATSAPP_MAP.get(key).contains(value);
+        return WHATSAPP_MAP.get(key) != null && WHATSAPP_MAP.get(key).contains(value);
     }
 
     // lds
     public static boolean isGmsOrSocialAppListContains(String packageName) {
-        return "com.google.android.gms".equals(packageName) ? true : SOCIAL_APP_LIST.contains(packageName);
+        return "com.google.android.gms".equals(packageName) ||
+                isSocialAppListContains(packageName);
     }
 
     // lds
     public static boolean isSocialAppListContains(String packageName) {
-        return SOCIAL_APP_LIST.contains(packageName);
+        return isEnableGms();
+        //return SOCIAL_APP_LIST.contains(packageName);
+    }
+
+    private static SharedPreferences sharedPreferences = null;
+    public static boolean isEnableGms() {
+        if (sharedPreferences == null) {
+            sharedPreferences = PCore.get().getContext().getSharedPreferences("GMS",
+                    Context.MODE_PRIVATE);
+        }
+        return sharedPreferences.getBoolean("enable", true);
+    }
+
+    public static void setEnableGms(boolean enable) {
+        if (sharedPreferences == null) {
+            sharedPreferences = PCore.get().getContext().getSharedPreferences("GMS",
+                    Context.MODE_PRIVATE);
+        }
+        sharedPreferences.edit().putBoolean("enable", enable).apply();
     }
 
     // lds
     public static boolean isInstargamAppSetContains(String packageName) {
-        return packageName == null ? false : INSTAGRAM_APP_SET.contains(packageName);
+        return packageName != null && INSTAGRAM_APP_SET.contains(packageName);
     }
 }

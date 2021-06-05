@@ -4,10 +4,10 @@ import android.content.Context;
 
 import com.aimline.pro.client.core.InvocationStubManager;
 import com.aimline.pro.client.core.PCore;
-import com.aimline.pro.client.interfaces.IInjector;
 import com.aimline.pro.client.hook.annotations.Inject;
 import com.aimline.pro.client.hook.annotations.LogInvocation;
 import com.aimline.pro.client.hook.annotations.SkipInject;
+import com.aimline.pro.client.interfaces.IInjector;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
