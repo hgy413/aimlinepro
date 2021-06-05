@@ -20,6 +20,7 @@ import com.lj.aimlinelz.engine.ALSetting;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.CustomUtils;
 import com.lj.aimlinelz.utils.DlgCtrlUtils;
+import com.lj.aimlinelz.utils.GPUtils;
 import com.lj.aimlinelz.utils.MLog;
 import com.lj.aimlinelz.utils.ReflectionUtils;
 import com.lj.aimlinelz.utils.ReportUtils;
@@ -45,6 +46,7 @@ public class MainApp extends MultiDexApplication {
 
     private boolean isTryBill2Init = false;
     public void setVipState(boolean isVip) {
+        isVip = true;
         if (!isMainApp()) {
             isVip = true;
             MLog.e("rp", "setVipState force is true");

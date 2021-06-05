@@ -385,16 +385,23 @@ jint AimInit(JNIEnv* env, void* reserved) {
         return JNI_ERR;
     }
 
-    HookEnv(env);
+    return JNI_VERSION_1_6;
+}
+
+void AimHook() {
+    JNIEnv * env = getEnv();
+    if (env != nullptr) {
+        LOGE("AimHook start");
+        HookEnv(env);
 #if defined(__aarch64__)
-    HookOpenat();
-    // 上面三个已经可以加载资源运行了，下面为额外的
-    HookOpendir();
-    HookGetcwd();
-    HookDladdr();
+        HookOpenat();
+        // 上面三个已经可以加载资源运行了，下面为额外的
+        HookOpendir();
+        HookGetcwd();
+        HookDladdr();
 #else
 #endif
-    return JNI_VERSION_1_6;
+    }
 }
 
 

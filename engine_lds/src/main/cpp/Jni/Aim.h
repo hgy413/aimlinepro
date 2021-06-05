@@ -11,5 +11,5 @@
 #define JNI_VBOXHELPER_CLASS_NAME "com/lj/aimlinelz/engine/ALHelper"
 
 jint AimInit(JNIEnv* env, void* reserved);
-
+void AimHook();
 #endif //EBALLAIMASSIST_AIM_H

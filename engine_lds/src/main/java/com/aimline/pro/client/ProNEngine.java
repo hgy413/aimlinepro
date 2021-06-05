@@ -221,7 +221,7 @@ public class ProNEngine {
                 NativeMethods.gAudioRecordNativeCheckPermission,
                 NativeMethods.gMediaRecorderNativeSetup, NativeMethods.gAudioRecordNativeSetup};
         try {
-            nativeLaunchEngine(methods, PCore.get().getHostPkg(), VirtualRuntime.isArt(), Build.VERSION.SDK_INT,
+            nativeLaunchEngine(methods, PCore.get().getHostPkg(), PClient.get().getCurrentPackage(), VirtualRuntime.isArt(), Build.VERSION.SDK_INT,
                     NativeMethods.gCameraMethodType, NativeMethods.gAudioRecordMethodType);
         } catch (Throwable e) {
             VLog.e(TAG, VLog.getStackTraceString(e));
@@ -320,7 +320,7 @@ public class ProNEngine {
         return file.getAbsolutePath();
     }
 
-    private static native void nativeLaunchEngine(Object[] method, String hostPackageName, boolean isArt, int apiLevel,
+    private static native void nativeLaunchEngine(Object[] method, String hostPackageName, String appPackageName, boolean isArt, int apiLevel,
                                                   int cameraMethodType, int audioRecordMethodType);
 
     private static native void nativeMark();

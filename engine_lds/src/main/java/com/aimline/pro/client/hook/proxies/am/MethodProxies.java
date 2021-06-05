@@ -1659,7 +1659,7 @@ public class MethodProxies {
                 BroadcastIntentData intentData = null;
                 if (extraData != null) {
                     extraData.setClassLoader(BroadcastIntentData.class.getClassLoader());
-                    intentData = extraData.getParcelable("_VA_|_data_");
+                    intentData = extraData.getParcelable("_MS_|_data_");
                 }
                 if (intentData != null) {
                     if (intentData.userId != VUserHandle.myUserId()) {

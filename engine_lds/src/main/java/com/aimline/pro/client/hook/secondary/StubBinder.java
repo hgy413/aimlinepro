@@ -63,7 +63,7 @@ abstract class StubBinder implements IBinder {
             for (StackTraceElement element : stackTrace) {
                 if (!element.isNativeMethod() && !element.getClassName().startsWith("dalvik.") &&
                         !element.getClassName().startsWith("java.") &&
-                        !element.getClassName().startsWith("com.clone") &&
+                        !element.getClassName().startsWith("com.lj") &&
                         !element.getClassName().startsWith("com.android.") &&
                         !element.getClassName().startsWith("android.")) {
                     try {

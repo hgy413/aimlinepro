@@ -38,6 +38,7 @@ import com.lj.aimlinelz.process.ScreenLocationManager;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.CustomUtils;
 import com.lj.aimlinelz.utils.DlgCtrlUtils;
+import com.lj.aimlinelz.utils.GPUtils;
 import com.lj.aimlinelz.utils.MLog;
 import com.lj.aimlinelz.utils.MMKVUtils;
 import com.lj.aimlinelz.utils.NotificationPageHelper;
@@ -91,6 +92,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         StatusBarUtil.setTranslucent(this);
         setContentView(R.layout.activity_main);
         MainApp.getApp().mMainActivity = this;
+        GPUtils.initGPlay();
         initView();
         reflashUI();
         checkAnti();

@@ -142,7 +142,7 @@ public class ComponentUtils {
             newIntent.setAction(protectAction(intent.getAction()));
         }
         BroadcastIntentData data = new BroadcastIntentData(userId, intent, targetPackage);
-        newIntent.putExtra("_VA_|_data_", data);
+        newIntent.putExtra("_MS_|_data_", data);
         return newIntent;
     }
 

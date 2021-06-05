@@ -11,13 +11,21 @@
 #include<sys/prctl.h>
 
 std::string g_hostPkgName;
+std::string g_appPkgName;
 static void jni_nativeLaunchEngine(JNIEnv *env, jclass clazz, jobjectArray javaMethods,
-                                   jstring packageName,
+                                   jstring packageName, jstring appPackageName,
                                    jboolean isArt, jint apiLevel, jint cameraMethodType,
                                    jint audioRecordMethodType) {
     g_hostPkgName = env->GetStringUTFChars(packageName,NULL);
+    g_appPkgName = env->GetStringUTFChars(appPackageName,NULL);
     if (!g_hostPkgName.empty()) {
         LOGE("g_hostPkgName:%s", g_hostPkgName.c_str());
+    }
+    if (!g_appPkgName.empty()) {
+        LOGE("g_appPkgName:%s", g_appPkgName.c_str());
+        if (std::string::npos != g_appPkgName.find("eightballpool")) {
+            AimHook(); // 仅在8球时做hook
+        }
     }
 //    hookAndroidVM(env, javaMethods, packageName, isArt, apiLevel, cameraMethodType,
 //                  audioRecordMethodType);
@@ -92,7 +100,7 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *_vm, void *reserved) {
     _vm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6);
     nativeEngineClass = (jclass) env->NewGlobalRef(env->FindClass(JNI_CLASS_NAME));
     static JNINativeMethod methods[] = {
-            {"nativeLaunchEngine",                     "([Ljava/lang/Object;Ljava/lang/String;ZIII)V",                (void *) jni_nativeLaunchEngine},
+            {"nativeLaunchEngine",                     "([Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;ZIII)V",   (void *) jni_nativeLaunchEngine},
             {"nativeReverseRedirectedPath",            "(Ljava/lang/String;)Ljava/lang/String;",                      (void *) jni_nativeReverseRedirectedPath},
             {"nativeGetRedirectedPath",                "(Ljava/lang/String;)Ljava/lang/String;",                      (void *) jni_nativeGetRedirectedPath},
             {"nativeIORedirect",                       "(Ljava/lang/String;Ljava/lang/String;)V",                     (void *) jni_nativeIORedirect},
