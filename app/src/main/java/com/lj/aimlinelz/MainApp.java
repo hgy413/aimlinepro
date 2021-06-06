@@ -45,7 +45,6 @@ public class MainApp extends MultiDexApplication {
 
     private boolean isTryBill2Init = false;
     public void setVipState(boolean isVip) {
-        isVip = true;
         if (!isMainApp()) {
             isVip = true;
             MLog.e("rp", "setVipState force is true");

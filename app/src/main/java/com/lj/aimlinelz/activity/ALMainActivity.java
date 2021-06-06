@@ -84,6 +84,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     private Button mResetBtn;
     private TextView mTips;
     private ImageView mFollowFacebookIv;
+    private RelativeLayout mGPlayGroup;
     private ImageView mGPlay;
     private MarqueeTextView mGPlayTitle;
     private ImageView mGPlayQuestion;
@@ -471,6 +472,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         mResetBtn = findViewById(R.id.button_reset);
         mTips = findViewById(R.id.tvTips);
         mFollowFacebookIv = findViewById(R.id.followFacebookIv);
+        mGPlayGroup = findViewById(R.id.rl_gplay);
         mGPlay = findViewById(R.id.ivGplay);
         mGPlayTitle = findViewById(R.id.tvGplay);
         mGPlayQuestion = findViewById(R.id.ivGplayQuestion);
@@ -526,6 +528,13 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     }
 
     public void reflashUI() {
+        if (mGPlayGroup != null) {
+            if (CustomUtils.isPay()) {
+                mGPlayGroup.setVisibility(View.VISIBLE);
+            } else {
+                mGPlayGroup.setVisibility(View.GONE);
+            }
+        }
         if (mGPlayTitle != null) {
             String gplayPkgName = "com.google.android.play.games";
             if (!PCore.get().isOutsideInstalled(gplayPkgName)) {
