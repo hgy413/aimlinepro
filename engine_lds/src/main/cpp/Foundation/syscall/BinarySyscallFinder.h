@@ -6,6 +6,6 @@
 #define BREAK_FIND_SYSCALL 0
 #define CONTINUE_FIND_SYSCALL 1
 
-bool findSyscalls(const char *path, bool (*callback)(const char *, int, void *));
+void findSyscalls(const char *path, bool (*callback)(const char *, int, void *));
 
 #endif //BINARY_SYSCALL_FINDER_H

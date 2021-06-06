@@ -30,6 +30,7 @@
 
 #if defined(__aarch64__)
 
+#include <cassert>
 #include <string.h>
 #include <stdlib.h>
 #include <sys/mman.h>

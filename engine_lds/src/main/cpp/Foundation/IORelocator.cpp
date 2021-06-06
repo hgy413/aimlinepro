@@ -13,13 +13,14 @@
 #include <sys/socket.h>
 #include <sys/wait.h>
 #include <sys/user.h>
+#include <pthread.h>
 
 #include "IORelocator.h"
 #include "SandboxFs.h"
 #include "canonicalize_md.h"
 #include "Symbol.h"
 #include "Log.h"
-#include "MapsRedirector.h"
+#include "VMHook.h"
 
 #if defined(__LP64__)
 #define LINKER_PATH "/system/bin/linker64"
@@ -27,13 +28,17 @@
 #define LINKER_PATH "/system/bin/linker"
 #endif
 
-void startIOHook(int api_level);
+void startIOHook(int api_level, bool hook_dlopen);
 
 bool need_load_env = true;
 
+bool skip_kill = false;
+
 bool execve_process = false;
 
-void startIOHook(int api_level);
+int g_preview_api_level = 0;
+int g_api_level = 0;
+
 
 char *get_process_name() {
     char *cmdline = (char *) calloc(0x400u, 1u);
@@ -106,9 +111,14 @@ void IOUniformer::init_env_before_all() {
         i++;
     }
     char *api_level_char = getenv("V_API_LEVEL");
+    char *preview_api_level_chars = getenv("V_PREVIEW_API_LEVEL");
     if (api_level_char != NULL) {
         int api_level = atoi(api_level_char);
-        startIOHook(api_level);
+        g_api_level = api_level;
+        int preview_api_level;
+        preview_api_level = atoi(preview_api_level_chars);
+        g_preview_api_level = preview_api_level;
+        startIOHook(api_level, true);
     }
 }
 
@@ -193,6 +203,8 @@ HOOK_DEF(int, fstatat64, int dirfd, const char *pathname, struct stat *buf, int 
 // int kill(pid_t pid, int sig);
 HOOK_DEF(int, kill, pid_t pid, int sig) {
     ALOGE("kill >>> pid : %d, sig : %d", pid, sig);
+    if (skip_kill)
+        return 1;
     return syscall(__NR_kill, pid, sig);
 }
 
@@ -214,10 +226,10 @@ HOOK_DEF(int, __open, const char *pathname, int flags, int mode) {
     char temp[PATH_MAX];
     const char *relocated_path = relocate_path(pathname, temp, sizeof(temp));
     if (relocated_path && !((flags & O_WRONLY || flags & O_RDWR) && isReadOnly(relocated_path))) {
-        int fake_fd = redirect_proc_maps(relocated_path, flags, mode);
-        if (fake_fd != 0) {
-            return fake_fd;
-        }
+//        int fake_fd = redirect_proc_maps(relocated_path, flags, mode);
+//        if (fake_fd != 0) {
+//            return fake_fd;
+//        }
         return syscall(__NR_open, relocated_path, flags, mode);
     }
     errno = EACCES;
@@ -613,10 +625,10 @@ HOOK_DEF(int, __openat, int fd, const char *pathname, int flags, int mode) {
     char temp[PATH_MAX];
     const char *relocated_path = relocate_path(pathname, temp, sizeof(temp));
     if (__predict_true(relocated_path)) {
-        int fake_fd = redirect_proc_maps(relocated_path, flags, mode);
-        if (fake_fd != 0) {
-            return fake_fd;
-        }
+//        int fake_fd = redirect_proc_maps(relocated_path, flags, mode);
+//        if (fake_fd != 0) {
+//            return fake_fd;
+//        }
         return syscall(__NR_openat, fd, relocated_path, flags, mode);
     }
     errno = EACCES;
@@ -634,112 +646,178 @@ HOOK_DEF(int, __statfs, __const char *__file, struct statfs *__buf) {
     return -1;
 }
 
+static char **relocate_envp(const char *pathname, char *const envp[]) {
+    if (strstr(pathname, "libweexjsb.so")) {
+        return const_cast<char **>(envp);
+    }
+    char *soPath = getenv("V_SO_PATH");
+    char *soPath64 = getenv("V_SO_PATH_64");
+
+    char *env_so_path = NULL;
+    FILE *fd = fopen(pathname, "r");
+    if (!fd) {
+        return const_cast<char **>(envp);
+    }
+    for (int i = 0; i < 4; ++i) {
+        fgetc(fd);
+    }
+    int type = fgetc(fd);
+    if (type == ELFCLASS32) {
+        env_so_path = soPath;
+    } else if (type == ELFCLASS64) {
+        env_so_path = soPath64;
+    }
+    fclose(fd);
+    if (env_so_path == NULL) {
+        return const_cast<char **>(envp);
+    }
+    int len = 0;
+    int ld_preload_index = -1;
+    int self_so_index = -1;
+    while (envp[len]) {
+        /* find LD_PRELOAD element */
+        if (ld_preload_index == -1 && !strncmp(envp[len], "LD_PRELOAD=", 11)) {
+            ld_preload_index = len;
+        }
+        if (self_so_index == -1 && !strncmp(envp[len], "V_SO_PATH=", 10)) {
+            self_so_index = len;
+        }
+        ++len;
+    }
+    /* append LD_PRELOAD element */
+    if (ld_preload_index == -1) {
+        ++len;
+    }
+    /* append V_env element */
+    if (self_so_index == -1) {
+        // V_SO_PATH
+        // V_API_LEVEL
+        // V_PREVIEW_API_LEVEL
+        // V_NATIVE_PATH
+        len += 4;
+        if (soPath64) {
+            // V_SO_PATH_64
+            len++;
+        }
+        len += get_keep_item_count();
+        len += get_forbidden_item_count();
+        len += get_replace_item_count() * 2;
+    }
+
+    /* append NULL element */
+    ++len;
+
+    char **relocated_envp = (char **) malloc(len * sizeof(char *));
+    memset(relocated_envp, 0, len * sizeof(char *));
+    for (int i = 0; envp[i]; ++i) {
+        if (i != ld_preload_index) {
+            relocated_envp[i] = strdup(envp[i]);
+        }
+    }
+    char LD_PRELOAD_VARIABLE[PATH_MAX];
+    if (ld_preload_index == -1) {
+        ld_preload_index = len - 2;
+        sprintf(LD_PRELOAD_VARIABLE, "LD_PRELOAD=%s", env_so_path);
+    } else {
+        const char *orig_ld_preload = envp[ld_preload_index] + 11;
+        sprintf(LD_PRELOAD_VARIABLE, "LD_PRELOAD=%s:%s", env_so_path, orig_ld_preload);
+    }
+    relocated_envp[ld_preload_index] = strdup(LD_PRELOAD_VARIABLE);
+    int index = 0;
+    while (relocated_envp[index]) index++;
+    if (self_so_index == -1) {
+        char element[PATH_MAX] = {0};
+        sprintf(element, "V_SO_PATH=%s", soPath);
+        relocated_envp[index++] = strdup(element);
+        if (soPath64) {
+            sprintf(element, "V_SO_PATH_64=%s", soPath64);
+            relocated_envp[index++] = strdup(element);
+        }
+        sprintf(element, "V_API_LEVEL=%s", getenv("V_API_LEVEL"));
+        relocated_envp[index++] = strdup(element);
+        sprintf(element, "V_PREVIEW_API_LEVEL=%s", getenv("V_PREVIEW_API_LEVEL"));
+        relocated_envp[index++] = strdup(element);
+        sprintf(element, "V_NATIVE_PATH=%s", getenv("V_NATIVE_PATH"));
+        relocated_envp[index++] = strdup(element);
+
+        for (int i = 0; i < get_keep_item_count(); ++i) {
+            PathItem &item = get_keep_items()[i];
+            char env[PATH_MAX] = {0};
+            sprintf(env, "V_KEEP_ITEM_%d=%s", i, item.path);
+            relocated_envp[index++] = strdup(env);
+        }
+
+        for (int i = 0; i < get_forbidden_item_count(); ++i) {
+            PathItem &item = get_forbidden_items()[i];
+            char env[PATH_MAX] = {0};
+            sprintf(env, "V_FORBID_ITEM_%d=%s", i, item.path);
+            relocated_envp[index++] = strdup(env);
+        }
+
+        for (int i = 0; i < get_replace_item_count(); ++i) {
+            ReplaceItem &item = get_replace_items()[i];
+            char src[PATH_MAX] = {0};
+            char dst[PATH_MAX] = {0};
+            sprintf(src, "V_REPLACE_ITEM_SRC_%d=%s", i, item.orig_path);
+            sprintf(dst, "V_REPLACE_ITEM_DST_%d=%s", i, item.new_path);
+            relocated_envp[index++] = strdup(src);
+            relocated_envp[index++] = strdup(dst);
+        }
+    }
+    return relocated_envp;
+}
+
 int inline getArrayItemCount(char *const array[]) {
     int i;
     for (i = 0; array[i]; ++i);
     return i;
 }
 
-char **build_new_env(char *const envp[]) {
-    char *provided_ld_preload = NULL;
-    int provided_ld_preload_index = -1;
-    int orig_envp_count = getArrayItemCount(envp);
+//skip dex2oat hooker
+bool isSandHooker(char *const args[]) {
+    int orig_arg_count = getArrayItemCount(args);
 
-    for (int i = 0; i < orig_envp_count; i++) {
-        if (strstr(envp[i], "LD_PRELOAD")) {
-            provided_ld_preload = envp[i];
-            provided_ld_preload_index = i;
+    for (int i = 0; i < orig_arg_count; i++) {
+        if (strstr(args[i], "SandHooker")) {
+            if (g_api_level >= ANDROID_N) {
+                ALOGE("skip dex2oat hooker!");
+                return true;
+            } else {
+                return false;
+            }
         }
     }
-    char ld_preload[200];
-    char *so_path = getenv("V_SO_PATH");
-    if (provided_ld_preload) {
-        sprintf(ld_preload, "LD_PRELOAD=%s:%s", so_path, provided_ld_preload + 11);
-    } else {
-        sprintf(ld_preload, "LD_PRELOAD=%s", so_path);
-    }
-    int new_envp_count = orig_envp_count
-                         + get_keep_item_count()
-                         + get_forbidden_item_count()
-                         + get_replace_item_count() * 2 + 1;
-    if (provided_ld_preload) {
-        new_envp_count--;
-    }
-    char **new_envp = (char **) malloc(new_envp_count * sizeof(char *));
-    int cur = 0;
-    new_envp[cur++] = ld_preload;
-    for (int i = 0; i < orig_envp_count; ++i) {
-        if (i != provided_ld_preload_index) {
-            new_envp[cur++] = envp[i];
-        }
-    }
-    for (int i = 0; environ[i]; ++i) {
-        if (environ[i][0] == 'V' && environ[i][1] == '_') {
-            new_envp[cur++] = environ[i];
-        }
-    }
-    new_envp[cur] = NULL;
-    return new_envp;
+    return false;
 }
 
-char **build_new_argv(char *const envp[]) {
-    char *provided_ld_preload = NULL;
-    int provided_ld_preload_index = -1;
-    int orig_envp_count = getArrayItemCount(envp);
+//disable inline
+char **build_new_argv(char *const argv[]) {
 
-    for (int i = 0; i < orig_envp_count; i++) {
-        if (strstr(envp[i], "compiler-filter")) {
-            provided_ld_preload = envp[i];
-            provided_ld_preload_index = i;
-        }
-    }
-    char ld_preload[40];
-    if (provided_ld_preload) {
-        sprintf(ld_preload, "--compiler-filter=%s", "everything");
-    }
+    int orig_argv_count = getArrayItemCount(argv);
 
-    char *api_level_char = getenv("V_API_LEVEL");
-    int api_level = atoi(api_level_char);
-
-    int new_envp_count = orig_envp_count + 4;
-    char **new_envp = (char **) malloc(new_envp_count * sizeof(char *));
+    int new_argv_count = orig_argv_count + 2;
+    char **new_argv = (char **) malloc(new_argv_count * sizeof(char *));
     int cur = 0;
-    for (int i = 0; i < orig_envp_count; ++i) {
-        if (i != provided_ld_preload_index) {
-            new_envp[cur++] = envp[i];
-        } else {
-            new_envp[i] = ld_preload;
-            cur++;
-        }
+    for (int i = 0; i < orig_argv_count; ++i) {
+        new_argv[cur++] = argv[i];
     }
 
-    if (api_level >= 22) {
-        new_envp[cur++] = (char *) "--compile-pic";
+    //(api_level == 28 && g_preview_api_level > 0) = Android Q Preview
+    if (g_api_level >= ANDROID_L2 && (g_api_level < ANDROID_Q && !(g_api_level == 28 && g_preview_api_level > 0))) {
+        new_argv[cur++] = (char *) "--compile-pic";
     }
-    if (api_level >= 23) {
-        new_envp[cur++] = (char *) (api_level > 25 ? "--inline-max-code-units=0" : "--inline-depth-limit=0");
+    if (g_api_level >= ANDROID_M) {
+        new_argv[cur++] = (char *) (g_api_level > ANDROID_N2 ? "--inline-max-code-units=0" : "--inline-depth-limit=0");
     }
-    if (api_level >= 28) {
-        new_envp[cur++] = (char *) "--debuggable";
-    }
-    new_envp[cur] = NULL;
 
-//    int n = getArrayItemCount(new_envp);
-//    for (int i = 0; i < n; i++) {
-//        ALOGE("dex2oat : %s", new_envp[i]);
-//    }
+    new_argv[cur] = NULL;
 
-    return new_envp;
+    return new_argv;
 }
+
 
 // int (*origin_execve)(const char *pathname, char *const argv[], char *const envp[]);
 HOOK_DEF(int, execve, const char *pathname, char *argv[], char *const envp[]) {
-    /**
-     * CANNOT LINK EXECUTABLE "/system/bin/cat": "/data/app/io.virtualapp-1/lib/arm/libva-native.so" is 32-bit instead of 64-bit.
-     *
-     * We will support 64Bit to adopt it.
-     */
-    // ALOGE("execve : %s", pathname); // any output can break exec. See bug: https://issuetracker.google.com/issues/109448553
     char temp[PATH_MAX];
     const char *relocated_path = relocate_path(pathname, temp, sizeof(temp));
     if (!relocated_path) {
@@ -747,37 +825,28 @@ HOOK_DEF(int, execve, const char *pathname, char *argv[], char *const envp[]) {
         return -1;
     }
 
-    char *ld = getenv("LD_PRELOAD");
-    if (ld) {
-        if (strstr(ld, "libNimsWrap.so") || strstr(ld, "stamina.so")) {
-            int ret = syscall(__NR_execve, relocated_path, argv, envp);
-            return ret;
-        }
-    }
+    char **new_argv = nullptr;
+
     if (strstr(pathname, "dex2oat")) {
-        char **new_envp = build_new_env(envp);
-        char **new_argv = build_new_argv(argv);
-        int ret = syscall(__NR_execve, relocated_path, new_argv, new_envp);
-        free(new_envp);
-        free(new_argv);
-        return ret;
+        if (isSandHooker(argv)) {
+            return -1;
+        }
+        new_argv = build_new_argv(argv);
     }
-    int ret = syscall(__NR_execve, relocated_path, argv, envp);
-    return ret;
-}
 
-HOOK_DEF(void *, dlopen, const char *filename, int flag) {
-    char temp[PATH_MAX];
-    const char *relocated_path = relocate_path(filename, temp, sizeof(temp));
-    void *ret = orig_dlopen(relocated_path, flag);
-    return ret;
-}
-
-HOOK_DEF(void *, do_dlopen_V24, const char *filename, int flags, const void *extinfo,
-         void *caller_addr) {
-    char temp[PATH_MAX];
-    const char *relocated_path = relocate_path(filename, temp, sizeof(temp));
-    void *ret = orig_do_dlopen_V24(relocated_path, flags, extinfo, caller_addr);
+    char **relocated_envp = relocate_envp(relocated_path, envp);
+    long ret = syscall(__NR_execve, relocated_path, new_argv != nullptr ? new_argv : argv, relocated_envp);
+    if (relocated_envp != envp) {
+        int i = 0;
+        while (relocated_envp[i] != NULL) {
+            free(relocated_envp[i]);
+            ++i;
+        }
+        free(relocated_envp);
+    }
+    if (new_argv != nullptr) {
+        free(new_argv);
+    }
     return ret;
 }
 
@@ -820,20 +889,13 @@ __END_DECLS
 
 
 void onSoLoaded(const char *name, void *handle) {
+    ALOGE("so loaded: %s", name);
 }
 
 
-#if defined(__aarch64__)
-
-bool hook_dlopen(int api_level) {
+bool relocate_linker() {
     intptr_t linker_addr, dlopen_off, symbol;
-    const char * link_path;
-    if (api_level <= 28) {
-        link_path = "/system/bin/linker64";
-    } else {
-        link_path = "/apex/com.android.runtime/bin/linker64";
-    }
-    if ((linker_addr = get_addr(link_path)) == 0) {
+    if ((linker_addr = get_addr(LINKER_PATH)) == 0) {
         ALOGE("Cannot found linker addr.");
         return false;
     }
@@ -897,6 +959,7 @@ bool hook_dlopen(int api_level) {
     return false;
 }
 
+#if defined(__aarch64__)
 bool on_found_syscall_aarch64(const char *path, int num, void *func) {
     static int pass = 0;
     switch (num) {
@@ -949,53 +1012,23 @@ bool on_found_linker_syscall_arm(const char *path, int num, void *func) {
     return CONTINUE_FIND_SYSCALL;
 }
 
-void hook_dlopen() {
-    void *symbol = NULL;
-    if (find_name("__dl__Z9do_dlopenPKciPK17android_dlextinfoPKv", "linker",
-                  (unsigned long *) &symbol, NULL) == 0) {
-        MSHookFunction(symbol, (void *) new_do_dlopen_V24, (void **) &orig_do_dlopen_V24);
-    } else if (find_name("__dl__Z9do_dlopenPKciPK17android_dlextinfoPv", "linker",
-                         (unsigned long *) &symbol, NULL) == 0) {
-        MSHookFunction(symbol, (void *) new_do_dlopen_V24, (void **) &orig_do_dlopen_V24);
-    } else if (find_name("__dl__Z9do_dlopenPKciPK17android_dlextinfo", "linker",
-                         (unsigned long *) &symbol, NULL) == 0) {
-        MSHookFunction(symbol, (void *) new_do_dlopen_V24, (void **) &orig_do_dlopen_V24);
-    } else if (find_name("__dl_dlopen", "linker", (unsigned long *) &symbol, NULL) == 0) {
-        MSHookFunction(symbol, (void *) new_dlopen, (void **) &orig_dlopen);
-    } else {
-        MSHookFunction((void *) dlopen, (void *) new_dlopen, (void **) &orig_dlopen);
-    }
-}
-
 #endif
 
-void startIOHook(int api_level) {
-    void *handle;
-    const char* lib_path;
-
-#if defined(__aarch64__)
-    if (api_level <= 28) {
-        lib_path = "/system/lib64/libc.so";
-    } else {
-        lib_path = "/apex/com.android.runtime/lib64/bionic/libc.so";
-    }
-#else
-    lib_path = "libc.so";
-#endif
-
-    handle = dlopen(lib_path, RTLD_NOW);
+void startIOHook(int api_level, bool hook_dlopen) {
+    ALOGE("Starting IO Hook...");
+    void *handle = dlopen("libc.so", RTLD_NOW);
     if (handle) {
 #if defined(__aarch64__)
-
-        HOOK_SYMBOL(handle, faccessat);
-        HOOK_SYMBOL(handle, __openat);
         HOOK_SYMBOL(handle, fchownat);
         HOOK_SYMBOL(handle, renameat);
         HOOK_SYMBOL(handle, mkdirat);
         HOOK_SYMBOL(handle, mknodat);
         HOOK_SYMBOL(handle, truncate);
         HOOK_SYMBOL(handle, linkat);
-        HOOK_SYMBOL(handle, readlinkat);
+        if (!(patchEnv.host_packageName && strstr(patchEnv.app_packageName, "org.telegram.messenger"))) {
+            ALOGE("hook readlinkat %s", patchEnv.app_packageName);
+            HOOK_SYMBOL(handle, readlinkat);
+        }
         HOOK_SYMBOL(handle, unlinkat);
         HOOK_SYMBOL(handle, symlinkat);
         HOOK_SYMBOL(handle, utimensat);
@@ -1005,15 +1038,10 @@ void startIOHook(int api_level) {
         HOOK_SYMBOL(handle, kill);
         HOOK_SYMBOL(handle, vfork);
         HOOK_SYMBOL(handle, fstatat64);
-
-        hook_dlopen(api_level);
-        const char * link_path;
-        if (api_level <= 28) {
-            link_path = "/system/bin/linker64";
-        } else {
-            link_path = "/apex/com.android.runtime/bin/linker64";
+        findSyscalls("/system/lib64/libc.so", on_found_syscall_aarch64);
+        if (hook_dlopen) {
+            findSyscalls("/system/bin/linker64", on_found_linker_syscall_arch64);
         }
-        findSyscalls(link_path, (bool (__cdecl *)(const char *, int, void *))on_found_linker_syscall_arch64);
 #else
         HOOK_SYMBOL(handle, faccessat);
         HOOK_SYMBOL(handle, __openat);
@@ -1053,11 +1081,13 @@ void startIOHook(int api_level) {
             HOOK_SYMBOL(handle, readlink);
             HOOK_SYMBOL(handle, symlink);
         }
-        hook_dlopen();
+#ifdef __arm__
+        if (hook_dlopen && !relocate_linker()) {
+            findSyscalls("/system/bin/linker", on_found_linker_syscall_arm);
+        }
+#endif
 #endif
         dlclose(handle);
-    } else {
-        __android_log_print(ANDROID_LOG_ERROR, TAG , "dlopen %s failed!!!", lib_path);
     }
 }
 
@@ -1065,18 +1095,17 @@ void startIOHook(int api_level) {
 void
 IOUniformer::startUniformer(const char *so_path, const char *so_path_64, const char *native_path,
                             int api_level,
-                            int preview_api_level) {
-    ALOGE("startUniformer %s", so_path);
-#if defined(__aarch64__)
-    setenv("V_SO_PATH", so_path_64, 1);
-#else
-    setenv("V_SO_PATH", so_path, 1);
-#endif
+                            int preview_api_level,
+                            bool hook_dlopen,
+                            bool skip_kill_) {
     char api_level_chars[56];
+    setenv("V_SO_PATH", so_path, 1);
+    setenv("V_SO_PATH_64", so_path_64, 1);
     sprintf(api_level_chars, "%i", api_level);
     setenv("V_API_LEVEL", api_level_chars, 1);
     sprintf(api_level_chars, "%i", preview_api_level);
     setenv("V_PREVIEW_API_LEVEL", api_level_chars, 1);
     setenv("V_NATIVE_PATH", native_path, 1);
-    startIOHook(api_level);
+    startIOHook(api_level, hook_dlopen);
+    skip_kill = skip_kill_;
 }

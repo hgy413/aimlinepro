@@ -5,29 +5,28 @@
 #include <Foundation/Log.h>
 #include <sys/ptrace.h>
 #include <unistd.h>
-#include <sys/wait.h>
 #include "VAJni.h"
 #include "Aim.h"
-#include<sys/prctl.h>
 
 std::string g_hostPkgName;
 std::string g_appPkgName;
 static void jni_nativeLaunchEngine(JNIEnv *env, jclass clazz, jobjectArray javaMethods,
-                                   jstring packageName, jstring appPackageName,
+                                   jstring hostPackageName, jstring appPackageName,
                                    jboolean isArt, jint apiLevel, jint cameraMethodType,
                                    jint audioRecordMethodType) {
-    g_hostPkgName = env->GetStringUTFChars(packageName,NULL);
+    g_hostPkgName = env->GetStringUTFChars(hostPackageName,NULL);
     g_appPkgName = env->GetStringUTFChars(appPackageName,NULL);
     if (!g_hostPkgName.empty()) {
-        LOGE("g_hostPkgName:%s", g_hostPkgName.c_str());
+        ALOGE("g_hostPkgName:%s", g_hostPkgName.c_str());
     }
     if (!g_appPkgName.empty()) {
-        LOGE("g_appPkgName:%s", g_appPkgName.c_str());
+        ALOGE("g_appPkgName:%s", g_appPkgName.c_str());
         if (std::string::npos != g_appPkgName.find("eightballpool")) {
             AimHook(); // 仅在8球时做hook
         }
+
     }
-//    hookAndroidVM(env, javaMethods, packageName, isArt, apiLevel, cameraMethodType,
+//    hookAndroidVM(env, javaMethods, hostPackageName, appPackageName, isArt, apiLevel, cameraMethodType,
 //                  audioRecordMethodType);
 }
 
@@ -35,12 +34,13 @@ static void jni_nativeLaunchEngine(JNIEnv *env, jclass clazz, jobjectArray javaM
 static void
 jni_nativeEnableIORedirect(JNIEnv *env, jclass, jstring soPath, jstring soPath64,
                            jstring nativePath, jint apiLevel,
-                           jint preview_api_level) {
+                           jint preview_api_level, bool hook_dlopen,
+                           bool skip_kill) {
     ScopeUtfString so_path(soPath);
     ScopeUtfString so_path_64(soPath64);
     ScopeUtfString native_path(nativePath);
     IOUniformer::startUniformer(so_path.c_str(), so_path_64.c_str(), native_path.c_str(), apiLevel,
-                                preview_api_level);
+                                preview_api_level, hook_dlopen, skip_kill);
 }
 
 static void jni_nativeIOWhitelist(JNIEnv *env, jclass jclazz, jstring _path) {
@@ -83,14 +83,6 @@ static jstring jni_nativeReverseRedirectedPath(JNIEnv *env, jclass jclazz, jstri
     return env->NewStringUTF(orig_path);
 }
 
-static void jni_bypassHiddenAPIEnforcementPolicy(JNIEnv *env, jclass jclazz) {
-    bypassHiddenAPIEnforcementPolicy();
-}
-
-static void jni_traceProcess(JNIEnv *env, jclass jclazz, jint sdkVersion) {
-
-}
-
 jclass nativeEngineClass;
 JavaVM *vm;
 
@@ -100,19 +92,16 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *_vm, void *reserved) {
     _vm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6);
     nativeEngineClass = (jclass) env->NewGlobalRef(env->FindClass(JNI_CLASS_NAME));
     static JNINativeMethod methods[] = {
-            {"nativeLaunchEngine",                     "([Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;ZIII)V",   (void *) jni_nativeLaunchEngine},
-            {"nativeReverseRedirectedPath",            "(Ljava/lang/String;)Ljava/lang/String;",                      (void *) jni_nativeReverseRedirectedPath},
-            {"nativeGetRedirectedPath",                "(Ljava/lang/String;)Ljava/lang/String;",                      (void *) jni_nativeGetRedirectedPath},
-            {"nativeIORedirect",                       "(Ljava/lang/String;Ljava/lang/String;)V",                     (void *) jni_nativeIORedirect},
-            {"nativeIOWhitelist",                      "(Ljava/lang/String;)V",                                       (void *) jni_nativeIOWhitelist},
-            {"nativeIOForbid",                         "(Ljava/lang/String;)V",                                       (void *) jni_nativeIOForbid},
-            {"nativeIOReadOnly",                       "(Ljava/lang/String;)V",                                       (void *) jni_nativeIOReadOnly},
-            {"nativeEnableIORedirect",                 "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;II)V", (void *) jni_nativeEnableIORedirect},
-            {"nativeBypassHiddenAPIEnforcementPolicy", "()V",                                                         (void *) jni_bypassHiddenAPIEnforcementPolicy},
-            {"nativeTraceProcess",                     "(I)V",                                                        (void *) jni_traceProcess},
+            {"nativeLaunchEngine",                     "([Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;ZIII)V",                (void *) jni_nativeLaunchEngine},
+            {"nativeReverseRedirectedPath",            "(Ljava/lang/String;)Ljava/lang/String;",                                        (void *) jni_nativeReverseRedirectedPath},
+            {"nativeGetRedirectedPath",                "(Ljava/lang/String;)Ljava/lang/String;",                                        (void *) jni_nativeGetRedirectedPath},
+            {"nativeIORedirect",                       "(Ljava/lang/String;Ljava/lang/String;)V",                                       (void *) jni_nativeIORedirect},
+            {"nativeIOWhitelist",                      "(Ljava/lang/String;)V",                                                         (void *) jni_nativeIOWhitelist},
+            {"nativeIOForbid",                         "(Ljava/lang/String;)V",                                                         (void *) jni_nativeIOForbid},
+            {"nativeIOReadOnly",                       "(Ljava/lang/String;)V",                                                         (void *) jni_nativeIOReadOnly},
+            {"nativeEnableIORedirect",                 "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IIZZ)V",                 (void *) jni_nativeEnableIORedirect},
     };
-
-    if (env->RegisterNatives(nativeEngineClass, methods, 10) < 0) {
+    if (env->RegisterNatives(nativeEngineClass, methods, sizeof(methods) / sizeof(methods[0])) < 0) {
         return JNI_ERR;
     }
     return AimInit(env, reserved);

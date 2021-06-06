@@ -254,7 +254,7 @@ HOOK_DEF(u_long ,dladdr,const void* __addr, Dl_info* __info)
             || strstr(__info->dli_fname, "libae64.so")
             || strstr(__info->dli_fname, "libae.so")
             || strstr(__info->dli_fname, "libmmkv.so")
-            ) {
+                ) {
             return 0;
         }
         //if(strstr(__info->dli_fname,"libgame-BPM-GooglePlay-Gold-Release-Module-"))
@@ -385,13 +385,14 @@ jint AimInit(JNIEnv* env, void* reserved) {
         return JNI_ERR;
     }
 
+
     return JNI_VERSION_1_6;
 }
 
 void AimHook() {
     JNIEnv * env = getEnv();
     if (env != nullptr) {
-        LOGE("AimHook start");
+        ALOGE("AimHook start");
         HookEnv(env);
 #if defined(__aarch64__)
         HookOpenat();
@@ -403,6 +404,7 @@ void AimHook() {
 #endif
     }
 }
+
 
 
 

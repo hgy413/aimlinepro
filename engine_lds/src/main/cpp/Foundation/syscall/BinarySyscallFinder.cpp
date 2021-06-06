@@ -1,5 +1,5 @@
 /**
- * @author Lody
+ *
  *
  */
 
@@ -75,15 +75,14 @@ bool has_code(const char *perm) {
     return r && x;
 }
 
-bool findSyscalls(const char *path, bool (*callback)(const char *, int, void *)) {
+void findSyscalls(const char *path, bool (*callback)(const char *, int, void *)) {
     FILE *f;
     if ((f = fopen("/proc/self/maps", "r")) == NULL) {
-        return false;
+        return;
     }
     char buf[PATH_MAX + 100], perm[5], dev[6], mapname[PATH_MAX];
     addr_t begin, end, inode, foo;
 
-    bool find = false;
     while (!feof(f)) {
         if (fgets(buf, sizeof(buf), f) == 0)
             break;
@@ -91,10 +90,8 @@ bool findSyscalls(const char *path, bool (*callback)(const char *, int, void *))
         sscanf(buf, "%lx-%lx %4s %lx %5s %ld %s", &begin, &end, perm,
                &foo, dev, &inode, mapname);
         if (strstr(buf, path) && has_code(perm)) {
-            find = true;
             search_memory_syscall(path, begin, end, callback);
         }
     }
     fclose(f);
-    return find;
 }

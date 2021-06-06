@@ -60,7 +60,6 @@ import com.aimline.pro.server.interfaces.IAppManager;
 import com.aimline.pro.server.interfaces.IAppRequestListener;
 import com.aimline.pro.server.interfaces.IPackageObserver;
 import com.aimline.pro.server.pm.PackageSetting;
-import com.swift.sandhook.utils.ReflectionUtils;
 
 import java.io.File;
 import java.io.IOException;
@@ -323,7 +322,6 @@ public final class PCore extends BaseVManager<IAppManager> {
             mHostPkgInfo = unHookPackageManager.getPackageInfo(packageName, PackageManager.GET_GIDS);
             detectProcessType();
             if (isServerProcess() || isVAppProcess()) {
-                ReflectionUtils.passApiCheck(); // my
                 mainThread = ActivityThread.currentActivityThread.call();
             }
             if (is32BitEngine()) {

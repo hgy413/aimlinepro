@@ -1,7 +1,5 @@
 package com.aimline.pro.client;
 
-import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageManager;
 import android.os.Binder;
 import android.os.Build;
 import android.os.Process;
@@ -13,19 +11,16 @@ import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.client.natives.NativeMethods;
 import com.aimline.pro.client.stub.StubManifest;
+import com.aimline.pro.feature.Features;
 import com.aimline.pro.helper.compat.BuildCompat;
 import com.aimline.pro.helper.utils.ArrayUtils;
 import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.os.VEnvironment;
-import com.aimline.pro.feature.Features;
 import com.aimline.pro.remote.InstalledAppInfo;
 
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.Method;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -43,7 +38,6 @@ public class ProNEngine {
 
     private static boolean sFlag = false;
     private static boolean sEnabled = false;
-    private static boolean sBypassedP = false;
 
     static {
         try {
@@ -167,46 +161,59 @@ public class ProNEngine {
         }
     }
 
-    public static void enableIORedirect(InstalledAppInfo appInfo)  {
+    public static boolean canHookDlopen(InstalledAppInfo appInfo) {
+        if (appInfo == null)
+            return true;
+        File libPath = VEnvironment.getAppLibDirectory(appInfo.packageName);
+        if (libPath.exists()) {
+            File[] libs = libPath.listFiles();
+            if (ArrayUtils.isEmpty(libs))
+                return true;
+            for (File lib:libs) {
+                //邦邦加固
+                if (TextUtils.equals(lib.getName(), "libDexHelper.so")) {
+                    VLog.w(TAG, "detected bang bang, skip hook dlopen!");
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+
+    private final static String PKG_NEED_SKIPKILL[] = {"com.imo.android.imoim"};
+    public static boolean needSkipKill(InstalledAppInfo appInfo) {
+        if (appInfo == null)
+            return false;
+        for (String pkg:PKG_NEED_SKIPKILL) {
+            if (TextUtils.equals(pkg, appInfo.packageName))
+                return true;
+        }
+        return false;
+    }
+
+    public static void enableIORedirect(InstalledAppInfo appInfo) {
         if (sEnabled) {
             return;
         }
-        ApplicationInfo coreAppInfo;
-        try {
-            coreAppInfo = PCore.get().getUnHookPackageManager()
-                    .getApplicationInfo(PCore.getConfig().getHostPackageName(), 0);
-        } catch (PackageManager.NameNotFoundException e) {
-            throw new RuntimeException(e);
-        }
-        Collections.sort(REDIRECT_LISTS, new Comparator<Pair<String, String>>() {
-            @Override
-            public int compare(Pair<String, String> o1, Pair<String, String> o2) {
-                String a = o1.first;
-                String b = o2.first;
-                return compare(b.length(), a.length());
-            }
 
-            private int compare(int x, int y) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-                    return Integer.compare(x, y);
-                }
-                return (x < y) ? -1 : ((x == y) ? 0 : 1);
-            }
-        });
-        for (Pair<String, String> pair : REDIRECT_LISTS) {
-            try {
-                nativeIORedirect(pair.first, pair.second);
-            } catch (Throwable e) {
-                VLog.e(TAG, VLog.getStackTraceString(e));
-            }
+        // lds
+        String nativeLibraryDir  = PCore.get().getHostNativeLibraryDir();
+        VLog.v(ProNEngine.TAG, "nativeLibraryDir " + nativeLibraryDir);
+        if (nativeLibraryDir == null) {
+            VLog.e(ProNEngine.TAG, "nativeLibraryDir is null");
         }
+
+        if (Features.mLogThread) {
+            enumerateThread();
+        }
+
         try {
-            String libName = PCore.getConfig().getLibName(false);
-            String libName64 = PCore.getConfig().getLibName(true);
-            String soPath = new File(coreAppInfo.nativeLibraryDir, "lib" + libName + ".so").getAbsolutePath();
-            String soPath64 = new File(coreAppInfo.nativeLibraryDir, "lib" + libName64 + ".so").getAbsolutePath();
+            String soPath = new File(nativeLibraryDir, "lib" + PCore.getConfig().getLibName(false) + ".so").getAbsolutePath();
+            String soPath64 = new File(nativeLibraryDir, "lib" + PCore.getConfig().getLibName(true) + ".so").getAbsolutePath();
             String nativePath = VEnvironment.getNativeCacheDir(PCore.get().is32BitEngine()).getPath();
-            nativeEnableIORedirect(soPath, soPath64, nativePath, Build.VERSION.SDK_INT, BuildCompat.getPreviewSDKInt());
+            // todo 最后两个参数为原代码新加
+            nativeEnableIORedirect(soPath, soPath64, nativePath, Build.VERSION.SDK_INT, BuildCompat.getPreviewSDKInt(), canHookDlopen(appInfo), needSkipKill(appInfo));
         } catch (Throwable e) {
             VLog.e(TAG, VLog.getStackTraceString(e));
         }
@@ -217,45 +224,22 @@ public class ProNEngine {
         if (sFlag) {
             return;
         }
-        Object[] methods = {NativeMethods.gOpenDexFileNative, NativeMethods.gCameraNativeSetup,
-                NativeMethods.gAudioRecordNativeCheckPermission,
+        Object[] methods = {NativeMethods.gOpenDexFileNative, NativeMethods.gCameraNativeSetup, NativeMethods.gAudioRecordNativeCheckPermission,
                 NativeMethods.gMediaRecorderNativeSetup, NativeMethods.gAudioRecordNativeSetup};
         try {
-            nativeLaunchEngine(methods, PCore.get().getHostPkg(), PClient.get().getCurrentPackage(), VirtualRuntime.isArt(), Build.VERSION.SDK_INT,
-                    NativeMethods.gCameraMethodType, NativeMethods.gAudioRecordMethodType);
+            nativeLaunchEngine(methods, PCore.get().getHostPkg(), PClient.get().getCurrentPackage(), VirtualRuntime.isArt(), Build.VERSION.SDK_INT, NativeMethods.gCameraMethodType, NativeMethods.gAudioRecordMethodType);
         } catch (Throwable e) {
             VLog.e(TAG, VLog.getStackTraceString(e));
         }
-        sFlag = true;
-    }
-
-    public static void bypassHiddenAPIEnforcementPolicyIfNeeded() {
-        if (!sBypassedP) {
-            if (BuildCompat.isPie()) {
-                try {
-                    Class cls = (Class) Class.class.getDeclaredMethod("forName", new Class[]{String.class})
-                            .invoke(null, new Object[]{"dalvik.system.VMRuntime"});
-                    Method declaredMethod = Class.class
-                            .getDeclaredMethod("getDeclaredMethod", new Class[]{String.class, Class[].class});
-                    Method method = (Method) declaredMethod.invoke(cls, new Object[]{"getRuntime", new Class[0]});
-                    Method method2 = (Method) declaredMethod
-                            .invoke(cls, new Object[]{"setHiddenApiExemptions", new Class[]{String[].class}});
-                    Object invoke = method.invoke(null);
-                    if (!BuildCompat.isQ() || !BuildCompat.isEMUI()) {
-                        method2.invoke(invoke, new Object[]{
-                                new String[]{"Landroid/", "Lcom/android/", "Ljava/lang/", "Ldalvik/system/",
-                                        "Llibcore/io/"}});
-                    } else {
-                        method2.invoke(invoke, new Object[]{
-                                new String[]{"Landroid/", "Lcom/android/", "Ljava/lang/", "Ldalvik/system/",
-                                        "Llibcore/io/", "Lhuawei/"}});
-                    }
-                } catch (Throwable th) {
-                    th.printStackTrace();
+        if ((BuildCompat.isQ()) && !PCore.get().is32BitEngine()) { // lds 新增
+            XposedHelpers.findAndHookMethod(Binder.class, "getCallingUid", new XC_MethodHook() {
+                @Override
+                protected void afterHookedMethod(MethodHookParam param) {
+                    param.setResult(onGetCallingUid((int)param.getResult()));
                 }
-            }
-            sBypassedP = true;
+            });
         }
+        sFlag = true;
     }
 
     public static boolean onKillProcess(int pid, int signal) {
@@ -320,8 +304,7 @@ public class ProNEngine {
         return file.getAbsolutePath();
     }
 
-    private static native void nativeLaunchEngine(Object[] method, String hostPackageName, String appPackageName, boolean isArt, int apiLevel,
-                                                  int cameraMethodType, int audioRecordMethodType);
+    private static native void nativeLaunchEngine(Object[] method, String hostPackageName, String appPackageName, boolean isArt, int apiLevel, int cameraMethodType, int audioRecordMethodType);
 
     private static native void nativeMark();
 
@@ -337,17 +320,27 @@ public class ProNEngine {
 
     private static native void nativeIOReadOnly(String path);
 
-    private static native void nativeEnableIORedirect(String soPath, String soPath64, String cachePath, int apiLevel,
-                                                      int previewApiLevel);
-
-    private static native void nativeBypassHiddenAPIEnforcementPolicy();
-
-    public static native void nativeTraceProcess(int sdkVersion);
+    private static native void nativeEnableIORedirect(String soPath, String soPath64, String cachePath, int apiLevel, int previewApiLevel, boolean hookDlopen, boolean skipKill);
 
     public static int onGetUid(int uid) {
         if (!PClient.get().isAppRunning()) {
             return uid;
         }
         return PClient.get().getBaseVUid();
+    }
+
+
+    // lds
+    private static void enumerateThread() {
+        ThreadGroup group = Thread.currentThread().getThreadGroup();
+        if (group != null) {
+            int count = group.activeCount();
+            Thread[] threads = new Thread[count];
+            group.enumerate(threads);
+            int index;
+            for (index = 0; index < count; ++index) {
+                VLog.d(TAG, "thread：" + index + " = " + threads[index].getName() + ", id = " + threads[index].getId());
+            }
+        }
     }
 }

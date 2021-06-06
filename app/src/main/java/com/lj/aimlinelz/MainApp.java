@@ -20,7 +20,6 @@ import com.lj.aimlinelz.engine.ALSetting;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.CustomUtils;
 import com.lj.aimlinelz.utils.DlgCtrlUtils;
-import com.lj.aimlinelz.utils.GPUtils;
 import com.lj.aimlinelz.utils.MLog;
 import com.lj.aimlinelz.utils.ReflectionUtils;
 import com.lj.aimlinelz.utils.ReportUtils;
