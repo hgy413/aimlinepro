@@ -179,7 +179,12 @@ public class ChooseTypeAndAccountActivity extends Activity
                 mAccounts, mSelectedAccountName, mSelectedAddNewAccount);
 
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.choose_type_and_account);
+        if (mAccounts.size() == 0) {
+            setContentView(R.layout.glogin_loading);
+            return; // 没有时就转圈等着登陆界面出现
+        } else {
+            setContentView(R.layout.choose_type_and_account);
+        }
         overrideDescriptionIfSupplied(mDescriptionOverride);
         populateUIAccountList(listItems);
 

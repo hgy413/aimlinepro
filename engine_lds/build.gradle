@@ -19,6 +19,9 @@ android {
         }
     }
     buildTypes {
+        debug {
+            jniDebuggable false
+        }
         release {
             consumerProguardFiles 'proguard-rules.pro'
         }

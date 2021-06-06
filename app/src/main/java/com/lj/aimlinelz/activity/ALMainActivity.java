@@ -22,6 +22,7 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationManagerCompat;
 
+import com.aimline.pro.GmsSupport;
 import com.airbnb.lottie.LottieAnimationView;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.lj.aimlinelz.AppState;
@@ -208,7 +209,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     public void onClick(View v) {
         switch (v.getId()) {
             case R.id.rl_gplay:{
-
+                GmsSupport.signIn(this);
             }
             break;
             case R.id.followFacebookIv:{
