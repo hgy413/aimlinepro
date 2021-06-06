@@ -84,7 +84,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     private Button mResetBtn;
     private TextView mTips;
     private ImageView mFollowFacebookIv;
-    private RelativeLayout mGPlay;
+    private ImageView mGPlay;
     private MarqueeTextView mGPlayTitle;
 
     public ALMainActivity() {
@@ -210,7 +210,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     @Override
     public void onClick(View v) {
         switch (v.getId()) {
-            case R.id.rl_gplay:{
+            case R.id.ivGplay:{
                 GmsSupport.signIn(this);
             }
             break;
@@ -466,7 +466,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         mResetBtn = findViewById(R.id.button_reset);
         mTips = findViewById(R.id.tvTips);
         mFollowFacebookIv = findViewById(R.id.followFacebookIv);
-        mGPlay = findViewById(R.id.rl_gplay);
+        mGPlay = findViewById(R.id.ivGplay);
         mGPlayTitle = findViewById(R.id.tvGplay);
 
         mSubBtn.setOnClickListener(this);
