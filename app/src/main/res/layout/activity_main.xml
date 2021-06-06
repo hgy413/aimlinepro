@@ -358,7 +358,7 @@
             android:layout_toStartOf="@id/ivGplay"
             android:layout_marginLeft="16dp"
             android:layout_marginRight="16dp"
-            android:text="@string/google_play_login"
+            android:text="@string/gplay_login"
             android:textColor="@color/white"
             android:ellipsize="marquee"
             android:focusable="true"

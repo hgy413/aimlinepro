@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.stub.ChooseTypeAndAccountActivity;
@@ -113,6 +114,12 @@ public class GmsSupport {
     }
 
     public static void signIn(Context context) {
+        String gplayPkgName = "com.google.android.play.games";
+        if (!PCore.get().isOutsideInstalled(gplayPkgName)) {
+            launchAppMarketAction(context, gplayPkgName, "", "");
+            return;
+        }
+
         if (context == null) {
             return;
         }
@@ -127,6 +134,55 @@ public class GmsSupport {
         intent.putExtra(ChooseTypeAndAccountActivity.EXTRA_ALLOWABLE_ACCOUNT_TYPES_STRING_ARRAY,
                 accountTypes);
         context.startActivity(intent);
+    }
+
+
+    public static void launchAppMarketAction(Context context, String packageName,
+                                             String marketPkg, String searchGameName) {
+        if (packageName.isEmpty()) {
+            return;
+        }
+
+        // 游戏名对应多包名为跳转应用商店搜索
+        Uri uri = null;
+        if (searchGameName.isEmpty()) {
+            uri = Uri.parse("market://details?id=" + packageName);
+        } else {
+            uri = Uri.parse("market://search?q=" + searchGameName);
+        }
+        Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+
+        try {
+            //默认使用GP打开
+            intent.setPackage("com.android.vending");
+            context.startActivity(intent);
+        } catch (Exception e) {
+            try {
+                //无GP时，让用户选择指定app市场打开
+                intent.setPackage(marketPkg);
+                context.startActivity(intent);
+            } catch (Exception ex) {
+                //无App市场，使用网页打开gp
+                Uri browerUri = null;
+                if (searchGameName.isEmpty()) {
+                    browerUri =
+                            Uri.parse(
+                                    "https://play.google.com/store/apps/details?id=" + packageName);
+                } else {
+                    browerUri = Uri.parse(
+                            "https://play.google.com/store/search?q=" + searchGameName + "&c=apps");
+                }
+
+                Intent browerIntent = new Intent(Intent.ACTION_VIEW, browerUri);
+                browerIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    context.startActivity(browerIntent);
+                } catch (Exception ex2) {
+                    //
+                }
+            }
+        }
     }
 
 }

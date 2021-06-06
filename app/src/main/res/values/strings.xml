@@ -144,6 +144,9 @@
     <string name="error_aim32_eball64">AimLinelyPro is 32-bit app， But 8 ball pool is 64-bit app, please install 32-bit 8 ball pool first.</string>
     <string name="error_exit">Exit.</string>
 
+    <string name="gplay_install">Google Play Game is not installed, click to install.</string>
+    <string name="gplay_login">If you can’t start google login at game for the first time, please click here to login manually</string>
+
     <string name="startchoose_title">Start Choose</string>
     <string name="startchoose_content">You can choose to &lt;font color=#ff0000&gt;directly start&lt;/font&gt; or &lt;font color=#ff0000&gt;virtual start(only vip)&lt;/font&gt;&lt;br/&gt;&lt;br/&gt;&lt;font color=#ff0000&gt;virtual start(only vip)&lt;/font&gt; will create a new virtual environment&lt;br/&gt;completely isolated from the outside，prevent being detected by 8 ball&lt;br/&gt;&lt;br/&gt;but  your guest account will be reset &lt;br/&gt;and you will need to log in to Facebook again on &lt;font color=#ff0000&gt;first login&lt;/font&gt;.</string>
     <string name="startchoose_outbtn">Direct Start</string>
@@ -153,5 +156,4 @@
     <string name="proxy_update_tips">Please update the Agent Pack to the latest version, please click &lt;font color=#165ae5&gt;update&lt;/font&gt; to Update the Agent Pack</string>
     <string name="need_giftcode">Before using  &lt;font color=#ff0000&gt;virtual start&lt;/font&gt;, you must apply for a &lt;font color=#496afc&gt;gift code&lt;/font&gt; first</string>
 
-    <string name="google_play_login">If you can’t start google login at game for the first time, please click here to login manually</string>
 </resources>

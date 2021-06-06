@@ -23,6 +23,7 @@ import androidx.annotation.Nullable;
 import androidx.core.app.NotificationManagerCompat;
 
 import com.aimline.pro.GmsSupport;
+import com.aimline.pro.client.core.PCore;
 import com.airbnb.lottie.LottieAnimationView;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.lj.aimlinelz.AppState;
@@ -84,6 +85,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     private TextView mTips;
     private ImageView mFollowFacebookIv;
     private RelativeLayout mGPlay;
+    private MarqueeTextView mGPlayTitle;
 
     public ALMainActivity() {
         mHandler = new Handler();
@@ -465,6 +467,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         mTips = findViewById(R.id.tvTips);
         mFollowFacebookIv = findViewById(R.id.followFacebookIv);
         mGPlay = findViewById(R.id.rl_gplay);
+        mGPlayTitle = findViewById(R.id.tvGplay);
 
         mSubBtn.setOnClickListener(this);
         mOneTimeConsumeBtn.setOnClickListener(this);
@@ -516,6 +519,14 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     }
 
     public void reflashUI() {
+        if (mGPlayTitle != null) {
+            String gplayPkgName = "com.google.android.play.games";
+            if (!PCore.get().isOutsideInstalled(gplayPkgName)) {
+                mGPlayTitle.setText(getString(R.string.gplay_install));
+            } else {
+                mGPlayTitle.setText(getString(R.string.gplay_login));
+            }
+        }
         if (mOneTimeConsumeBtn != null) {
             if (BuildConfig.DEBUG) {
                 mOneTimeConsumeBtn.setVisibility(View.VISIBLE);
