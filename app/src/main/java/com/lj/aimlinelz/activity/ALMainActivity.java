@@ -16,6 +16,7 @@ import android.view.Surface;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -81,6 +82,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     private Button mResetBtn;
     private TextView mTips;
     private ImageView mFollowFacebookIv;
+    private RelativeLayout mGPlay;
 
     public ALMainActivity() {
         mHandler = new Handler();
@@ -205,6 +207,10 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     @Override
     public void onClick(View v) {
         switch (v.getId()) {
+            case R.id.rl_gplay:{
+
+            }
+            break;
             case R.id.followFacebookIv:{
                 CustomUtils.showFbFollow(this);
             }
@@ -457,6 +463,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         mResetBtn = findViewById(R.id.button_reset);
         mTips = findViewById(R.id.tvTips);
         mFollowFacebookIv = findViewById(R.id.followFacebookIv);
+        mGPlay = findViewById(R.id.rl_gplay);
 
         mSubBtn.setOnClickListener(this);
         mOneTimeConsumeBtn.setOnClickListener(this);
@@ -469,6 +476,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         mNotificationSwitch.setOnCheckedChangeListener(this);
         mResetBtn.setOnClickListener(this);
         mFollowFacebookIv.setOnClickListener(this);
+        mGPlay.setOnClickListener(this);
 
         try {
             if (MainApp.getApp().isMainApp()) {

@@ -30,6 +30,7 @@ public class Contants {
     // mmkv
     public static final String eball_curversion = "eball_curversion"; // 当前8球的版本
     public static final String first_splash = "first_splash";
+    public static final String first_rungame = "first_rungame";
     public static final String show_notify_guide = "show_notify_guide";
     public static final String show_notify_setting = "show_notify_setting";
     public static final String pay_status = "pay_status";

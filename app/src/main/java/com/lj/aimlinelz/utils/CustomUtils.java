@@ -1,6 +1,8 @@
 package com.lj.aimlinelz.utils;
 
 import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -12,6 +14,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Process;
 import android.provider.Settings;
 import android.telephony.TelephonyManager;
 import android.text.Html;
@@ -745,6 +748,26 @@ public class CustomUtils {
             isSupportVAFullMode = RemoteConfig.getInstance().getBoolean(Contants.rp_vafullmode_isenable);
         }
         return isSupportVAFullMode;
+    }
+
+    public static void restartAppProcess(Context context) {
+        try {
+            Intent intent = new Intent(context, ALMainActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
+            intent.setAction("android.intent.action.MAIN");
+            intent.addCategory("android.intent.category.LAUNCHER");
+
+            AlarmManager mAlarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+            PendingIntent restartIntent = PendingIntent.getActivity(context.getApplicationContext(),
+                    0, intent, PendingIntent.FLAG_ONE_SHOT);
+            mAlarmManager.set(AlarmManager.RTC, System.currentTimeMillis()+100, restartIntent);
+
+            Process.killProcess(Process.myPid());
+            System.exit(0);
+            System.gc();
+        } catch (Exception e) {
+            //
+        }
     }
 }
 

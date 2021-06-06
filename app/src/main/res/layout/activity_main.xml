@@ -145,10 +145,10 @@
         android:layout_height="0dp"
         android:layout_marginStart="10dp"
         android:layout_marginEnd="10dp"
-        android:layout_marginBottom="20dp"
+        android:layout_marginBottom="10dp"
         android:background="@drawable/white_rect"
         android:orientation="vertical"
-        app:layout_constraintBottom_toTopOf="@id/start_game_btn"
+        app:layout_constraintBottom_toTopOf="@id/rl_gplay"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/ll_top">
@@ -342,6 +342,39 @@
         </ScrollView>
     </LinearLayout>
 
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:layout_marginBottom="10dp"
+        android:id="@+id/rl_gplay"
+        app:layout_constraintBottom_toTopOf="@id/start_game_btn">
+
+        <com.lj.aimlinelz.view.MarqueeTextView
+            android:id="@+id/tvGplay"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_alignParentLeft="true"
+            android:layout_centerVertical="true"
+            android:layout_toStartOf="@id/ivGplay"
+            android:layout_marginLeft="16dp"
+            android:layout_marginRight="16dp"
+            android:text="@string/google_play_login"
+            android:textColor="@color/white"
+            android:ellipsize="marquee"
+            android:focusable="true"
+            android:singleLine="true"
+            android:textSize="12sp" />
+
+        <ImageView
+            android:id="@+id/ivGplay"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_alignParentRight="true"
+            android:layout_marginRight="16dp"
+            android:src = "@drawable/gplay" />
+
+    </RelativeLayout>
+
     <com.lj.aimlinelz.view.HighlightRippleButton
         android:id="@+id/start_game_btn"
         android:layout_width="0dp"
@@ -349,7 +382,7 @@
         android:layout_marginLeft="16dp"
         android:layout_marginRight="16dp"
         android:layout_marginTop="20dp"
-        android:layout_marginBottom="20dp"
+        android:layout_marginBottom="10dp"
         android:text="@string/start_game"
         android:textColor="@color/light_golden"
         android:textSize="16sp"
