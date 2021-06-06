@@ -45,6 +45,23 @@ public class DlgCtrlUtils {
         showToast(text, 80, 1);
     }
 
+    public static void tryShowGPlayQustion(ALMainActivity activity) {
+        DlgCtrlUtils.showMiddleDialog(activity, R.layout.dialog_gplay_question, (dialog, view) -> {
+            Button buttonLeft = view.findViewById(R.id.buttonLeft);
+            Button buttonRight = view.findViewById(R.id.buttonRight);
+            buttonLeft.setOnClickListener(view12 -> {
+                dialog.dismiss();
+            });
+            buttonRight.setOnClickListener(view12 -> {
+                dialog.dismiss();
+                Intent intent = new Intent();
+                intent.setAction(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                intent.setData(Uri.parse("package:" + activity.getPackageName()));
+                activity.startActivity(intent);
+            });
+        });
+    }
+
     static Dialog sDialog = null;
     public static void tryShowInstallProxyPkg(ALMainActivity activity, boolean isUpdate) {
         if (!CustomUtils.isPay() && RemoteConfig.getInstance().getBoolean(Contants.proxy_isenable)) {

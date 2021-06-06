@@ -351,7 +351,7 @@
 
 
         <ImageView
-            android:id="@+id/tvGplayQuestion"
+            android:id="@+id/ivGplayQuestion"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:layout_alignParentLeft="true"
@@ -366,7 +366,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_centerVertical="true"
-            android:layout_toRightOf="@id/tvGplayQuestion"
+            android:layout_toRightOf="@id/ivGplayQuestion"
             android:layout_toLeftOf="@id/ivGplay"
             android:layout_marginRight="16dp"
             android:text="@string/gplay_login"

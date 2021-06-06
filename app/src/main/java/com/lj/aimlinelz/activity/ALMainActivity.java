@@ -86,6 +86,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     private ImageView mFollowFacebookIv;
     private ImageView mGPlay;
     private MarqueeTextView mGPlayTitle;
+    private ImageView mGPlayQuestion;
 
     public ALMainActivity() {
         mHandler = new Handler();
@@ -210,6 +211,10 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     @Override
     public void onClick(View v) {
         switch (v.getId()) {
+            case R.id.ivGplayQuestion: {
+                DlgCtrlUtils.tryShowGPlayQustion(this);
+            }
+            break;
             case R.id.ivGplay:{
                 GmsSupport.signIn(this);
             }
@@ -468,6 +473,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         mFollowFacebookIv = findViewById(R.id.followFacebookIv);
         mGPlay = findViewById(R.id.ivGplay);
         mGPlayTitle = findViewById(R.id.tvGplay);
+        mGPlayQuestion = findViewById(R.id.ivGplayQuestion);
 
         mSubBtn.setOnClickListener(this);
         mOneTimeConsumeBtn.setOnClickListener(this);
@@ -481,6 +487,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         mResetBtn.setOnClickListener(this);
         mFollowFacebookIv.setOnClickListener(this);
         mGPlay.setOnClickListener(this);
+        mGPlayQuestion.setOnClickListener(this);
 
         try {
             if (MainApp.getApp().isMainApp()) {
