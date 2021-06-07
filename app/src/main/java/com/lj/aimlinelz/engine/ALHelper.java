@@ -11,6 +11,8 @@ import com.aimline.pro.client.ipc.VirtualEngineCall;
 import com.aimline.pro.helper.Keep;
 import com.aimline.pro.remote.VDeviceConfig;
 import com.lj.aimlinelz.MainApp;
+import com.lj.aimlinelz.RemoteConfig;
+import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.MLog;
 
 @Keep
@@ -35,10 +37,16 @@ public class ALHelper {
                     return true;
                 }
                 String hostPkgName = PCore.get().getHostPkg();
-                MLog.e(TAG, "[8 ball]-[isAppInstalled] hostPkgName: " + hostPkgName);
                 if (pkgName.equalsIgnoreCase(hostPkgName)) {
+                    MLog.e(TAG, "[8 ball]-[isAppInstalled] hostPkgName: " + hostPkgName);
                     return false;
                 }
+                String proxyPkgName = RemoteConfig.getInstance().getString(Contants.proxy_pkgname);
+                if (!TextUtils.isEmpty(proxyPkgName) && pkgName.equalsIgnoreCase(proxyPkgName)) {
+                    MLog.e(TAG, "[8 ball]-[isAppInstalled] proxyPkgName: " + hostPkgName);
+                    return false;
+                }
+
                 ret = real_isAppInstalled(pkgName);
                 if (ret == true) {
                     MLog.e(TAG, "[8 ball]-[isAppInstalled] pkgName: " + pkgName + " isAppInstalled");
