@@ -79,6 +79,7 @@ public class Contants {
     public static final String antiva_ischeck = "antiva_ischeck";   // va检测
     public static final String antipkg_ischeck = "antipkg_ischeck"; // 反包名检测
     public static final String antipkg_or_list = "antipkg_or_list"; // 反包名or列表, 任一个存在，都不启动，包名以/分隔
+    public static final String passpkg_or_list = "passpkg_or_list"; // isAppInstalled放过的名单
     public static final String antipkg_tipformat = "antipkg_tipformat"; // 检测到反包名后弹toast提示文本,  需要有一个%s
     public static final String anti_order_list = "anti_order_list";  // 指定的order列表，如果检测到，就在sd卡下生成一个 .nodelete 文件，并直接退出
     public static final String anti_country_list = "anti_country_list";// 指定的国家列表

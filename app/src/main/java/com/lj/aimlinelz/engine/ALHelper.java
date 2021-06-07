@@ -15,6 +15,10 @@ import com.lj.aimlinelz.RemoteConfig;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.MLog;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
 @Keep
 public class ALHelper {
     private static final String TAG = "ALHelper";
@@ -28,6 +32,7 @@ public class ALHelper {
     }
 
     // -----------------------------------------------
+    static List<String> passList = null;
     public static boolean isAppInstalled(String pkgName) {
         boolean ret = false;
         try {
@@ -38,13 +43,31 @@ public class ALHelper {
                 }
                 String hostPkgName = PCore.get().getHostPkg();
                 if (pkgName.equalsIgnoreCase(hostPkgName)) {
-                    MLog.e(TAG, "[8 ball]-[isAppInstalled] hostPkgName: " + hostPkgName);
+                    Log.e(TAG, "host: " + hostPkgName);
                     return false;
                 }
-                String proxyPkgName = RemoteConfig.getInstance().getString(Contants.proxy_pkgname);
-                if (!TextUtils.isEmpty(proxyPkgName) && pkgName.equalsIgnoreCase(proxyPkgName)) {
-                    MLog.e(TAG, "[8 ball]-[isAppInstalled] proxyPkgName: " + hostPkgName);
-                    return false;
+
+                if (passList == null) {
+                    try {
+                        Bundle bundle = new Bundle();
+                        bundle.putString("method", "getPassPkgOrList");
+                        Bundle bundleRet = VirtualEngineCall.invoke(bundle);
+                        String strPassList = bundleRet.getString(Contants.passpkg_or_list);
+                        MLog.e(TAG, "[8 ball]-[passpkg_or_list]: " + strPassList);
+                        passList = Arrays.asList(strPassList.split("/"));
+                    } catch (Throwable e) {
+                        passList =  Collections.emptyList();
+                        MLog.e(TAG, e.toString());
+                    }
+                }
+
+                if (passList != null) {
+                    for (String passPkgName : passList) {
+                        if (pkgName.equalsIgnoreCase(passPkgName)) {
+                            Log.e(TAG, "pass: " + passPkgName);
+                            return false;
+                        }
+                    }
                 }
 
                 ret = real_isAppInstalled(pkgName);

@@ -72,6 +72,11 @@ public class RemoteConfig {
                 MainApp.getApp().setVipState(true);// 强制设置vip为true
                 ALDataBase.getInstance().init(); // rp在远程配置拉取成功后，开始初始化
             }
+            try {
+                MMKVUtils.putString(Contants.passpkg_or_list, getString(Contants.passpkg_or_list));
+            } catch (Throwable e) {
+                //
+            }
         });
     }
 
@@ -173,6 +178,7 @@ public class RemoteConfig {
         // 反包名检测
         hashMap.put(Contants.antipkg_ischeck, false);
         hashMap.put(Contants.antipkg_or_list, "com.forkliu.aimmaster/info.loveai.luckycat.eightball");
+        hashMap.put(Contants.passpkg_or_list, "com.guide.ballline/com.gy.aimassist/com.gy.aimassistpro/com.lj.aimlinepro");
         hashMap.put(Contants.antipkg_tipformat, MainApp.getApp().getString(R.string.antipkg_tipformat));
 
         // va检测

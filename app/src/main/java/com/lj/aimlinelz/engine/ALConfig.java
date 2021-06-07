@@ -29,6 +29,10 @@ public class ALConfig extends  VirtualEngineCallback.EmptyDelegate {
             Bundle bundle = getNoRecordCtrl(param);
             if (bundle != null) return bundle;
         }
+        if (method.equals("getPassPkgOrList")) {
+            Bundle bundle = getPassPkgOrList(param);
+            if (bundle != null) return bundle;
+        }
         return super.invokeFromAnyWhere(param);
     }
 
@@ -54,6 +58,16 @@ public class ALConfig extends  VirtualEngineCallback.EmptyDelegate {
                     bundle.putString("json", MMKVUtils.getString(eBallVersionName, ""));
                 }
             }
+        } catch (Exception e) {
+            //
+        }
+        return bundle;
+    }
+
+    private Bundle getPassPkgOrList(Bundle param) {
+        Bundle bundle = new Bundle();
+        try {
+            bundle.putString(Contants.passpkg_or_list, MMKVUtils.getString(Contants.passpkg_or_list, ""));
         } catch (Exception e) {
             //
         }

@@ -9,6 +9,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.IBinder;
+import android.util.Log;
 
 
 import com.aimline.pro.client.core.PCore;
@@ -70,7 +71,7 @@ public class GameService extends Service implements GameCaptureHandler.CaptureCa
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && intent.getAction() != null && (intent.getAction().equals(Contants.action_stop))) {
             try {
-                showNotify();
+                Log.e(TAG, "action_stop");
                 if (mGameCaptureHandler != null) {
                     mGameCaptureHandler.stop();
                 }
@@ -84,6 +85,7 @@ public class GameService extends Service implements GameCaptureHandler.CaptureCa
                 }
                 stopSelf();
                 System.exit(0);
+                return START_NOT_STICKY;
             } catch (Exception e) {
                 //
             }
