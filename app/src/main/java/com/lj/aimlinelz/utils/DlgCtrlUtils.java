@@ -46,20 +46,28 @@ public class DlgCtrlUtils {
     }
 
     public static void tryShowGPlayQustion(ALMainActivity activity) {
-        DlgCtrlUtils.showMiddleDialog(activity, R.layout.dialog_gplay_question, (dialog, view) -> {
-            Button buttonLeft = view.findViewById(R.id.buttonLeft);
-            Button buttonRight = view.findViewById(R.id.buttonRight);
-            buttonLeft.setOnClickListener(view12 -> {
-                dialog.dismiss();
+        try {
+            DlgCtrlUtils.showMiddleDialog(activity, R.layout.dialog_gplay_question, (dialog, view) -> {
+                Button buttonLeft = view.findViewById(R.id.buttonLeft);
+                Button buttonRight = view.findViewById(R.id.buttonRight);
+                buttonLeft.setOnClickListener(view12 -> {
+                    dialog.dismiss();
+                });
+                buttonRight.setOnClickListener(view12 -> {
+                    dialog.dismiss();
+                    try {
+                        Intent intent = new Intent();
+                        intent.setAction(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                        intent.setData(Uri.parse("package:" + activity.getPackageName()));
+                        activity.startActivity(intent);
+                    } catch (Throwable e) {
+                        //
+                    }
+                });
             });
-            buttonRight.setOnClickListener(view12 -> {
-                dialog.dismiss();
-                Intent intent = new Intent();
-                intent.setAction(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                intent.setData(Uri.parse("package:" + activity.getPackageName()));
-                activity.startActivity(intent);
-            });
-        });
+        } catch (Throwable e) {
+            //
+        }
     }
 
     static Dialog sDialog = null;

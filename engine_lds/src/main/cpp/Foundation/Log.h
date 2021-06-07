@@ -7,7 +7,7 @@
 
 #include <android/log.h>
 
-#define LOGOPEN 1
+#define LOGOPEN 0
 #define TAG "AimLinely_Lib"
 
 #if LOGOPEN == 1
