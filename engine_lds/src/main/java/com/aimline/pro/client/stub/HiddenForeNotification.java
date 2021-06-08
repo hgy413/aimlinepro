@@ -6,10 +6,13 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Build.VERSION;
 import android.os.IBinder;
+import android.widget.RemoteViews;
 
 import com.aimline.pro.R;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.compat.NotificationChannelCompat;
 
 public class HiddenForeNotification extends Service {
@@ -24,22 +27,33 @@ public class HiddenForeNotification extends Service {
 
     // lds
     public static void startForeground(Service service) {
-        NotificationChannelCompat.checkOrCreateChannel(service.getApplicationContext(), NotificationChannelCompat.DAEMON_ID, "daemon");
-        Notification.Builder builder = NotificationChannelCompat.createBuilder(service.getApplicationContext(), NotificationChannelCompat.DAEMON_ID);
-        builder.setSmallIcon(android.R.drawable.ic_dialog_dialer); // ludashi用的是drawable.ic_launcher
-        Context context = service.getApplicationContext();
-        if (VERSION.SDK_INT > 24) {
-            builder.setContentTitle(context.getString(R.string.notify_title));
-            builder.setContentText(context.getString(R.string.notify_desc));
-        } else {
-            builder.setContentTitle(context.getString(R.string.notify_title));
-            builder.setContentText(context.getString(R.string.notify_desc));
-            builder.setContentIntent(PendingIntent.getService(service, 0, new Intent(service, HiddenForeNotification.class), 0));
-        }
+        try {
+            NotificationChannelCompat.checkOrCreateChannel(service.getApplicationContext(), NotificationChannelCompat.DAEMON_ID, "daemon");
+            Builder builder = NotificationChannelCompat.createBuilder(service.getApplicationContext(), NotificationChannelCompat.DAEMON_ID);
+            Context context = service.getApplicationContext();
 
-        setContentIntent(context, builder);
-        builder.setSound(null);
-        service.startForeground(ID, builder.getNotification());
+            RemoteViews remoteViews = new RemoteViews(context.getPackageName(), R.layout.notification_custom);
+            remoteViews.setTextViewText(R.id.tv_viptitle, context.getString(PCore.getConfig().getNotificationTitleResId()));
+            remoteViews.setTextViewText(R.id.tv_content, context.getString(PCore.getConfig().getNotificationContentResId()));
+            remoteViews.setImageViewResource(R.id.iv_close, PCore.getConfig().getNotificationExitResId());
+
+            Intent closeIntent = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+            closeIntent.setAction("action_stop");
+            PendingIntent pendingCloseIntent = PendingIntent.getActivity(context, 0, closeIntent, PendingIntent.FLAG_CANCEL_CURRENT);
+            remoteViews.setOnClickPendingIntent(R.id.iv_close, pendingCloseIntent);
+
+            if (VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                builder.setStyle(new Notification.DecoratedCustomViewStyle());
+            }
+            builder.setSound(null)
+                    .setContent(remoteViews)
+                    .setSmallIcon(android.R.drawable.ic_dialog_dialer);
+            setContentIntent(context, builder);
+            builder.setSound(null);
+            service.startForeground(ID, builder.getNotification());
+        } catch (Exception e) {
+            //
+        }
     }
 
     // lds

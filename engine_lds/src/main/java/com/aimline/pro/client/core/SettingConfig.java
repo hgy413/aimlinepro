@@ -2,6 +2,8 @@ package com.aimline.pro.client.core;
 
 import android.content.Intent;
 
+import com.aimline.pro.R;
+
 /**
  *
  */
@@ -76,6 +78,17 @@ public abstract class SettingConfig {
         return false;
     }
 
+    public int getNotificationTitleResId() {
+        return R.string.notify_title;
+    }
+
+    public int getNotificationContentResId() {
+        return R.string.notify_desc;
+    }
+
+    public int getNotificationExitResId() {
+        return R.drawable.notify_close;
+    }
 
     /**
      * 是否禁止悬浮窗
