@@ -52,6 +52,10 @@ public class ALSplashActivity extends ALBaseActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         StatusBarUtil.setTranslucent(this);
+        if (handleNotify()) {
+            finish();
+            return;
+        }
         setContentView(R.layout.activity_splash);
         setFullScreenMode(this);
         if (!MainApp.getApp().isMainApp()) {
@@ -63,6 +67,28 @@ public class ALSplashActivity extends ALBaseActivity {
                 init();
             }
         }
+    }
+
+    private boolean handleNotify() { // 返回true表示退出
+        try {
+            Intent intent = getIntent();
+            if (intent != null) {
+                if (intent.getAction().equalsIgnoreCase(Contants.action_stop)) {
+                    Log.e(TAG, "action_stop");
+                    Intent newIntent = new Intent();
+                    newIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    newIntent.setAction(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                    newIntent.setData(Uri.parse("package:" + getPackageName()));
+                    MainApp.getApp().startActivity(newIntent);
+                    return true;
+                } else {
+
+                }
+            }
+        } catch (Throwable e) {
+            //
+        }
+        return false;
     }
 
     private void rp_init() {

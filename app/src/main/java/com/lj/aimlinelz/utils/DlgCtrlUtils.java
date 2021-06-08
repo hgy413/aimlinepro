@@ -4,6 +4,7 @@ import android.animation.Animator;
 import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
 import android.animation.ValueAnimator;
+import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
@@ -45,7 +46,7 @@ public class DlgCtrlUtils {
         showToast(text, 80, 1);
     }
 
-    public static void tryShowGPlayQustion(ALMainActivity activity) {
+    public static void tryShowGPlayQustion(Activity activity) {
         try {
             DlgCtrlUtils.showMiddleDialog(activity, R.layout.dialog_gplay_question, (dialog, view) -> {
                 Button buttonLeft = view.findViewById(R.id.buttonLeft);

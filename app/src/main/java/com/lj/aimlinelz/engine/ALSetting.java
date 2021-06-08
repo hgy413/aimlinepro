@@ -2,6 +2,7 @@ package com.lj.aimlinelz.engine;
 
 import com.aimline.pro.client.core.SettingConfig;
 import com.lj.aimlinelz.MainApp;
+import com.lj.aimlinelz.R;
 
 public class ALSetting extends SettingConfig {
 
@@ -45,5 +46,16 @@ public class ALSetting extends SettingConfig {
     @Override
     public String get32bitEnginePackageName() {
         return "com.lj.aimlinepro32";
+    }
+
+
+    @Override
+    public int getNotificationTitleResId() {
+        return R.string.notificaiton_title;
+    }
+
+    @Override
+    public int getNotificationContentResId() {
+        return R.string.notification_subtitle;
     }
 }
