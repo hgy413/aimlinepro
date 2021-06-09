@@ -23,8 +23,8 @@
     <ImageView
         android:id="@+id/iv_notify_multarrow"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
+        android:layout_height="30dp"
+        android:layout_marginTop="10dp"
         android:layout_marginRight="30dp"
         android:layout_below="@+id/tv_notifiy_guide"
         android:layout_alignParentRight="true"
@@ -32,12 +32,22 @@
 
     <ImageView
         android:id="@+id/iv_notifiy_guide"
-        android:layout_width="wrap_content"
+        android:layout_width="300dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
+        android:layout_marginTop="0dp"
         android:layout_below="@+id/iv_notify_multarrow"
         android:layout_centerInParent="true"
         android:src="@drawable/notify_guide" />
+
+    <ImageView
+        android:id="@+id/iv_notifiy_stop"
+        android:layout_width="300dp"
+        android:layout_height="421dp"
+        android:scaleType="fitCenter"
+        android:layout_marginTop="10dp"
+        android:layout_below="@+id/iv_notifiy_guide"
+        android:layout_centerInParent="true"
+        android:src="@drawable/gplay_restart" />
 
     <Button
         android:id="@+id/btn_guide_ok"
@@ -46,7 +56,7 @@
         android:gravity="center"
         android:layout_centerInParent="true"
         android:layout_marginTop="30dp"
-        android:layout_below="@+id/iv_notifiy_guide"
+        android:layout_below="@+id/iv_notifiy_stop"
         android:background="@drawable/notify_btn_bg"
         android:textColor="#F9A825"
         android:text="OK" />
