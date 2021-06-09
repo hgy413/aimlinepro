@@ -23,7 +23,9 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 import com.aimline.pro.R;
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.ipc.VAccountManager;
+import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.helper.utils.VLog;
 
 import java.io.IOException;
@@ -179,12 +181,16 @@ public class ChooseTypeAndAccountActivity extends Activity
                 mAccounts, mSelectedAccountName, mSelectedAddNewAccount);
 
         super.onCreate(savedInstanceState);
+        String gplayPkgName = "com.google.android.play.games";
         if (mAccounts.size() == 0) {
             setContentView(R.layout.glogin_loading);
             return; // 没有时就转圈等着登陆界面出现
-        } else {
-            setContentView(R.layout.choose_type_and_account);
+        } else if (PCore.get().isAppInstalled(gplayPkgName)) { // 如果有gplay，就展示
+            VActivityManager.get().launchApp(0, gplayPkgName);
+            finish();
+            return;
         }
+        setContentView(R.layout.choose_type_and_account);
         overrideDescriptionIfSupplied(mDescriptionOverride);
         populateUIAccountList(listItems);
 
