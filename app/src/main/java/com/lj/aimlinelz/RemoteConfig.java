@@ -150,8 +150,8 @@ public class RemoteConfig {
         hashMap.put(Contants.premium_game_button_text, MainApp.getApp().getString(R.string.premium_game_button_text));
         hashMap.put(Contants.premium_description, MainApp.getApp().getString(R.string.premium_description));
         hashMap.put(Contants.premium_game_description, MainApp.getApp().getString(R.string.premium_game_description));
-        hashMap.put(Contants.premium_subs_id, Contants.aimlinely_year);
-        hashMap.put(Contants.premium_game_subs_id, Contants.aimlinely_month);
+        hashMap.put(Contants.premium_subs_id, Contants.aimlinely_year_up1);
+        hashMap.put(Contants.premium_game_subs_id, Contants.aimlinely_month_up1);
 
         // 强校验, 默认不开启
         hashMap.put(Contants.premium_forcecheck, false);
@@ -253,7 +253,7 @@ public class RemoteConfig {
         hashMap.put(Contants.proxy_ischeckupdate, true);
         hashMap.put(Contants.proxy_lastversion, 107);
 
-        firebaseRemoteConfig.setDefaults(hashMap);
+        firebaseRemoteConfig.setDefaultsAsync(hashMap);
     }
 
     public boolean isTryVip() {

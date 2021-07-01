@@ -13,9 +13,9 @@ public class Contants {
     public static final String MATE_TEST3 = "ccccccccccccccccccc";
 
     // aimlinely_checkidlist不是远程配置，premium_subs_checkidlist才是，别搞错了
-    public static final String aimlinely_checkidlist = "aimlinely_year/aimlinely_month";
-    public static final String aimlinely_year = "aimlinely_year";
-    public static final String aimlinely_month = "aimlinely_month";
+    public static final String aimlinely_checkidlist = "aimlinely_year/aimlinely_month/aimlinely_month_up1/aimlinely_year_up1";
+    public static final String aimlinely_year_up1 = "aimlinely_year_up1";
+    public static final String aimlinely_month_up1 = "aimlinely_month_up1";
     public static final String aimlinely_onetime = "aimlinely_onetime";
 
     public static final String thin = "thin";

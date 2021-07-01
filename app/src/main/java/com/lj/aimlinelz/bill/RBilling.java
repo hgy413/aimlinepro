@@ -336,7 +336,7 @@ class RBilling implements RBillHelper.IBilling {
                     return false;
                 }
                 long timout = 2592000; // 2592000 为30天， 过期了
-                if (subName.equals(Contants.aimlinely_year)) {
+                if (subName.equals(Contants.aimlinely_year_up1)) {
                     timout = 31536000; // 31536000 为365天， 过期了
                 }
                 for (int i = 0; i < inAppDataList.size(); i++) {

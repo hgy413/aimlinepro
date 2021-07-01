@@ -33,13 +33,17 @@
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
-            <TextView
+            <com.lj.aimlinelz.view.MarqueeTextView
+                android:id="@+id/title_sub_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="28dp"
                 android:clickable="true"
                 android:gravity="bottom"
                 android:text="@string/sub_title_text"
+                android:ellipsize="marquee"
+                android:focusable="true"
+                android:singleLine="true"
                 android:textColor="@color/white_transparent_80"
                 android:textSize="12sp" />
 
@@ -316,15 +320,15 @@
         <Button
             android:id="@+id/button_reset"
             android:layout_width="match_parent"
-            android:layout_height="20dp"
+            android:layout_height="30dp"
             android:layout_marginLeft="10dp"
             android:layout_marginRight="10dp"
             android:layout_marginTop="2dp"
             android:background="@drawable/white_rect"
-            android:text="reset line(clear startchoose save selection)"
+            android:text="Force stop AimLinePro"
             android:textAllCaps="false"
-            android:textSize="12sp"
-            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:textColor="@android:color/holo_red_dark"
             />
 
         <ScrollView
@@ -403,6 +407,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:ripple_background="@drawable/blue_bg_round_corner" />
     <ImageView
+        tools:visibility="visible"
         android:visibility="gone"
         android:id="@+id/followFacebookIv"
         android:layout_width="wrap_content"
@@ -410,7 +415,7 @@
         android:layout_marginLeft="16dp"
         android:layout_marginTop="20dp"
         android:layout_marginEnd="10dp"
-        android:layout_marginBottom="20dp"
+        android:layout_marginBottom="10dp"
         android:src = "@drawable/follow_us_facebook"
         android:textColor="@android:color/white"
         android:textSize="16sp"

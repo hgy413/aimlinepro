@@ -14,15 +14,15 @@
     <string name="title_text">Aiming LinelyPro</string>
     <string name="rate_us">RATE US</string>
     <string name="text_8_ball_pool">8 Ball Pool</string>
-    <string name="onetime_premium_description">Only USD $64.99 for a permanent membership</string>
+    <string name="onetime_premium_description">Only USD $79.99 for a permanent membership</string>
 
-    <string name="premium_button_text">3-DAY FREE TRIAL</string>
-    <string name="premium_description">3-day free trial, then $46.99/year. Cancel anytime.&lt;br/&gt;Automatically extends to an annual subscription for $46.99/year(only $0.13 per day)&lt;br/&gt;&lt;br/&gt;
+    <string name="premium_button_text">59.99/YEAR</string>
+    <string name="premium_description">$59.99/year. Cancel anytime.&lt;br/&gt;Automatically extends to an annual subscription for $59.99/year(only $0.16 per day)&lt;br/&gt;&lt;br/&gt;
         After subscription you will get access to all features in our app, including such as 3 line, virtual mode, etc. If you do not subscribe, you can only get access to the main screen&lt;br/&gt;&lt;br/&gt;
         During or after the free trial you can cancel the subscription by following this &lt;a href=\'https://support.google.com/googleplay/answer/7018481?co=GENIE.Platform%3DAndroid\'&gt;guideline&lt;/a&gt;</string>
 
-    <string name="premium_game_button_text">3-DAY FREE TRIAL</string>
-    <string name="premium_game_description">3-day free trial, then $6.6/month. Cancel anytime.&lt;br/&gt;Automatically extends to an annual subscription for $6.6/month(only $0.22 per day)&lt;br/&gt;&lt;br/&gt;
+    <string name="premium_game_button_text">$8.8/month</string>
+    <string name="premium_game_description">$8.8/month. Cancel anytime.&lt;br/&gt;Automatically extends to an annual subscription for $8.8/month(only $0.28 per day)&lt;br/&gt;&lt;br/&gt;
         After subscription you will get access to all features in our app, including such as 3 line, virtual mode, etc. If you do not subscribe, you can only get access to the main screen&lt;br/&gt;&lt;br/&gt;
         During or after the free trial you can cancel the subscription by following this &lt;a href=\'https://support.google.com/googleplay/answer/7018481?co=GENIE.Platform%3DAndroid\'&gt;guideline&lt;/a&gt;</string>
     <string name="onetime_premium_button_text">ONE-TIME PURCHASE</string>
@@ -76,7 +76,9 @@
     <string name="wait">please wait</string>
     <string name="waiting_network">Connecting to server</string>
     <string name="waiting_network_repack">waiting for server prepare...</string>
+    <string name="waiting_data_network">Connecting to Remote server</string>
     <string name="waiting_gp_network">Connecting to GP server</string>
+    <string name="waiting_gp_check">Connecting to GP Check</string>
     <string name="waiting_va_environment">Waiting for the first init environment</string>
     <string name="time_invalid">There was a problem connecting to the server. Please try again.</string>
     <string name="app_not_found">Cannot find 8 Ball Pool. Please install it from Google Play firstly.</string>
@@ -104,6 +106,7 @@
     <string name="channel_tip">Please do not use the crack package, thanks for your support</string>
     <string name="va_tip">Please do not  run on virtual environment, thanks for your support</string>
     <string name="order_tip">We do not support your environment, thanks for your support</string>
+    <string name="black_tip">This order is in the blacklist, Please contact us...</string>
     <string name="boosting_app">Boosting %s</string>
     <string name="perm_toast">Required permissions were denied, enable them from Settings app to use app</string>
     <string name="perm_unknown">Permission error, check permission status in Settings app.</string>
@@ -123,7 +126,11 @@
 
     <!--rp相关-->
     <string name="rp_giftbox_content">&lt;font color=#496afc&gt;Officially paid VIP users&lt;/font&gt; &lt;br/&gt; can send an email to get &lt;font color=#496afc&gt;invitation code&lt;/font&gt; to ensure 100% security.&lt;br/&gt;&lt;br/&gt; Important Tips:&lt;font color=#ff0000&gt;do not modify the subject line of email&lt;/font&gt;</string>
-    <string name="rp_giftbox_content_auto">Click &lt;font color=#496afc&gt;CONTINUE&lt;/font&gt; to generate  a package exclusive to you, the only one in the world.</string>
+    <string name="rp_giftbox_content_auto">when 8 ball run,it may randomly detect whether specific applications of tool class
+        are installed, no matter they are running or not. such as &lt;font
+        color=#ff0000&gt;aimmaster、luckycat&lt;/font&gt;，and your account may be banned after a few
+        day&lt;br/&gt;&lt;br/&gt;But we can generate a package exclusive to you, the only one in the world, no one knows its existence, so it is
+        absolutely safe.&lt;br/&gt;&lt;br/&gt;Please click &lt;font color=#496afc&gt;CONTINUE&lt;/font&gt; to generate it!!</string>
     <string name="rp_exit_tip">Verification failed, Automatically exit!!</string>
     <string name="rp_expired_title">Expired</string>
     <string name="rp_expired_message">This package has &lt;b&gt;expired&lt;/b&gt;&lt;br/&gt; &lt;br/&gt;if you are still &lt;font color=#ff0000&gt;VIP.&lt;/font&gt;&lt;br/&gt;you can use the  &lt;font color=#ff0000&gt;original code&lt;/font&gt; to generate a new one.&lt;br/&gt;</string>
