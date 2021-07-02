@@ -5,10 +5,8 @@ import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
 import android.animation.ValueAnimator;
 import android.app.Activity;
-import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
@@ -38,8 +36,6 @@ import com.lj.aimlinelz.RemoteConfig;
 import com.lj.aimlinelz.bill.ALVipActivity;
 import com.lj.aimlinelz.R;
 import com.lj.aimlinelz.activity.ALMainActivity;
-import com.lj.aimlinelz.bill.RBillHelper;
-import com.lj.aimlinelz.broadcast.InstallReceiver;
 
 import java.util.regex.Matcher;
 
@@ -71,73 +67,6 @@ public class DlgCtrlUtils {
             });
         } catch (Throwable e) {
             //
-        }
-    }
-
-    static InstallReceiver sInstallReceiver = null;
-    public static void registerInstallAppReceiver() {
-        IntentFilter intentFilter =new IntentFilter();
-        intentFilter.addAction(Intent.ACTION_PACKAGE_ADDED);
-        intentFilter.addAction(Intent.ACTION_PACKAGE_REPLACED);
-        intentFilter.addDataScheme("package");
-        sInstallReceiver = new InstallReceiver();
-        MainApp.getApp().registerReceiver(sInstallReceiver, intentFilter);
-    }
-
-    public static void handleInstallAppReceiver(String pkgName) {
-        if (!TextUtils.isEmpty(pkgName) && pkgName.contains(RemoteConfig.getInstance().getString(Contants.proxy_pkgname))) { // package:xxx
-            try {
-                MainApp.getApp().unregisterReceiver(sInstallReceiver);
-                sInstallReceiver = null;
-                if (sDialog != null && sDialog.isShowing()) {
-                    sDialog.dismiss();
-                }
-            } catch (Exception e) {
-                //
-            }
-            RBillHelper.getBill().initBill();
-        }
-    }
-
-    static Dialog sDialog = null;
-    public static void tryShowInstallProxyPkg(ALMainActivity activity, boolean isUpdate) {
-        if (!CustomUtils.isPay() && RemoteConfig.getInstance().getBoolean(Contants.proxy_isenable)) {
-            String proxyPkgName = RemoteConfig.getInstance().getString(Contants.proxy_pkgname);
-            try {
-                if (!CustomUtils.isAppInstalled(MainApp.getApp(), proxyPkgName) || CustomUtils.isNeedUpdateProxyPkg()) {
-                    if (sDialog != null && sDialog.isShowing()) {
-                        return;
-                    }
-
-                    DlgCtrlUtils.showMiddleDialog(activity, R.layout.dialog_proxy, (dialog, view) -> {
-                        sDialog = dialog;
-                        dialog.setCancelable(false);
-                        TextView msg = view.findViewById(R.id.message);
-                        msg.setText(Html.fromHtml(RemoteConfig.getInstance().getString(Contants.proxy_install_tips)));
-                        msg.setMovementMethod(LinkMovementMethod.getInstance());
-                        Button buttonLeft = view.findViewById(R.id.buttonLeft);
-                        Button buttonRight = view.findViewById(R.id.buttonRight);
-                        if (isUpdate) {
-                            msg.setText(Html.fromHtml(RemoteConfig.getInstance().getString(Contants.proxy_update_tips)));
-                            buttonRight.setText(activity.getString(R.string.update));
-                        }
-                        buttonLeft.setOnClickListener(view12 -> {
-                            dialog.dismiss();
-                            System.exit(0);
-                        });
-                        buttonRight.setOnClickListener(view1 -> {
-                            registerInstallAppReceiver();
-                            CustomUtils.launchAppMarketAction(
-                                    MainApp.getApp(),
-                                    proxyPkgName,
-                                    "",
-                                    "");
-                        });
-                    });
-                }
-            } catch (Exception e) {
-                //
-            }
         }
     }
 

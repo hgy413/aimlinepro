@@ -160,8 +160,6 @@
     <string name="startchoose_outbtn">Direct Start</string>
     <string name="startchoose_inbtn">Virtual Start(VIP)</string>
     <string name="startchoose_cbx">Use current selection, no more prompt</string>
-    <string name="proxy_install_tips">To ensure that you can use AIM safely for the long term, please click &lt;font color=#165ae5&gt;download&lt;/font&gt; Install the Agent Pack</string>
-    <string name="proxy_update_tips">Please update the Agent Pack to the latest version, please click &lt;font color=#165ae5&gt;update&lt;/font&gt; to Update the Agent Pack</string>
     <string name="need_giftcode">Before using  &lt;font color=#ff0000&gt;virtual start&lt;/font&gt;, you must apply for a &lt;font color=#496afc&gt;gift code&lt;/font&gt; first</string>
 
 </resources>

@@ -164,19 +164,11 @@ public class Contants {
     public static final String splash_page_show = "splash_page_show";
     public static final String app_remote_config_fast_loaded = "app_remote_config_fast_loaded";
     public static final String app_remote_config_failed_loaded = "app_remote_config_failed_loaded"; // 连续8次都没有拉取成功的
-    public static final String init_succeed = "init_succeed";
     public static final String grant_permissions_continue_button_click = "grant_permissions_continue_button_click";
     public static final String launch_continue_dialog_try_premium = "launch_continue_dialog_try_premium";
-    public static final String reward_reach_limit = "reward_reach_limit";
-    public static final String launch_continue_dialog_view_video = "launch_continue_dialog_view_video";
-    public static final String reward_continue_dialog_show = "reward_continue_dialog_show";
-    public static final String launch_continue_dialog_show = "launch_continue_dialog_show";
-    public static final String reward_ad_not_loaded = "reward_ad_not_loaded";
     public static final String settings_dialog_lengthen_trackline_button_click = "settings_dialog_lengthen_trackline_button_click";
     public static final String settings_dialog_button_click = "settings_dialog_button_click";
     public static final String settings_dialog_lengthen_trackline_status = "settings_dialog_lengthen_trackline_status";
-    public static final String main_page_show_waiting_network_dialog = "main_page_show_waiting_network_dialog";
-    public static final String main_page_network_error = "main_page_network_error";
     public static final String main_page_launch_error = "main_page_launch_error";
     public static final String premium_page_close_button_click = "premium_page_close_button_click";
     public static final String premium_page_show = "premium_page_show";
@@ -200,11 +192,6 @@ public class Contants {
     public static final String permission_screen_ok = "permission_screen_ok";
     public static final String devices_info = "devices_info";
 
-    public static final String bill2_setup_succeed= "bill2_setup_succeed";
-    public static final String bill2_setup_failed= "bill2_setup_failed";
-    public static final String bill_subscribe_succeed= "bill_subscribe_succeed";
-    public static final String bill_from_main_page_bottom_button = "bill_from_main_page_bottom_button";
-
     public static final String gamestart_exit = "gamestart_exit";
     public static final String bad_exit = "bad_exit";
     public static final String vastart_bad_exit = "vastart_bad_exit";
@@ -216,15 +203,4 @@ public class Contants {
 
     public static final String showmsg_ret = "showmsg_ret";
     public static final String showmsg_ret_off = "showmsg_ret_off";
-
-    public static final String oldvip_checkok = "oldvip_checkok";
-
-    // officeline
-    public static final String proxy_isenable = "proxy_isenable"; // 是否开启代理收费模式，默认不开启
-    public static final String proxy_pkgname = "proxy_pkgname";  // 代理包名
-    public static final String proxy_clsname = "proxy_clsname";  // 代理类名
-    public static final String proxy_install_tips = "proxy_install_tips";  // 代理包安装的提示
-    public static final String proxy_update_tips = "proxy_update_tips";  // 代理包更新的提示
-    public static final String proxy_ischeckupdate = "proxy_ischeckupdate";  // 是否检测代理包的版本
-    public static final String proxy_lastversion = "proxy_lastversion"; // 代理包的最新版本号
 }

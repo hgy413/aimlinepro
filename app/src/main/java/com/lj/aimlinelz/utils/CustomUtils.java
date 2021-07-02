@@ -714,11 +714,6 @@ public class CustomUtils {
         }
     }
 
-    public static boolean isNeedUpdateProxyPkg() {
-        int proxyVersionCode = getVerCode(RemoteConfig.getInstance().getString(Contants.proxy_pkgname));
-        return proxyVersionCode < RemoteConfig.getInstance().getLong(Contants.proxy_lastversion);
-    }
-
     public static boolean isSupportVAFullMode() {
         boolean isSupportVAFullMode = false;
         if (MainApp.getApp().isMainApp()) {

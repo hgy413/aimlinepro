@@ -235,16 +235,6 @@ public class RemoteConfig {
         hashMap.put(Contants.rp_tip_min_vcode, 0);
         hashMap.put(Contants.rp_tip_max_vcode, 0xffffff);
 
-        // officeline
-        hashMap.put(Contants.proxy_isenable, false);
-        hashMap.put(Contants.proxy_pkgname, "com.guide.ballline");
-        //hashMap.put(Contants.proxy_pkgname, "com.top4d4k.wallpaper");
-        hashMap.put(Contants.proxy_clsname, "com.custom.PayActivity");
-        hashMap.put(Contants.proxy_install_tips, MainApp.getApp().getString(R.string.proxy_install_tips));
-        hashMap.put(Contants.proxy_update_tips, MainApp.getApp().getString(R.string.proxy_update_tips));
-        hashMap.put(Contants.proxy_ischeckupdate, true);
-        hashMap.put(Contants.proxy_lastversion, 107);
-
         // database
         hashMap.put(Contants.db_norecode_fetch_timedelta, 10080); // 7天拉取一次
         hashMap.put(Contants.db_norecode_fetch_min_vcode, 160);
