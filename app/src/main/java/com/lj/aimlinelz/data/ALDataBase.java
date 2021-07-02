@@ -30,6 +30,8 @@ import com.lj.aimlinelz.utils.MLog;
 import com.lj.aimlinelz.utils.MMKVUtils;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 
@@ -59,6 +61,10 @@ public class ALDataBase {
     public boolean mIsMainExceedLimit = false;
     public boolean mIsRPExceedLimit = false;
     public boolean mIsShowGiftCodeDlg = false;
+
+    private static final String OldData = "RPData1";
+    private DatabaseReference mOldDataAll;
+    private DatabaseReference mRPDataAll;
 
     public static ALDataBase getInstance() {
         if (instance == null) {
@@ -112,6 +118,7 @@ public class ALDataBase {
                         mMainDatabase = FirebaseDatabase.getInstance().getReference().child(MainData).child(mVipToken);
                         initRPData();
                         initMainData();
+                        //  fetchOldData();
                     }
                 } else {
                     Bundle bundle = CustomUtils.getMetaData();
@@ -233,7 +240,7 @@ public class ALDataBase {
         }
     }
 
-    private void fetchMainRPData() {
+    private void fetchMainRPData() { // 在主包中拉取随机包列表信息
         try {
             String strRPGPI = MMKVUtils.getString(Contants.premium_local_order_data, "");
             if (TextUtils.isEmpty(strRPGPI)) { // 理论上，不可能为空
@@ -418,5 +425,50 @@ public class ALDataBase {
                 mCheckOrderRet.postValue(false);
             }
         }, timeOut);
+    }
+
+
+    // 仅用于转移数据
+    Set<String> mConvertSet = new HashSet<>();
+    private void fetchOldData() {
+        if (!BuildConfig.DEBUG) {
+            return;
+        }
+        mOldDataAll = FirebaseDatabase.getInstance().getReference().child(OldData);
+        mRPDataAll = FirebaseDatabase.getInstance().getReference().child("RPData");
+        if (mOldDataAll != null) {
+            ValueEventListener postListener = new ValueEventListener() {
+
+                @Override
+                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    for (DataSnapshot child: snapshot.getChildren()) {
+                        String key = child.getKey();
+                        mConvertSet.add(key); // 每一个key都伪造一个对应的ALMainData，但是mMainMap没有数目，用于标识此订阅gift code已申请过了
+                    }
+                    convertNewData();
+                }
+
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) {
+
+                }
+            };
+            mOldDataAll.addListenerForSingleValueEvent(postListener);
+        }
+    }
+
+    private void convertNewData() {
+        if (!BuildConfig.DEBUG) {
+            return;
+        }
+        if (!mConvertSet.isEmpty()) {
+            String key = mConvertSet.iterator().next();
+            MLog.e(TAG, "[convertNewData]:" + key);
+            mRPDataAll.child(key).setValue(new ALMainData()).addOnSuccessListener(aVoid -> {
+                MLog.e(TAG, "[convertNewData] success");
+                mConvertSet.remove(key);
+                convertNewData(); // loop
+            });
+        }
     }
 }
