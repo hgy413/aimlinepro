@@ -53,6 +53,7 @@ public class Contants {
     public static final String startchoose_gametype = "startchoose_gametype"; // 当前的gametype,只有0，1，2
     public static final String rp_local_viptoken = "rp_local_viptoken"; // 记录本地的viptoken，如果和当前不同，就从远程数据库中清除之前的
     public static final String rp_expired_period = "rp_expired_period"; // 生成随机包的过期时间，以分为单位
+    public static final String db_norecode_savetime = "db_norecode_savetime"; // 最后一次取得norecode的时间
 
     // extra
     public static final String main_page_launch_game = "main_page_launch_game";
@@ -65,13 +66,10 @@ public class Contants {
     public static final String premium_game_description = "premium_game_description";    // 弹出或游戏中界面的付费文本描述
     public static final String premium_subs_id = "premium_subs_id";              // main界面的订阅商品id
     public static final String premium_game_subs_id = "premium_game_subs_id";    //  弹出或游戏中界面的订阅商品id
-    public static final String premium_subs_checkidlist = "premium_subs_checkidlist";
     public static final String premium_onetime_text = "premium_onetime_text"; // 永久VIP的付费按钮文本
     public static final String premium_onetime_description = "premium_onetime_description"; // 永久VIP的付费文本描述
     public static final String premium_onetime_id = "premium_onetime_id"; // 永久VIP的商品id
     public static final String premium_local_order_data = "premium_local_order_data"; // 商品的本地数据
-    public static final String premium_forcecheck = "premium_forcecheck"; // 强校验，必须通过在线网络校验
-    public static final String premium_forcecheck_beforenum = "premium_forcecheck_beforenum"; // 在多少次后开启强校验
 
     public static final String minimum_fetch_interval_in_seconds = "minimum_fetch_interval_in_seconds";
 
@@ -135,10 +133,9 @@ public class Contants {
     public static final String rp_giftbox_isenable = "rp_giftbox_isenable"; // 是否支持显示随机包
     public static final String rp_giftbox_content = "rp_giftbox_content"; // giftbox弹框内容
     public static final String rp_giftcode_auto_isenable = "rp_giftcode_auto_isenable"; // 如果本手机已申请过gift code，是否支持自动显示，不用再次申请
+    public static final String rp_giftcode_all_auto_isenable = "rp_giftcode_all_auto_isenable"; // 全自动处理，不用再申请gift code
     public static final String rp_vstart_giftcode_isenable = "rp_vstart_giftcode_isenable"; // 如果为true，vstart第一次必须申请gift code
-    public static final String rp_updatepkg_isenable = "rp_updatepkg_isenable"; // 如果为true，则使用新逻辑，覆盖安装随机包
 
-    public static final String rp_maxcount = "rp_maxcount"; // 最多能生成随机包的个数
     public static final String rp_check_datebase_isenable = "rp_check_datebase_isenable"; // 是否启用远程数据库校验
     public static final String rp_check_time_net_isenable = "rp_check_time_net_isenable"; // 是否必须获得远程时间
     public static final String rp_mainapp_pkgname = "rp_mainapp_pkgname"; // 如果主包未安装，设置主包的包名
@@ -157,6 +154,10 @@ public class Contants {
     public static final String rp_remote_premium_auto_lengthen = "rp_remote_premium_auto_lengthen";// 随机包的三条提示语
     public static final String rp_remote_premium_bank_shot = "rp_remote_premium_bank_shot";// 随机包的三条提示语
     public static final String rp_remote_tips = "rp_remote_tips"; // 总是存在的tips
+
+    // database
+    public static final String db_norecode_fetch_timedelta = "db_norecode_fetch_timedelta"; // 多久尝试重试一次
+    public static final String db_norecode_fetch_min_vcode = "db_norecode_fetch_min_vcode"; // 最小版本限制
 
     // report
     public static final String app_start = "app_start";

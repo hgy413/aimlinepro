@@ -52,13 +52,25 @@ public class ALManager {
     }
 
     public boolean startGameInVbox(ALMainActivity activity) {
+        if (MainApp.getApp().isMainApp()) {
+            if (!ALDataBase.getInstance().isValid()) {
+                DlgCtrlUtils.showToast(activity.getString(R.string.waiting_data_network));
+                return false;
+            }
+        } else {
+            if (!ALDataBase.getInstance().rp_checkValid()) {
+                DlgCtrlUtils.showToast(activity.getString(R.string.waiting_data_network));
+                return false;
+            }
+        }
+
         if (MainApp.getApp().isMainApp() && RemoteConfig.getInstance().getBoolean(Contants.rp_vstart_giftcode_isenable)) { // 仅主包做判断
             if (!ALDataBase.getInstance().isValid()) {
                 DlgCtrlUtils.showToast(activity.getString(R.string.waiting_gp_network));
                 return false;
             }
 
-            if (!ALDataBase.getInstance().mIsAutoShowGiftCode) { // 未申请过gift code
+            if (!ALDataBase.getInstance().mIsCanAutoShowGiftCode) { // 未申请过gift code
                 if (RpTool.isSupportRP() && RemoteConfig.getInstance().getBoolean(Contants.rp_giftbox_isenable)) { // gift code可以显示
                     CFAlertDialog.Builder builder = new CFAlertDialog.Builder(activity);
                     builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
@@ -71,7 +83,7 @@ public class ALManager {
                             CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
                             (dialog, which) -> { // try_premium
                                 dialog.dismiss();
-                                RpTool.showGiftBoxForVStart(activity);
+                                RpTool.showGiftBox(activity);
                             });
                     builder.show();
                 } else {

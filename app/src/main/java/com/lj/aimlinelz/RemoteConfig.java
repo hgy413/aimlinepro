@@ -67,7 +67,11 @@ public class RemoteConfig {
             if (MainApp.getApp().isMainApp()) {
                 CustomUtils.tryForceCheckVip();
                 initTryVip(); // 尝试初始化一次，但这时网络时间可能没有获取到
-                MainApp.getApp().InitBilling();
+                if (MainApp.getApp().mMainActivity != null) {
+                    MainApp.getApp().InitBilling();
+                } else {
+                    MainApp.getApp().mIsNeedBillInit = true;
+                }
             } else {
                 MainApp.getApp().setVipState(true);// 强制设置vip为true
                 ALDataBase.getInstance().init(); // rp在远程配置拉取成功后，开始初始化
@@ -90,11 +94,6 @@ public class RemoteConfig {
 
     public boolean getBoolean(@NonNull String key) {
         return firebaseRemoteConfig.getBoolean(key);
-    }
-
-    public List<String> getCheckSubsList() {
-        String strSubsList = firebaseRemoteConfig.getString(Contants.premium_subs_checkidlist);
-        return Arrays.asList(strSubsList.split("/"));
     }
 
     public List<String> getAntiPkgOrList() {
@@ -153,16 +152,10 @@ public class RemoteConfig {
         hashMap.put(Contants.premium_subs_id, Contants.aimlinely_year_up1);
         hashMap.put(Contants.premium_game_subs_id, Contants.aimlinely_month_up1);
 
-        // 强校验, 默认不开启
-        hashMap.put(Contants.premium_forcecheck, false);
-        hashMap.put(Contants.premium_forcecheck_beforenum, 1);
-
         // 新增永久vip
         hashMap.put(Contants.premium_onetime_text, MainApp.getApp().getString(R.string.onetime_premium_button_text));
         hashMap.put(Contants.premium_onetime_description, MainApp.getApp().getString(R.string.onetime_premium_description));
         hashMap.put(Contants.premium_onetime_id, Contants.aimlinely_onetime);
-
-        hashMap.put(Contants.premium_subs_checkidlist, Contants.aimlinely_checkidlist);
 
         hashMap.put(Contants.line_width, 2);
 
@@ -177,8 +170,8 @@ public class RemoteConfig {
 
         // 反包名检测
         hashMap.put(Contants.antipkg_ischeck, false);
-        hashMap.put(Contants.antipkg_or_list, "com.forkliu.aimmaster/info.loveai.luckycat.eightball");
-        hashMap.put(Contants.passpkg_or_list, "com.guide.ballline/com.gy.aimassist/com.gy.aimassistpro/com.lj.aimlinepro");
+        hashMap.put(Contants.antipkg_or_list, "com.thuanpq.ballpooltool/com.ballpooltool/com.nadis.iModGame/droidudes.eightballfree/com.devm.eightballpooltool/com.xmodgame/com.gmail.heagoo.appdm/com.skype.ralder/com.appcih/com.gam.kil.ler/eu.chainfire.supersu/com.koushikdutta.superuser/eu.chainfire.supersu.pro/com.gorserapp.superuser/com.mueskor.superuser.su/com.noshufou.android.su.elite/org.masteraxe.superuser/com.bitcubate.android.su.installer/com.reetkam.gg/com.igogoes.workers/com.guardian.chenll.game/es.numget.gguardian17/com.lulu.lulubox/com.ghostapps.guidelinetool/com.miniclip.eightballpoolkcauto/com.eballtool.aimexpert/info.loveai.luckycat.eightball/com.ssystudio.aimmaster/com.forkliu.aimmaster/com.aimtool.eightballpool/com.aimtoolstudio.aimtool/com.aimingstudio.aimingmaster/com.gy.assistpro");
+        hashMap.put(Contants.passpkg_or_list, "com.guide.ballline/com.gy.aimassist/com.gy.aimassistpro/com.lj.aimlinepro/com.asst.hidepro");
         hashMap.put(Contants.antipkg_tipformat, MainApp.getApp().getString(R.string.antipkg_tipformat));
 
         // va检测
@@ -228,10 +221,9 @@ public class RemoteConfig {
         hashMap.put(Contants.rp_vafullmode_isenable, true); // 随机包默认开启
         hashMap.put(Contants.rp_giftbox_isenable, false);// 默认不开启，由后台开启
         hashMap.put(Contants.rp_giftcode_auto_isenable, false);// 默认不开启，由后台开启
+        hashMap.put(Contants.rp_giftcode_all_auto_isenable, false); // 默认不开启，由后台开启
         hashMap.put(Contants.rp_vstart_giftcode_isenable, false);// 默认开启
-        hashMap.put(Contants.rp_updatepkg_isenable, true);// 默认开启
         hashMap.put(Contants.rp_giftbox_content, MainApp.getApp().getString(R.string.rp_giftbox_content));
-        hashMap.put(Contants.rp_maxcount, 5);
         hashMap.put(Contants.rp_check_datebase_isenable, true);
         hashMap.put(Contants.rp_check_time_net_isenable, true);
         hashMap.put(Contants.rp_mainapp_pkgname, "com.lj.aimlinepro");
@@ -252,6 +244,10 @@ public class RemoteConfig {
         hashMap.put(Contants.proxy_update_tips, MainApp.getApp().getString(R.string.proxy_update_tips));
         hashMap.put(Contants.proxy_ischeckupdate, true);
         hashMap.put(Contants.proxy_lastversion, 107);
+
+        // database
+        hashMap.put(Contants.db_norecode_fetch_timedelta, 10080); // 7天拉取一次
+        hashMap.put(Contants.db_norecode_fetch_min_vcode, 160);
 
         firebaseRemoteConfig.setDefaultsAsync(hashMap);
     }

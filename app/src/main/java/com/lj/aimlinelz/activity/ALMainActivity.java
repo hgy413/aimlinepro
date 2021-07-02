@@ -63,6 +63,7 @@ import java.util.List;
 public class ALMainActivity extends ALBaseActivity implements View.OnClickListener, MySwitchButton.OnCheckedChangeListener {
     private static final String TAG = "APMainActivity";
     private TextView mTitle;
+    private MarqueeTextView mSubTitle;
     private HighlightRippleButton mSubBtn;
     private HighlightRippleButton mStartGameBtn;
     private ImageView mOneTimeConsumeBtn;
@@ -135,6 +136,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
             mRpKPHUGD.dismiss();
             mRpKPHUGD = null;
         }
+        MainApp.getApp().mMainActivity = null;
         super.onDestroy();
     }
 
@@ -160,10 +162,10 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     protected void onResume() {
         mIsFront = true;
         reflashUI();
-        MainApp.getApp().tryBill2Init();
-        DlgCtrlUtils.tryShowInstallProxyPkg(this, false);
-        if (CustomUtils.isNeedUpdateProxyPkg()) {
-            DlgCtrlUtils.tryShowInstallProxyPkg(this, true);
+        tryShowPayInfo();
+        if (MainApp.getApp().mIsNeedBillInit) {
+            MainApp.getApp().mIsNeedBillInit = false;
+            MainApp.getApp().InitBilling();
         }
         super.onResume();
         if (!CustomUtils.isPay()) {
@@ -245,16 +247,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
             }
             break;
             case R.id.button_reset: {
-                try {
-                    MMKVUtils.putBoolean(Contants.startchoose_noprompt, false);
-                    ScreenLocationManager.getInstance().mIsLocationDetectOk = false;
-                    ScreenLocationManager.getInstance().mIsNeedRedect = false;
-                    MMKVUtils.putString(ScreenLocationManager.getInstance().formatAnchor(MainApp.getApp()), "");
-                    MMKVUtils.putString(CustomUtils.getEBallVersionName(MainApp.getApp()), ""); // 清空当前版本保存的eball norecord json
-                    DlgCtrlUtils.showToast("reset environment successed.(not clear data)");
-                } catch (Exception e) {
-                    //
-                }
+                CustomUtils.forceStopSelf(this);
             }
             break;
             case R.id.start_game_btn: {
@@ -352,29 +345,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     }
 
     private void payVip() {
-        RBillHelper.getBill().payVip(this, new RBillHelper.IBillingListener() {
-            @Override
-            public void onPurchaseSuccessed(String productId) {
-                if (BuildConfig.DEBUG) {
-                    DlgCtrlUtils.showToast("购买回调：" + productId);
-                }
-                if (RemoteConfig.getInstance().getCheckSubsList().contains(productId)
-                        || RemoteConfig.getInstance().getString(Contants.premium_onetime_id).equalsIgnoreCase(productId)) {
-                    CustomUtils.setPay(true);
-                    Bundle bundle = new Bundle();
-                    bundle.putString("source", Contants.bill_from_main_page_bottom_button);
-                    ReportUtils.getInstance().report(Contants.bill_subscribe_succeed, bundle);
-                    MainApp.getApp().setVipState(true);
-                    reflashUI();
-                }
-            }
-
-            @Override
-            public void onVipCheck(boolean isVip) {
-                MainApp.getApp().setVipState(isVip);
-                reflashUI();
-            }
-        });
+        RBillHelper.getBill().payVip(this, null);
     }
 
     private void checkAnti() {
@@ -405,6 +376,18 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
                 ReportUtils.getInstance().report(Contants.rp_bad_exit, null);
                 System.exit(0);
             }, 5000);
+        }
+    }
+
+    boolean isShowPayInfo = false;
+
+    private void tryShowPayInfo() {
+        if (!isShowPayInfo && MainApp.getApp().mOrderMap.containsKey("paymentState")) {
+            int paymentState = (Integer) MainApp.getApp().mOrderMap.get("paymentState");
+            if (paymentState == 0) { // pending
+                DlgCtrlUtils.showToast("Your subscription order is being pending\nplease waiting.");
+            }
+            isShowPayInfo = true;
         }
     }
 
@@ -457,6 +440,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
 
     private void initView() {
         mTitle = findViewById(R.id.title_text);
+        mSubTitle = findViewById(R.id.title_sub_text);
         mOneTimeConsumeBtn = findViewById(R.id.onetime_consume_btn);
         mSubBtn = findViewById(R.id.bottom_tv);
         mRateBtn = findViewById(R.id.rate_us);
@@ -527,7 +511,32 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         }
     }
 
+    public void reflashExpireTime() {
+        try {
+            if (CustomUtils.isPay()) {
+                String key_autoRenewing = "autoRenewing";
+                if (MainApp.getApp().mOrderMap.containsKey(key_autoRenewing)) {
+                    boolean autoRenewing = (boolean) MainApp.getApp().mOrderMap.get(key_autoRenewing);
+                    if (!autoRenewing) {
+                        String key_expiryTimeMillis = "expiryTimeMillis";
+                        if (MainApp.getApp().mOrderMap.containsKey(key_expiryTimeMillis)) {
+                            Long expiryTimeMillis = Long.valueOf((String)MainApp.getApp().mOrderMap.get(key_expiryTimeMillis));
+                            String expiryTime = CustomUtils.TimeConvert(expiryTimeMillis);
+                            String info = "Your subscription will expire at <font color='#edd687'\"'>";
+                            info += expiryTime;
+                            info += "</font>";
+                            mSubTitle.setText(Html.fromHtml(info));
+                        }
+                    }
+                }
+            }
+        } catch (Throwable e) {
+            //
+        }
+    }
+
     public void reflashUI() {
+        reflashExpireTime();
         if (mGPlayGroup != null) {
             if (CustomUtils.isPay()) {
                 mGPlayGroup.setVisibility(View.VISIBLE);
@@ -614,6 +623,17 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     }
 
     public void startGame() {
+        if (ALDataBase.getInstance().mIsMainExceedLimit) {
+            DlgCtrlUtils.showExceedLimitDlg(this, true);
+            return;
+        }
+
+        if (ALDataBase.getInstance().mIsShowGiftCodeDlg && mLottieGift.getVisibility() == View.VISIBLE) {
+            ALDataBase.getInstance().mIsShowGiftCodeDlg = false;
+            RpTool.showGiftBox(this);
+            return;
+        }
+
         AppState appState = MainApp.getApp().getAppState();
         MMKVUtils.putBoolean(Contants.lengthen_trackline, true);
         if (CustomUtils.isPay() || RemoteConfig.getInstance().isTryVip()) {
@@ -633,7 +653,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     }
 
     public void startGameInline() {
-        if (checkGameEnv()) {
+        if (checkGameEnv() && checkAppEnv()) {
             if (RemoteConfig.getInstance().getBoolean(Contants.gamestart_choose_isenable)) { // 用户选择，后台直接控制失效
                 if (MMKVUtils.getBoolean(Contants.startchoose_noprompt, false) == false) {
                     DlgCtrlUtils.showStartChooseDlg(this);
@@ -749,7 +769,12 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
             alertDialog.show();
             return false;
         }
-        if (!MainApp.getApp().isMainApp()) {
+
+        return true;
+    }
+
+    public boolean checkAppEnv() {
+        if (!MainApp.getApp().isMainApp()) { // 这里和pro不同，因为主包暂时不用代理包
             String mainPkgName = RemoteConfig.getInstance().getString(Contants.rp_mainapp_pkgname);
             String proxyPkgName = RemoteConfig.getInstance().getString(Contants.proxy_pkgname);
             if (CustomUtils.isAppInstalled(this, mainPkgName)) {
@@ -786,32 +811,9 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
                         });
                 builder.show();
                 return false;
-            } else {
-                return true;
             }
         }
         return true;
-    }
-
-    public void rpUpdate(List<String> strParams) { // 仅尝试上传数据到后台
-        mRpKPHUGD = new KProgressHUD(this);
-        mRpKPHUGD.setStyle(KProgressHUD.Style.SPIN_INDETERMINATE)
-                .setDetailsLabel(getString(R.string.waiting_network_repack))
-                .setLabel(getString(R.string.wait))
-                .setCancellable(true)
-                .setDimAmount(0.5f)
-                .setAnimationSpeed(2);
-        if (!mRpKPHUGD.isShowing()) {
-            mRpKPHUGD.show();
-        }
-        mHandler.postDelayed(() -> {
-            if (mRpKPHUGD != null && mRpKPHUGD.isShowing() && !isFinishing() && !isDestroyed()) {
-                mRpKPHUGD.dismiss();
-            }
-        }, 5000L); // 5秒
-        MLog.e(TAG, "[rpUpdate] start");
-        mLottieGift.setVisibility(View.GONE);
-        ALDataBase.getInstance().trySaveRPDataBeforeRepack();
     }
 
     // repack

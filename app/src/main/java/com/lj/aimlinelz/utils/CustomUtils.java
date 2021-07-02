@@ -1,6 +1,7 @@
 package com.lj.aimlinelz.utils;
 
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.ComponentName;
@@ -332,6 +333,7 @@ public class CustomUtils {
 
                         CFAlertDialog.Builder builder = new CFAlertDialog.Builder(activity);
                         builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
+                        builder.setCancelable(false);
                         builder.setTitle("Warning");
                         builder.setMessage(Html.fromHtml(strContent));
                         builder.addButton(
@@ -411,7 +413,7 @@ public class CustomUtils {
         return ((WindowManager) context.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRotation();
     }
 
-    public static enum RpPkgState {RpPkg_NoInstall, RpPkg_NeedUpdate, RpPkg_NeedUpdateTime, RpPkg_Ok};
+    public static enum RpPkgState {RpPkg_NoInstall, RpPkg_NeedUpdate, RpPkg_Ok};
     public static RpPkgState RpPkgStateCheck(Context context, String rpPkgName) {
         if (!isAppInstalled(context, rpPkgName)) {
             return RpPkgState.RpPkg_NoInstall;
@@ -423,23 +425,7 @@ public class CustomUtils {
         if (rpVerCode < mainVerCode) {
             return RpPkgState.RpPkg_NeedUpdate;
         }
-        String rpExpire;
-        if (ALDataBase.getInstance().mRPData != null) {
-            rpExpire = ALDataBase.getInstance().mRPData.mTimeOut;
-        } else {
-            rpExpire = CustomUtils.encryptAndDencrypt(CustomUtils.getMetaData(rpPkgName).getString("test3"), 'c');
-        }
-        MLog.e(TAG, "[RpPkgStateCheck] rpExpireTime:" + rpExpire);
-        long rpExpiredTime = CustomUtils.convertBJTime(rpExpire);
-        long currTime = RemoteConfig.getInstance().mInitNetTime;
-        if (RemoteConfig.getInstance().mInitNetTime == 0) { // 说明没有开网络时间强校验，否则这一步到不了
-            currTime = System.currentTimeMillis();
-        }
-        if (rpExpiredTime < currTime) {
-            return RpPkgState.RpPkg_NeedUpdateTime;
-        }
-
-        return RpPkgState.RpPkg_Ok;
+        return  RpPkgState.RpPkg_Ok;
     }
 
     public static String getAppName(Context context, String packageName) {
@@ -596,24 +582,10 @@ public class CustomUtils {
     public static void tryForceCheckVip() {
         try {
             AppState appState = MainApp.getApp().getAppState();
-            if (false == MMKVUtils.getBoolean(Contants.pay_status, false)) {
-                appState.mIsVip = false;
-                return; // 本来就是false，没必要开启了
-            }
-            if (RemoteConfig.getInstance().getBoolean(Contants.premium_forcecheck)) {
-                long lSaveBeforeNum = MMKVUtils.getLong(Contants.save_forcecheck_beforenum, 1);
-                // lBeforeNum未配置时默认为1
-                long lBeforeNum = RemoteConfig.getInstance().getLong(Contants.premium_forcecheck_beforenum);
-                Log.e("AIMRC", "fc：" + lBeforeNum + "-" + lSaveBeforeNum);
-                if (lBeforeNum <= lSaveBeforeNum) {
-                    Log.e("AIMRC", "ff");
-                    MMKVUtils.putBoolean(Contants.pay_status, false);
-                    appState.mIsVip = false;
-                    MMKVUtils.putLong(Contants.save_forcecheck_beforenum, 0); // 开启force一次后重置MMKV
-                }
-            }
+            MMKVUtils.putBoolean(Contants.pay_status, false);
+            appState.mIsVip = false;
         } catch (Exception e) {
-            //
+           //
         }
     }
 
@@ -677,6 +649,13 @@ public class CustomUtils {
     public static String BJTimeConvert(long time) {
         Date date = new Date(time);
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd-HH:mm:ss", Locale.CHINA);
+        String dateString = dateFormat.format(date);
+        return dateString;
+    }
+
+    public static String TimeConvert(long time) {
+        Date date = new Date(time);
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd-HH:mm:ss", Locale.getDefault());
         String dateString = dateFormat.format(date);
         return dateString;
     }
@@ -768,6 +747,32 @@ public class CustomUtils {
         } catch (Exception e) {
             //
         }
+    }
+
+    public static void forceStopSelf(Context context) {
+        new Thread(() -> {
+            try {
+                //注意：不能先杀掉主进程，否则逻辑代码无法继续执行，需先杀掉相关进程最后杀掉主进程
+                ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+                List<ActivityManager.RunningAppProcessInfo> currentAppList = am.getRunningAppProcesses();
+                for (ActivityManager.RunningAppProcessInfo runningAppProcessInfo : currentAppList) {
+                    if (runningAppProcessInfo.pid != android.os.Process.myPid()) {
+                        String command = "kill -9 "+ runningAppProcessInfo.pid;
+                        Runtime.getRuntime().exec(command);
+                    }
+                }
+                int pid = android.os.Process.myPid();
+                String command = "kill -9 " + pid;
+                Runtime.getRuntime().exec(command);
+                System.exit(0);
+            } catch (Throwable e) {
+                Intent newIntent = new Intent();
+                newIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                newIntent.setAction(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                newIntent.setData(Uri.parse("package:" + context.getPackageName()));
+                MainApp.getApp().startActivity(newIntent);
+            }
+        }).start();
     }
 }
 

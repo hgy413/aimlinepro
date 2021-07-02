@@ -75,11 +75,7 @@ public class ALSplashActivity extends ALBaseActivity {
             if (intent != null) {
                 if (intent.getAction().equalsIgnoreCase(Contants.action_stop)) {
                     Log.e(TAG, "action_stop");
-                    Intent newIntent = new Intent();
-                    newIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    newIntent.setAction(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                    newIntent.setData(Uri.parse("package:" + getPackageName()));
-                    MainApp.getApp().startActivity(newIntent);
+                    CustomUtils.forceStopSelf(this);
                     return true;
                 } else {
 
@@ -200,7 +196,7 @@ public class ALSplashActivity extends ALBaseActivity {
         builder.show();
     }
 
-    enum rpState {OK, TIMOUT, NETTIME_ERROR, DATABASE_ERROR, EXPIRED_ERROR}
+    enum rpState {OK, TIMOUT, NETTIME_ERROR, DATABASE_ERROR, DATABASE_BLACK, ORDER_ERROR}
 
     rpState rp_checkState = rpState.OK;
 
@@ -244,7 +240,7 @@ public class ALSplashActivity extends ALBaseActivity {
 
                     // 4.如果远程配置开启了数据库校验，则必须拉取到远程数据库数据，拉取成功后比较token，包名，android 和远程数据库完全一致
                     if (RemoteConfig.getInstance().getBoolean(Contants.rp_check_datebase_isenable)) {
-                        if (!ALDataBase.getInstance().mIsInitData) {
+                        if (!ALDataBase.getInstance().mIsInitRPData) {
                             updateWaitInfo("Waiting for fetch remote datebase...", false);
                             continue;
                         }
@@ -253,13 +249,11 @@ public class ALSplashActivity extends ALBaseActivity {
                             rp_checkState = rpState.DATABASE_ERROR;
                             break;
                         }
-                    }
-
-                    //	5.校验随机包是否在有效期，优先使用网络时间，优先使用远程数据库的过期时间，否则使用本APP自带的过期时间
-                    if (!checkValidTime()) {
-                        updateWaitInfo("Expired...", true);
-                        rp_checkState = rpState.EXPIRED_ERROR;
-                        break;
+                        if (ALDataBase.getInstance().mRPData.mIsBlack) {
+                            updateWaitInfo("This order is in the blacklist, Please contact us...", true);
+                            rp_checkState = rpState.DATABASE_BLACK;
+                            break;
+                        }
                     }
 
                     MLog.e(TAG, "exit loop");
@@ -277,12 +271,23 @@ public class ALSplashActivity extends ALBaseActivity {
             MLog.e(TAG, "[rpCheckTask] end:" + iRet);
             switch (iRet) {
                 case OK: {
-                    rp_rlWaitChildCheck.setVisibility(View.GONE);
-                    init();
+                    // 5.Google AIP校验，放在task里循环好像会卡死
+                    updateWaitInfo("Waiting for check order...", false);
+                    ALDataBase.getInstance().mCheckOrderRet.observe(ALSplashActivity.this, isVip -> {
+                        MLog.e(TAG, "mCheckOrderRet:" + isVip.toString());
+                        if (isVip) {
+                            rp_rlWaitChildCheck.setVisibility(View.GONE);
+                            init();
+                        } else {
+                            onHandleExpiredApp();
+                        }
+                    });
+                    ALDataBase.getInstance().rp_checkValidOrder(30000);
                 }
                 break;
                 case TIMOUT:
-                case NETTIME_ERROR: {
+                case NETTIME_ERROR:
+                case DATABASE_BLACK:{
                     MainApp.getApp().postDelayed(() -> {
                         finish();
                         System.exit(0);
@@ -293,7 +298,7 @@ public class ALSplashActivity extends ALBaseActivity {
                     RpHelper.uninstallPackageForResult(ALSplashActivity.this, MainApp.getApp().getPackageName(), 332);
                 }
                 break;
-                case EXPIRED_ERROR: {
+                case ORDER_ERROR: {
                     onHandleExpiredApp();
                 }
                 break;
@@ -310,30 +315,6 @@ public class ALSplashActivity extends ALBaseActivity {
                 }
                 rp_tvWait.setText(strWait);
             });
-        }
-
-        private boolean checkValidTime() {
-            try {
-                long currTime = RemoteConfig.getInstance().mInitNetTime;
-                if (RemoteConfig.getInstance().mInitNetTime == 0) { // 说明没有开网络时间强校验，否则这一步到不了
-                    currTime = System.currentTimeMillis();
-                }
-                long expiredTime = 0;
-                if (RemoteConfig.getInstance().getBoolean(Contants.rp_check_datebase_isenable)) {
-                    MLog.e(TAG, "remoteTimeOut:" + ALDataBase.getInstance().mRPData.mTimeOut);
-                    expiredTime = CustomUtils.convertBJTime(ALDataBase.getInstance().mRPData.mTimeOut);
-                } else {
-                    String localTimeOut = CustomUtils.encryptAndDencrypt(CustomUtils.getMetaData().getString("test3"), 'c');
-                    MLog.e(TAG, "localTimeOut:" + localTimeOut);
-                    expiredTime = CustomUtils.convertBJTime(localTimeOut);
-                }
-                if (currTime < expiredTime) {
-                    return true;
-                }
-            } catch (Exception e) {
-                MLog.e(TAG, e.toString());
-            }
-            return false;
         }
     }
 

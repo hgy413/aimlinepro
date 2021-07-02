@@ -144,13 +144,7 @@ public class DataManagerActivity extends AppCompatActivity {
     }
 
     private void updateTimeout() {
-        if (!TextUtils.isEmpty(mCurrentToken) && null != mCurrentRPData) {
-            String strTimeOut = etTimeout.getText().toString();
-            if (!TextUtils.isEmpty(strTimeOut) && strTimeOut.length() == 19 && !TextUtils.equals(strTimeOut, mCurrentRPData.mTimeOut)) {
-                DataManager.getInstance().tryUpdateRPDataTime(mCurrentToken, strTimeOut);
-                checkIsUpdateFinish();
-            }
-        }
+        // todo
     }
 
     private void deleteRPData() {
@@ -183,32 +177,7 @@ public class DataManagerActivity extends AppCompatActivity {
     }
 
     private void updateInfo(String token, ALRPData rpData) {
-        if (rpData != null) {
-            mCurrentToken = token;
-            mCurrentRPData = rpData;
-            String strInfo = String.format("token: %s\n" +
-                    "mOrderId: %s\n" +
-                    "mTimeOut: %s\n", token, rpData.mOrderId, rpData.mTimeOut);
-            String strTimeOutEcode = CustomUtils.encryptAndDencrypt(rpData.mTimeOut,'c');
-            if (!rpData.mMap.isEmpty()) {
-                for (Map.Entry<String, String> entry : rpData.mMap.entrySet()) {
-                    String strPkg = String.format("code: %08x pkg: %s \nETimeout: %s", entry.getKey().hashCode() ^ 0x654321, entry.getValue(), strTimeOutEcode);
-                    strInfo += strPkg;
-                }
-            }
-            tvInfo.setText(strInfo);
-            etTimeout.setText(rpData.mTimeOut);
-            etTimeout.setVisibility(View.VISIBLE);
-            btnSaveTimeOut.setVisibility(View.VISIBLE);
-            btnDelete.setVisibility(View.VISIBLE);
-        } else {
-            mCurrentToken = null;
-            mCurrentRPData = null;
-            tvInfo.setText("no find!!");
-            etTimeout.setVisibility(View.GONE);
-            btnSaveTimeOut.setVisibility(View.GONE);
-            btnDelete.setVisibility(View.GONE);
-        }
+        // todo
     }
 
     private void saveNRData() {

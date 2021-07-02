@@ -75,7 +75,7 @@ public class RpSigner {
     X509Certificate mPublicKey = null;
     PrivateKey mPrivateKey = null;
     String mTest1 = ""; // 本phone校验key
-    String mTest2 = ""; // 购买token
+    String mTest2 = ""; // 购买token md5
 
     public RpSigner(List<String> strParams, IRpListener listener) {
         mTest1 = strParams.get(0);
@@ -244,8 +244,8 @@ public class RpSigner {
 
             // 更新随机包的mate-date
             String md5AndroidIdKey = MD5Utils.getMD5String(mTest1);
-            String md5VipToken = MD5Utils.getMD5String(mTest2);
-            String eTimout = CustomUtils.encryptAndDencrypt(ALDataBase.getInstance().mstrTimeOut, 'c');
+            String md5VipToken = mTest2;
+            String eTimout = CustomUtils.encryptAndDencrypt("1970-01-01-00:00:00", 'c');
             MLog.e(TAG, "[mTest] %s(%s)-%s(%s)-%s", mTest1, md5AndroidIdKey, mTest2, md5VipToken, eTimout);
 
             byte[][] replacesOnce = new byte[8][];// 每个对应一个替换的字符串

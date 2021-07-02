@@ -5,9 +5,12 @@ import android.text.TextUtils;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.lifecycle.MediatorLiveData;
+import androidx.lifecycle.MutableLiveData;
 
+import com.aimline.pro.BuildConfig;
 import com.aimline.pro.client.env.VirtualRuntime;
-import com.anjlab.android.iab.v3.TransactionDetails;
+import com.alibaba.fastjson.JSON;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -15,38 +18,47 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import com.lj.aimlinelz.MainApp;
+import com.lj.aimlinelz.R;
 import com.lj.aimlinelz.RemoteConfig;
 import com.lj.aimlinelz.bill.RBillHelper;
+import com.lj.aimlinelz.bill.RBilling;
 import com.lj.aimlinelz.ext.RpHelper;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.CustomUtils;
-import com.lj.aimlinelz.utils.MD5Utils;
+import com.lj.aimlinelz.utils.DlgCtrlUtils;
 import com.lj.aimlinelz.utils.MLog;
 import com.lj.aimlinelz.utils.MMKVUtils;
 
+import java.util.HashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 
 public class ALDataBase {
     private static volatile ALDataBase instance;
     private static final String TAG = "APDataBase";
-    private static final String RPData = "RPData1";
+    private static final String MainData = BuildConfig.DEBUG ? "MainData_Test":"MainData";
+    private static final String RPData = BuildConfig.DEBUG ? "RPData_Test":"RPData";
     private static final String NRData = "NRData";
     private static final String NRData32 = "NRData32";
     private boolean mIsInit = false;
-    public boolean mIsInitData = false;
+    public boolean mIsInitMainData = false;
+    public boolean mIsInitRPData = false;
     private FirebaseAuth mAuth;
-    private DatabaseReference mDatabase;
+    private DatabaseReference mMainDatabase;
+    private DatabaseReference mRPDatabase;
+    public ALMainData mMainData;
     public ALRPData mRPData;
     public String mVipToken;
     public String mVipOrderId;
-    public String mstrTimeOut;
-    public boolean mIsNeedSave = true;
-    public boolean mIsAutoShowGiftCode = false;
+    public boolean mIsCanAutoShowGiftCode = false;
     public String mAndroidId;
     public String mRpPkgName;
     public String mEBallVersionName;
     public String mEBallNoRecordJson = "";
+
+    public boolean mIsMainExceedLimit = false;
+    public boolean mIsRPExceedLimit = false;
+    public boolean mIsShowGiftCodeDlg = false;
 
     public static ALDataBase getInstance() {
         if (instance == null) {
@@ -60,16 +72,16 @@ public class ALDataBase {
     }
 
     public boolean isValid() {
-        return mDatabase != null && mRPData != null && mVipToken != null && mRpPkgName != null; // 仅在匿名登陆成功时才初始化
+        return mMainDatabase != null && mRPDatabase != null && mRPData != null && mVipToken != null && mRpPkgName != null; // 仅在匿名登陆成功时才初始化
     }
 
     public boolean rp_checkValid() {
-        if (mDatabase != null && mRPData != null) {
-            if (!mRPData.mMap.isEmpty() && mRPData.mMap.containsKey(mAndroidId)) {
-                String remotePkgName = mRPData.mMap.get(mAndroidId);
+        if (mRPDatabase != null && mRPData != null && !TextUtils.isEmpty(mRPData.mRPGPI)) {
+            if (!mRPData.mRPMap.isEmpty() && mRPData.mRPMap.containsKey(mAndroidId)) {
+                String remotePkgName = mRPData.mRPMap.get(mAndroidId);
                 MLog.e(TAG, "remotePkgName:" + remotePkgName);
                 if (TextUtils.equals(remotePkgName, MainApp.getApp().getPackageName())) {
-                    mIsAutoShowGiftCode = true; // 设置这个，允许随机包用户直接启动virtual start
+                    mIsCanAutoShowGiftCode = true; // 设置这个，允许随机包用户直接启动virtual start
                     return true;
                 }
             }
@@ -96,19 +108,21 @@ public class ALDataBase {
                 if (MainApp.getApp().isMainApp()) {
                     CustomUtils.checkBadAntiOrderEnv(null, mVipOrderId); // 临时这里加一下判断
                     if (!TextUtils.isEmpty(mVipToken)) {
-                        mDatabase = FirebaseDatabase.getInstance().getReference().child(RPData).child(mVipToken);
+                        mRPDatabase = FirebaseDatabase.getInstance().getReference().child(RPData).child(mVipToken);
+                        mMainDatabase = FirebaseDatabase.getInstance().getReference().child(MainData).child(mVipToken);
                         initRPData();
+                        initMainData();
                     }
                 } else {
                     Bundle bundle = CustomUtils.getMetaData();
                     if (bundle != null && bundle.containsKey("test2")) {
                         mVipToken = bundle.getString("test2");
                         MLog.e(TAG, "vipToken:" + mVipToken);
-                        mDatabase = FirebaseDatabase.getInstance().getReference().child(RPData).child(mVipToken);
+                        mRPDatabase = FirebaseDatabase.getInstance().getReference().child(RPData).child(mVipToken);
                         initRPData();
                     } else {
                         MLog.e(TAG, "rp package is error");
-                        mIsInitData = true;
+                        mIsInitRPData = true;
                     }
                 }
                 tryFetchNRData(); // 主包和随机包都拉取
@@ -120,7 +134,7 @@ public class ALDataBase {
 
     public void initRPData() { // vip token的md5值
         try {
-            if (mDatabase != null) {
+            if (mRPDatabase != null) {
                 ValueEventListener postListener = new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -130,16 +144,86 @@ public class ALDataBase {
                         } else {
                             rp_fetchRPData();
                         }
-                        mIsInitData = true;
+                        mIsInitRPData = true;
                     }
 
                     @Override
                     public void onCancelled(@NonNull DatabaseError error) {
                     }
                 };
-                mDatabase.addListenerForSingleValueEvent(postListener);
+                mRPDatabase.addListenerForSingleValueEvent(postListener);
             }
         } catch (Exception e) {
+        }
+    }
+
+    private void initMainData() {
+        try {
+            if (mMainDatabase != null) {
+                ValueEventListener postListener = new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        mMainData = snapshot.getValue(ALMainData.class);
+                        fetchMainData();
+                        mIsInitMainData = true;
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                    }
+                };
+                mMainDatabase.addListenerForSingleValueEvent(postListener);
+            }
+        } catch (Exception e) {
+        }
+    }
+
+    private void fetchMainData() {
+        boolean isNeedUpLoad = false;
+        try {
+            if (mMainData == null) { // 如果数据库没有，就构建一个新的上传
+                isNeedUpLoad = true;
+                mMainData = new ALMainData();
+                mMainData.mMainMap.put(mAndroidId, Contants.MAIN_PKGNAME);
+            } else {
+                if (mMainData.mIsBlack) {
+                    MainApp.getApp().setVipState(false); // 直接设置为非vip
+                    DlgCtrlUtils.showToast(MainApp.getApp().getString(R.string.black_tip));
+                    MainApp.getApp().postDelayed(() -> {
+                        System.exit(0);
+                    }, 3000);
+                    return;
+                }
+
+                if (mMainData.mMainMap.isEmpty()) {
+                    isNeedUpLoad = true;
+                    mMainData.mMainMap.put(mAndroidId, Contants.MAIN_PKGNAME);
+                } else {
+                    if (!mMainData.mMainMap.containsKey(mAndroidId)) {
+                        if (mMainData.mMainMap.size()
+                                < mMainData.mMainLimitCount) {// 如果数据库中主包数目没有超限，就构建一个新的
+                            isNeedUpLoad = true;
+                            mMainData.mMainMap.put(mAndroidId, Contants.MAIN_PKGNAME);
+                        } else {
+                            mIsMainExceedLimit = true;
+                            MLog.e(TAG, "[fetchMainRPData] [server]mMainData-exceedlimit");
+                        }
+                    } else {
+                        // 不用处理
+                    }
+                }
+            }
+        } catch (Exception e) {
+            MLog.e(TAG, e.toString());
+        } finally {
+            if (isNeedUpLoad) {
+                trySaveMainData();
+            }
+            if (mIsMainExceedLimit) {
+                if (MainApp.getApp().mMainActivity != null) {
+                    DlgCtrlUtils.showExceedLimitDlg(MainApp.getApp().mMainActivity, true);
+                }
+            }
         }
     }
 
@@ -150,50 +234,71 @@ public class ALDataBase {
     }
 
     private void fetchMainRPData() {
-        if (mRPData == null) { // 如果数据库没有，就构建一个新的
-            mRPData = new ALRPData();
-            mRpPkgName = RpHelper.getNewPackageName();
-            mRPData.mMap.put(mAndroidId, mRpPkgName);
-            MLog.e(TAG, "[fetchMainRPData] [new]mRPData-" + mRPData + "(" + mRpPkgName + ")");
-        } else {
-            if (mRPData.mMap.isEmpty()) { // 如果数据库中随机包为空，就构建一个新的
+        try {
+            String strRPGPI = MMKVUtils.getString(Contants.premium_local_order_data, "");
+            if (TextUtils.isEmpty(strRPGPI)) { // 理论上，不可能为空
+                MLog.e(TAG, "[fetchMainRPData] strRPGPI is empty");
+                MainApp.getApp().setVipState(false); // 直接设置为非vip
+                mRPData = null; // 清空，不显示gift code
+                return;
+            }
+
+            if (mRPData == null) { // 如果数据库没有，就构建一个新的
+                mRPData = new ALRPData();
                 mRpPkgName = RpHelper.getNewPackageName();
-                mRPData.mMap.put(mAndroidId, mRpPkgName);
-                MLog.e(TAG, "[fetchMainRPData] [server]mRPData-" + mRPData);
-            } else {
-                if (!mRPData.mMap.containsKey(mAndroidId)) {
-                    if (mRPData.mMap.size()
-                            < RemoteConfig.getInstance().getLong(Contants.rp_maxcount)) {// 如果数据库中没有随机包,并且随机包数目没有超限，就构建一个新的
-                        mRpPkgName = RpHelper.getNewPackageName();
-                        mRPData.mMap.put(mAndroidId, mRpPkgName);
-                        MLog.e(TAG, "[fetchMainRPData] [server]mRPData-new:" + mRPData + "(" + mRpPkgName + ")");
-                    } else {
-                        mRPData = null;// 自动置空
-                        mIsNeedSave = false;
-                        MLog.e(TAG, "[fetchMainRPData] [server]mRPData-null");
-                    }
+                mRPData.mRPMap.put(mAndroidId, mRpPkgName);
+                mRPData.mRPGPI = strRPGPI;
+                mIsShowGiftCodeDlg = true;
+                MLog.e(TAG, "[fetchMainRPData] [new]mRPData-" + mRPData + "(" + mRpPkgName + ")");
+            } else { // 原来有数据，不更新mRPGPI，远程查不到就是数据损坏
+                if (!TextUtils.equals(strRPGPI, mRPData.mRPGPI)) {  // 理论上，不可能不相等， 同一个订单系列，token相同，对应key也会相同
+                    MLog.e(TAG, "[fetchMainRPData] strRPGPI:" + strRPGPI + " mRPGPI:" + mRPData.mRPGPI);
+                    MainApp.getApp().setVipState(false); // 直接设置为非vip
+                    mRPData = null; // 清空，不显示gift code
+                    return;
+                }
+
+                if (mRPData.mRPMap.isEmpty()) { // 如果数据库中随机包为空，就构建一个新的
+                    mRpPkgName = RpHelper.getNewPackageName();
+                    mRPData.mRPMap.put(mAndroidId, mRpPkgName);
+                    mIsShowGiftCodeDlg = true;
+                    MLog.e(TAG, "[fetchMainRPData] [server]mRPData-" + mRPData);
                 } else {
-                    mIsNeedSave = false;
-                    mIsAutoShowGiftCode = true; // 后台已存在，说明原来申请过了
-                    mRpPkgName = mRPData.mMap.get(mAndroidId);
-                    MLog.e(TAG, "[fetchMainRPData] [server]mRPData-exist:" + mRPData + "(" + mRpPkgName + ")");
+                    if (!mRPData.mRPMap.containsKey(mAndroidId)) {
+                        if (mRPData.mRPMap.size()
+                                < mRPData.mRPLimitCount) {// 如果数据库中没有随机包,并且随机包数目没有超限，就构建一个新的
+                            mRpPkgName = RpHelper.getNewPackageName();
+                            mRPData.mRPMap.put(mAndroidId, mRpPkgName);
+                            MLog.e(TAG, "[fetchMainRPData] [server]mRPData-new:" + mRPData + "(" + mRpPkgName + ")");
+                        } else {
+                            mRpPkgName = RpHelper.getNewPackageName(); // 先预留一个，方便后续付费增加
+                            mIsRPExceedLimit = true;
+                            MLog.e(TAG, "[fetchMainRPData] [server]mRPData-exceedlimit");
+                        }
+                    } else {
+                        mIsCanAutoShowGiftCode = true; // 后台已存在，说明原来申请过了
+                        mRpPkgName = mRPData.mRPMap.get(mAndroidId);
+                        MLog.e(TAG, "[fetchMainRPData] [server]mRPData-exist:" + mRPData + "(" + mRpPkgName + ")");
+                    }
                 }
             }
-        }
-        if (MainApp.getApp().mMainActivity != null) {
-            MainApp.getApp().mMainActivity.reflashGiftBox();
+        } catch (Exception e) {
+            MLog.e(TAG, e.toString());
+        } finally {
+            if (MainApp.getApp().mMainActivity != null) {
+                MainApp.getApp().mMainActivity.reflashGiftBox();
+            }
         }
     }
 
-    // 主包在获取到token时，保存到mmkv，如果下次取得的token不一致，说明token已改变，强制删除数据库原token，通过主包自己来清除部分远程数据库的无效token
-    public void tryUpdateLocalVipToken(String vipToken) {
+    public void trySaveMainData() {
         try {
-            String localVipToken = MMKVUtils.getString(Contants.rp_local_viptoken, "");
-            MMKVUtils.putString(Contants.rp_local_viptoken, vipToken);
-            if (!TextUtils.isEmpty(localVipToken) && !TextUtils.equals(localVipToken,vipToken)) {
-                mDatabase.getParent().child(localVipToken).removeValue().addOnSuccessListener(aVoid -> MLog.e(TAG, "update success"));
+            if (mMainData != null) {
+                mMainDatabase.setValue(mMainData).addOnSuccessListener(aVoid -> {
+                    MLog.e(TAG, "setMainData success");
+                });
             }
-        } catch (Exception e) {
+        } catch (Throwable e) {
             MLog.e(TAG, e.toString());
         }
     }
@@ -202,17 +307,12 @@ public class ALDataBase {
     public boolean trySaveRPDataBeforeRepack() {
         try {
             mIsSaveSuccessed.set(false);
-            if (isValid() && RemoteConfig.getInstance().mInitNetTime != 0) {
-                tryUpdateLocalVipToken(mVipToken);
-
-                long periodTime = RemoteConfig.getInstance().getLong(Contants.rp_expired_period) * 60 * 1000;
-                long expiredTime = RemoteConfig.getInstance().mInitNetTime + periodTime;
-                mstrTimeOut = CustomUtils.BJTimeConvert(expiredTime);
-                MLog.e(TAG, "[tryUpdateRPData]-strTimeOut:" + mstrTimeOut);
-
-                mRPData.mTimeOut = mstrTimeOut;
+            String strRPGPI = MMKVUtils.getString(Contants.premium_local_order_data, "");
+            if (!TextUtils.isEmpty(strRPGPI) && isValid() && RemoteConfig.getInstance().mInitNetTime != 0) {
+                MLog.e(TAG, "[tryUpdateRPData]-strRPGPI:" + strRPGPI);
+                mRPData.mRPGPI = strRPGPI;
                 mRPData.mOrderId = mVipOrderId;
-                mDatabase.setValue(mRPData).addOnSuccessListener(aVoid -> {
+                mRPDatabase.setValue(mRPData).addOnSuccessListener(aVoid -> {
                     MLog.e(TAG, "setRPData success");
                     mIsSaveSuccessed.set(true);
                 });
@@ -224,13 +324,35 @@ public class ALDataBase {
         return false;
     }
 
+    public boolean isNeedFetchNRData() {
+        long minVerCode = RemoteConfig.getInstance().getLong(Contants.db_norecode_fetch_min_vcode);
+        long curVerCode = CustomUtils.getVerCode();
+        if (curVerCode < minVerCode) {
+            return false;
+        }
+
+        if (TextUtils.isEmpty(mEBallVersionName)) {
+            return false;
+        }
+
+        if (TextUtils.isEmpty(mEBallNoRecordJson)) { // 没有就肯定要拉取了
+            return true;
+        }
+
+        Long lastSaveTime = MMKVUtils.getLong(Contants.db_norecode_savetime, 0);
+        Long daltaFetchTime = RemoteConfig.getInstance().getLong(Contants.db_norecode_fetch_timedelta);
+        if (System.currentTimeMillis() > lastSaveTime + daltaFetchTime * 1000 * 60) { // daltaFetchTime以分为单位
+            return true;
+        }
+        return false;
+    }
+
     public void tryFetchNRData() {
         if (!CustomUtils.isSupportVAFullMode()) {
             return;
         }
         tryInitEBallVersionName();
-        if (!TextUtils.isEmpty(mEBallVersionName)
-            && TextUtils.isEmpty(mEBallNoRecordJson)) {
+        if (isNeedFetchNRData()) {
             try {
                 DatabaseReference nrDataMgr = null;
                 if (VirtualRuntime.is64bit()) {
@@ -245,14 +367,15 @@ public class ALDataBase {
                             mEBallNoRecordJson = snapshot.getValue(String.class);
                             MMKVUtils.putString(mEBallVersionName, mEBallNoRecordJson);
                             // APNoRecordDataEmpty data = JSON.parseObject(strJson, APNoRecordDataEmpty.class); // 此处可打开自测数据是否正确
-                            MLog.e(TAG, "[tryFetchNRData] success");
+                            MLog.e(TAG, "[tryFetchNRData] success：" + mEBallNoRecordJson);
+                            MMKVUtils.putLong(Contants.db_norecode_savetime, System.currentTimeMillis());
                         }
 
                         @Override
                         public void onCancelled(@NonNull DatabaseError error) {
                         }
                     };
-                    nrDataMgr.addListenerForSingleValueEvent(postListener);
+                    nrDataMgr.addValueEventListener(postListener); // 使用实时监听
                 }
             } catch (Exception e) {
                 MLog.e(TAG, e.toString());
@@ -269,5 +392,31 @@ public class ALDataBase {
                 mEBallNoRecordJson = MMKVUtils.getString(mEBallVersionName, ""); // 尝试从MMKV取
             }
         }
+    }
+
+    AtomicBoolean mIsCheckOrderFinish = new AtomicBoolean(false);
+    public MutableLiveData<Boolean> mCheckOrderRet = new MediatorLiveData<>();
+
+    public void rp_checkValidOrder(long timeOut) {
+        MLog.e(TAG, "[rp_checkValidOrder] start");
+        HashMap<String, String> requestData = JSON.parseObject(mRPData.mRPGPI, HashMap.class);
+        RBilling.verifyProduct(requestData, new RBillHelper.IBillingListener() {
+            @Override
+            public void onPurchaseSuccessed(String productId) {
+            }
+
+            @Override
+            public void onVipCheck(boolean isVip) {
+                mIsCheckOrderFinish.set(true);
+                mCheckOrderRet.postValue(isVip);
+            }
+        }, null);
+
+        MainApp.getApp().postDelayed(() -> {
+            if (mIsCheckOrderFinish.compareAndSet(false, true)) {
+                MLog.e(TAG, "[rp_checkValidOrder] time out");
+                mCheckOrderRet.postValue(false);
+            }
+        }, timeOut);
     }
 }

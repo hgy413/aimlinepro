@@ -58,44 +58,14 @@ public class ALBaseVipActivity extends ALBaseActivity {
             public void onPayViClick() {
                 RBillHelper.getBill().payVip(ALBaseVipActivity.this, new RBillHelper.IBillingListener() {
                     @Override
-                    public void onPurchaseSuccessed(String productId) {
-                        if (BuildConfig.DEBUG) {
-                            DlgCtrlUtils.showToast("购买回调：" + productId);
-                        }
-                        if (RemoteConfig.getInstance().getCheckSubsList().contains(productId)
-                                || RemoteConfig.getInstance().getString(Contants.premium_onetime_id).equalsIgnoreCase(productId)) {
-                            CustomUtils.setPay(true);
-                            Bundle bundle = new Bundle();
-                            bundle.putString("source", mSource);
-                            ReportUtils.getInstance().report(Contants.bill_subscribe_succeed, bundle);
-                            MainApp.getApp().setVipState(true);
-                            AppState appState = MainApp.getApp().getAppState();
-                            appState.setTraceline(true);
-                            appState.setRefect(true);
-                            appState.setLineStyle(1);
-                            appState.setGameResumeState();
-                        }
+                    public void onPurchaseSuccessed(String productId) { // RBillProxy会随便先返回一个值，让这个界面先关掉，然后走GAPI查询
                         finish();
                         overridePendingTransition(0, 0);
                     }
 
                     @Override
                     public void onVipCheck(boolean isVip) {
-                        MainApp.getApp().setVipState(isVip);
-                        AppState appState = MainApp.getApp().getAppState();
-                        if (isVip) {
-                            appState.setTraceline(true);
-                            appState.setRefect(true);
-                            appState.setLineStyle(1);
-                            appState.setGameResumeState();
-                            finish();
-                            overridePendingTransition(0, 0);
-                        } else {
-                            appState.setTraceline(false);
-                            appState.setRefect(false);
-                            appState.setLineStyle(0);
-                            appState.setGamePauseState();
-                        }
+                        //
                     }
                 });
             }
@@ -105,43 +75,12 @@ public class ALBaseVipActivity extends ALBaseActivity {
                 RBillHelper.getBill().payOneTime(ALBaseVipActivity.this, new RBillHelper.IBillingListener() {
                     @Override
                     public void onPurchaseSuccessed(String productId) {
-                        if (BuildConfig.DEBUG) {
-                            DlgCtrlUtils.showToast("永久VIP购买回调：" + productId);
-                        }
-                        if (RemoteConfig.getInstance().getCheckSubsList().contains(productId)
-                                || RemoteConfig.getInstance().getString(Contants.premium_onetime_id).equalsIgnoreCase(productId)) {
-                            CustomUtils.setPay(true);
-                            Bundle bundle = new Bundle();
-                            bundle.putString("source", mSource);
-                            ReportUtils.getInstance().report(Contants.bill_subscribe_succeed, bundle);
-                            MainApp.getApp().setVipState(true);
-                            AppState appState = MainApp.getApp().getAppState();
-                            appState.setTraceline(true);
-                            appState.setRefect(true);
-                            appState.setLineStyle(1);
-                            appState.setGameResumeState();
-                        }
                         finish();
                         overridePendingTransition(0, 0);
                     }
 
                     @Override
                     public void onVipCheck(boolean isVip) {
-                        MainApp.getApp().setVipState(isVip);
-                        AppState appState = MainApp.getApp().getAppState();
-                        if (isVip) {
-                            appState.setTraceline(true);
-                            appState.setRefect(true);
-                            appState.setLineStyle(1);
-                            appState.setGameResumeState();
-                            finish();
-                            overridePendingTransition(0, 0);
-                        } else {
-                            appState.setTraceline(false);
-                            appState.setRefect(false);
-                            appState.setLineStyle(0);
-                            appState.setGamePauseState();
-                        }
                     }
                 });
             }

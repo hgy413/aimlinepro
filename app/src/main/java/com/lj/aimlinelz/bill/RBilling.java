@@ -27,7 +27,7 @@ import java.util.HashMap;
 import java.util.List;
 
 // v3支付 https://github.com/anjlab/android-inapp-billing-v3
-class RBilling implements RBillHelper.IBilling {
+public class RBilling implements RBillHelper.IBilling {
     private static final String TAG = "APRBilling";
 
     private static RBilling INSTANCE = null;
@@ -413,12 +413,14 @@ class RBilling implements RBillHelper.IBilling {
         try {
             if (bp != null) {
                 bp.loadOwnedPurchasesFromGoogle();
-                String premium_onetime_id = RemoteConfig.getInstance().getString(Contants.premium_onetime_id);
-                if (bp.isPurchased(premium_onetime_id)) {
-                    return bp.getPurchaseTransactionDetails(premium_onetime_id);
+                List<String> onetimeList = bp.listOwnedProducts();
+                for (String onetime : onetimeList) {
+                    if (bp.isPurchased(onetime)) {
+                        return bp.getPurchaseTransactionDetails(onetime);
+                    }
                 }
-                List<String> checkSubsList = RemoteConfig.getInstance().getCheckSubsList();
-                for (String subName : checkSubsList) {
+                List<String> subsList = bp.listOwnedSubscriptions();
+                for (String subName : subsList) {
                     if (bp.isSubscribed(subName)) {
                         return bp.getSubscriptionTransactionDetails(subName);
                     }

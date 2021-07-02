@@ -5,6 +5,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 
 import androidx.multidex.MultiDexApplication;
 
@@ -12,7 +13,6 @@ import com.aimline.pro.client.Reflection;
 import com.aimline.pro.client.core.PCore;
 import com.lj.aimlinely.alinely.kernel.ALinely;
 import com.lj.aimlinelz.activity.ALMainActivity;
-import com.lj.aimlinelz.cmd.proxy.ProxyActivity;
 import com.lj.aimlinelz.data.ALDataBase;
 import com.lj.aimlinelz.engine.ALCallback;
 import com.lj.aimlinelz.engine.ALConfig;
@@ -22,7 +22,6 @@ import com.lj.aimlinelz.utils.CustomUtils;
 import com.lj.aimlinelz.utils.DlgCtrlUtils;
 import com.lj.aimlinelz.utils.MLog;
 import com.lj.aimlinelz.utils.ReflectionUtils;
-import com.lj.aimlinelz.utils.ReportUtils;
 import com.lj.aimlinelz.utils.TimeUtils;
 import com.lj.aimlinelz.bill.RBillHelper;
 import com.lj.aimlinelz.utils.LooperCrashCatcher;
@@ -36,6 +35,7 @@ public class MainApp extends MultiDexApplication {
     private Handler mHandler;
     public  Handler mGameLoopHandler;
     public ALMainActivity mMainActivity;
+    public boolean mIsNeedBillInit = false;
     public HashMap<String, Object> mOrderMap = new HashMap<>();
 
     public static MainApp getApp() {
@@ -46,16 +46,11 @@ public class MainApp extends MultiDexApplication {
         return mAppState;
     }
 
-    private boolean isTryBill2Init = false;
+
     public void setVipState(boolean isVip) {
         if (!isMainApp()) {
             isVip = true;
             MLog.e("rp", "setVipState force is true");
-        }
-        if (!isVip && !isTryBill2Init) {
-            isTryBill2Init = true;
-            MainApp.getApp().postDelayed(() -> tryBill2Init(), 2000);
-            MLog.e(ProxyActivity.TAG, " isTryBill2Init = true");
         }
         CustomUtils.setPay(isVip);
         MMKVUtils.putBoolean(Contants.bank_shot, isVip);
@@ -73,14 +68,12 @@ public class MainApp extends MultiDexApplication {
         if (isVip) { // 仅在VIP时，才尝试拉取数据库内容
             ALDataBase.getInstance().init();
         }
-    }
-
-    private int tryBill2InitCount = 2;
-    public void tryBill2Init() {
-        if (isTryBill2Init && !CustomUtils.isPay() && tryBill2InitCount > 0) {
-            tryBill2InitCount--;
-            MLog.e(ProxyActivity.TAG, "init2Bill tryBill2InitCount:" + tryBill2InitCount);
-            RBillHelper.getBill().initBill();
+        try {
+            if (mMainActivity != null) {
+                mMainActivity.reflashUI();
+            }
+        } catch (Throwable e) {
+            //
         }
     }
 
@@ -142,6 +135,7 @@ public class MainApp extends MultiDexApplication {
     @Override
     public void onCreate() {
         super.onCreate();
+        Log.e("alinepro", "onCreate:" + CustomUtils.BJTimeConvert(System.currentTimeMillis()));
         initVBox();
     }
 
@@ -204,19 +198,14 @@ public class MainApp extends MultiDexApplication {
     }
 
     public synchronized void InitBilling() {
-        RBillHelper.IBillingListener listener_old = new RBillHelper.IBillingListener() {
+        RBillHelper.IBillingListener listener = new RBillHelper.IBillingListener() {
             @Override
             public void onPurchaseSuccessed(String productId) {
                 String skuName = productId;
                 if (BuildConfig.DEBUG) {
                     DlgCtrlUtils.showToast("购买回调：" + skuName);
                 }
-                if (RemoteConfig.getInstance().getCheckSubsList().contains(productId)
-                        || RemoteConfig.getInstance().getString(Contants.premium_onetime_id).equalsIgnoreCase(productId)) {
-                    ReportUtils.getInstance().report(Contants.oldvip_checkok, null);
-                    setVipState(true);
-                    ALDataBase.getInstance().init();
-                }
+                setVipState(true);
             }
 
             @Override
@@ -224,28 +213,8 @@ public class MainApp extends MultiDexApplication {
                 setVipState(isVip);
             }
         };
-        RBillHelper.IBillingListener listener_proxy = new RBillHelper.IBillingListener() {
-            @Override
-            public void onPurchaseSuccessed(String productId) {
-                String skuName = productId;
-                if (BuildConfig.DEBUG) {
-                    DlgCtrlUtils.showToast("购买回调：" + skuName);
-                }
-                if (RemoteConfig.getInstance().getCheckSubsList().contains(productId)
-                        || RemoteConfig.getInstance().getString(Contants.premium_onetime_id).equalsIgnoreCase(productId)) {
-                    setVipState(true);
-                    ALDataBase.getInstance().init();
-                }
-            }
-
-            @Override
-            public void onVipCheck(boolean isVip) {
-                setVipState(isVip);
-            }
-        };
-        RBillHelper.getBill().setBillingListener(listener_old);
-        RBillHelper.getBill().setBillingListener(listener_proxy); // 两者设置同一个lister
-        RBillHelper.getBill().initBill(); // 先跑本地的，支持老用户查询
+        RBillHelper.getBill().setBillingListener(listener);
+        RBillHelper.getBill().initBill();
     }
 
     public boolean isMainApp() {
