@@ -16,7 +16,7 @@ import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.compat.NotificationChannelCompat;
 
 public class HiddenForeNotification extends Service {
-    private static final int ID = 2781;
+    public static final int ID = 2781;
 
     public static void bindForeground(Service service) {
         startForeground(service);

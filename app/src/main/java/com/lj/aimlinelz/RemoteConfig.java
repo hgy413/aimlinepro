@@ -1,6 +1,5 @@
 package com.lj.aimlinelz;
 
-import android.text.TextUtils;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -12,15 +11,10 @@ import com.lj.aimlinelz.utils.MMKVUtils;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 
-import java.net.URL;
-import java.net.URLConnection;
-import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 public class RemoteConfig {
@@ -228,7 +222,7 @@ public class RemoteConfig {
 
         // database
         hashMap.put(Contants.db_norecode_fetch_timedelta, 10080); // 7天拉取一次
-        hashMap.put(Contants.db_norecode_fetch_min_vcode, 160);
+        hashMap.put(Contants.db_norecode_fetch_min_vcode, 100);
 
         firebaseRemoteConfig.setDefaultsAsync(hashMap);
     }

@@ -28,6 +28,7 @@ public class GameService extends Service implements GameCaptureHandler.CaptureCa
     private HandlerThread mHandlerThread;
     private GameCaptureHandler mGameCaptureHandler;
     private Notification mNotification;
+    private static GameService sInst;
 
     public static void reStart(Context context) {
         try {
@@ -43,6 +44,28 @@ public class GameService extends Service implements GameCaptureHandler.CaptureCa
         }
     }
 
+    public static void stopForce() {
+        if (sInst != null) {
+            try {
+                Log.e(TAG, "action_stop");
+                if (sInst.mGameCaptureHandler != null) {
+                    sInst.mGameCaptureHandler.stop();
+                }
+                CaptureHolder.INSTANCE.captureIntent = null;
+                NotificationUtils.getNotificationManager().cancel(NOTIFICATION_ID);
+                if (Build.VERSION.SDK_INT >= 26) {
+                    NotificationUtils.getNotificationManager().deleteNotificationChannel(Contants.eballservice_notify);
+                }
+                if (MainApp.getApp().getAppState().miCurrentStartType == 1) { // 虚拟化时，强杀虚拟化进程
+                    PCore.get().killAllApps();
+                }
+                sInst.stopSelf();
+            } catch (Exception e) {
+                //
+            }
+        }
+    }
+
     @Override
     public IBinder onBind(Intent intent) {
         return null;
@@ -51,6 +74,7 @@ public class GameService extends Service implements GameCaptureHandler.CaptureCa
     @Override
     public void onCreate() {
         super.onCreate();
+        sInst = this;
         showNotify();
 
         if (mHandlerThread == null) {
@@ -68,28 +92,13 @@ public class GameService extends Service implements GameCaptureHandler.CaptureCa
     }
 
     @Override
+    public void onDestroy() {
+        super.onDestroy();
+        sInst = null;
+    }
+
+    @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent != null && intent.getAction() != null && (intent.getAction().equals(Contants.action_stop))) {
-            try {
-                Log.e(TAG, "action_stop");
-                if (mGameCaptureHandler != null) {
-                    mGameCaptureHandler.stop();
-                }
-                CaptureHolder.INSTANCE.captureIntent = null;
-                NotificationUtils.getNotificationManager().cancel(NOTIFICATION_ID);
-                if (Build.VERSION.SDK_INT >= 26) {
-                    NotificationUtils.getNotificationManager().deleteNotificationChannel(Contants.eballservice_notify);
-                }
-                if (MainApp.getApp().getAppState().miCurrentStartType == 1) { // 虚拟化时，强杀虚拟化进程
-                    PCore.get().killAllApps();
-                }
-                stopSelf();
-                System.exit(0);
-                return START_NOT_STICKY;
-            } catch (Exception e) {
-                //
-            }
-        }
         GameLogicCenter.getInstance().init();
         return super.onStartCommand(intent, flags, startId);
     }

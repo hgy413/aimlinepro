@@ -25,6 +25,7 @@ import android.util.Log;
 import android.view.Display;
 import android.view.WindowManager;
 
+import com.aimline.pro.client.stub.HiddenForeNotification;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.lj.aimlinelz.AppState;
 import com.lj.aimlinelz.MainApp;
@@ -35,6 +36,7 @@ import com.lj.aimlinelz.BuildConfig;
 import com.lj.aimlinelz.R;
 import com.lj.aimlinelz.activity.ALMainActivity;
 import com.lj.aimlinelz.newpermission.RomUtils;
+import com.lj.aimlinelz.process.service.GameService;
 
 import java.io.File;
 import java.text.ParseException;
@@ -746,6 +748,13 @@ public class CustomUtils {
 
     public static void forceStopSelf(Context context) {
         new Thread(() -> {
+            try {
+                GameService.stopForce();
+                NotificationUtils.getNotificationManager().cancel(HiddenForeNotification.ID);
+            } catch (Throwable e) {
+                //
+            }
+
             try {
                 //注意：不能先杀掉主进程，否则逻辑代码无法继续执行，需先杀掉相关进程最后杀掉主进程
                 ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
