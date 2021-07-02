@@ -308,7 +308,7 @@ public class ALDataBase {
         try {
             mIsSaveSuccessed.set(false);
             String strRPGPI = MMKVUtils.getString(Contants.premium_local_order_data, "");
-            if (!TextUtils.isEmpty(strRPGPI) && isValid() && RemoteConfig.getInstance().mInitNetTime != 0) {
+            if (!TextUtils.isEmpty(strRPGPI) && isValid()) {
                 MLog.e(TAG, "[tryUpdateRPData]-strRPGPI:" + strRPGPI);
                 mRPData.mRPGPI = strRPGPI;
                 mRPData.mOrderId = mVipOrderId;

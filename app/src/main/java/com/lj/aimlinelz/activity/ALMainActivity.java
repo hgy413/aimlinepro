@@ -170,7 +170,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         super.onResume();
         if (mIsTryPremium) {
             mIsTryPremium = false;
-            if (CustomUtils.isPay() || RemoteConfig.getInstance().isTryVip()) {
+            if (CustomUtils.isPay()) {
                 AppState appState = MainApp.getApp().getAppState();
                 appState.setRefect(CustomUtils.isEnableBankShot());
                 appState.setThreadLines(CustomUtils.isEnableThreeLines());
@@ -492,11 +492,6 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
 
     private void reflashVipTitle() {
         mVipTitle.setText(Html.fromHtml(RemoteConfig.getInstance().getString(Contants.main_marquee_text)));
-        if (!CustomUtils.isPay()) { // 非VIP时做判断是否为tryvip
-            if (RemoteConfig.getInstance().isTryVip()) {
-                mVipTitle.setText(Html.fromHtml(RemoteConfig.getInstance().getString(Contants.tryvip_marquee_text)));
-            }
-        }
     }
 
     public void reflashGiftBox() {
@@ -571,7 +566,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
 
         mPayDesc.setLinksClickable(true);
         mPayDesc.setMovementMethod(LinkMovementMethod.getInstance());
-        if (CustomUtils.isPay() || RemoteConfig.getInstance().isTryVip()) { // 支付成功
+        if (CustomUtils.isPay()) { // 支付成功
             MainApp.getApp().getAppState().mIsVip = true;
             mSubBtn.setVisibility(View.GONE);
             mPayDesc.setVisibility(View.GONE);
@@ -632,7 +627,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
 
         AppState appState = MainApp.getApp().getAppState();
         MMKVUtils.putBoolean(Contants.lengthen_trackline, true);
-        if (CustomUtils.isPay() || RemoteConfig.getInstance().isTryVip()) {
+        if (CustomUtils.isPay()) {
             appState.setRefect(CustomUtils.isEnableBankShot());
             appState.mIsSupportThreeLines = CustomUtils.isEnableThreeLines();
             CustomUtils.updateGuideLineStyleAndState(true);
@@ -673,13 +668,13 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
             long curVerCode = CustomUtils.getVerCode();
             if (curVerCode < minVerCode || curVerCode > maxVerCode) {
                 startType = 0;
-                if (CustomUtils.isPay() || RemoteConfig.getInstance().isTryVip()) {
+                if (CustomUtils.isPay()) {
                     startType = 1; // 旧版本卸载后，新版本启动时如果是VIP就默认以虚拟化运行
                 }
             }
         }
 
-        if (CustomUtils.isPay() || RemoteConfig.getInstance().isTryVip()) {
+        if (CustomUtils.isPay()) {
             // 仅在vip时才支持虚拟化运行
         } else {
             startType = 0; // 仅在vip时才支持虚拟化运行

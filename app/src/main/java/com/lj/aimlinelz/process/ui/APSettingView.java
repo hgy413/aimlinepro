@@ -247,7 +247,7 @@ public class APSettingView extends BaseFloatingView implements View.OnClickListe
             }
             break;
             case R.id.setting_bold: {
-                if (mAppState.mIsVip || RemoteConfig.getInstance().isTryVip()) {
+                if (mAppState.mIsVip) {
                     setWidgetGuidelineStyle(Contants.thick);
                     CustomUtils.setGuideLineStyle(Contants.thick);
                     mAppState.setLineStyle(2);
@@ -262,7 +262,7 @@ public class APSettingView extends BaseFloatingView implements View.OnClickListe
             }
             break;
             case R.id.setting_normal: {
-                if (mAppState.mIsVip || RemoteConfig.getInstance().isTryVip()) {
+                if (mAppState.mIsVip) {
                     setWidgetGuidelineStyle(Contants.normal);
                     CustomUtils.setGuideLineStyle(Contants.normal);
                     mAppState.setLineStyle(1);
@@ -308,7 +308,7 @@ public class APSettingView extends BaseFloatingView implements View.OnClickListe
                 if (!isChecked) {
                     MMKVUtils.putBoolean(Contants.bank_shot, false);
                     mAppState.setRefect(false);
-                } else if (mAppState.mIsVip || RemoteConfig.getInstance().isTryVip()) {
+                } else if (mAppState.mIsVip) {
                     MMKVUtils.putBoolean(Contants.bank_shot, true);
                     mAppState.setRefect(true);
                 } else {
@@ -326,7 +326,7 @@ public class APSettingView extends BaseFloatingView implements View.OnClickListe
                 if (!isChecked) {
                     MMKVUtils.putBoolean(Contants.three_lines, false);
                     mAppState.setThreadLines(false);
-                } else if (mAppState.mIsVip || RemoteConfig.getInstance().isTryVip()) {
+                } else if (mAppState.mIsVip) {
                     MMKVUtils.putBoolean(Contants.three_lines, true);
                     mAppState.setThreadLines(true);
                 } else {
@@ -343,7 +343,7 @@ public class APSettingView extends BaseFloatingView implements View.OnClickListe
             case R.id.four_lines_switch: {
                 if (!isChecked) {
                     MMKVUtils.putBoolean(Contants.four_lines, false);
-                } else if (mAppState.mIsVip || RemoteConfig.getInstance().isTryVip()) {
+                } else if (mAppState.mIsVip) {
                     MMKVUtils.putBoolean(Contants.four_lines, true);
                 } else {
                     mFourLinesSwitch.setOnCheckedChangeListener(null);

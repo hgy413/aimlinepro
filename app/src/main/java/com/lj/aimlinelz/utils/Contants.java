@@ -120,10 +120,6 @@ public class Contants {
 
     // 免费体验时间
     public static final String main_marquee_text = "main_marquee_text"; // 主界面的默认循环提示语
-    public static final String tryvip_marquee_text = "tryvip_marquee_text"; // 主界面的tryvip时循环提示语
-    public static final String tryvip_isenable = "tryvip_isenable"; // 是否启用免费VIP
-    public static final String tryvip_timestart = "tryvip_timestart"; // 免费VIP的起始时间
-    public static final String tryvip_timeduration = "tryvip_timeduration"; // 免费VIP的体验时间，以分为单位
 
     // full mode
     public static final String vafullmode_isenable = "vafullmode_isenable"; // 主包是否支持va full mode
@@ -137,7 +133,6 @@ public class Contants {
     public static final String rp_vstart_giftcode_isenable = "rp_vstart_giftcode_isenable"; // 如果为true，vstart第一次必须申请gift code
 
     public static final String rp_check_datebase_isenable = "rp_check_datebase_isenable"; // 是否启用远程数据库校验
-    public static final String rp_check_time_net_isenable = "rp_check_time_net_isenable"; // 是否必须获得远程时间
     public static final String rp_mainapp_pkgname = "rp_mainapp_pkgname"; // 如果主包未安装，设置主包的包名
     public static final String rp_mainapp_downurl = "rp_mainapp_downurl"; // 设置主包下载地址，可以为url
 

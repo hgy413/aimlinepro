@@ -27,9 +27,6 @@ public class RemoteConfig {
     private static final String TAG = "AARC";
     private static volatile RemoteConfig instance;
     private FirebaseRemoteConfig firebaseRemoteConfig;
-    public long mInitNetTime = 0;
-    private boolean mIsTryVip = false;
-    public boolean isInitNetTime = false;
 
     RemoteConfig() {
         firebaseRemoteConfig = FirebaseRemoteConfig.getInstance();
@@ -66,7 +63,6 @@ public class RemoteConfig {
             }
             if (MainApp.getApp().isMainApp()) {
                 CustomUtils.tryForceCheckVip();
-                initTryVip(); // 尝试初始化一次，但这时网络时间可能没有获取到
                 if (MainApp.getApp().mMainActivity != null) {
                     MainApp.getApp().InitBilling();
                 } else {
@@ -140,7 +136,6 @@ public class RemoteConfig {
     }
 
     private void setDefault() {
-        initNetTime();
         HashMap hashMap = new HashMap();
 
         hashMap.put(Contants.minimum_fetch_interval_in_seconds, 3600L); // 拉取配置的时间
@@ -210,9 +205,6 @@ public class RemoteConfig {
 
         // try vip
         hashMap.put(Contants.main_marquee_text, MainApp.getApp().getString(R.string.premium_feature));
-        hashMap.put(Contants.tryvip_marquee_text, MainApp.getApp().getString(R.string.premium_feature));
-        hashMap.put(Contants.tryvip_timestart, "2020-01-01-00:00:00");
-        hashMap.put(Contants.tryvip_timeduration, "10");
 
         // full mode
         hashMap.put(Contants.vafullmode_isenable, false); // 主包默认不开启
@@ -225,7 +217,6 @@ public class RemoteConfig {
         hashMap.put(Contants.rp_vstart_giftcode_isenable, false);// 默认开启
         hashMap.put(Contants.rp_giftbox_content, MainApp.getApp().getString(R.string.rp_giftbox_content));
         hashMap.put(Contants.rp_check_datebase_isenable, true);
-        hashMap.put(Contants.rp_check_time_net_isenable, true);
         hashMap.put(Contants.rp_mainapp_pkgname, "com.lj.aimlinepro");
         hashMap.put(Contants.rp_expired_period, 5760); // 默认为4天有效期
 
@@ -240,57 +231,5 @@ public class RemoteConfig {
         hashMap.put(Contants.db_norecode_fetch_min_vcode, 160);
 
         firebaseRemoteConfig.setDefaultsAsync(hashMap);
-    }
-
-    public boolean isTryVip() {
-        return getBoolean(Contants.tryvip_isenable) && mIsTryVip;
-    }
-
-    private void initTryVip() {
-        if (!MainApp.getApp().isMainApp()) {
-            return;
-        }
-        mIsTryVip = false;
-        if (getBoolean(Contants.tryvip_isenable) && mInitNetTime != 0) {
-            String timestart = getString(Contants.tryvip_timestart);
-            long timeduration = getLong(Contants.tryvip_timeduration); // 单位为min， 方便配置
-            if (TextUtils.isEmpty(timestart) || timeduration <= 0 || mInitNetTime == 0) {
-                //
-            } else {
-                try {
-                    long validStartTime = CustomUtils.convertBJTime(timestart) / 1000;
-                    long currTime = mInitNetTime / 1000;
-                    Log.e(TAG, "parseTime:" + validStartTime + " currTime:" + currTime);
-                    if (currTime >= validStartTime && currTime <= validStartTime + timeduration * 60) {
-                        mIsTryVip = true;
-                    }
-                } catch (Throwable e) {
-                    //
-                }
-            }
-        }
-        Log.e(TAG, "g-fb-try:" + mIsTryVip);
-    }
-
-    private void initNetTime() {
-        new Thread(() -> {
-            try {
-                if (mInitNetTime == 0) {
-                    URL url = new URL("https://www.bing.com");
-                    URLConnection urlConnection = url.openConnection();
-                    urlConnection.connect();
-                    mInitNetTime = urlConnection.getDate();
-                    Date date = new Date(urlConnection.getDate());
-                    SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd-HH:mm:ss", Locale.CHINA);
-                    String dateString = dateFormat.format(date);
-                    Log.e(TAG, dateString);
-                    isInitNetTime = true;
-                    initTryVip();
-                }
-            } catch (Throwable e) {
-                isInitNetTime = true;
-                Log.e(TAG, e.toString());
-            }
-        }).start();
     }
 }

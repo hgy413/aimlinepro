@@ -289,7 +289,7 @@ public class DlgCtrlUtils {
                     activity.startGameByType(0);
                 });
                 inButton.setOnClickListener(v -> {
-                    if (CustomUtils.isPay() || RemoteConfig.getInstance().isTryVip()) {
+                    if (CustomUtils.isPay()) {
                         dialog.dismiss(); // 仅在VIP时消失
                         MMKVUtils.putLong(Contants.startchoose_gametype, 1);
                         activity.startGameByType(1);

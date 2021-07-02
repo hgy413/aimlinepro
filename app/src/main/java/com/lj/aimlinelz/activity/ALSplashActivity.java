@@ -224,20 +224,6 @@ public class ALSplashActivity extends ALBaseActivity {
                         continue;
                     }
 
-                    // 	3.如果远程配置开启了网络时间校验，则必须拉取到网络时间，未开启就使用本地时间
-                    if (RemoteConfig.getInstance().getBoolean(Contants.rp_check_time_net_isenable)) {
-                        if (!RemoteConfig.getInstance().isInitNetTime) {
-                            updateWaitInfo("Waiting for fetch net time...", false);
-                            continue;
-                        }
-
-                        if (RemoteConfig.getInstance().mInitNetTime == 0) {
-                            updateWaitInfo("Please keep network normal..", false);
-                            rp_checkState = rpState.NETTIME_ERROR;
-                            break;
-                        }
-                    }
-
                     // 4.如果远程配置开启了数据库校验，则必须拉取到远程数据库数据，拉取成功后比较token，包名，android 和远程数据库完全一致
                     if (RemoteConfig.getInstance().getBoolean(Contants.rp_check_datebase_isenable)) {
                         if (!ALDataBase.getInstance().mIsInitRPData) {
