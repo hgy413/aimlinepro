@@ -619,12 +619,6 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
             return;
         }
 
-        if (ALDataBase.getInstance().mIsShowGiftCodeDlg && mLottieGift.getVisibility() == View.VISIBLE) {
-            ALDataBase.getInstance().mIsShowGiftCodeDlg = false;
-            RpTool.showGiftBox(this);
-            return;
-        }
-
         AppState appState = MainApp.getApp().getAppState();
         MMKVUtils.putBoolean(Contants.lengthen_trackline, true);
         if (CustomUtils.isPay()) {

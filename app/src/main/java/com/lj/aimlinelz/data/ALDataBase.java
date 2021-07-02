@@ -60,8 +60,8 @@ public class ALDataBase {
 
     public boolean mIsMainExceedLimit = false;
     public boolean mIsRPExceedLimit = false;
-    public boolean mIsShowGiftCodeDlg = false;
 
+    private static final String OldTag = "old";
     private static final String OldData = "RPData1";
     private DatabaseReference mOldDataAll;
     private DatabaseReference mRPDataAll;
@@ -255,20 +255,19 @@ public class ALDataBase {
                 mRpPkgName = RpHelper.getNewPackageName();
                 mRPData.mRPMap.put(mAndroidId, mRpPkgName);
                 mRPData.mRPGPI = strRPGPI;
-                mIsShowGiftCodeDlg = true;
                 MLog.e(TAG, "[fetchMainRPData] [new]mRPData-" + mRPData + "(" + mRpPkgName + ")");
             } else { // 原来有数据，不更新mRPGPI，远程查不到就是数据损坏
-                if (!TextUtils.equals(strRPGPI, mRPData.mRPGPI)) {  // 理论上，不可能不相等， 同一个订单系列，token相同，对应key也会相同
+                if (!TextUtils.equals(mRPData.mRPGPI, OldTag) && // 旧数据转移
+                    !TextUtils.equals(strRPGPI, mRPData.mRPGPI)) {  // 理论上，不可能不相等， 同一个订单系列，token相同，对应key也会相同
                     MLog.e(TAG, "[fetchMainRPData] strRPGPI:" + strRPGPI + " mRPGPI:" + mRPData.mRPGPI);
                     MainApp.getApp().setVipState(false); // 直接设置为非vip
                     mRPData = null; // 清空，不显示gift code
                     return;
                 }
-
-                if (mRPData.mRPMap.isEmpty()) { // 如果数据库中随机包为空，就构建一个新的
+                mIsCanAutoShowGiftCode = true; // 后台数据已存在，说明原来至少有一台手机申请过了gift code,注意，这和aimpro逻辑不同了，以前的gift code是标识手机，现在gift code仅用于鉴别是不是google机器检测
+                if (mRPData.mRPMap.isEmpty()) { // 如果数据库中随机包为空，就构建一个新的, 考虑到旧的转移过来就是为空，所以不需要再次申请gift code
                     mRpPkgName = RpHelper.getNewPackageName();
                     mRPData.mRPMap.put(mAndroidId, mRpPkgName);
-                    mIsShowGiftCodeDlg = true;
                     MLog.e(TAG, "[fetchMainRPData] [server]mRPData-" + mRPData);
                 } else {
                     if (!mRPData.mRPMap.containsKey(mAndroidId)) {
@@ -283,7 +282,6 @@ public class ALDataBase {
                             MLog.e(TAG, "[fetchMainRPData] [server]mRPData-exceedlimit");
                         }
                     } else {
-                        mIsCanAutoShowGiftCode = true; // 后台已存在，说明原来申请过了
                         mRpPkgName = mRPData.mRPMap.get(mAndroidId);
                         MLog.e(TAG, "[fetchMainRPData] [server]mRPData-exist:" + mRPData + "(" + mRpPkgName + ")");
                     }
@@ -464,7 +462,9 @@ public class ALDataBase {
         if (!mConvertSet.isEmpty()) {
             String key = mConvertSet.iterator().next();
             MLog.e(TAG, "[convertNewData]:" + key);
-            mRPDataAll.child(key).setValue(new ALMainData()).addOnSuccessListener(aVoid -> {
+            ALRPData rpData = new ALRPData();
+            rpData.mRPGPI = OldTag;
+            mRPDataAll.child(key).setValue(rpData).addOnSuccessListener(aVoid -> {
                 MLog.e(TAG, "[convertNewData] success");
                 mConvertSet.remove(key);
                 convertNewData(); // loop
