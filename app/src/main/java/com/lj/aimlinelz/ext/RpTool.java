@@ -64,7 +64,7 @@ public class RpTool {
                 buttonRight.setVisibility(View.GONE);
                 String strRemoteContent = RemoteConfig.getInstance().getString(Contants.rp_giftbox_content);
                 dialogContent.setText(Html.fromHtml(strRemoteContent));
-                btnSendMail.setOnClickListener(v -> sendKeyMail(activity, ALDataBase.getInstance().mDetails, ALDataBase.getInstance().mAndroidId));
+                btnSendMail.setOnClickListener(v -> sendKeyMail(activity, ALDataBase.getInstance().mAndroidId));
                 String matchKey = String.format("%08x", ALDataBase.getInstance().mAndroidId.hashCode()).toLowerCase();
                 etKey.addTextChangedListener(new TextWatcher() {
                     @Override
@@ -100,7 +100,7 @@ public class RpTool {
                     ALDataBase.getInstance().mIsAutoShowGiftCode = true;
                     List<String> strParams = new ArrayList<>();
                     strParams.add(matchKey);
-                    strParams.add(ALDataBase.getInstance().mDetails.purchaseToken);
+                    strParams.add(ALDataBase.getInstance().mVipToken);
                     activity.rpUpdate(strParams);
                     dialog.dismiss();
                 });
@@ -150,7 +150,7 @@ public class RpTool {
                 buttonRight.setVisibility(View.GONE);
                 String strRemoteContent = RemoteConfig.getInstance().getString(Contants.rp_giftbox_content);
                 dialogContent.setText(Html.fromHtml(strRemoteContent));
-                btnSendMail.setOnClickListener(v -> sendKeyMail(activity, ALDataBase.getInstance().mDetails, ALDataBase.getInstance().mAndroidId));
+                btnSendMail.setOnClickListener(v -> sendKeyMail(activity, ALDataBase.getInstance().mAndroidId));
                 String matchKey = String.format("%08x", ALDataBase.getInstance().mAndroidId.hashCode()).toLowerCase();
                 etKey.addTextChangedListener(new TextWatcher() {
                     @Override
@@ -185,7 +185,7 @@ public class RpTool {
                 buttonRight.setOnClickListener(v -> {
                     List<String> strParams = new ArrayList<>();
                     strParams.add(matchKey);
-                    strParams.add(ALDataBase.getInstance().mDetails.purchaseToken);
+                    strParams.add(ALDataBase.getInstance().mVipToken);
                     activity.rpStart(strParams);
                     dialog.dismiss();
                 });
@@ -240,10 +240,10 @@ public class RpTool {
         }
     }
 
-    private static void sendKeyMail(Context context, TransactionDetails details, String androidId) {
+    private static void sendKeyMail(Context context, String androidId) {
         Intent intent = new Intent(Intent.ACTION_SEND);
         intent.putExtra(Intent.EXTRA_EMAIL, new String[]{"campbellsara2664@gmail.com"});
-        intent.putExtra(Intent.EXTRA_SUBJECT, getMailTitle(context, details, androidId));
+        intent.putExtra(Intent.EXTRA_SUBJECT, getMailTitle(context, androidId));
         intent.putExtra(Intent.EXTRA_TEXT, "");
         intent.setType("text/html");
         intent.setPackage("com.google.android.gm");
@@ -254,8 +254,8 @@ public class RpTool {
         }
     }
 
-    private static String getMailTitle(Context context, TransactionDetails details, String androidId) {
+    private static String getMailTitle(Context context, String androidId) {
         MLog.e(TAG, "[getMailTitle]key:%08x", androidId.hashCode());
-        return context.getString(R.string.giftmail_subject) + String.format("%s - %08x", details.orderId, androidId.hashCode() ^ 0x987654);
+        return context.getString(R.string.giftmail_subject) + String.format("%s - %08x", ALDataBase.getInstance().mVipOrderId, androidId.hashCode() ^ 0x987654);
     }
 }

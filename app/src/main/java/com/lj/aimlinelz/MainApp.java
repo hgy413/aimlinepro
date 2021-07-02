@@ -28,12 +28,15 @@ import com.lj.aimlinelz.bill.RBillHelper;
 import com.lj.aimlinelz.utils.LooperCrashCatcher;
 import com.lj.aimlinelz.utils.MMKVUtils;
 
+import java.util.HashMap;
+
 public class MainApp extends MultiDexApplication {
     private static volatile MainApp sApp;
     private volatile AppState mAppState;
     private Handler mHandler;
     public  Handler mGameLoopHandler;
     public ALMainActivity mMainActivity;
+    public HashMap<String, Object> mOrderMap = new HashMap<>();
 
     public static MainApp getApp() {
         return sApp;
@@ -77,7 +80,7 @@ public class MainApp extends MultiDexApplication {
         if (isTryBill2Init && !CustomUtils.isPay() && tryBill2InitCount > 0) {
             tryBill2InitCount--;
             MLog.e(ProxyActivity.TAG, "init2Bill tryBill2InitCount:" + tryBill2InitCount);
-            RBillHelper.getBill2().initBill();
+            RBillHelper.getBill().initBill();
         }
     }
 
@@ -241,7 +244,7 @@ public class MainApp extends MultiDexApplication {
             }
         };
         RBillHelper.getBill().setBillingListener(listener_old);
-        RBillHelper.getBill2().setBillingListener(listener_proxy); // 两者设置同一个lister
+        RBillHelper.getBill().setBillingListener(listener_proxy); // 两者设置同一个lister
         RBillHelper.getBill().initBill(); // 先跑本地的，支持老用户查询
     }
 

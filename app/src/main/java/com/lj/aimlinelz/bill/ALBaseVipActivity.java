@@ -56,7 +56,7 @@ public class ALBaseVipActivity extends ALBaseActivity {
         mVipIntroView.setListener(new VIPIntroView.VIPCallback() {
             @Override
             public void onPayViClick() {
-                RBillHelper.getBill2().payVip(ALBaseVipActivity.this, new RBillHelper.IBillingListener() {
+                RBillHelper.getBill().payVip(ALBaseVipActivity.this, new RBillHelper.IBillingListener() {
                     @Override
                     public void onPurchaseSuccessed(String productId) {
                         if (BuildConfig.DEBUG) {
@@ -102,7 +102,7 @@ public class ALBaseVipActivity extends ALBaseActivity {
 
             @Override
             public void onPayOneTimeClick() {
-                RBillHelper.getBill2().payOneTime(ALBaseVipActivity.this, new RBillHelper.IBillingListener() {
+                RBillHelper.getBill().payOneTime(ALBaseVipActivity.this, new RBillHelper.IBillingListener() {
                     @Override
                     public void onPurchaseSuccessed(String productId) {
                         if (BuildConfig.DEBUG) {

@@ -39,12 +39,12 @@ public class ALDataBase {
     private DatabaseReference mDatabase;
     public ALRPData mRPData;
     public String mVipToken;
+    public String mVipOrderId;
     public String mstrTimeOut;
     public boolean mIsNeedSave = true;
     public boolean mIsAutoShowGiftCode = false;
     public String mAndroidId;
     public String mRpPkgName;
-    public TransactionDetails mDetails;
     public String mEBallVersionName;
     public String mEBallNoRecordJson = "";
 
@@ -60,7 +60,7 @@ public class ALDataBase {
     }
 
     public boolean isValid() {
-        return mDatabase != null && mRPData != null && mDetails != null && mRpPkgName != null; // 仅在匿名登陆成功时才初始化
+        return mDatabase != null && mRPData != null && mVipToken != null && mRpPkgName != null; // 仅在匿名登陆成功时才初始化
     }
 
     public boolean rp_checkValid() {
@@ -94,17 +94,10 @@ public class ALDataBase {
             if (task.isSuccessful()) {
                 MLog.e(TAG, "signInAnonymously:success");
                 if (MainApp.getApp().isMainApp()) {
-                    mDetails = RBillHelper.getBill().getTransactionDetails();
-                    if (mDetails == null) { // 从代理中取
-                        mDetails = RBillHelper.getBill2().getTransactionDetails();
-                    }
-                    if (mDetails != null) {
-                        CustomUtils.checkBadAntiOrderEnv(null, mDetails.orderId); // 临时这里加一下判断
-                        if (!TextUtils.isEmpty(mDetails.purchaseToken)) {
-                            mVipToken = MD5Utils.getMD5String(mDetails.purchaseToken);
-                            mDatabase = FirebaseDatabase.getInstance().getReference().child(RPData).child(mVipToken);
-                            initRPData();
-                        }
+                    CustomUtils.checkBadAntiOrderEnv(null, mVipOrderId); // 临时这里加一下判断
+                    if (!TextUtils.isEmpty(mVipToken)) {
+                        mDatabase = FirebaseDatabase.getInstance().getReference().child(RPData).child(mVipToken);
+                        initRPData();
                     }
                 } else {
                     Bundle bundle = CustomUtils.getMetaData();
@@ -218,7 +211,7 @@ public class ALDataBase {
                 MLog.e(TAG, "[tryUpdateRPData]-strTimeOut:" + mstrTimeOut);
 
                 mRPData.mTimeOut = mstrTimeOut;
-                mRPData.mOrderId = mDetails.orderId;
+                mRPData.mOrderId = mVipOrderId;
                 mDatabase.setValue(mRPData).addOnSuccessListener(aVoid -> {
                     MLog.e(TAG, "setRPData success");
                     mIsSaveSuccessed.set(true);

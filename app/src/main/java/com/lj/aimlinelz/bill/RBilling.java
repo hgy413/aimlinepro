@@ -1,42 +1,30 @@
 package com.lj.aimlinelz.bill;
 
 import android.app.Activity;
-import android.content.ComponentName;
-import android.content.Context;
 import android.content.Intent;
-import android.content.ServiceConnection;
-import android.os.Bundle;
 import android.os.ConditionVariable;
-import android.os.IBinder;
+import android.text.TextUtils;
 
-import com.android.billingclient.api.BillingClient;
-import com.android.billingclient.util.BillingHelper;
-import com.android.vending.billing.IInAppBillingService;
+import com.alibaba.fastjson.JSON;
 import com.anjlab.android.iab.v3.BillingProcessor;
 import com.anjlab.android.iab.v3.TransactionDetails;
+import com.google.firebase.functions.FirebaseFunctions;
 import com.lj.aimlinelz.BuildConfig;
 import com.lj.aimlinelz.MainApp;
 import com.lj.aimlinelz.RemoteConfig;
 import com.lj.aimlinelz.R;
 import com.lj.aimlinelz.activity.ALMainActivity;
+import com.lj.aimlinelz.data.ALDataBase;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.DlgCtrlUtils;
+import com.lj.aimlinelz.utils.MD5Utils;
 import com.lj.aimlinelz.utils.MLog;
-import com.lj.aimlinelz.utils.ReportUtils;
+import com.lj.aimlinelz.utils.MMKVUtils;
 import com.kaopiz.kprogresshud.KProgressHUD;
 
-import org.json.JSONException;
-import org.json.JSONObject;
-
 import java.lang.ref.WeakReference;
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
-
-import static com.anjlab.android.iab.v3.Constants.BILLING_RESPONSE_RESULT_OK;
-import static com.anjlab.android.iab.v3.Constants.RESPONSE_AUTO_RENEWING;
-import static com.anjlab.android.iab.v3.Constants.RESPONSE_CODE;
-import static com.anjlab.android.iab.v3.Constants.RESPONSE_PRODUCT_ID;
-import static com.anjlab.android.iab.v3.Constants.RESPONSE_PURCHASE_TIME;
 
 // v3支付 https://github.com/anjlab/android-inapp-billing-v3
 class RBilling implements RBillHelper.IBilling {
@@ -51,21 +39,11 @@ class RBilling implements RBillHelper.IBilling {
     private BillingProcessor bp;
     private boolean readyToPurchase = false;
     private boolean isFromMain = true;
-    private RBillHelper.IBillingListener billingListener = null;
+    private RBillHelper.IBillingListener appbillingListener = null;
+    private RBillHelper.IBillingListener tempbillingListener = null;
     private ConditionVariable mCondition = new ConditionVariable();
+    private static TransactionDetails mDetails = null; // 模拟一个
 
-    private IInAppBillingService mService;
-    private ServiceConnection mServiceConn = new ServiceConnection() {
-        @Override
-        public void onServiceConnected(ComponentName name, IBinder iBinder) {
-            mService = IInAppBillingService.Stub.asInterface(iBinder);
-        }
-
-        @Override
-        public void onServiceDisconnected(ComponentName name) {
-            mService = null;
-        }
-    };
     public static RBilling getInstance() {
         if (INSTANCE == null) {
             synchronized (RBilling.class) {
@@ -78,65 +56,50 @@ class RBilling implements RBillHelper.IBilling {
     }
 
     @Override
-    public TransactionDetails getTransactionDetails() {
-        try {
-            if (bp != null) {
-                bp.loadOwnedPurchasesFromGoogle();
-                String premium_onetime_id = RemoteConfig.getInstance().getString(Contants.premium_onetime_id);
-                if (bp.isPurchased(premium_onetime_id)) {
-                    return bp.getPurchaseTransactionDetails(premium_onetime_id);
-                }
-                List<String> checkSubsList = RemoteConfig.getInstance().getCheckSubsList();
-                for (String subName : checkSubsList) {
-                    if (bp.isSubscribed(subName)) {
-                        return bp.getSubscriptionTransactionDetails(subName);
+    public void initBill() {
+        String strSave = MMKVUtils.getString(Contants.premium_local_order_data, "");
+        if (!TextUtils.isEmpty(strSave)) {
+            try {
+                HashMap<String, String> requestData = JSON.parseObject(strSave, HashMap.class);
+                verifyProduct(requestData, new RBillHelper.IBillingListener() {
+                    @Override
+                    public void onPurchaseSuccessed(String productId) {
                     }
-                }
+
+                    @Override
+                    public void onVipCheck(boolean isVip) {
+                        if (!isVip) {
+                            if (mIsInternelError && mIsInternelErrorTryCount > 0) {
+                                mIsInternelError = false;
+                                mIsInternelErrorTryCount--;
+                                MainApp.getApp().postDelayed(() -> initBill(), 5000L); // 不清空本地，5秒后再走一次原流程
+                            } else {
+                                MMKVUtils.putString(Contants.premium_local_order_data, "");
+                                MainApp.getApp().postDelayed(() -> initBillInner(), 2000L);
+                            }
+                        }
+                    }
+                }, appbillingListener);
+            } catch (Throwable e) {
+                MMKVUtils.putString(Contants.premium_local_order_data, "");
+                initBillInner();
             }
-        } catch (Exception e) {
-            MLog.e(TAG, e.toString());
+        } else {
+            initBillInner();
         }
-        return null;
     }
 
-    @Override
-    public void initBill() {
+    private void initBillInner() {
         if (bp == null) {
-            Intent intent = new Intent("com.android.vending.billing.InAppBillingService.BIND");
-            intent.setPackage("com.android.vending");
-            MainApp.getApp().bindService(intent, mServiceConn, Context.BIND_AUTO_CREATE);
             bp = new BillingProcessor(MainApp.getApp(), LICENSE_KEY, null, new BillingProcessor.IBillingHandler() {
                 @Override
                 public void onProductPurchased(String productId, TransactionDetails details) {
-                    if (BuildConfig.DEBUG) {
-                        DlgCtrlUtils.showToast("R2 onProductPurchased: " + productId);
-                    }
-                    if (billingListener != null) {
-                        billingListener.onPurchaseSuccessed(productId);
-                    } else {
-                        if (BuildConfig.DEBUG) {
-                            DlgCtrlUtils.showToast("R2 onProductPurchased billingListener is null");
-                        }
-                    }
-                    checkVip();
+                    checkVipByGAPI();
                 }
 
                 @Override
                 public void onPurchaseHistoryRestored() {
-                    for (String sku : bp.listOwnedSubscriptions()) {
-                        if (BuildConfig.DEBUG) {
-                            DlgCtrlUtils.showToast("R2 Owned Subscription: " + sku);
-                        }
-
-                        if (billingListener != null) {
-                            billingListener.onPurchaseSuccessed(sku);
-                        } else {
-                            if (BuildConfig.DEBUG) {
-                                DlgCtrlUtils.showToast("R2 onPurchaseHistoryRestored billingListener is null");
-                            }
-                        }
-                    }
-                    checkVip();
+                    checkVipByGAPI();
                 }
 
                 @Override
@@ -144,27 +107,13 @@ class RBilling implements RBillHelper.IBilling {
                     if (BuildConfig.DEBUG) {
                         DlgCtrlUtils.showToast("R2 onBillingError: " + errorCode);
                     }
-                    try {
-                        if (null != billingListener) {
-                            billingListener.onVipCheck(false);
-                        }
-                        Bundle bundle = new Bundle();
-                        bundle.putString("errorCode",  String.valueOf(errorCode));
-                        ReportUtils.getInstance().report(Contants.bill2_setup_failed, bundle);
-                    } catch (Exception e) {
-                        //
-                    }
                 }
 
                 @Override
                 public void onBillingInitialized() {
                     readyToPurchase = true;
                     mCondition.open();
-                    ReportUtils.getInstance().report(Contants.bill2_setup_succeed, null);
-                    if (BuildConfig.DEBUG) {
-                        DlgCtrlUtils.showToast("R2 onBillingInitialized");
-                    }
-                    checkVip();
+                    checkVipByGAPI();
                 }
             });
         }
@@ -172,12 +121,12 @@ class RBilling implements RBillHelper.IBilling {
 
     @Override
     public void setBillingListener(RBillHelper.IBillingListener listener) {
-        this.billingListener = listener;
+        this.appbillingListener = listener;
     }
 
     @Override
     public void payVip(Activity activity, RBillHelper.IBillingListener listener) {
-        billingListener = listener;
+        tempbillingListener = listener;
         isFromMain = (activity instanceof ALMainActivity);
         if (!BillingProcessor.isIabServiceAvailable(activity)) {
             DlgCtrlUtils.showToast("Google payment environment is not ready");
@@ -221,7 +170,7 @@ class RBilling implements RBillHelper.IBilling {
 
     @Override
     public void payOneTime(Activity activity, RBillHelper.IBillingListener listener) {
-        billingListener = listener;
+        tempbillingListener = listener;
         isFromMain = (activity instanceof ALMainActivity);
         if (!BillingProcessor.isIabServiceAvailable(activity)) {
             DlgCtrlUtils.showToast("Google payment environment is not ready");
@@ -266,9 +215,9 @@ class RBilling implements RBillHelper.IBilling {
     @Override
     public void consumeOneTime(Activity activity, RBillHelper.IBillingListener listener) {
         if (true == readyToPurchase) {
-            billingListener = listener;
+            appbillingListener = listener;
             bp.consumePurchase(RemoteConfig.getInstance().getString(Contants.premium_onetime_id));
-            checkVip();
+            checkVipByGAPI();
         }
     }
 
@@ -276,42 +225,6 @@ class RBilling implements RBillHelper.IBilling {
     public boolean handleActivityResult(int requestCode, int resultCode, Intent data) {
         if (bp != null && bp.isInitialized()) {
             return bp.handleActivityResult(requestCode, resultCode, data);
-        }
-        return false;
-    }
-
-    public boolean checkVip() { // 强制检测
-        try {
-            bp.loadOwnedPurchasesFromGoogle();
-            if (bp.isPurchased(RemoteConfig.getInstance().getString(Contants.premium_onetime_id))) {
-                if (BuildConfig.DEBUG) {
-                    DlgCtrlUtils.showToast("R2 checkPermanentVip true");
-                }
-                if (null != billingListener) {
-                    billingListener.onVipCheck(true);
-                }
-                return true;
-            }
-            List<String> checkSubsList = RemoteConfig.getInstance().getCheckSubsList();
-            for (String subName: checkSubsList) {
-                if (checkIsSub(subName)) {
-                    if (BuildConfig.DEBUG) {
-                        DlgCtrlUtils.showToast("R2 checkVip true");
-                    }
-                    if (null != billingListener) {
-                        billingListener.onVipCheck(true);
-                    }
-                    return true;
-                }
-            }
-        } catch (Exception e) {
-            if (null != billingListener) {
-                billingListener.onVipCheck(false);
-            }
-            return false;
-        }
-        if (null != billingListener) {
-            billingListener.onVipCheck(false);
         }
         return false;
     }
@@ -324,56 +237,196 @@ class RBilling implements RBillHelper.IBilling {
         bp.purchase(activity, RemoteConfig.getInstance().getString(Contants.premium_onetime_id));
     }
 
-    private boolean checkIsSub(String subName) {
+    private void checkVipByGAPI() {
+        mDetails = getVipInfo();
+        if (mDetails == null) {
+            if (appbillingListener != null) {
+                appbillingListener.onVipCheck(false);
+            }
+            if (tempbillingListener != null) {
+                tempbillingListener.onVipCheck(false);
+            }
+        } else {
+            if (tempbillingListener != null) {
+                tempbillingListener.onPurchaseSuccessed("xxx"); // RBillProxy会随便先返回一个值，让这个界面先关掉，然后走GAPI查询
+            }
+            verifyProduct(mDetails, tempbillingListener, appbillingListener);
+        }
+    }
+
+    // 订阅状态 ： https://developer.android.google.cn/google/play/billing/subscriptions?hl=zh-cn
+    // https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.subscriptions
+    public static void verifyProduct(TransactionDetails details, RBillHelper.IBillingListener tempbillingListener, RBillHelper.IBillingListener appbillingListener) {
         try {
-            // https://developer.android.com/google/play/billing/billing_reference?hl=zh-cn
-            Bundle purchases = getPurchases();
-            if (bp.isSubscribed(subName)
-                    && purchases != null
-                    && purchases.getInt(RESPONSE_CODE) == BILLING_RESPONSE_RESULT_OK) {
-                ArrayList<String> inAppDataList = purchases.getStringArrayList(BillingHelper.RESPONSE_INAPP_PURCHASE_DATA_LIST);
-                if (inAppDataList == null || inAppDataList.size() == 0) {
-                    return false;
+            mDetails = details;
+            if (mDetails != null) {
+                boolean isSub = true;
+                if (mDetails.productId.equalsIgnoreCase(RemoteConfig.getInstance().getString(Contants.premium_onetime_id))) {
+                    MLog.e(TAG, "isSub = false");
+                    isSub = false;
                 }
-                long timout = 2592000; // 2592000 为30天， 过期了
-                if (subName.equals(Contants.aimlinely_year_up1)) {
-                    timout = 31536000; // 31536000 为365天， 过期了
+
+                HashMap<String, String> requestData = new HashMap<>();
+                requestData.put("sku_id", mDetails.productId);
+                requestData.put("purchase_token", mDetails.purchaseToken);
+                requestData.put("package_name", Contants.MAIN_PKGNAME); // 这里使用主包名字，不是代理包了
+                requestData.put("is_sub", isSub ? "true" : "false");
+                verifyProduct(requestData, tempbillingListener, appbillingListener);
+            }
+        } catch (Exception e) {
+            MLog.e(TAG, e.toString());
+            if (appbillingListener != null) {
+                appbillingListener.onVipCheck(false);
+            }
+            if (tempbillingListener != null) {
+                tempbillingListener.onVipCheck(false);
+            }
+        }
+    }
+
+    public static boolean mIsInternelError = false;
+    public static int mIsInternelErrorTryCount = 2;
+
+    public static void verifyProduct(HashMap<String, String> requestData, RBillHelper.IBillingListener tempbillingListener, RBillHelper.IBillingListener appbillingListener) {
+        try {
+            if (!requestData.containsKey("sku_id")
+                    || !requestData.containsKey("purchase_token")
+                    || !requestData.containsKey("package_name")
+                    || !requestData.containsKey("is_sub")) {
+                if (appbillingListener != null) {
+                    appbillingListener.onVipCheck(false);
                 }
-                for (int i = 0; i < inAppDataList.size(); i++) {
-                    String strInAppData = inAppDataList.get(i);
-                    try {
-                        JSONObject jSONObject = new JSONObject(strInAppData);
-                        if (jSONObject.getString(RESPONSE_PRODUCT_ID).equals(subName)) {
-                            if (jSONObject.getBoolean(RESPONSE_AUTO_RENEWING)) { // 自动续订
-                                return true;
-                            } else if ((System.currentTimeMillis() / 1000) >
-                                    (jSONObject.getLong(RESPONSE_PURCHASE_TIME) / 1000) + timout) {
-                                return false;
-                            } else {
-                                return true;
+                if (tempbillingListener != null) {
+                    tempbillingListener.onVipCheck(false);
+                }
+                return;
+            }
+
+            boolean isSub = requestData.get("is_sub").equalsIgnoreCase("true");
+            FirebaseFunctions firebaseFunctions = FirebaseFunctions.getInstance();
+            KProgressHUD kProgressHUD = null;
+            if (MainApp.getApp().mMainActivity != null) {
+                Activity activity = MainApp.getApp().mMainActivity;
+                kProgressHUD = new KProgressHUD(activity);
+                kProgressHUD.setStyle(KProgressHUD.Style.SPIN_INDETERMINATE)
+                        .setDetailsLabel(activity.getString(R.string.waiting_gp_check))
+                        .setLabel(activity.getString(R.string.wait))
+                        .setCancellable(false);
+                kProgressHUD.show();
+            }
+            KProgressHUD finalKProgressHUD = kProgressHUD;
+            boolean finalIsSub = isSub;
+            new Thread(() -> {
+                try {
+                    firebaseFunctions
+                            .getHttpsCallable(finalIsSub ? "verifySubscription" : "verifyInApp")
+                            .call(requestData).continueWith(task -> {
+                        int status = 0;
+                        try {
+                            if (null != finalKProgressHUD && finalKProgressHUD.isShowing()) {
+                                finalKProgressHUD.dismiss();
+                            }
+                            HashMap<String, Object> result = (HashMap) task.getResult().getData();
+                            status = (Integer) result.get("status");
+                            int paymentState = -1;
+                            if (status == 200) {
+                                MainApp.getApp().mOrderMap = (HashMap<String, Object>) result.get("data");
+                                if (finalIsSub) {
+                                    if (MainApp.getApp().mOrderMap.containsKey("paymentState")) { // 过期或取消的订阅也不会包含这个值
+                                        paymentState = (Integer) MainApp.getApp().mOrderMap.get("paymentState");
+                                    }
+                                    // 按 https://developer.android.google.cn/google/play/billing/subscriptions?hl=zh-cn
+                                    // 解释，如果是暂停状态，paymentState也是1
+                                    String key_expiryTimeMillis = "expiryTimeMillis";
+                                    if (MainApp.getApp().mOrderMap.containsKey(key_expiryTimeMillis)) {
+                                        Long expiryTimeMillis = Long.valueOf((String) MainApp.getApp().mOrderMap.get(key_expiryTimeMillis));
+                                        if (expiryTimeMillis < System.currentTimeMillis()) {
+                                            paymentState = -1; // 暂停状态
+                                        }
+                                        MLog.e(TAG, "expiryTimeMillis:" + expiryTimeMillis + " currentTimeMillis:" + System.currentTimeMillis());
+                                    }
+                                } else {
+                                    String key_purchaseState = "purchaseState";
+                                    String key_consumptionState = "consumptionState";
+                                    if (MainApp.getApp().mOrderMap.containsKey(key_purchaseState) && MainApp.getApp().mOrderMap.containsKey(key_consumptionState)) {
+                                        int purchaseState = (int) MainApp.getApp().mOrderMap.get(key_purchaseState);
+                                        int consumptionState = (int) MainApp.getApp().mOrderMap.get(key_consumptionState);
+                                        if (purchaseState == 0 && consumptionState == 0) { // 已支付，并且未被消耗
+                                            paymentState = 1; // 永久vip
+                                        }
+                                    }
+                                }
+
+                                if (paymentState == 1) {
+                                    ALDataBase.getInstance().mVipToken = MD5Utils.getMD5String(requestData.get("purchase_token"));
+                                    ALDataBase.getInstance().mVipOrderId = (String) MainApp.getApp().mOrderMap.get("orderId");
+                                    String strSave = JSON.toJSONString(requestData);
+                                    MMKVUtils.putString(Contants.premium_local_order_data, strSave);
+                                }
+                                MLog.e(TAG, "dataMap:" + MainApp.getApp().mOrderMap.toString());
+                            }
+                            MLog.e(TAG, "status:" + status);
+
+                            if (appbillingListener != null) {
+                                appbillingListener.onVipCheck(paymentState == 1);
+                            }
+                            if (tempbillingListener != null) {
+                                tempbillingListener.onVipCheck(paymentState == 1);
+                            }
+                        } catch (Throwable e) {
+                            MLog.e(TAG, e.toString());
+                            if (e.toString().contains("INTERNAL")) {
+                                mIsInternelError = true;
+                                DlgCtrlUtils.showToast("INTERNAL error!!, we will try again after 5 seconds!");
+                            }
+                            if (appbillingListener != null) {
+                                appbillingListener.onVipCheck(false);
+                            }
+                            if (tempbillingListener != null) {
+                                tempbillingListener.onVipCheck(false);
                             }
                         }
-                    } catch (JSONException e) {
-                        MLog.e(TAG, e.toString());
+                        return String.valueOf(status);
+                    });
+                } catch (Throwable e) {
+                    MLog.e(TAG, e.toString());
+                    if (appbillingListener != null) {
+                        appbillingListener.onVipCheck(false);
+                    }
+                    if (tempbillingListener != null) {
+                        tempbillingListener.onVipCheck(false);
+                    }
+                }
+            }).start();
+        } catch (Exception e) {
+            MLog.e(TAG, e.toString());
+            if (appbillingListener != null) {
+                appbillingListener.onVipCheck(false);
+            }
+            if (tempbillingListener != null) {
+                tempbillingListener.onVipCheck(false);
+            }
+        }
+    }
+
+    private TransactionDetails getVipInfo() {
+        try {
+            if (bp != null) {
+                bp.loadOwnedPurchasesFromGoogle();
+                String premium_onetime_id = RemoteConfig.getInstance().getString(Contants.premium_onetime_id);
+                if (bp.isPurchased(premium_onetime_id)) {
+                    return bp.getPurchaseTransactionDetails(premium_onetime_id);
+                }
+                List<String> checkSubsList = RemoteConfig.getInstance().getCheckSubsList();
+                for (String subName : checkSubsList) {
+                    if (bp.isSubscribed(subName)) {
+                        return bp.getSubscriptionTransactionDetails(subName);
                     }
                 }
             }
-        } catch (Throwable e) {
-            MLog.e(TAG, e.toString());
-            return bp.isSubscribed(subName);
-        }
-        return false;
-    }
-
-    public Bundle getPurchases() {
-        if (!bp.isInitialized()) {
-            return null;
-        }
-        try {
-            return mService.getPurchases(3, MainApp.getApp().getPackageName(), BillingClient.SkuType.SUBS, null);
         } catch (Exception e) {
             MLog.e(TAG, e.toString());
-            return null;
         }
+        return null;
     }
 }

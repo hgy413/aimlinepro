@@ -329,7 +329,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
             }
             break;
             case R.id.onetime_consume_btn: {
-                RBillHelper.getBill2().consumeOneTime(this, new RBillHelper.IBillingListener() {
+                RBillHelper.getBill().consumeOneTime(this, new RBillHelper.IBillingListener() {
 
                     @Override
                     public void onPurchaseSuccessed(String productId) {
@@ -352,7 +352,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     }
 
     private void payVip() {
-        RBillHelper.getBill2().payVip(this, new RBillHelper.IBillingListener() {
+        RBillHelper.getBill().payVip(this, new RBillHelper.IBillingListener() {
             @Override
             public void onPurchaseSuccessed(String productId) {
                 if (BuildConfig.DEBUG) {
