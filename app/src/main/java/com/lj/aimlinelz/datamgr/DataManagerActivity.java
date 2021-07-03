@@ -15,6 +15,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.alibaba.fastjson.JSON;
+import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.ValueEventListener;
@@ -110,6 +111,9 @@ public class DataManagerActivity extends AppCompatActivity {
         btnSaveMainData.setOnClickListener(v -> onSaveMainData());
         btnSaveRpData.setOnClickListener(v -> onSaveRpData());
 
+        btnDeleteMainData.setOnClickListener(v -> onDeleteMainData());
+        btnDeleteRpData.setOnClickListener(v -> onDeleteRpData());
+
         btnSaveNoRecord.setOnClickListener(v -> saveNRData());
         btnQueryRecord.setOnClickListener(v -> queryNRData());
         // 防止误点击
@@ -197,6 +201,7 @@ public class DataManagerActivity extends AppCompatActivity {
         }
 
         if (!TextUtils.isEmpty(rpTokenMd5) && rpData != null) {
+            ll_Data.setVisibility(View.VISIBLE);
             ll_rpData.setVisibility(View.VISIBLE);
             etRpLimitCount.setText(String.valueOf(rpData.mRPLimitCount));
 
@@ -246,6 +251,64 @@ public class DataManagerActivity extends AppCompatActivity {
             return;
         }
         mHandler.postDelayed(() -> checkIsUpdateRPFinish(), 1000);
+    }
+
+    private void onDeleteMainData() {
+        if (!TextUtils.isEmpty(mCurrentMainTokenMd5) && mCurrentMainData != null) {
+            CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
+            builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
+            builder.setCancelable(true);
+            String strInfo = String.format("delete:" + mCurrentMainTokenMd5);
+            builder.setTitle(strInfo);
+            builder.addButton(getResources().getString(R.string.ok),
+                    getResources().getColor(R.color.p_button_text_color),
+                    getResources().getColor(R.color.p_button_bg_color),
+                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                    (dialog, which) -> {
+                        dialog.dismiss();
+                        DataManager.getInstance().tryDeleteMainData(mCurrentMainTokenMd5);
+                        checkIsUpdateMainFinish();
+                    });
+            builder.addButton(getResources().getString(R.string.cancel),
+                    getResources().getColor(R.color.p_button_text_color),
+                    getResources().getColor(R.color.light_gray),
+                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                    (dialog, which) -> {
+                        dialog.dismiss();
+                    });
+            builder.show();
+        }
+    }
+
+    private void onDeleteRpData() {
+        if (!TextUtils.isEmpty(mCurrentRPTokenMd5) && mCurrentRPData != null) {
+            CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
+            builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
+            builder.setCancelable(true);
+            String strInfo = String.format("delete:" + mCurrentRPTokenMd5);
+            builder.setTitle(strInfo);
+            builder.addButton(getResources().getString(R.string.ok),
+                    getResources().getColor(R.color.p_button_text_color),
+                    getResources().getColor(R.color.p_button_bg_color),
+                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                    (dialog, which) -> {
+                        dialog.dismiss();
+                        DataManager.getInstance().tryDeleteRPData(mCurrentRPTokenMd5);
+                        checkIsUpdateRPFinish();
+                    });
+            builder.addButton(getResources().getString(R.string.cancel),
+                    getResources().getColor(R.color.p_button_text_color),
+                    getResources().getColor(R.color.light_gray),
+                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                    (dialog, which) -> {
+                        dialog.dismiss();
+                    });
+            builder.show();
+        }
     }
 
     //----------------------------------------------------------------------------------------------
