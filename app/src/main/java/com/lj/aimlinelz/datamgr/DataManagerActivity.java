@@ -107,6 +107,8 @@ public class DataManagerActivity extends AppCompatActivity {
 
         btnQueryToken.setOnClickListener(v -> queryByToken());
 
+        btnSaveMainData.setOnClickListener(v -> onSaveMainData());
+        btnSaveRpData.setOnClickListener(v -> onSaveRpData());
 
         btnSaveNoRecord.setOnClickListener(v -> saveNRData());
         btnQueryRecord.setOnClickListener(v -> queryNRData());
@@ -154,9 +156,9 @@ public class DataManagerActivity extends AppCompatActivity {
         if (!TextUtils.isEmpty(strToken)) {
             ALMainData mainData = null;
             String mainTokenMd5 = null;
-            String strTokenMd5 = MD5Utils.getMD5String(strToken);
+            String strTokenMd5 = MD5Utils.getMD5String(strToken); // 我们允许直接传入tokenMd5
             for (Map.Entry<String, ALMainData> entry : DataManager.getInstance().mMainDataMap.entrySet()) {
-                if (TextUtils.equals(entry.getKey(), strTokenMd5)) {
+                if (TextUtils.equals(entry.getKey(), strTokenMd5) || TextUtils.equals(entry.getKey(), strToken)) {
                     mainTokenMd5 = entry.getKey();
                     mainData = entry.getValue();
                     break;
@@ -165,7 +167,7 @@ public class DataManagerActivity extends AppCompatActivity {
             ALRPData rpData = null;
             String rpTokenMd5 = null;
             for (Map.Entry<String, ALRPData> entry : DataManager.getInstance().mRPDataMap.entrySet()) {
-                if (TextUtils.equals(entry.getKey(), strTokenMd5)) {
+                if (TextUtils.equals(entry.getKey(), strTokenMd5) || TextUtils.equals(entry.getKey(), strToken)) {
                     rpTokenMd5 = entry.getKey();
                     rpData = entry.getValue();
                     break;
@@ -206,6 +208,44 @@ public class DataManagerActivity extends AppCompatActivity {
             }
             tvRpDataInfo.setText(strInfo);
         }
+    }
+
+    private void onSaveMainData() {
+        String value = etMainLimitCount.getText().toString();
+        if (!TextUtils.isEmpty(mCurrentMainTokenMd5) && mCurrentMainData != null && !TextUtils.isEmpty(value)) {
+            int limitCount = Integer.valueOf(value);
+            DataManager.getInstance().trySaveMainData(mCurrentMainTokenMd5, limitCount);
+            checkIsUpdateMainFinish();
+        }
+    }
+
+    private void checkIsUpdateMainFinish() {
+        rlWait.setVisibility(View.VISIBLE);
+        if (DataManager.getInstance().isUpdateMainFinish()) { // 更新后，需要重新拉取数据
+            DataManager.getInstance().fetchMainDataMap();
+            mHandler.postDelayed(() -> checkIsDataFinish(), 1000);
+            return;
+        }
+        mHandler.postDelayed(() -> checkIsUpdateMainFinish(), 1000);
+    }
+
+    private void onSaveRpData() {
+        String value = etRpLimitCount.getText().toString();
+        if (!TextUtils.isEmpty(mCurrentRPTokenMd5) && mCurrentRPData != null && !TextUtils.isEmpty(value)) {
+            int limitCount = Integer.valueOf(value);
+            DataManager.getInstance().trySaveRPData(mCurrentRPTokenMd5, limitCount);
+            checkIsUpdateRPFinish();
+        }
+    }
+
+    private void checkIsUpdateRPFinish() {
+        rlWait.setVisibility(View.VISIBLE);
+        if (DataManager.getInstance().isUpdateRPFinish()) { // 更新后，需要重新拉取数据
+            DataManager.getInstance().fetchRPDataMap();
+            mHandler.postDelayed(() -> checkIsDataFinish(), 1000);
+            return;
+        }
+        mHandler.postDelayed(() -> checkIsUpdateRPFinish(), 1000);
     }
 
     //----------------------------------------------------------------------------------------------

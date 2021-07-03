@@ -137,6 +137,32 @@ public class DataManager {
         }
     }
 
+    public boolean trySaveMainData(String token, int limitCount) {
+        if (isValid()) {
+            mIsMainUpdate = false;
+            MLog.e(TAG, "[trySaveMainData]-" + token + " limitCount:" + limitCount);
+            mMainDataMgr.child(token).child("mMainLimitCount").setValue(limitCount).addOnSuccessListener(avoid -> {
+                MLog.e(TAG, "update success");
+                mIsMainUpdate = true;
+            });
+            return true;
+        }
+        return false;
+    }
+
+    public boolean trySaveRPData(String token, int limitCount) {
+        if (isValid()) {
+            mIsRPUpdate = false;
+            MLog.e(TAG, "[trySaveMainData]-" + token + " limitCount:" + limitCount);
+            mRPDataMgr.child(token).child("mRPLimitCount").setValue(limitCount).addOnSuccessListener(avoid -> {
+                MLog.e(TAG, "update success");
+                mIsRPUpdate = true;
+            });
+            return true;
+        }
+        return false;
+    }
+
     public boolean tryDeleteMainData(String token) {
         if (isValid()) {
             mIsMainUpdate = false;
