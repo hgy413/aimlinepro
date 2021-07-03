@@ -7,6 +7,7 @@ import android.os.Handler;
 import android.text.TextUtils;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
@@ -14,11 +15,11 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.alibaba.fastjson.JSON;
-import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.ValueEventListener;
 import com.lj.aimlinelz.R;
+import com.lj.aimlinelz.data.ALMainData;
 import com.lj.aimlinelz.data.ALRPData;
 import com.lj.aimlinelz.utils.CustomUtils;
 import com.lj.aimlinelz.utils.MD5Utils;
@@ -36,18 +37,32 @@ public class DataManagerActivity extends AppCompatActivity {
 
     private static final String TAG = "APDataManagerActivity";
     private EditText etQuery;
-    private HighlightRippleButton btnQueryOrderId;
     private HighlightRippleButton btnQueryToken;
-    private TextView tvInfo;
-    private EditText etTimeout;
-    private HighlightRippleButton btnSaveTimeOut;
-    private HighlightRippleButton btnDelete;
-    private RelativeLayout rlWait;
-    private Handler mHandler;
-    private String mCurrentToken;
-    private ALRPData mCurrentRPData;
+
+    private LinearLayout ll_Data;
+
+    private LinearLayout ll_MainData;
+    private EditText etMainLimitCount;
+    private TextView tvMainDataInfo;
+    private HighlightRippleButton btnDeleteMainData;
+    private HighlightRippleButton btnSaveMainData;
+
+    private LinearLayout ll_rpData;
+    private EditText etRpLimitCount;
+    private TextView tvRpDataInfo;
+    private HighlightRippleButton btnDeleteRpData;
+    private HighlightRippleButton btnSaveRpData;
+
     private HighlightRippleButton btnSaveNoRecord;
     private HighlightRippleButton btnQueryRecord;
+
+    private String mCurrentMainTokenMd5;
+    private String mCurrentRPTokenMd5;
+    private ALMainData mCurrentMainData;
+    private ALRPData mCurrentRPData;
+
+    private RelativeLayout rlWait;
+    private Handler mHandler;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -64,12 +79,6 @@ public class DataManagerActivity extends AppCompatActivity {
             }
         });
         initView();
-        btnQueryOrderId.setOnClickListener(v -> queryByOrderId());
-        btnQueryToken.setOnClickListener(v -> queryByToken());
-        btnSaveTimeOut.setOnClickListener(v -> updateTimeout());
-        btnDelete.setOnClickListener(v -> deleteRPData());
-        btnSaveNoRecord.setOnClickListener(v -> saveNRData());
-        btnQueryRecord.setOnClickListener(v -> queryNRData());
         checkIsValid();
     }
 
@@ -77,19 +86,39 @@ public class DataManagerActivity extends AppCompatActivity {
         mHandler = new Handler();
         rlWait = findViewById(R.id.rl_wait);
         etQuery = findViewById(R.id.etQuery);
-        btnQueryOrderId = findViewById(R.id.btnQueryOrderId);
         btnQueryToken = findViewById(R.id.btnQueryToken);
-        btnDelete = findViewById(R.id.btnDelete);
-        tvInfo = findViewById(R.id.tvInfo);
-        etTimeout = findViewById(R.id.etTimeout);
-        btnSaveTimeOut = findViewById(R.id.btnSaveTimeOut);
+
+        ll_Data = findViewById(R.id.ll_Data);
+
+        ll_MainData = findViewById(R.id.ll_MainData);
+        etMainLimitCount = findViewById(R.id.etMainLimitCount);
+        tvMainDataInfo = findViewById(R.id.tvMainDataInfo);
+        btnDeleteMainData = findViewById(R.id.btnDeleteMainData);
+        btnSaveMainData = findViewById(R.id.btnSaveMainData);
+
+        ll_rpData = findViewById(R.id.ll_rpData);
+        etRpLimitCount = findViewById(R.id.etRpLimitCount);
+        tvRpDataInfo = findViewById(R.id.tvRpDataInfo);
+        btnDeleteRpData = findViewById(R.id.btnDeleteRpData);
+        btnSaveRpData = findViewById(R.id.btnSaveRpData);
+
         btnSaveNoRecord = findViewById(R.id.btnSaveNoRecord);
         btnQueryRecord = findViewById(R.id.btnQueryRecord);
+
+        btnQueryToken.setOnClickListener(v -> queryByToken());
+
+
+        btnSaveNoRecord.setOnClickListener(v -> saveNRData());
+        btnQueryRecord.setOnClickListener(v -> queryNRData());
+        // 防止误点击
+        btnSaveNoRecord.setVisibility(View.GONE);
+        btnQueryRecord.setVisibility(View.GONE);
     }
 
     private void checkIsValid() { // 先检测连接数据库成功
         rlWait.setVisibility(View.VISIBLE);
         if (DataManager.getInstance().isValid()) {
+            DataManager.getInstance().fetchMainDataMap();
             DataManager.getInstance().fetchRPDataMap();
             mHandler.postDelayed(() -> checkIsDataFinish(), 1000);
             return;
@@ -101,85 +130,85 @@ public class DataManagerActivity extends AppCompatActivity {
         rlWait.setVisibility(View.VISIBLE);
         if (DataManager.getInstance().isDataFinish()) {
             rlWait.setVisibility(View.GONE);
+            for (Map.Entry<String, ALRPData> entry : DataManager.getInstance().mRPDataMap.entrySet()) {
+                ALRPData rpData = entry.getValue();
+                if (!TextUtils.isEmpty(rpData.mOrderId)) {
+                    MLog.e(TAG, "[checkIsDataFinish]:" + rpData.mOrderId);
+                }
+            }
             return;
         }
         mHandler.postDelayed(() -> checkIsDataFinish(), 1000);
     }
 
-    private void checkIsUpdateFinish() {
-        rlWait.setVisibility(View.VISIBLE);
-        if (DataManager.getInstance().isUpdateFinish()) { // 更新后，需要重新拉取数据
-            DataManager.getInstance().fetchRPDataMap();
-            mHandler.postDelayed(() -> checkIsDataFinish(), 1000);
-            return;
-        }
-        mHandler.postDelayed(() -> checkIsUpdateFinish(), 1000);
-    }
-
-    private void queryByOrderId() {
-        String strOrderId = etQuery.getText().toString();
-        if (!TextUtils.isEmpty(strOrderId)) {
-            for (Map.Entry<String, ALRPData> entry : DataManager.getInstance().mRPDataMap.entrySet()) {
-                if (TextUtils.equals(entry.getValue().mOrderId, strOrderId)) {
-                    updateInfo(entry.getKey(), entry.getValue());
-                    return;
-                }
-            }
-            updateInfo(null, null);
-        }
-    }
-
+    //----------------------------------------------------------------------------------------------
     private void queryByToken() {
+        ll_Data.setVisibility(View.GONE);
+        ll_MainData.setVisibility(View.GONE);
+        ll_rpData.setVisibility(View.GONE);
+        mCurrentMainTokenMd5 = null;
+        mCurrentMainData = null;
+        mCurrentRPTokenMd5 = null;
+        mCurrentRPData = null;
         String strToken = etQuery.getText().toString();
         if (!TextUtils.isEmpty(strToken)) {
-            String strTokenMd5 =  MD5Utils.getMD5String(strToken);
-            for (Map.Entry<String, ALRPData> entry : DataManager.getInstance().mRPDataMap.entrySet()) {
+            ALMainData mainData = null;
+            String mainTokenMd5 = null;
+            String strTokenMd5 = MD5Utils.getMD5String(strToken);
+            for (Map.Entry<String, ALMainData> entry : DataManager.getInstance().mMainDataMap.entrySet()) {
                 if (TextUtils.equals(entry.getKey(), strTokenMd5)) {
-                    updateInfo(entry.getKey(), entry.getValue());
-                    return;
+                    mainTokenMd5 = entry.getKey();
+                    mainData = entry.getValue();
+                    break;
                 }
             }
-            updateInfo(null, null);
+            ALRPData rpData = null;
+            String rpTokenMd5 = null;
+            for (Map.Entry<String, ALRPData> entry : DataManager.getInstance().mRPDataMap.entrySet()) {
+                if (TextUtils.equals(entry.getKey(), strTokenMd5)) {
+                    rpTokenMd5 = entry.getKey();
+                    rpData = entry.getValue();
+                    break;
+                }
+            }
+            updateInfo(mainTokenMd5, rpTokenMd5, mainData, rpData);
         }
     }
 
-    private void updateTimeout() {
-        // todo
-    }
+    private void updateInfo(String mainTokenMd5, String rpTokenMd5, ALMainData mainData, ALRPData rpData) {
+        mCurrentMainTokenMd5 = mainTokenMd5;
+        mCurrentRPTokenMd5 = rpTokenMd5;
+        mCurrentMainData = mainData;
+        mCurrentRPData = rpData;
+        if (!TextUtils.isEmpty(mainTokenMd5) && mainData != null) {
+            ll_Data.setVisibility(View.VISIBLE);
+            ll_MainData.setVisibility(View.VISIBLE);
+            etMainLimitCount.setText(String.valueOf(mainData.mMainLimitCount));
 
-    private void deleteRPData() {
-        if (!TextUtils.isEmpty(mCurrentToken) && null != mCurrentRPData) {
-            CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
-            builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
-            builder.setCancelable(true);
-            String strInfo = String.format("delete:" + mCurrentToken);
-            builder.setTitle(strInfo);
-            builder.addButton(getResources().getString(R.string.ok),
-                    getResources().getColor(R.color.p_button_text_color),
-                    getResources().getColor(R.color.p_button_bg_color),
-                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
-                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
-                    (dialog, which) -> {
-                        dialog.dismiss();
-                        DataManager.getInstance().tryDeleteRPData(mCurrentToken);
-                        checkIsUpdateFinish();
-                    });
-            builder.addButton(getResources().getString(R.string.cancel),
-                    getResources().getColor(R.color.p_button_text_color),
-                    getResources().getColor(R.color.light_gray),
-                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
-                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
-                    (dialog, which) -> {
-                        dialog.dismiss();
-                    });
-            builder.show();
+            String strInfo = String.format("key: %s\n\n" + "is: %s\n\n" + "map:\n\n",
+                                            mainTokenMd5, mainData.mIsBlack);
+            for (Map.Entry<String, String> entry : mainData.mMainMap.entrySet()) {
+                String strPkg = String.format("androidId: %s pkg: %s\n", entry.getKey(), entry.getValue());
+                strInfo += strPkg;
+            }
+            tvMainDataInfo.setText(strInfo);
+        }
+
+        if (!TextUtils.isEmpty(rpTokenMd5) && rpData != null) {
+            ll_rpData.setVisibility(View.VISIBLE);
+            etRpLimitCount.setText(String.valueOf(rpData.mRPLimitCount));
+
+            String strInfo = String.format("key: %s\n\n" + "is: %s\n\n" + "gpi:\n\n %s\n\n" + "order:\n %s\n\n" + "map:\n\n",
+                    rpTokenMd5, rpData.mIsBlack, rpData.mRPGPI, rpData.mOrderId);
+            for (Map.Entry<String, String> entry : rpData.mRPMap.entrySet()) {
+                String strPkg = String.format("androidId: %s pkg: %s\n", entry.getKey(), entry.getValue());
+                strInfo += strPkg;
+            }
+            tvRpDataInfo.setText(strInfo);
         }
     }
 
-    private void updateInfo(String token, ALRPData rpData) {
-        // todo
-    }
-
+    //----------------------------------------------------------------------------------------------
     private void saveNRData() {
         NoRecordData data = new NoRecordData();
         DataManager.getInstance().trySaveNRData(data);
