@@ -123,14 +123,14 @@ def  FindGameManager():
 		pData4 = get_operand_value(pData2,1)
 		GameManager_add_offs = pData3 + pData4
 		ida_kernwin.msg("GameManager_add_offs = 0x%X;\n" % GameManager_add_offs)
-		#MakeMark(pData2,GameManager_add_offs,"GameManager_add_offs")
+		MakeMark(pData2,GameManager_add_offs,"GameManager_add_offs")
 		pData2 = FindText(pData2, SEARCH_DOWN, 0, 0,  "BL ")
 		Get_Global_Class = get_operand_value(pData2,0)
-		#MakeMark(pData2,Get_Global_Class,"Get_Global_Class_func")
+		MakeMark(pData2,Get_Global_Class,"Get_Global_Class_func")
 		ida_kernwin.msg("*(u_long*)(&Get_Global_Class_func) = (u_long)(handleandroid->base + 0x%X);\n" % Get_Global_Class)
 		pData2 = FindText(FindCode(pData2+1,0x1), SEARCH_DOWN, 0, 0,  "BL ")
 		get_class_Func = get_operand_value(pData2,0)
-		#MakeMark(pData2,get_class_Func,"get_class_Func")
+		MakeMark(pData2,get_class_Func,"get_class_Func")
 		ida_kernwin.msg("*(u_long*)(&get_class_Func) = (u_long)(handleandroid->base + 0x%X);\n" % get_class_Func)
 	return 0
 def  FindmVisualCue():
@@ -142,7 +142,7 @@ def  FindmVisualCue():
 		pData2 = FindText(pXref, SEARCH_DOWN, 0, 0,  "\"mVisualCue\"")
 		mVisualCue_off = Qword(pData2 + Data_size * 2)
 		ida_kernwin.msg("mVisualCue_off    = 0x%X; \n" % mVisualCue_off)
-		#MakeMark(pData2 + Data_size * 2,0,"mVisualCue_off")
+		MakeMark(pData2 + Data_size * 2,0,"mVisualCue_off")
 	return 0
 def  FindmVisualGuide():
 	pData = FindBinary(g_BaseModuleAddress, SEARCH_DOWN, "5F 74 6F 75 63 68 65 73 57 69 74 68 30 41 6E 67 6C 65 44 69 73 74 61 6E 63 65 00") #_touchesWith0AngleDistance
@@ -151,7 +151,7 @@ def  FindmVisualGuide():
 		pData2 = FindText(pXref, SEARCH_UP, 0, 0,  "\"mVisualGuide\"")
 		visualGuide_off = Qword(pData2 + Data_size * 2)
 		ida_kernwin.msg("visualGuide_off    = 0x%X; \n" % visualGuide_off)
-		#MakeMark(pData2 + Data_size * 2,0,"visualGuide_off")
+		MakeMark(pData2 + Data_size * 2,0,"visualGuide_off")
 	return 0
 def FindCueBallData():
 	pData = FindBinary(g_BaseModuleAddress, SEARCH_DOWN, "63 75 65 42 61 6C 6C 50 6F 73 69 74 69 6F 6E 46 69 6E 69 73 68 65 64 41 6E 69 6D 61 74 69 6F 6E 43 61 6C 6C 62 61 63 6B 3A 00") #cueBallPositionFinishedAnimationCallback:
@@ -161,41 +161,41 @@ def FindCueBallData():
 		pData2 = FindText(cueBallPositionFinishedAnimationCallback, SEARCH_DOWN, 0, 0,  "BLR")
 		pData2 = FindText(FindCode(pData2+1,0x1), SEARCH_DOWN, 0, 0,  "BL")
 		Update_visualGuide = get_operand_value(pData2,0)
-		#MakeMark(pData2,Update_visualGuide,"Update_visualGuide")
+		MakeMark(pData2,Update_visualGuide,"Update_visualGuide")
 		ida_kernwin.msg("//Update_visualGuide    = 0x%X; \n" % Update_visualGuide)
 		pData3 = FindText(Update_visualGuide, SEARCH_DOWN, 0, 0,  "LDRB")
 		isNoMoving_off = get_operand_value(pData3,1)
 		ida_kernwin.msg("isNoMoving_off    = 0x%X; \n" % isNoMoving_off)
-		#MakeMark(pData3,0,"isNoMoving_off")
+		MakeMark(pData3,0,"isNoMoving_off")
 		pData3 = FindText(Update_visualGuide, SEARCH_DOWN, 0, 0,  " LDR ")
 		aimAngle_off = get_operand_value(pData3,1)
-		#MakeMark(pData3,0,"aimAngle_off")
+		MakeMark(pData3,0,"aimAngle_off")
 		ida_kernwin.msg("aimAngle_off    = 0x%X; \n" % aimAngle_off)
 		pData2 = FindText(FindCode(Update_visualGuide+1,0x1), SEARCH_DOWN, 0, 0,  "BL")
 		update_visualGuide = get_operand_value(pData2,0)
-		#MakeMark(pData2,update_visualGuide,"update_visualGuide")
+		MakeMark(pData2,update_visualGuide,"update_visualGuide")
 		ida_kernwin.msg("//update_visualGuide    = 0x%X; \n" % update_visualGuide)
 		pData2 = FindText(update_visualGuide, SEARCH_DOWN, 0, 0,  "BLR")
 		pData2 = FindText(pData2, SEARCH_DOWN, 0, 0,  "LDP")
 		visualGuide_Table_off = get_operand_value(pData2,2)
-		#MakeMark(pData2,0,"visualGuide_Table_off")
+		MakeMark(pData2,0,"visualGuide_Table_off")
 		ida_kernwin.msg("visualGuide_Table_off    = 0x%X; \n" % visualGuide_Table_off)
 		#pData2 = FindText(pData2, SEARCH_DOWN, 0, 0,  "VSTR")
 		#pData2 = FindText(FindCode(pData2+1,0x1), SEARCH_DOWN, 0, 0,  "VSTR")
 		#pData2 = FindText(pData2, SEARCH_DOWN, 0, 0,  "LDR")
 		virtureCueBall_off =visualGuide_Table_off +8 # get_operand_value(pData2,1)
-		#MakeMark(pData2,0,"virtureCueBall_off")
+		MakeMark(pData2,0,"virtureCueBall_off")
 		ida_kernwin.msg("virtureCueBall_off    = 0x%X; \n" % virtureCueBall_off)
 		
 		pData2 = FindText(pData2, SEARCH_DOWN, 0, 0,  "#0xFF")
 		pData2 = FindText(pData2, SEARCH_DOWN, 0, 0,  "STRB")
 		isKindOfClass_off = get_operand_value(pData2,1)
-		#MakeMark(pData2,0,"isKindOfClass_off")
+		MakeMark(pData2,0,"isKindOfClass_off")
 		ida_kernwin.msg("isKindOfClass_off    = 0x%X; \n" % isKindOfClass_off)
 		pData2 = FindText(pData2, SEARCH_DOWN, 0, 0,  "CSET")
 		pData2 = FindText(pData2, SEARCH_UP, 0, 0,  "LDR")
 		visualGuide_currtype_off = get_operand_value(pData2,1)
-		#MakeMark(pData2,0,"visualGuide_currtype_off")
+		MakeMark(pData2,0,"visualGuide_currtype_off")
 		ida_kernwin.msg("visualGuide_currtype_off    = 0x%X; \n" % visualGuide_currtype_off)
 		ida_kernwin.msg("//update_visualGuide    = 0x%X; \n" % update_visualGuide)
 		pData2 = FindText(update_visualGuide, SEARCH_DOWN, 0, 0,  "TBNZ")
@@ -204,7 +204,7 @@ def FindCueBallData():
 		ida_kernwin.msg("//GetKeyOff_call 0x%x\n" % GetKeyOff_call)
 		pData4 = FindText(GetKeyOff_call, SEARCH_DOWN, 0, 0,  "@PAGE")
 		pData3 = FindText(GetKeyOff_call, SEARCH_DOWN, 0, 0,  "@PAGEOFF")
-		#MakeMark(pData4,0,"key_off")
+		MakeMark(pData4,0,"key_off")
 		key_off = get_operand_value(pData3,2)+get_operand_value(pData4,1)
 		ida_kernwin.msg("key_off    = 0x%X; \n" % key_off)
 		
@@ -212,13 +212,13 @@ def FindCueBallData():
 		pData2 = FindText(pData2, SEARCH_DOWN, 0, 0,  "BL")
 		j_getyph = get_operand_value(pData2,0)
 		ida_kernwin.msg("//j_getyph 0x%x\n" % j_getyph)
-		#pData3 = FindText(j_getyph, SEARCH_DOWN, 0, 0,  "B ")
+		pData3 = FindText(j_getyph, SEARCH_DOWN, 0, 0,  "B ")
 		getyph = get_operand_value(j_getyph,0)
 		ida_kernwin.msg("//getyph   = 0x%X; \n" % getyph)
 		pData7 = FindText(getyph, SEARCH_DOWN, 0, 0,  "@PAGE")
 		pData8 = FindText(pData7, SEARCH_DOWN, 0, 0,  "@PAGEOFF")
 		proportion_off = get_operand_value(pData7,1)+get_operand_value(pData8,1)
-		#MakeMark(pData8,0,"proportion_off")
+		MakeMark(pData8,0,"proportion_off")
 		ida_kernwin.msg("proportion_off    = 0x%X; \n" % proportion_off)
 		
 		###CUE_Fource_data_off
@@ -238,7 +238,7 @@ def FindCueBallData():
 		pData3 = get_operand_value(pData2,1)
 		pData2 = FindText(FindCode(pData2-1,0x0), SEARCH_UP, 0, 0,  "@PAGE")
 		CUE_Fource_data_off = pData3+get_operand_value(pData2,1)
-		#MakeMark(pData2,CUE_Fource_data_off,"CUE_Fource_data_off")
+		MakeMark(pData2,CUE_Fource_data_off,"CUE_Fource_data_off")
 		ida_kernwin.msg("CUE_Fource_data_off    = 0x%X; \n" % CUE_Fource_data_off)
 		
 		#CueBall_mov_line_off = 0x80;
@@ -248,17 +248,17 @@ def FindCueBallData():
 		pData2 = FindText(FindCode(pData2+1,0x1), SEARCH_DOWN, 0, 0,  " B ")
 		pData2 = FindText(FindCode(pData2+1,0x1), SEARCH_DOWN, 0, 0,  " STP ")
 		CueBall_mov_line_off = get_operand_value(pData2,2)
-		#MakeMark(pData2,0,"CueBall_mov_line_off")
+		MakeMark(pData2,0,"CueBall_mov_line_off")
 		ida_kernwin.msg("CueBall_mov_line_off = 0x%X;\n" % CueBall_mov_line_off)
 		pData2 = FindText(FindCode(pData2+1,0x1), SEARCH_DOWN, 0, 0,  " STP ")
 		pData2 = FindText(FindCode(pData2+1,0x1), SEARCH_DOWN, 0, 0,  " STP ")
 		BallALinePos_off = get_operand_value(pData2,2)
-		#MakeMark(pData2,0,"BallALinePos_off")
+		MakeMark(pData2,0,"BallALinePos_off")
 		ida_kernwin.msg("BallALinePos_off  = 0x%X;\n" % BallALinePos_off)
 		pData2 = FindText(FindCode(pData2+1,0x1), SEARCH_DOWN, 0, 0,  " STP ")
 		pData2 = FindText(FindCode(pData2+1,0x1), SEARCH_DOWN, 0, 0,  " STP ")
 		BallBLinePos_off = get_operand_value(pData2,2)
-		#MakeMark(pData2,0,"BallBLinePos_off")
+		MakeMark(pData2,0,"BallBLinePos_off")
 		ida_kernwin.msg("BallBLinePos_off  = 0x%X;\n" % BallBLinePos_off)
 		#ida_kernwin.msg("pData2 0x%x\n" % pData2)
 	return 0
@@ -268,16 +268,16 @@ def FindTableData():
 	if(pXref != BADADDR ):
 		pData2 = FindText(pXref, SEARCH_DOWN, 0, 0,  "\"mTableCollisionBounds\"")
 		Table_tableBounds_off = Qword(pData2 + Data_size * 2)
-		#MakeMark(pData2 + Data_size * 2,0,"Table_tableBounds_off")
+		MakeMark(pData2 + Data_size * 2,0,"Table_tableBounds_off")
 		ida_kernwin.msg("Table_tableBounds_off    = 0x%X; \n" % Table_tableBounds_off)
 		pData2 = FindText(pXref, SEARCH_DOWN, 0, 0,  "\"mVisualTableOrigin\"")
 		Table_visualTableOrigin_off = Qword(pData2 + Data_size * 2)
-		#MakeMark(pData2 + Data_size * 2,0,"Table_visualTableOrigin_off")
+		MakeMark(pData2 + Data_size * 2,0,"Table_visualTableOrigin_off")
 		ida_kernwin.msg("Table_visualTableOrigin_off    = 0x%X; \n" % Table_visualTableOrigin_off)  
 		
 		pData2 = FindText(pXref, SEARCH_DOWN, 0, 0,  "\"mBalls\"")
 		Table_Balls_off = Qword(pData2 + Data_size * 2)
-		#MakeMark(pData2 + Data_size * 2,0,"Table_Balls_off")
+		MakeMark(pData2 + Data_size * 2,0,"Table_Balls_off")
 		ida_kernwin.msg("Table_Balls_off    = 0x%X; \n" % Table_Balls_off) 
 		
 		#ida_kernwin.msg("pData2 0x%x\n" % pData2)
@@ -288,11 +288,11 @@ def FindTableFuncData():
 	if(pXref != BADADDR ):
 		pData2 = pXref
 		findFirstCollisionBall_timeSliceFraction_playSound_func_off = Qword(pData2 + Data_size * 2)
-		#MakeMark(pData2 + Data_size * 2,0,"findFirstCollisionBall_timeSliceFraction_playSound_func_off")
+		MakeMark(pData2 + Data_size * 2,0,"findFirstCollisionBall_timeSliceFraction_playSound_func_off")
 		ida_kernwin.msg("findFirstCollisionBall_timeSliceFraction_playSound_func_off    = 0x%X; \n" % findFirstCollisionBall_timeSliceFraction_playSound_func_off)
 		pData2 = FindText(pXref, SEARCH_UP, 0, 0,  "\"getCueBall\"")
 		getCueBall_func_off = Qword(pData2 + Data_size * 2)
-		#MakeMark(pData2 + Data_size * 2,0,"getCueBall_func_off")
+		MakeMark(pData2 + Data_size * 2,0,"getCueBall_func_off")
 		ida_kernwin.msg("getCueBall_func_off    = 0x%X; \n" % getCueBall_func_off)
 	return 0
 def FindBallData():
@@ -301,15 +301,15 @@ def FindBallData():
 	if(pXref != BADADDR ):
 		pData2 = FindText(pXref, SEARCH_UP, 0, 0,  "\"position\"")
 		Ball_position_off = Qword(pData2 + Data_size * 2)
-		#MakeMark(pData2 + Data_size * 2,0,"Ball_position_off")
+		MakeMark(pData2 + Data_size * 2,0,"Ball_position_off")
 		ida_kernwin.msg("Ball_position_off    = 0x%X; \n" % Ball_position_off)
 		pData2 = FindText(pXref, SEARCH_UP, 0, 0,  "\"velocity\"")
 		Ball_Velocity_off = Qword(pData2 + Data_size * 2)
-		#MakeMark(pData2 + Data_size * 2,0,"Ball_position_off")
+		MakeMark(pData2 + Data_size * 2,0,"Ball_position_off")
 		ida_kernwin.msg("Ball_Velocity_off    = 0x%X; \n" % Ball_Velocity_off)
 		pData2 = FindText(pXref, SEARCH_DOWN, 0, 0,  "\"classification\"")
 		Ball_Type = Qword(pData2 + Data_size * 2)
-		#MakeMark(pData2 + Data_size * 2,0,"Ball_Type")
+		MakeMark(pData2 + Data_size * 2,0,"Ball_Type")
 		ida_kernwin.msg("Ball_Type    = 0x%X; \n" % Ball_Type)
 		
 		pData2 = FindText(pXref, SEARCH_DOWN, 0, 0,  "\"state\"")
@@ -324,7 +324,7 @@ def FindBallBallCollisionData():
 	if(pXref != BADADDR ):
 		pData2 = pXref + Data_size * 2
 		BallBallCollision_ballB_off = Qword(pData2)
-		#MakeMark(pData2,0,"BallBallCollision_ballB_off")
+		MakeMark(pData2,0,"BallBallCollision_ballB_off")
 		ida_kernwin.msg("BallBallCollision_ballB_off    = 0x%X; \n" % BallBallCollision_ballB_off)
 		#ida_kernwin.msg("pData2 0x%x\n" % pData2)
 	return 0
@@ -334,7 +334,7 @@ def FindCollisionData():
 	if(pXref != BADADDR ):
 		pData2 = FindText(pXref, SEARCH_UP, 0, 0,  "\"mTime\"")
 		Collision_time_off = Qword(pData2 + Data_size * 2)
-		#MakeMark(pData2,0,"Collision_time_off")
+		MakeMark(pData2,0,"Collision_time_off")
 		ida_kernwin.msg("Collision_time_off    = 0x%X; \n" % Collision_time_off)
 		#ida_kernwin.msg("pData2 0x%x\n" % pData2)
 	return 0
@@ -357,7 +357,7 @@ def FindCCGLView():
 		
 		GL_width_off = pData3 +DataBase
 		GL_height_off = pData3 +DataBase+Data_size
-		#MakeMark(pData2,GL_width_off,"GL_width_off")
+		MakeMark(pData2,GL_width_off,"GL_width_off")
 		ida_kernwin.msg("GL_width_off    = 0x%X + 0x%X; \n" % (DataBase,pData3))
 		ida_kernwin.msg("GL_height_off   = 0x%X + 0x%X; \n" % (DataBase,(pData3+Data_size)))
 	return 0
@@ -376,17 +376,17 @@ def FindNSMutableArray_concrete():
 	
 	pData2 = FindText(pDatax, SEARCH_DOWN, 0, 0,  "\"indexOfObject:\"")
 	indexOfObject_func_off = Dword(pData2 + Data_size * 2)
-	#MakeMark(pData2 + Data_size * 2,0,"indexOfObject_func_off")
+	MakeMark(pData2 + Data_size * 2,0,"indexOfObject_func_off")
 	ida_kernwin.msg("indexOfObject_func_off    = 0x%X; \n" % indexOfObject_func_off)
 	
 	pData2 = FindText(pDatax, SEARCH_DOWN, 0, 0,  "\"count\"")
 	count_func_off = Dword(pData2 + Data_size * 2)
-	#MakeMark(pData2 + Data_size * 2,0,"count_func_off")
+	MakeMark(pData2 + Data_size * 2,0,"count_func_off")
 	ida_kernwin.msg("count_func_off    = 0x%X; \n" % count_func_off)
 	
 	pData2 = FindText(pDatax, SEARCH_DOWN, 0, 0,  "\"objectAtIndex:\"")
 	objectAtIndex_func_off = Dword(pData2 + Data_size * 2)
-	#MakeMark(pData2 + Data_size * 2,0,"objectAtIndex_func_off")
+	MakeMark(pData2 + Data_size * 2,0,"objectAtIndex_func_off")
 	ida_kernwin.msg("objectAtIndex_func_off    = 0x%X; \n" % objectAtIndex_func_off)
 	
 	return 0
