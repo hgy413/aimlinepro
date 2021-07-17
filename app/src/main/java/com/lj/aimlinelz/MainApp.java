@@ -22,7 +22,6 @@ import com.lj.aimlinelz.utils.CustomUtils;
 import com.lj.aimlinelz.utils.DlgCtrlUtils;
 import com.lj.aimlinelz.utils.MLog;
 import com.lj.aimlinelz.utils.ReflectionUtils;
-import com.lj.aimlinelz.utils.TimeUtils;
 import com.lj.aimlinelz.bill.RBillHelper;
 import com.lj.aimlinelz.utils.LooperCrashCatcher;
 import com.lj.aimlinelz.utils.MMKVUtils;
@@ -194,7 +193,6 @@ public class MainApp extends MultiDexApplication {
         RemoteConfig.getInstance().fetchFromRemote();
         ALinely.start(this);
         LooperCrashCatcher.start();
-        TimeUtils.getInstance().init();
     }
 
     public synchronized void InitBilling() {
