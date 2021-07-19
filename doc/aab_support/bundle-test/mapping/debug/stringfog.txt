@@ -1,0 +1,592 @@
+stringfog key : aimline
+stringfog impl: com.github.megatronking.stringfog.xor.StringFogImpl
+
+[com.lj.aimlinelz.datamgr.DataManager]
+[trySaveMainData]- -> Oh0fFToPEwQkDAUHKgQVCDBB
+ limitCount: -> QQUEAQAaJg4cAxhT
+mMainLimitCount -> DCQMBQciDAwAGS8GGwsV
+[trySaveMainData]- -> Oh0fFToPEwQkDAUHKgQVCDBB
+ limitCount: -> QQUEAQAaJg4cAxhT
+mRPLimitCount -> DDs9IAADDBUqAhkHGg==
+[tryDeleteMainData]- -> Oh0fFS0LCQQdCCEIBwslCBkNNEM=
+[tryDeleteRPData]- -> Oh0fFS0LCQQdCD45KgQVCDBB
+[trySaveNRData] -> Oh0fFToPEwQnPygIGgQ8
+[trySaveNRData32] -> Oh0fFToPEwQnPygIGgRSWzA=
+[trySaveNRData32] success -> Oh0fFToPEwQnPygIGgRSWzBMGhsGAgweHw==
+[trySaveNRData32] success -> Oh0fFToPEwQnPygIGgRSWzBMGhsGAgweHw==
+[trySaveNRData] success -> Oh0fFToPEwQnPygIGgQ8SR4ZCg0AEho=
+[trySaveNRData] success -> Oh0fFToPEwQnPygIGgQ8SR4ZCg0AEho=
+delete success -> BQwBCR0LRRIcDg8MHRY=
+delete success -> BQwBCR0LRRIcDg8MHRY=
+update success -> FBkJDR0LRRIcDg8MHRY=
+update success -> FBkJDR0LRRIcDg8MHRY=
+APDataManager -> IDkpDR0PKAAHDAsMHA==
+MainData -> LAgEAi0PEQA=
+RPData -> MzkpDR0P
+NRData -> LzspDR0P
+NRData32 -> LzspDR0PVlM=
+
+[com.lj.aimlinelz.process.BallGame]
+time_last_bubble -> FQAACTYCBBIdMg4cDAcNDA==
+floating_ball_show -> BwUCDR0HCwY2Dw0FAjoSAQIb
+APBBallGame -> IDkvLggCCSYIAAk=
+assistLineOpenState -> ABoeBRoaKQgHCCMZCwsyHQwYDA==
+screenshotState -> EgofCQwAFgkGGT8dDxEE
+floating_ball_click -> BwUCDR0HCwY2Dw0FAjoCBQQPAg==
+settings_dialog_show -> EgwZGAAAAhI2CQUIAgoGNh4EBhk=
+
+[com.lj.aimlinelz.activity.ALMainActivity]
+action -> AAoZBQYA
+reStart -> Eww+GAgcEQ==
+[rp]-resultCode: -> OhsdMUQcABIcARgqAQEEUw==
+permission_float_ok -> EQwfAQAdFggGAzMPAgoAHTIDAg==
+already_request_float -> AAUfCQgKHD4bCB0cCxYVNgsABg8R
+model -> DAYJCQU=
+brand -> AxsMAg0=
+apiVer -> ABkEOgwc
+verCode -> FwwfLwYKAA==
+devices_info -> BQwbBQoLFj4AAwoG
+permission_capture_showed -> EQwfAQAdFggGAzMKDxUVHB8JNh0NDh4ICA==
+permission_capture_showed -> EQwfAQAdFggGAzMKDxUVHB8JNh0NDh4ICA==
+permission_capture_showed -> EQwfAQAdFggGAzMKDxUVHB8JNh0NDh4ICA==
+grant_permissions_continue_button_click -> BhsMAh0xFQQbAAUaHQwOBx4zCgELFQADGQwxBxQdGQMHMQYNAA4H
+paymentState -> EQgUAQwAETIdDBgM
+paymentState -> EQgUAQwAETIdDBgM
+Your subscription order is being pending
+please waiting. -> OAYYHkkdEAMaDh4AHhEIBgNMBhwBBBtNBRpOBwQAAwtJHgAPDQQCDmQVDQwMHwxOEgAAGQUHCUs=
+recommend_rating -> EwwOAwQDAA8NMh4IGgwPDg==
+recommend_rating_launch_count -> EwwOAwQDAA8NMh4IGgwPDjIACBsLAgEyDwYbCxU=
+main_page_rate_me_button_show -> DAgEAjYeBAYMMh4IGgA+BAgzCxsRFQYDMxoGChY=
+recommend_rating_launch_count -> EwwOAwQDAA8NMh4IGgwPDjIACBsLAgEyDwYbCxU=
+show_notify_setting -> EgECGzYAChUACxU2HQAVHQQCDg==
+show_notify_setting -> EgECGzYAChUACxU2HQAVHQQCDg==
+remote_premium_safe -> EwwAAx0LOhEbCAEAGwg+GgwKDA==
+remote_premium_auto_lengthen -> EwwAAx0LOhEbCAEAGwg+CBgYBjEJBAcKGAELCw==
+remote_premium_bank_shot -> EwwAAx0LOhEbCAEAGwg+CwwCAjEWCQYZ
+remote_tips -> EwwAAx0LOhUAHR8=
+rp_remote_premium_safe -> ExkyHgwDChUMMhwbCwgIHAAzGg8DBA==
+rp_remote_premium_auto_lengthen -> ExkyHgwDChUMMhwbCwgIHAAzCBsRDjYBCQcJEQkMAw==
+rp_remote_premium_bank_shot -> ExkyHgwDChUMMhwbCwgIHAAzCw8LCjYeBAYa
+rp_remote_tips -> ExkyHgwDChUMMhgAHhY=
+main_marquee_text -> DAgEAjYDBBMYGAkMMREEERk=
+rp_giftbox_isenable -> ExkyCwAIEQMGFTMAHQAPCA8ADA==
+autoRenewing -> ABwZAzsLCwQeBAIO
+expiryTimeMillis -> BBEdBRsXMQgECCEAAgkIGg==
+Your subscription will expire at <font color='#edd687'"'> -> OAYYHkkdEAMaDh4AHhEIBgNMHgcJDUkIFBkHFwRJDBhJUgMOBxlMCgEJDhtQS0oLAQVfVVtOTEJf
+</font> -> XUYLAwcaWw==
+com.google.android.play.games -> AgYAQg4BCgYFCEIIAAETBgQIRx4JABBDCwgDABI=
+title -> FQAZAAw=
+title -> FQAZAAw=
+premium_button_text -> ERsIAQAbCD4LGBgdAQs+HQgUHQ==
+premium_description -> ERsIAQAbCD4NCB8KHAwRHQQDBw==
+com.miniclip.eightballpool -> AgYAQgQHCwgKAQUZQAAIDgUYCw8JDRkCAwU=
+source -> EgYYHgoL
+main_page_switch -> DAgEAjYeBAYMMh8eBxECAQ==
+lengthen_trackline -> DQwDCx0GAA82GR4IDQ4NAAMJ
+three_lines -> FQEfCQwxCQgHCB8=
+bank_shot -> AwgDBzYdDQ4d
+three_lines -> FQEfCQwxCQgHCB8=
+gamestart_choose_isenable -> BggACRoaBBMdMg8BAQoSDDIFGgsLAAsBCQ==
+startchoose_noprompt -> Eh0MHh0NDQ4GHgk2AAoRGwIBGRo=
+startchoose_gametype -> Eh0MHh0NDQ4GHgk2CQQMDBkVGQs=
+gamestart_type -> BggACRoaBBMdMhgQHgA=
+gamestart_min_vcode -> BggACRoaBBMdMgEAADoXCgIIDA==
+gamestart_max_vcode -> BggACRoaBBMdMgEIFjoXCgIIDA==
+vafullmode_lines -> FwgLGQUCCA4NCDMFBwsEGg==
+gamestart_type0 -> BggACRoaBBMdMhgQHgBR
+com.miniclip.eightballpool -> AgYAQgQHCwgKAQUZQAAIDgUYCw8JDRkCAwU=
+android.intent.action.MAIN -> AAcJHgYHAU8AAxgMABFPCA4YAAELTyQsJSc=
+android.intent.category.LAUNCHER -> AAcJHgYHAU8AAxgMABFPCgwYDAkKExBDICg7KyIhKD4=
+com.miniclip.eightballpool -> AgYAQgQHCwgKAQUZQAAIDgUYCw8JDRkCAwU=
+vafullmode_lines -> FwgLGQUCCA4NCDMFBwsEGg==
+exception -> BBEOCRkaDA4H
+main_page_launch_error -> DAgEAjYeBAYMMgAIGwsCATIJGxwKEw==
+gamestart_type1 -> BggACRoaBBMdMhgQHgBQ
+gamestart_type2 -> BggACRoaBBMdMhgQHgBT
+com.miniclip.eightballpool -> AgYAQgQHCwgKAQUZQAAIDgUYCw8JDRkCAwU=
+eball_no_innstall -> BAsMAAUxCw42BAIHHREABQE=
+rp_mainapp_pkgname -> ExkyAQgHCwAZHTMZBQIPCAAJ
+unInstall AimLinely -> FAckAhoaBA0FTS0AAykIBwgAEA==
+[rpStart] start -> OhsdPx0PFxU0TR8dDxcV
+com.miniclip.eightballpool -> AgYAQgQHCwgKAQUZQAAIDgUYCw8JDRkCAwU=
+exception -> BBEOCRkaDA4H
+incorrect orientation. -> CAcOAxscAAIdTQMbBwAPHQwYAAELTw==
+main_page_launch_error -> DAgEAjYeBAYMMgAIGwsCATIJGxwKEw==
+child_bad_exit -> AgEEAA0xBwANMgkRBxE=
+ret -> EwwZ
+bad_exit -> AwgJMwwWDBU=
+APMainActivity -> IDkgDQAAJAIdBBoAGhw=
+
+[com.lj.aimlinelz.MainApp$1]
+com.tencent.mobileqq -> AgYAQh0LCwIMAxhHAwoDAAEJGB8=
+com.tencent.mobileqqi -> AgYAQh0LCwIMAxhHAwoDAAEJGB8M
+com.tencent.minihd.qq -> AgYAQh0LCwIMAxhHAwwPAAUIRx8U
+com.tencent.qqlite -> AgYAQh0LCwIMAxhHHxQNABkJ
+com.whatsapp -> AgYAQh4GBBUaDBwZ
+com.tencent.mm -> AgYAQh0LCwIMAxhHAwg=
+com.immomo.momo -> AgYAQgADCA4EAkIEAQgO
+jp.naver.line.android -> CxlDAggYABNHAQUHC0sABwkeBgcB
+
+[com.lj.aimlinelz.RemoteConfig]
+minimum_fetch_interval_in_seconds -> DAADBQQbCD4PCBgKBjoIBxkJGxgEDTYEAjYdAAIGAwga
+antipkg_or_list -> AAcZBRkFAj4GHzMFBxYV
+/ -> Tg==
+anti_country_list -> AAcZBTYNChQHGR4QMQkIGhk=
+/ -> Tg==
+anti_order_list -> AAcZBTYBFwUMHzMFBxYV
+/ -> Tg==
+premium_subs_id -> ERsIAQAbCD4aGA4aMQwF
+premium_game_subs_id -> ERsIAQAbCD4ODAEMMRYUCx4zAAo=
+switch_new_3line -> Eh4EGAoGOg8MGjNaAgwPDA==
+switch_notification_restart -> Eh4EGAoGOg8GGQUPBwYAHQQDBzEXBBoZDRsa
+minimum_fetch_interval_in_seconds -> DAADBQQbCD4PCBgKBjoIBxkJGxgEDTYEAjYdAAIGAwga
+premium_button_text -> ERsIAQAbCD4LGBgdAQs+HQgUHQ==
+premium_game_button_text -> ERsIAQAbCD4ODAEMMQcUHRkDBzERBBEZ
+premium_description -> ERsIAQAbCD4NCB8KHAwRHQQDBw==
+premium_game_description -> ERsIAQAbCD4ODAEMMQEEGg4eAB4RCAYD
+premium_subs_id -> ERsIAQAbCD4aGA4aMQwF
+aimlinely_year_up1 -> AAAAAAAAAA0QMhUMDxc+HB1d
+premium_game_subs_id -> ERsIAQAbCD4ODAEMMRYUCx4zAAo=
+aimlinely_month_up1 -> AAAAAAAAAA0QMgEGABEJNhgcWA==
+premium_onetime_text -> ERsIAQAbCD4GAwkdBwgENhkJERo=
+premium_onetime_description -> ERsIAQAbCD4GAwkdBwgENgkJGg0XCBkZBQYA
+premium_onetime_id -> ERsIAQAbCD4GAwkdBwgENgQI
+aimlinely_onetime -> AAAAAAAAAA0QMgMHCxEIBAg=
+line_width -> DQADCTYZDAUdBQ==
+tip_title -> FQAdMx0HEQ0M
+tip_content -> FQAdMwoBCxUMAxg=
+tip_btn_text -> FQAdMwsaCz4dCBQd
+tip_min_vcode -> FQAdMwQHCz4fDgMNCw==
+tip_max_vcode -> FQAdMwQPHT4fDgMNCw==
+switch_new_3line -> Eh4EGAoGOg8MGjNaAgwPDA==
+antipkg_ischeck -> AAcZBRkFAj4AHg8BCwYK
+antipkg_or_list -> AAcZBRkFAj4GHzMFBxYV
+com.thuanpq.ballpooltool/com.ballpooltool/com.nadis.iModGame/droidudes.eightballfree/com.devm.eightballpooltool/com.xmodgame/com.gmail.heagoo.appdm/com.skype.ralder/com.appcih/com.gam.kil.ler/eu.chainfire.supersu/com.koushikdutta.superuser/eu.chainfire.supersu.pro/com.gorserapp.superuser/com.mueskor.superuser.su/com.noshufou.android.su.elite/org.masteraxe.superuser/com.bitcubate.android.su.installer/com.reetkam.gg/com.igogoes.workers/com.guardian.chenll.game/es.numget.gguardian17/com.lulu.lulubox/com.ghostapps.guidelinetool/com.miniclip.eightballpoolkcauto/com.eballtool.aimexpert/info.loveai.luckycat.eightball/com.ssystudio.aimmaster/com.forkliu.aimmaster/com.aimtool.eightballpool/com.aimtoolstudio.aimtool/com.aimingstudio.aimingmaster/com.gy.assistpro -> AgYAQh0GEAAHHR1HDAQNBR0DBgIRDgYBQwoBCE8LDAAFHgoOBRkDBgJKAgYAQgcPAQgaQwUkAQEmCAAJRgoXDgAJGQ0LFk8MBAsBGgcABQEKGwsATgoCAUcKABcEQwkACQ0VCwwABR4KDgUZAwYCSgIGAEIRAwoFDgwBDEEGDgRDCwQPDA1HBQkICQoORwwcGQoITgoCAUcdDhgZCEIbDwkFDB9DCgEITwgdHAoHDU4KAgFHCQQMRwYFBUAJBBtCCRxABgkIBAIPBxcERx4ZGQsXEhxCDwYDSwoGGB8BBw4FHBkYCEAWFBkIHhwdABNGCBlHDQ0AAAMKABwATxoYHAwcFhRHHR4GQQYOBEMLBhwWBBsMHBlAFhQZCB4cHQATRg4DBEAIFAweBwYcSxIcHQkbGxYEG0MfHEEGDgRDAgYdDRQPAhlHDwsFGwIFDUAWFEcIAAAaAE4GHwtHAwQSHQgeCBYATxoYHAwcEBIMH0MKAQhPCwQYChsHAB0IQggAARMGBAhHHRBPAAMfHQ8JDQwfQwoBCE8bCAkdBQQMRwoLRg0KDEcECwYJCgQaQxsGHA4EGx5DCgEITw4YDRsKDAAHQw8BCwsNBUMLCAMATgweQgcbCAYMGUIOCRAAGwkFCABUVkYOAwRACRQFGEIFGwkUCwIURg0KDEcKBAYdEQAZHR9HCRAIDQgAAAAAFQYCAEYNCgxHAAUHBwYNAB1CDAcCCR0PDQUCFQ4GAQcKDxAVBkIPBgNLBAsMAAUaCg4FQw0AAwAZGQgeHUEMDw8CQgUBEwQIBEIFGwYKEA4NHUAACA4FGAsPCQ1GDgMEQBYSEB4YHAoMDkcMBQQDBBIdCB5GDQoMRwsDGwUJCBxDDQADCAAaGQkbQQYOBEMNAAMRDgYBQgwHAgkdDw0FAhUOBgFDCgEITwgEAR0BCg0aGRkNBwpPCAQBHQEKDUYOAwRABAgEBAIOHREUDQQDRw8MDAADCwQPFhUMH0MKAQhPDhRCCB0WCBoZHBsB
+passpkg_or_list -> EQgeHxkFAj4GHzMFBxYV
+com.guide.ballline/com.gy.aimassist/com.gy.aimassistpro/com.lj.aimlinepro/com.asst.hidepro -> AgYAQg4bDAUMQw4IAgkNAAMJRg0KDEcKFUcPDAwIHh8AHRFOCgIBRwkcTwgEAQgdFggaGRwbAUoCBgBCBQRLAAAAAAAAABEbAkMKAQhPCB4fHUANCA0IHBsB
+antipkg_tipformat -> AAcZBRkFAj4dBBwPARcMCBk=
+antiva_ischeck -> AAcZBR8POggaDgQMDQ4=
+anti_order_list -> AAcZBTYBFwUMHzMFBxYV
+anti_country_list -> AAcZBTYNChQHGR4QMQkIGhk=
+remote_premium_safe -> EwwAAx0LOhEbCAEAGwg+GgwKDA==
+remote_premium_auto_lengthen -> EwwAAx0LOhEbCAEAGwg+CBgYBjEJBAcKGAELCw==
+remote_premium_bank_shot -> EwwAAx0LOhEbCAEAGwg+CwwCAjEWCQYZ
+remote_tips -> EwwAAx0LOhUAHR8=
+rp_remote_premium_safe -> ExkyHgwDChUMMhwbCwgIHAAzGg8DBA==
+rp_remote_premium_auto_lengthen -> ExkyHgwDChUMMhwbCwgIHAAzCBsRDjYBCQcJEQkMAw==
+rp_remote_premium_bank_shot -> ExkyHgwDChUMMhwbCwgIHAAzCw8LCjYeBAYa
+rp_remote_tips -> ExkyHgwDChUMMhgAHhY=
+gamestart_type -> BggACRoaBBMdMhgQHgA=
+gamestart_exit_title -> BggACRoaBBMdMgkRBxE+HQQYBQs=
+gamestart_exit_content -> BggACRoaBBMdMgkRBxE+CgICHQsLFQ==
+gamestart_exit_btn_text -> BggACRoaBBMdMgkRBxE+CxkCNhoAGR0=
+gamestart_min_vcode -> BggACRoaBBMdMgEAADoXCgIIDA==
+gamestart_max_vcode -> BggACRoaBBMdMgEIFjoXCgIIDA==
+gamestart_choose_isenable -> BggACRoaBBMdMg8BAQoSDDIFGgsLAAsBCQ==
+startchoose_title -> Eh0MHh0NDQ4GHgk2GgwVBQg=
+startchoose_content -> Eh0MHh0NDQ4GHgk2DQoPHQgCHQ==
+startchoose_outbtn -> Eh0MHh0NDQ4GHgk2ARAVCxkC
+startchoose_inbtn -> Eh0MHh0NDQ4GHgk2BwsDHQM=
+startchoose_cbx -> Eh0MHh0NDQ4GHgk2DQcZ
+main_marquee_text -> DAgEAjYDBBMYGAkMMREEERk=
+vafullmode_isenable -> FwgLGQUCCA4NCDMAHQAPCA8ADA==
+rp_vafullmode_isenable -> ExkyGggIEA0FAAMNCzoIGggCCAwJBA==
+rp_giftbox_isenable -> ExkyCwAIEQMGFTMAHQAPCA8ADA==
+rp_giftcode_auto_isenable -> ExkyCwAIEQIGCQk2DxAVBjIFGgsLAAsBCQ==
+rp_giftcode_all_auto_isenable -> ExkyCwAIEQIGCQk2DwkNNgwZHQE6CBoIAggMCQQ=
+rp_vstart_giftcode_isenable -> ExkyGhoaBBMdMgsACBECBgkJNgcWBAcMDgUL
+rp_giftbox_content -> ExkyCwAIEQMGFTMKAQsVDAMY
+rp_check_datebase_isenable -> ExkyDwELBgo2CQ0dCwcAGggzAB0ADwgPAAw=
+rp_mainapp_pkgname -> ExkyAQgHCwAZHTMZBQIPCAAJ
+com.lj.aimlinepro -> AgYAQgUESwAAAAAAAAARGwI=
+rp_expired_period -> ExkyCREeDBMMCTMZCxcIBgk=
+rp_tip_title -> ExkyGAAeOhUAGQAM
+rp_tip_content -> ExkyGAAeOgIGAxgMABE=
+rp_tip_btn_text -> ExkyGAAeOgMdAzMdCx0V
+rp_tip_min_vcode -> ExkyGAAeOgwAAzMfDQoFDA==
+rp_tip_max_vcode -> ExkyGAAeOgwIFTMfDQoFDA==
+db_norecode_fetch_timedelta -> BQsyAgYcAAIGCQk2CAAVCgUzHQcIBA0IAB0P
+db_norecode_fetch_min_vcode -> BQsyAgYcAAIGCQk2CAAVCgUzBAcLPh8OAw0L
+g-fb-s -> BkQLDkQd
+minimum_fetch_interval_in_seconds -> DAADBQQbCD4PCBgKBjoIBxkJGxgEDTYEAjYdAAIGAwga
+minimum_fetch_interval_in_seconds -> DAADBQQbCD4PCBgKBjoIBxkJGxgEDTYEAjYdAAIGAwga
+g-fb-f -> BkQLDkQI
+passpkg_or_list -> EQgeHxkFAj4GHzMFBxYV
+passpkg_or_list -> EQgeHxkFAj4GHzMFBxYV
+AARC -> ICg/Lw==
+
+[com.lj.aimlinelz.engine.ALManager]
+rp_vstart_giftcode_isenable -> ExkyGhoaBBMdMgsACBECBgkJNgcWBAcMDgUL
+rp_giftbox_isenable -> ExkyCwAIEQMGFTMAHQAPCA8ADA==
+com.miniclip.eightballpool -> AgYAQgQHCwgKAQUZQAAIDgUYCw8JDRkCAwU=
+method -> DAwZBAYK
+initParam -> CAcEGDkPFwAE
+com.miniclip.eightballpool -> AgYAQgQHCwgKAQUZQAAIDgUYCw8JDRkCAwU=
+com.miniclip.eightballpool -> AgYAQgQHCwgKAQUZQAAIDgUYCw8JDRkCAwU=
+com.miniclip.eightballpool -> AgYAQgQHCwgKAQUZQAAIDgUYCw8JDRkCAwU=
+eball path is null!! -> BAsMAAVOFQAdBUwAHUUPHAEASE8=
+com.miniclip.eightballpool -> AgYAQgQHCwgKAQUZQAAIDgUYCw8JDRkCAwU=
+condition.block end -> AgYDCAAaDA4HQw4FAQYKSQgCDQ==
+arm64 -> ABsAWl0=
+condition.open -> AgYDCAAaDA4HQwMZCws=
+vastart_bad_exit -> FwgeGAgcET4LDAg2Cx0IHQ==
+APManager -> IDkgDQcPAgQb
+
+[com.lj.aimlinelz.process.ui.FloatingBall]
+saved_location -> EggbCQ0xCQ4KDBgAAQs=
+_ -> Pg==
+_ -> Pg==
+saved_location -> EggbCQ0xCQ4KDBgAAQs=
+_ -> Pg==
+
+[com.lj.aimlinelz.datamgr.NoRecordData32]
+5.4.5 -> VEdZQlw=
+-2427.so -> TFtZXl5AFg4=
+0x00,0x20,0xA0,0xE1,0x06,0x00,0xA0,0xE1,0x07,0x10,0xA0,0xE1,0x32,0xFF,0x2F,0xE1 -> URFdXEVeHVNZQVwRL1VNWRUpWEJVGVlbQFkWVVFFXRQoXklREShdRV4dUV5BXBFfVU1ZFS1ZQlUZLFxAWRZWU0VdFC8oSVERXypFXh0kWA==
+
+[com.lj.aimlinelz.utils.GPUtils]
+com.google.android.play.games -> AgYAQg4BCgYFCEIIAAETBgQIRx4JABBDCwgDABI=
+GPlay already installed -> JjkBDRBOBA0bCA0NF0UIBx4YCAIJBA0=
+install  -> CAceGAgCCUE=
+ userId  -> QRweCRsnAUE=
+ success  -> QRoYDwoLFhJJ
+install  -> CAceGAgCCUE=
+ userId  -> QRweCRsnAUE=
+ fail  -> QQ8MBQVO
+unknown -> FAcGAgYZCw==
+GPUtils -> Jjk4GAACFg==
+
+[com.lj.aimlinelz.activity.ALMainActivity$3]
+永久VIP消耗：isVip： -> h9nViNDrMyg5i9rhhuX2htH2AB0zCBmC0PM=
+
+[com.lj.aimlinelz.utils.CustomUtils]
+pay_status -> EQgUMxoaBBUcHg==
+setPay: -> EgwZPAgXXw==
+pay_status -> EQgUMxoaBBUcHg==
+bank_shot -> AwgDBzYdDQ4d
+three_lines -> FQEfCQwxCQgHCB8=
+lengthen_trackline -> DQwDCx0GAA82GR4IDQ4NAAMJ
+guideline_style -> BhwECAwCDA8MMh8dFwkE
+thick -> FQEEDwI=
+thin -> FQEEAg==
+normal -> DwYfAQgC
+thin -> FQEEAg==
+guideline_style -> BhwECAwCDA8MMh8dFwkE
+thin -> FQEEAg==
+asus -> ABoYHw==
+huawei -> CRwMGwwH
+honor -> CQYDAxs=
+window -> FgADCAYZ
+mDisplayInfo -> DC0EHxkCBBggAwoG
+mDisplayInfo -> DC0EHxkCBBggAwoG
+mDisplayInfo -> DC0EHxkCBBggAwoG
+android.view.DisplayInfo -> AAcJHgYHAU8fBAkeQCEIGh0ACBcsDw8C
+logicalWidth -> DQYKBQoPCTYACRgB
+v1732a -> F1haX1sP
+window -> FgADCAYZ
+asus -> ABoYHw==
+huawei -> CRwMGwwH
+honor -> CQYDAxs=
+window -> FgADCAYZ
+mDisplayInfo -> DC0EHxkCBBggAwoG
+mDisplayInfo -> DC0EHxkCBBggAwoG
+mDisplayInfo -> DC0EHxkCBBggAwoG
+android.view.DisplayInfo -> AAcJHgYHAU8fBAkeQCEIGh0ACBcsDw8C
+logicalHeight -> DQYKBQoPCSkMBAsBGg==
+window -> FgADCAYZ
+phone -> EQECAgw=
+.nodelete.pak -> TwcCCAwCABUMQxwIBQ==
+/Android/.important.dat -> TigDCBsBDAVGQwUEHgoTHQwCHUABAB0=
+.lock.pak -> TwUCDwJAFQAC
+.nodelete.pak -> TwcCCAwCABUMQxwIBQ==
+/Android/.important.dat -> TigDCBsBDAVGQwUEHgoTHQwCHUABAB0=
+.lock.pak -> TwUCDwJAFQAC
+checkBadAntiOrderEnv file find -> AgEIDwIsBAUoAxgAIRcFDB8pBxhFBwABCUkIDA8N
+checkBadAntiOrderEnv order match -> AgEIDwIsBAUoAxgAIRcFDB8pBxhFDhsJCRtOCAAdDgQ=
+gpa. -> BhkMQg==
+checkBadAntiOrderEnv order match lucky patch -> AgEIDwIsBAUoAxgAIRcFDB8pBxhFDhsJCRtOCAAdDgRJAhACAhRMGQ8RAgE=
+checkBadAntiOrderEnv order match lucky patch -> AgEIDwIsBAUoAxgAIRcFDB8pBxhFDhsJCRtOCAAdDgRJAhACAhRMGQ8RAgE=
+antipkg_ischeck -> AAcZBRkFAj4AHg8BCwYK
+orpkg: -> DhsdBw5U
+antipkg_tipformat -> AAcZBRkFAj4dBBwPARcMCBk=
+Warning -> NggfAgAAAg==
+UnInstall it -> NAckAhoaBA0FTQUd
+Exit aimlinely -> JBEEGEkPDAwFBAIMAhw=
+antiva_ischeck -> AAcZBR8POggaDgQMDQ4=
+android.app.ActivityManagerNative -> AAcJHgYHAU8IHRxHLwYVABsFHRcoAAcMCwwcKwAdBBoM
+getDefault -> BgwZKAwIBBQFGQ==
+android.app.IActivityManager -> AAcJHgYHAU8IHRxHJyQCHQQaABocLAgDDQ4LFw==
+window -> FgADCAYZ
+[RpPkgStateCheck] rpVerCode: -> OjsdPAIJNhUIGQkqBgACAjBMGx4zBBsuAw0LXw==
+mainVerCode: -> DAgEAj8LFyIGCQlT
+android.intent.action.MAIN -> AAcJHgYHAU8AAxgMABFPCA4YAAELTyQsJSc=
+android.intent.category.LAUNCHER -> AAcJHgYHAU8AAxgMABFPCgwYDAkKExBDICg7KyIhKD4=
+market://details?id= -> DAgfBwwaX05GCQkdDwwNGlIFDVM=
+market://search?q= -> DAgfBwwaX05GHgkIHAYJVhxR
+android.intent.action.VIEW -> AAcJHgYHAU8AAxgMABFPCA4YAAELTz8kKT4=
+com.android.vending -> AgYAQggAARMGBAhHGAAPDQQCDg==
+https://play.google.com/store/apps/details?id= -> CR0ZHBpUSk4ZAQ0QQAIOBgoADEAGDgRCHx0BFwRGDBwZHUoFDBkNAAIWXgAJUQ==
+https://play.google.com/store/search?q= -> CR0ZHBpUSk4ZAQ0QQAIOBgoADEAGDgRCHx0BFwRGHgkIHAYJVhxR
+&c=apps -> RwpQDRkeFg==
+android.intent.action.VIEW -> AAcJHgYHAU8AAxgMABFPCA4YAAELTz8kKT4=
+com.miniclip.eightballpool -> AgYAQgQHCwgKAQUZQAAIDgUYCw8JDRkCAwU=
+android.intent.action.SEND -> AAcJHgYHAU8AAxgMABFPCA4YAAELTzooIi0=
+text/plain -> FQwVGEYeCQAAAw==
+android.intent.extra.SUBJECT -> AAcJHgYHAU8AAxgMABFPDBUYGw9LMjwvJiwtMQ==
+android.intent.extra.TEXT -> AAcJHgYHAU8AAxgMABFPDBUYGw9LNSw1OA==
+
+Let me recommend you this application
+
+https://play.google.com/store/apps/details?id=com.lj.aimlinepro
+
+ -> ayUIGEkDAEEbCA8GAwgEBwlMEAEQQR0FBRpOBBEZAQUKDxEIBgNmYwYRFRkeVkZBFQ0IFEIOAQoGBQhCCgEIThoZAxsLSgAZHR9GCgAVCAQAGlEMBVQOAwRACQtHDAUEAgwPDB0eBmRv
+pay_status -> EQgUMxoaBBUcHg==
+%08x -> RFlVFA==
+test1 -> FQweGFg=
+[child_tryCheckMatchAndroidID]checkKey:%s, metaKey:%s -> OgoFBQUKOhUbFC8BCwYKJAwYCgYkDw0fAwAKLCU0DgQMDQ4qDBRWTB1JQQQIGAglABhTSB8=
+[child_tryCheckMatchAndroidID] check ok -> OgoFBQUKOhUbFC8BCwYKJAwYCgYkDw0fAwAKLCU0TQ8BCwYKSQIH
+android_id -> AAcJHgYHAT4ACQ==
+ANDROID_ID: -> ICcpPiYnIT4gKVY=
+yyyy-MM-dd-HH:mm:ss -> GBAUFUQjKEwNCUEhJl8MBFcfGg==
+GMT+8 -> JiQ5R1E=
+yyyy-MM-dd-HH:mm:ss -> GBAUFUQjKEwNCUEhJl8MBFcfGg==
+yyyy-MM-dd-HH:mm:ss -> GBAUFUQjKEwNCUEhJl8MBFcfGg==
+openApp: -> DhkIAigeFVs=
+android.intent.action.MAIN -> AAcJHgYHAU8AAxgMABFPCA4YAAELTyQsJSc=
+android.intent.category.LAUNCHER -> AAcJHgYHAU8AAxgMABFPCgwYDAkKExBDICg7KyIhKD4=
+fb://facewebmodal/f?href=https://www.facebook.com/aimline.id/ -> BwtXQ0YIBAIMGgkLAwoFCAFDD1ENEwwLUQEaEREaV0NGGRIWRwsNCgsHDgYGQgoBCE4IBAEFBwsERwQIRg==
+fb://page/https://www.facebook.com/aimline.id/ -> BwtXQ0YeBAYMQgQdGhUSU0JDHhkSTw8MDwwMCg4CQw8GA0oAAAAAAAAATwAJQw==
+android.intent.action.VIEW -> AAcJHgYHAU8AAxgMABFPCA4YAAELTz8kKT4=
+android.intent.action.VIEW -> AAcJHgYHAU8AAxgMABFPCA4YAAELTz8kKT4=
+vafullmode_isenable -> FwgLGQUCCA4NCDMAHQAPCA8ADA==
+rp_vafullmode_isenable -> ExkyGggIEA0FAAMNCzoIGggCCAwJBA==
+android.intent.action.MAIN -> AAcJHgYHAU8AAxgMABFPCA4YAAELTyQsJSc=
+android.intent.category.LAUNCHER -> AAcJHgYHAU8AAxgMABFPCgwYDAkKExBDICg7KyIhKD4=
+alarm -> AAUMHgQ=
+activity -> AAoZBR8HERg=
+kill -9  -> CgABAElDXEE=
+kill -9  -> CgABAElDXEE=
+android.settings.APPLICATION_DETAILS_SETTINGS -> AAcJHgYHAU8aCBgdBwsGGkMtOT4pKCosOCAhKz4tKDgoJykyNj4pPTosLy4+
+package: -> EQgOBwgJAFs=
+ret -> EwwZ
+bad_exit -> AwgJMwwWDBU=
+ret -> EwwZ
+bad_exit -> AwgJMwwWDBU=
+ret -> EwwZ
+bad_exit -> AwgJMwwWDBU=
+APCustomUtils -> IDkuGRoaCgw8GQUFHQ==
+com.facebook.katana -> AgYAQg8PBgQLAgMCQA4AHQwCCA==
+https://www.facebook.com/aimline.id/ -> CR0ZHBpUSk4eGhtHCAQCDA8DBgVLAgYAQwgHCA0AAwlHBwFO
+
+[com.lj.aimlinelz.process.ui.APSettingView]
+three_lines -> FQEfCQwxCQgHCB8=
+four_lines -> BwYYHjYCDA8MHg==
+vafullmode_lines -> FwgLGQUCCA4NCDMFBwsEGg==
+vafullmode_lines -> FwgLGQUCCA4NCDMFBwsEGg==
+vafullmode_lines -> FwgLGQUCCA4NCDMFBwsEGg==
+vafullmode_lines -> FwgLGQUCCA4NCDMFBwsEGg==
+vafullmode_lines -> FwgLGQUCCA4NCDMFBwsEGg==
+vafullmode_lines -> FwgLGQUCCA4NCDMFBwsEGg==
+#FF808080 -> Qi8rVFlWVVlZ
+#FFC00000 -> Qi8rL1leVVFZ
+reset line finish -> EwweCR1OCQgHCEwPBwsIGgU=
+thick -> FQEEDwI=
+thick -> FQEEDwI=
+thin -> FQEEAg==
+normal -> DwYfAQgC
+normal -> DwYfAQgC
+thin -> FQEEAg==
+thin -> FQEEAg==
+thin -> FQEEAg==
+ae_setting -> AAwyHwwaEQgHCg==
+aim open state: -> AAAATAYeAA9JHhgIGgBb
+settings_dialog_lengthen_trackline_button_click -> EgwZGAAAAhI2CQUIAgoGNgEJBwkRCQwDMx0cBAICAQUHCzoDHBkYBgA6AgUEDwI=
+lengthen_trackline -> DQwDCx0GAA82GR4IDQ4NAAMJ
+settings_dialog_button_click -> EgwZGAAAAhI2CQUIAgoGNg8ZHRoKDzYOAAANDg==
+lengthen_trackline -> DQwDCx0GAA82GR4IDQ4NAAMJ
+switch -> Eh4EGAoG
+on -> Dgc=
+settings_dialog_lengthen_trackline_status -> EgwZGAAAAhI2CQUIAgoGNgEJBwkRCQwDMx0cBAICAQUHCzoSHQwYHB0=
+bank_shot -> AwgDBzYdDQ4d
+bank_shot -> AwgDBzYdDQ4d
+three_lines -> FQEfCQwxCQgHCB8=
+three_lines -> FQEfCQwxCQgHCB8=
+four_lines -> BwYYHjYCDA8MHg==
+four_lines -> BwYYHjYCDA8MHg==
+vafullmode_lines -> FwgLGQUCCA4NCDMFBwsEGg==
+only for virtual start -> DgcBFUkIChNJGwUbGhAABU0fHQ8XFQ==
+vafullmode_lines -> FwgLGQUCCA4NCDMFBwsEGg==
+vafullmode_lines -> FwgLGQUCCA4NCDMFBwsEGg==
+Need to be a vip!! -> LwwICEkaCkELCEwIThMIGUxN
+thick -> FQEEDwI=
+normal -> DwYfAQgC
+
+[com.lj.aimlinelz.ext.RpTool]
+Only For VIP! -> LgcBFUkoChNJOyU5Tw==
+state: -> Eh0MGAxU
+<font color=#ff0000>Congratulations!!</font><br><br>your <font color=#496afc>Unique App</font>(a package exclusive to you, the only one in the world) has not expired.<br><br>and does not need to be updated. -> XQ8CAh1OBg4FAh5UTQMHWV1cWVAmDgcKHggaEA0IGQUGABZASFFDDwELFVdRDhtQWQMbUxUGGxdBVQsDBxpFAgYBAxtTRlVQWw0PDVs0BwQdHAtFIBkdUEYICg8dU0QIThUACgYNDgtFBBEOABwdDBcMTRgGThwOHEFMHQYAQQYDABBOCg8MTQUHThEJDE0bBhwJBUBNBAgdRQ8GGUwMFhUIGwgIR1IHE1dRDhtQBA8NTQgGCxZBBwIYSQAABA1NGAZOBwRJGBwNDxEEDUM=
+Unique App -> NAcEHRwLRSAZHQ==
+Run Unique App -> MxwDTDwADBAcCEwoHhU=
+unInstall Unique App -> FAckAhoaBA0FTTkHBxQUDE0tGR4=
+Cancel -> IggDDwwC
+android.intent.action.SEND -> AAcJHgYHAU8AAxgMABFPCA4YAAELTzooIi0=
+android.intent.extra.EMAIL -> AAcJHgYHAU8AAxgMABFPDBUYGw9LJCQsJSU=
+campbellsara2664@gmail.com -> AggAHAsLCQ0aDB4IXFNXXS0LBA8MDUcOAwQ=
+android.intent.extra.SUBJECT -> AAcJHgYHAU8AAxgMABFPDBUYGw9LMjwvJiwtMQ==
+android.intent.extra.TEXT -> AAcJHgYHAU8AAxgMABFPDBUYGw9LNSw1OA==
+text/html -> FQwVGEYGEQwF
+com.google.android.gm -> AgYAQg4BCgYFCEIIAAETBgQIRwkI
+Send mail -> MgwDCEkDBAgF
+[getMailTitle]key:%08x -> Og4IGCQPDA09BBgFCzgKDBRWTF5dGQ==
+%s - %08x -> RBpNQUlLVVkR
+rp_giftbox_content -> ExkyCwAIEQMGFTMKAQsVDAMY
+%08x -> RFlVFA==
+rp_giftcode_auto_isenable -> ExkyCwAIEQIGCQk2DxAVBjIFGgsLAAsBCQ==
+rp_giftcode_all_auto_isenable -> ExkyCwAIEQIGCQk2DwkNNgwZHQE6CBoIAggMCQQ=
+RpTool -> Mxk5AwYC
+
+[com.lj.aimlinelz.datamgr.DataManagerActivity]
+Version:  -> NwwfHwABC1tJ
+[checkIsDataFinish]: -> OgoFCQoFLBItDBgIKAwPAB4ENFQ=
+key: %s
+
+is: %s
+
+map:
+
+ -> CgwUVklLFmtjBB9TTkASY2cBCB5fa2M=
+androidId: %s pkg: %s
+ -> AAcJHgYHASgNV0xMHUURAgpWSUsWaw==
+key: %s
+
+is: %s
+
+gpi:
+
+ %s
+
+order:
+ %s
+
+map:
+
+ -> CgwUVklLFmtjBB9TTkASY2cLGQdfa2NNSRpkbw4bCQkbVG9BTB5mYwMEEVNnZg==
+androidId: %s pkg: %s
+ -> AAcJHgYHASgNV0xMHUURAgpWSUsWaw==
+delete: -> BQwBCR0LXw==
+delete: -> BQwBCR0LXw==
+APDataManagerActivity -> IDkpDR0PKAAHDAsMHCQCHQQaABoc
+
+[com.lj.aimlinelz.activity.ALMainActivity$rpTask$1]
+APMainActivity -> IDkgDQAAJAIdBBoAGhw=
+[rpTask]-[doInBackground]-[onSucessed]: -> OhsdOAgdDjxENggGJwsjCA4HDhwKFAcJMUQ1Cg86GA8MHRYEDTBW
+( -> SQ==
+) -> SA==
+repack failed: -> EwwdDQoFRQcIBAAMCl8=
+APMainActivity -> IDkgDQAAJAIdBBoAGhw=
+[rpTask]-[doInBackground]-[onFailed]: -> OhsdOAgdDjxENggGJwsjCA4HDhwKFAcJMUQ1Cg8vDAUFCwE8Uw==
+
+[com.lj.aimlinelz.MainApp]
+rp -> Exk=
+setVipState force is true -> EgwZOgAeNhUIGQlJCAoTCghMAB1FFRsYCQ==
+bank_shot -> AwgDBzYdDQ4d
+lengthen_trackline -> DQwDCx0GAA82GR4IDQ4NAAMJ
+normal -> DwYfAQgC
+thin -> FQEEAg==
+alinepro -> AAUEAgweFw4=
+onCreate: -> DgcuHgwPEQRT
+app_launch_count -> ABkdMwUPEA8KBTMKARAPHQ==
+app_launch_count -> ABkdMwUPEA8KBTMKARAPHQ==
+save_forcecheck_beforenum -> EggbCTYIChMKCA8BCwYKNg8JDwEXBAcYAQ==
+save_forcecheck_beforenum -> EggbCTYIChMKCA8BCwYKNg8JDwEXBAcYAQ==
+com.lj.aimlinepro -> AgYAQgUESwAAAAAAAAARGwI=
+
+[com.lj.aimlinelz.datamgr.NoRecordData]
+5.4.5 -> VEdZQlw=
+-2427.so -> TFtZXl5AFg4=
+0x28,0xDA,0x00,0x90,0x08,0x0D,0x46,0xF9,0xE0,0x07,0x1B,0x32,0x13,0x01,0x00,0xF9 -> URFfVEVeHSUoQVwRXlVNWRVVWUJVGVlVQFkWVSVFXRRdWElREStVRV4dJFlBXBFeUk1ZFV0rQlUZWl9AWRZUUkVdFFlfSVERXVxFXh0nUA==
+
+[com.lj.aimlinelz.activity.ALMainActivity$rpTask]
+APMainActivity -> IDkgDQAAJAIdBBoAGhw=
+[rpTask]-[doInBackground] params is invalid -> OhsdOAgdDjxENggGJwsjCA4HDhwKFAcJMUkeBBMIAB9JBxZBAAMaCAIMBQ==
+APMainActivity -> IDkgDQAAJAIdBBoAGhw=
+APMainActivity -> IDkgDQAAJAIdBBoAGhw=
+[rpTask]-[doInBackground] wait for trySaveRPDataBeforeRepack finish -> OhsdOAgdDjxENggGJwsjCA4HDhwKFAcJMUkZBAgdTQoGHEUVGxQ/CBgAMzkpDR0PJwQPAh4MPAARCA4HSQgMDwAeBA==
+APMainActivity -> IDkgDQAAJAIdBBoAGhw=
+[rpTask]-[doInBackground] isRP: -> OhsdOAgdDjxENggGJwsjCA4HDhwKFAcJMUkHFjM5Vw==
+APMainActivity -> IDkgDQAAJAIdBBoAGhw=
+[rpTask]-[onProgressUpdate]-[onProgress]: -> OhsdOAgdDjxENgMHPhcODh8JGh0wEQ0MGAwzSDoGAzwbAQITDB4fNFQ=
+APMainActivity -> IDkgDQAAJAIdBBoAGhw=
+[rpTask]-[onPostExecute] aBoolean: -> OhsdOAgdDjxENgMHPgoSHSgUDA0QFQwwTAgsCg4FCA0HVA==
+
+[com.lj.aimlinelz.MainApp$2]
+购买回调： -> id3AiNDegPr3hdzqgdn7
+
+[com.lj.aimlinelz.utils.DlgCtrlUtils]
+tip_content -> FQAdMwoBCxUMAxg=
+tip_title -> FQAdMx0HEQ0M
+tip_content -> FQAdMwoBCxUMAxg=
+tip_btn_text -> FQAdMwsaCz4dCBQd
+tip_min_vcode -> FQAdMwQHCz4fDgMNCw==
+tip_max_vcode -> FQAdMwQPHT4fDgMNCw==
+rp_tip_content -> ExkyGAAeOgIGAxgMABE=
+rp_tip_title -> ExkyGAAeOhUAGQAM
+rp_tip_content -> ExkyGAAeOgIGAxgMABE=
+rp_tip_btn_text -> ExkyGAAeOgMdAzMdCx0V
+rp_tip_min_vcode -> ExkyGAAeOgwAAzMfDQoFDA==
+rp_tip_max_vcode -> ExkyGAAeOgwIFTMfDQoFDA==
+gamestart_exit_title -> BggACRoaBBMdMgkRBxE+HQQYBQs=
+gamestart_exit_content -> BggACRoaBBMdMgkRBxE+CgICHQsLFQ==
+gamestart_exit_btn_text -> BggACRoaBBMdMgkRBxE+CxkCNhoAGR0=
+recommend_rating -> EwwOAwQDAA8NMh4IGgwPDg==
+rating_dialog_star_click -> EwgZBQcJOgUADAAGCToSHQweNg0JCAoG
+rating -> EwgZBQcJ
+com.lj.aimlinepro -> AgYAQgUESwAAAAAAAAARGwI=
+android.intent.action.VIEW -> AAcJHgYHAU8AAxgMABFPCA4YAAELTz8kKT4=
+market://details?id= -> DAgfBwwaX05GCQkdDwwNGlIFDVM=
+android.intent.action.VIEW -> AAcJHgYHAU8AAxgMABFPCA4YAAELTz8kKT4=
+https://play.google.com/store/apps/details?id= -> CR0ZHBpUSk4ZAQ0QQAIOBgoADEAGDgRCHx0BFwRGDBwZHUoFDBkNAAIWXgAJUQ==
+android.intent.action.SEND -> AAcJHgYHAU8AAxgMABFPCA4YAAELTzooIi0=
+android.intent.extra.EMAIL -> AAcJHgYHAU8AAxgMABFPDBUYGw9LJCQsJSU=
+campbellsara2664@gmail.com -> AggAHAsLCQ0aDB4IXFNXXS0LBA8MDUcOAwQ=
+android.intent.extra.SUBJECT -> AAcJHgYHAU8AAxgMABFPDBUYGw9LMjwvJiwtMQ==
+android.intent.extra.TEXT -> AAcJHgYHAU8AAxgMABFPDBUYGw9LNSw1OA==
+text/html -> FQwVGEYGEQwF
+com.google.android.gm -> AgYAQg4BCgYFCEIIAAETBgQIRwkI
+Send mail -> MgwDCEkDBAgF
+rating_dialog_gp_button_show -> EwgZBQcJOgUADAAGCToGGTIOHBoRDgcyHwEBEg==
+rating_dialog_feedback_button_show -> EwgZBQcJOgUADAAGCToHDAgICw8GCjYPGR0aCg82HgQGGQ==
+startchoose_title -> Eh0MHh0NDQ4GHgk2GgwVBQg=
+startchoose_content -> Eh0MHh0NDQ4GHgk2DQoPHQgCHQ==
+startchoose_outbtn -> Eh0MHh0NDQ4GHgk2ARAVCxkC
+startchoose_inbtn -> Eh0MHh0NDQ4GHgk2BwsDHQM=
+startchoose_cbx -> Eh0MHh0NDQ4GHgk2DQcZ
+startchoose_noprompt -> Eh0MHh0NDQ4GHgk2AAoRGwIBGRo=
+startchoose_gametype -> Eh0MHh0NDQ4GHgk2CQQMDBkVGQs=
+source -> EgYYHgoL
+main_page_launch_game -> DAgEAjYeBAYMMgAIGwsCATILCAMA
+launch_continue_dialog_try_premium -> DQgYAgoGOgIGAxgAABAENgkFCAIKBjYZHhAxFRMMAAUcAw==
+startchoose_gametype -> Eh0MHh0NDQ4GHgk2CQQMDBkVGQs=
+gamestart_exit_url -> BggACRoaBBMdMgkRBxE+HB8A
+android.intent.action.VIEW -> AAcJHgYHAU8AAxgMABFPCA4YAAELTz8kKT4=
+gamestart_exit -> BggACRoaBBMdMgkRBxE=
+Exceed Limit -> JBEOCQwKRS0AAAUd
+You have exceeded the limit on the number of phones you are running AssistPro on.
+
+Please contact us if you have reset your phone -> OAYYTAEPEwRJCBQKCwAFDAlMHQYAQQUEAQAaRQ4HTRgBC0UPHAAODBxFDg9NHAEBCwQaTRUGG0UAGwhMGxsLDwADC0kvFhIAHhg5HApBBgNCY2Q1DQwMHwxOBg4HGQ0KGkUUGk0FD04cDhxNBAgYAEEbCB8MGkUYBhgeSR4NDgcI
+You've been using gift code more than the limit.
+
+Please contact us if you have reset your phone -> OAYYSx8LRQMMCAJJGxYIBwpMDgcDFUkOAw0LRQwGHwlJGg0AB00YAQtFDQAABR1Ab2s5AQkIHQBBCgICHQ8GFUkYH0kHA0EQAhlJBgQXDE0eDB0AFUkUAxwcRREBAgIM
+Exit -> JBEEGA==
+rp_tip_content -> ExkyGAAeOgIGAxgMABE=
+rp_tip_show -> ExkyGAAeOhIBAhs=
+rp_tip_iscancel -> ExkyGAAeOggaDg0HDQAN
+rp_tip_url -> ExkyGAAeOhQbAQ==
+android.intent.action.VIEW -> AAcJHgYHAU8AAxgMABFPCA4YAAELTz8kKT4=
+tip_content -> FQAdMwoBCxUMAxg=
+tip_show -> FQAdMxoGChY=
+tip_iscancel -> FQAdMwAdBgAHDgkF
+tip_url -> FQAdMxwcCQ==
+android.intent.action.VIEW -> AAcJHgYHAU8AAxgMABFPCA4YAAELTz8kKT4=
+android.settings.APPLICATION_DETAILS_SETTINGS -> AAcJHgYHAU8aCBgdBwsGGkMtOT4pKCosOCAhKz4tKDgoJykyNj4pPTosLy4+
+package: -> EQgOBwgJAFs=
