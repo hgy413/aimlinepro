@@ -1,0 +1,21 @@
+参考资料：
+
+aab的加固原理可以参考：
+
+新一代AAB框架下的安全加固之道：https://dun.163.com/news/p/b97d2d26308e454eb45c46e23706bef9
+
+App bundle(aab包)如何签名并生成签名工具：https://fairguard.github.io/2021/03/15/aab_bundle_sign
+
+2.自己比对1.6.3(org)和1.6.3(ajm)，可以确认
+  改变的只有dex、androidmanifest.xml、和 assets文件夹多了一些文件。
+  尝试以下操作
+  a.解压1.6.3(org)文件夹及1.6.3(ajm)文件夹
+  b.把1.6.3(ajm)文件夹的dex、androidmanifest.xml、和 assets 复制到1.6.3(org)文件夹
+  c.用zip压缩1.6.3(org)文件夹，改成apk后缀，签名，确认主包和随机包都正常
+  
+ 3.比对1.6.3(org)和1.6.3(ajm)的androidmanifest.xml，可以确认
+ android:name="com.hj.assistpro.MainApp" 变成 android:name="s.h.e.l.l.S"
+
+ android:appComponentFactory="androidx.core.app.CoreComponentFactory" 变成 android:appComponentFactory="s.h.e.l.l.A"
+ 
+ 
