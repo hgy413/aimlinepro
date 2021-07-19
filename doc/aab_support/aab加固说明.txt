@@ -16,7 +16,7 @@ google 官方文档： https://developer.android.google.cn/studio/command-line/b
   c.用zip压缩1.6.3(org)文件夹，改成apk后缀，签名，确认主包和随机包都正常
   
  3.比对1.6.3(org)和1.6.3(ajm)的androidmanifest.xml，可以确认
- android:name="com.hj.assistpro.MainApp" 变成 android:name="s.h.e.l.l.S"
+ android:name="com.lj.aimlinelz.MainApp" 变成 android:name="s.h.e.l.l.S"
 
  android:appComponentFactory="androidx.core.app.CoreComponentFactory" 变成 android:appComponentFactory="s.h.e.l.l.A"
  
@@ -27,6 +27,29 @@ google 官方文档： https://developer.android.google.cn/studio/command-line/b
   install_device_apks.bat运行可以安装到被连接设备
   create_one_apk.bat可以生成单个apk，而且这个apk可以直接生成可用的随机包
   install_all_apks.bat和 install_device_apks.bat的效果一样，得到的
+  
+  可以确认， universal的apk解压得到的dex和aab解压得到的dex是相同的
+  
+  尝试把universal的apk使用爱加密加固一次
+  
+4.使用MT工具，直接 把 dex 和 assets 复制替换过去，确认aab仍是正常的（生成的universal.apk改掉manifest就可以正常运行）， 不要尝试解压后再拷贝 ，那样会有问题
+  再运行 create_pb_apk.bat 生成 test_ajm_pb.apk（pb格式） ，使用MT工具，直接把test_ajm_pb.apk中的androidmanifest.xml复制过去，收工
+
+  改变的其实是：
+  android:name="com.lj.aimlinelz.MainApp" 变成 android:name="s.h.e.l.l.S"
+  android:appComponentFactory="androidx.core.app.CoreComponentFactory" 变成 android:appComponentFactory="s.h.e.l.l.A"
+  
+  将aab以zip方式重新打包回去，改名为test_ajm.aab
+  
+5.切换到aab_sig目录，运行sign_aab.bat生成可提交的包
+
+
+
+C:/Users/hgy413/AppData/Local/Android/Sdk/build-tools/30.0.3/aapt2.exe convert --output-format proto -o test_ajm1.apk test_ajm.apk
+  
+  
+  
+  
   
   
  
