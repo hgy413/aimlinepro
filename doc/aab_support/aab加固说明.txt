@@ -21,7 +21,13 @@ google 官方文档： https://developer.android.google.cn/studio/command-line/b
  android:appComponentFactory="androidx.core.app.CoreComponentFactory" 变成 android:appComponentFactory="s.h.e.l.l.A"
  
 3.测试安装
+  create_all_apks.bat运行可以生成所有设备的apks
+  install_all_apks.bat运行可以安装到被连接设备
   create_device_apks.bat运行可以生成被连接设备的apks
   install_device_apks.bat运行可以安装到被连接设备
+  create_one_apk.bat可以生成单个apk，而且这个apk可以直接生成可用的随机包
+  install_all_apks.bat和 install_device_apks.bat的效果一样，得到的
+  
+  
  
  
