@@ -62,11 +62,27 @@ proportionbase:1.600000, proportion:3.470154
 
 
 32位：
+同样方式：
+v16 = 1.7007874;
+v17 = 1.7007874;
+if ( *sub_20F0CC4() == 1 )
+v17 = ((COERCE_FLOAT(sub_1F5EF8C()) + -1.3333) * 1.32) + 3.11811024;
+v18 = v17 * *(v12 + 80);
+if ( *sub_20F0CC4() == 1 )
+v16 = ((COERCE_FLOAT(sub_1F5EF8C()) + -1.3333) * 1.32) + 3.11811024;
 
+这个就看起来64位清楚，首先
+void *sub_20F0CC4()
+{
+  return &unk_372AD70;
+}
+得到key_offset = 0x372AD70
 
-
-
-
+sub_1F5EF8C()进入内部：
+int sub_1F5EF8C(void)
+{
+  return sub_23A690C();
+}
 
 
 
