@@ -1,0 +1,84 @@
+64位：
+在IDA字符串中搜 ProjectedSphere， 直接跳转到引用的函数，F5，可以看到 1.7007874 这个值
+在aimline代码中搜索 1.7007874 位于 Table_Positon_2_GL_Position，可以确认是这个函数有问题
+
+IDA对应伪代码：
+  v20 = sub_35A6AB0();
+  v21 = 1.7007874;
+  v22 = 1.7007874;
+  if ( *v20 == 1 )
+  {
+	sub_343BE58();
+	v22 = ((v23 + -1.3333) * 1.32) + 3.11811024;
+  }
+  v24 = v22 * *(v15 + 88);
+  if ( *sub_35A6AB0() == 1 )
+  {
+	sub_343BE58();
+	v21 = ((v25 + -1.3333) * 1.32) + 3.11811024;
+  }
+  
+ 可以看出关键函数是 sub_35A6AB0，进入内部，其实就是一个地址：
+ void *sub_35A6AB0()
+{
+  return &unk_571CA28;
+}
+
+所以把key_offset 修正为0x571CA28, 打印日志：
+LOGE("[Table_Positon_2_GL_Position] - key:%d, key_off:%08x", key, key_off);
+确认在平板下key值为1，手机下key值为0
+
+同时可以看出
+
+sub_343BE58();
+v22 = ((v23 + -1.3333) * 1.32) + 3.11811024;
+
+这个v22是我们需要拿到的值
+v23没有初始化，肯定是伪代码有问题，上面的sub_343BE58();肯定是有用的，所以进入内部：
+__int64 sub_343BE58(void)
+{
+  return sub_381B570();
+}
+--->
+_int64 sub_381B570()
+{
+  __int64 result; // x0
+  float v1; // [xsp+0h] [xbp-20h]
+  char v2; // [xsp+4h] [xbp-1Ch]
+  __int64 v3; // [xsp+8h] [xbp-18h]
+
+  v3 = *(_ReadStatusReg(ARM64_SYSREG(3, 3, 13, 0, 2)) + 40);
+  if ( *&dword_578A898 == 0.0 )
+  {
+    result = sub_384F070(&v2, &v1);
+    *&dword_578A898 = v1 / *&v2;
+  }
+  *(_ReadStatusReg(ARM64_SYSREG(3, 3, 13, 0, 2)) + 40);
+  return result;
+}
+
+-->猜一个值578A898，把proportion_off = 0x578A898,居然完全正确
+proportionbase:1.600000, proportion:3.470154
+
+
+32位：
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

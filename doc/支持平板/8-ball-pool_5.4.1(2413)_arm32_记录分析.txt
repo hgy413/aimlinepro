@@ -1,0 +1,96 @@
+//游戏内部坐标转屏幕坐标换算
+///获取key_off
+void *sub_20DCCD0()
+{
+  return &unk_36F84F0; //返回key
+}
+//////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////
+///获取proportion
+int sub_238139C()
+{
+  float v0; // s0
+  int result; // r0
+  float v2; // [sp+4h] [bp-Ch]
+  float v3; // [sp+8h] [bp-8h]
+  int v4; // [sp+Ch] [bp-4h]
+
+  v0 = unk_37304CC; ///////////////proportion_off
+  if ( unk_37304CC == 0.0 )
+  {
+    sub_23BAEF4((int *)&v3, (int *)&v2);  //内部获取
+    v0 = v2 / v3;
+    unk_37304CC = v2 / v3;
+  }
+  result = _stack_chk_guard - v4;
+  if ( _stack_chk_guard == v4 )
+    result = LODWORD(v0);
+  return result;
+}
+
+////////////////////////转换
+text:0159EA38 0C 0B 84 ED                       VSTR            D0, [R4,#0x30]
+.text:0159EA3C 02 0B 97 ED                       VLDR            D0, [R7,#8]
+.text:0159EA40 0E 0B 84 ED                       VSTR            D0, [R4,#0x38]
+.text:0159EA44 88 10 C4 E5                       STRB            R1, [R4,#0x88]
+.text:0159EA48 89 20 C4 E5                       STRB            R2, [R4,#0x89]
+.text:0159EA4C 8A 20 C4 E5                       STRB            R2, [R4,#0x8A]
+.text:0159EA50 8B 10 C4 E5                       STRB            R1, [R4,#0x8B]
+.text:0159EA54 8C 10 C4 E5                       STRB            R1, [R4,#0x8C]
+.text:0159EA58 72 10 C4 E5                       STRB            R1, [R4,#0x72]
+.text:0159EA5C 68 20 84 E5                       STR             R2, [R4,#0x68]
+.text:0159EA60 00 10 90 E5                       LDR             R1, [R0]
+.text:0159EA64 04 00 90 E5                       LDR             R0, [R0,#(dword_2D558A4 - 0x2D558A0)]
+.text:0159EA68 44 00 84 E5                       STR             R0, [R4,#0x44]
+.text:0159EA6C 40 10 84 E5                       STR             R1, [R4,#0x40]
+.text:0159EA70 35 01 00 0A                       BEQ             loc_159EF4C
+.text:0159EA74 95 F8 2C EB                       BL              sub_20DCCD0
+.text:0159EA78 B4 9B 9F ED                       VLDR            D9, =1.7007874          ///////////////////////proportion
+.text:0159EA7C 00 00 90 E5                       LDR             R0, [R0]
+.text:0159EA80 49 0B B0 EE                       VMOV.F64        D0, D9
+.text:0159EA84 01 00 50 E3                       CMP             R0, #1
+.text:0159EA88 08 00 00 1A                       BNE             loc_159EAB0
+.text:0159EA8C 7A B1 26 EB                       BL              sub_1F4B07C
+.text:0159EA90 B0 0A 9F ED                       VLDR            S0, =-1.3333
+.text:0159EA94 10 0A 01 EE                       VMOV            S2, R0
+.text:0159EA98 00 0A 31 EE                       VADD.F32        S0, S2, S0
+.text:0159EA9C AE 1A 9F ED                       VLDR            S2, =1.32
+.text:0159EAA0 01 0A 20 EE                       VMUL.F32        S0, S0, S2
+.text:0159EAA4 AD 1B 9F ED                       VLDR            D1, =3.11811024
+.text:0159EAA8 C0 0A B7 EE                       VCVT.F64.F32    D0, S0
+.text:0159EAAC 01 0B 30 EE                       VADD.F64        D0, D0, D1
+.text:0159EAB0
+.text:0159EAB0                   loc_159EAB0                             ; CODE XREF: sub_159E938+150↑j
+.text:0159EAB0 04 80 8D E5                       STR             R8, [SP,#0xD0+var_CC]
+.text:0159EAB4 14 1B 94 ED                       VLDR            D1, [R4,#0x50]
+.text:0159EAB8 01 0B 20 EE                       VMUL.F64        D0, D0, D1
+.text:0159EABC C0 8B B7 EE                       VCVT.F32.F64    S16, D0
+.text:0159EAC0 82 F8 2C EB                       BL              sub_20DCCD0
+.text:0159EAC4 00 00 90 E5                       LDR             R0, [R0]
+.text:0159EAC8 01 00 50 E3                       CMP             R0, #1
+.text:0159EACC 08 00 00 1A                       BNE             loc_159EAF4
+.text:0159EAD0 69 B1 26 EB                       BL              sub_1F4B07C
+.text:0159EAD4 9F 0A 9F ED                       VLDR            S0, =-1.3333
+.text:0159EAD8 10 0A 01 EE                       VMOV            S2, R0
+.text:0159EADC 00 0A 31 EE                       VADD.F32        S0, S2, S0
+.text:0159EAE0 9D 1A 9F ED                       VLDR            S2, =1.32
+.text:0159EAE4 01 0A 20 EE                       VMUL.F32        S0, S0, S2
+.text:0159EAE8 9C 1B 9F ED                       VLDR            D1, =3.11811024
+.text:0159EAEC C0 0A B7 EE                       VCVT.F64.F32    D0, S0
+.text:0159EAF0 01 9B 30 EE                       VADD.F64        D9, D0, D1
+.text:0159EAF4
+.text:0159EAF4                   loc_159EAF4                             ; CODE XREF: sub_159E938+194↑j
+.text:0159EAF4 C9 9B B7 EE                       VCVT.F32.F64    S18, D9
+.text:0159EAF8 74 F8 2C EB                       BL              sub_20DCCD0
+.text:0159EAFC 00 00 90 E5                       LDR             R0, [R0]
+.text:0159EB00 26 1E 8F E2                       ADR             R1, dword_159ED68
+.text:0159EB04 00 1A B7 EE                       VMOV.F32        S2, #1.0
+.text:0159EB08 01 00 50 E3                       CMP             R0, #1
+.text:0159EB0C 28 05 9F E5                       LDR             R0, =(aProjectedspher - 0x159EB1C)
+.text:0159EB10 04 10 81 02                       ADDEQ           R1, R1, #4
+.text:0159EB14 00 00 8F E0                       ADD             R0, PC, R0 ; "ProjectedSphere"
+.text:0159EB18 00 0A 91 ED                       VLDR            S0, [R1]
+.text:0159EB1C 00 0A 89 EE                       VDIV.F32        S0, S18, S0
+.text:0159EB20 00 9A 81 EE                       VDIV.F32        S18, S2, S0
+.text:0159EB24 5D C3 31 EB                       BL              Get_Global
+
