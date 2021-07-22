@@ -85,8 +85,19 @@ int sub_1F5EF8C(void)
 }
 
 
+//----------------------------------------------
+AI识别
 
+确认 mRect 就是对应 黄线的 lineFrame， 也就是球的边框内缩一个球半径
+而 mRect1 就是对应球的边框，mRect相对于mRect1，就是内缩了一个球半径
 
+因为AssistLIneView的mLayoutParams初始化如下：
+mLayoutParams.x = mLocation.x;
+mLayoutParams.y = mLocation.y;
+
+所以要把mRect绘制到正确的位置，就需要
+mRect = 黄线的 lineFrame 
+mRect.offset(-mLocation.x, -mLocation.y); // 测试发现，只有平板需要offset，手机不需要
 
 
 
