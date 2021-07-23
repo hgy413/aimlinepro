@@ -33,7 +33,7 @@ LOGE("[Table_Positon_2_GL_Position] - key:%d, key_off:%08x", key, key_off);
 sub_343BE58();
 v22 = ((v23 + -1.3333) * 1.32) + 3.11811024;
 
-这个v22是我们需要拿到的值
+这个v22是我们需要拿到的值，追加说明，v23 = screenWidth/ScreenHeight (ScreenInfo.java)
 v23没有初始化，肯定是伪代码有问题，上面的sub_343BE58();肯定是有用的，所以进入内部：
 __int64 sub_343BE58(void)
 {
@@ -99,13 +99,42 @@ mLayoutParams.y = mLocation.y;
 mRect = 黄线的 lineFrame 
 mRect.offset(-mLocation.x, -mLocation.y); // 测试发现，只有平板需要offset，手机不需要
 
+代码记录如下：
+startSufaceDraw：
+try {
+	String strFrame = MMKVUtils.getString(Contants.save_rcframe, "");
+	if (!strFrame.isEmpty()) {
+		RectF rcFrame = JSON.parseObject(strFrame, RectF.class);
+		// rcFrame.offset(-mLocation.x, -mLocation.y);
+		Log.e("ALConfig", "from save mRect:" + mRect + " saveFrame:" + rcFrame);
+		mRect.set(rcFrame);
+	}
+} catch (Throwable e) {
+	e.printStackTrace();
+}
 
+LineFragment：
+boolean mIsSaveFrameData = false;
+private void trySaveFrameData(RectF rcFrame) {
+	if (!rcFrame.isEmpty() && mIsSaveFrameData == false) {
+		mIsSaveFrameData = true;
+		Bundle bundle = new Bundle();
+		bundle.putString("rcFrame", JSON.toJSONString(rcFrame));
+		bundle.putString("method", "saveFrame");
+		VirtualEngineCall.invoke(bundle);
+	}
+}
 
-
-
-
-
-
-
+ALConfig：
+if (method.equals("saveFrame")) {
+	saveFrame(param);
+}
+private void saveFrame(Bundle param) {
+	if (param.containsKey("rcFrame")) {
+		String strFrame = param.getString("rcFrame");
+		MMKVUtils.putString(Contants.save_rcframe, strFrame);
+		Log.e(TAG, "save strFrame:" + strFrame);
+	}
+}
 
 
