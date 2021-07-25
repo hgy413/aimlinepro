@@ -14,6 +14,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.aimline.pro.BuildConfig;
 import com.alibaba.fastjson.JSON;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.google.firebase.database.DataSnapshot;
@@ -23,6 +24,7 @@ import com.lj.aimlinelz.R;
 import com.lj.aimlinelz.data.ALMainData;
 import com.lj.aimlinelz.data.ALRPData;
 import com.lj.aimlinelz.utils.CustomUtils;
+import com.lj.aimlinelz.utils.DlgCtrlUtils;
 import com.lj.aimlinelz.utils.MD5Utils;
 import com.lj.aimlinelz.utils.MLog;
 import com.lj.aimlinelz.view.HighlightRippleButton;
@@ -32,8 +34,12 @@ import java.util.Map;
 
 public class DataManagerActivity extends AppCompatActivity {
     public static void start(Context context) {
-        Intent intent = new Intent(context, DataManagerActivity.class);
-        context.startActivity(intent);
+        if (!BuildConfig.DEBUG) {
+            DlgCtrlUtils.showToast("error.,please check!!!!");
+        } else {
+            Intent intent = new Intent(context, DataManagerActivity.class);
+            context.startActivity(intent);
+        }
     }
 
     private static final String TAG = "APDataManagerActivity";

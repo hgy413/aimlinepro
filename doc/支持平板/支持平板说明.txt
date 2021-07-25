@@ -138,3 +138,25 @@ private void saveFrame(Bundle param) {
 }
 
 
+8球中判断平板的代码：（关键字getConfiguration().screenLayout）
+public static boolean isLargeScreen() {
+	int i = MCActivity.getResources().getConfiguration().screenLayout & 15;
+	return i == 3 || i == 4;
+}
+
+public static boolean isTablet() {
+	Context context2 = instance.context;
+	if (context2 == null) {
+		Log.e("MCGoliathWrapper", "Context not initialized");
+		return false;
+	}
+	boolean z = (context2.getResources().getConfiguration().screenLayout & 15) == 4;
+	boolean z2 = (instance.context.getResources().getConfiguration().screenLayout & 15) == 3;
+	if (z || z2) {
+		return true;
+	}
+	return false;
+}
+
+
+
