@@ -139,7 +139,7 @@ public class RemoteConfig {
         hashMap.put(Contants.premium_description, MainApp.getApp().getString(R.string.premium_description));
         hashMap.put(Contants.premium_game_description, MainApp.getApp().getString(R.string.premium_game_description));
         hashMap.put(Contants.premium_subs_id, Contants.aimlinely_year_up1);
-        hashMap.put(Contants.premium_game_subs_id, Contants.aimlinely_month_up1);
+        hashMap.put(Contants.premium_game_subs_id, Contants.aimlinely_month_up2);
 
         // 新增永久vip
         hashMap.put(Contants.premium_onetime_text, MainApp.getApp().getString(R.string.onetime_premium_button_text));

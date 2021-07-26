@@ -18,12 +18,12 @@
 
     <string name="premium_button_text">$59.99/YEAR</string>
     <string name="premium_description">$59.99/year. Cancel anytime.&lt;br/&gt;Automatically extends to an annual subscription for $59.99/year(only $0.16 per day)&lt;br/&gt;&lt;br/&gt;
-        After subscription you will get access to all features in our app, including such as 3 line, virtual mode, etc. If you do not subscribe, you can only get access to the main screen&lt;br/&gt;&lt;br/&gt;
+        After subscription you will get access to all features in our app, including such as 4 line, virtual mode, etc. If you do not subscribe, you can only get access to the main screen&lt;br/&gt;&lt;br/&gt;
         During or after the free trial you can cancel the subscription by following this &lt;a href=\'https://support.google.com/googleplay/answer/7018481?co=GENIE.Platform%3DAndroid\'&gt;guideline&lt;/a&gt;</string>
 
-    <string name="premium_game_button_text">$8.8/month</string>
-    <string name="premium_game_description">$8.8/month. Cancel anytime.&lt;br/&gt;Automatically extends to an annual subscription for $8.8/month(only $0.28 per day)&lt;br/&gt;&lt;br/&gt;
-        After subscription you will get access to all features in our app, including such as 3 line, virtual mode, etc. If you do not subscribe, you can only get access to the main screen&lt;br/&gt;&lt;br/&gt;
+    <string name="premium_game_button_text">$9.8/month</string>
+    <string name="premium_game_description">$9.8/month. Cancel anytime.&lt;br/&gt;Automatically extends to an annual subscription for $8.8/month(only $0.32 per day)&lt;br/&gt;&lt;br/&gt;
+        After subscription you will get access to all features in our app, including such as 4 line, virtual mode, etc. If you do not subscribe, you can only get access to the main screen&lt;br/&gt;&lt;br/&gt;
         During or after the free trial you can cancel the subscription by following this &lt;a href=\'https://support.google.com/googleplay/answer/7018481?co=GENIE.Platform%3DAndroid\'&gt;guideline&lt;/a&gt;</string>
     <string name="onetime_premium_button_text">ONE-TIME PURCHASE</string>
 
