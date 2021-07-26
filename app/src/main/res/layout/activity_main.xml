@@ -317,19 +317,41 @@
                 android:singleLine="true"
                 android:textSize="12sp" />
         </LinearLayout>
-        <Button
-            android:id="@+id/button_reset"
+
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="30dp"
-            android:layout_marginLeft="10dp"
-            android:layout_marginRight="10dp"
-            android:layout_marginTop="2dp"
-            android:background="@drawable/white_rect"
-            android:text="Force stop AimLinePro"
-            android:textAllCaps="false"
-            android:textSize="14sp"
-            android:textColor="@android:color/holo_red_dark"
-            />
+            android:layout_height="36dp"
+            android:orientation="horizontal"
+            android:layout_marginBottom="10dp">
+            <Button
+                android:id="@+id/button_forcestop"
+                android:layout_weight="1"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="10dp"
+                android:layout_marginRight="10dp"
+                android:layout_marginTop="2dp"
+                android:background="@drawable/white_rect"
+                android:text="Force Stop AssistPro"
+                android:textAllCaps="false"
+                android:textSize="14sp"
+                android:textColor="@android:color/holo_red_dark"
+                />
+
+            <TextView
+                android:id="@+id/ivCopyMyOrder"
+                android:layout_weight="1"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_alignParentRight="true"
+                android:layout_marginRight="10dp"
+                android:text="Copy My Order"
+                android:gravity="center"
+                android:background="@drawable/white_rect"
+                android:textSize="14sp"
+                android:drawableRight="@drawable/copy_my_order" />
+
+        </LinearLayout>>
 
         <ScrollView
             android:layout_width="match_parent"

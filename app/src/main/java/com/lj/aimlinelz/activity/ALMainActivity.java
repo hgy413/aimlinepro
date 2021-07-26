@@ -1,7 +1,10 @@
 package com.lj.aimlinelz.activity;
 
 import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ResolveInfo;
 import android.os.AsyncTask;
@@ -82,13 +85,14 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     public boolean mIsFront = false;
     private static final int REQUEST_TRYPAY_CODE = 1003;
     private RpSigner mRepackSigner;
-    private Button mResetBtn;
+    private Button mForceStopBtn;
     private TextView mTips;
     private ImageView mFollowFacebookIv;
     private RelativeLayout mGPlayGroup;
     private ImageView mGPlay;
     private MarqueeTextView mGPlayTitle;
     private ImageView mGPlayQuestion;
+    private TextView mCopyMyOrder;
 
     public ALMainActivity() {
         mHandler = new Handler();
@@ -211,6 +215,10 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     @Override
     public void onClick(View v) {
         switch (v.getId()) {
+            case R.id.ivCopyMyOrder: {
+                copyMyOrder();
+            }
+            break;
             case R.id.ivGplayQuestion: {
                 DlgCtrlUtils.tryShowGPlayQustion(this);
             }
@@ -243,7 +251,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
                 payVip();
             }
             break;
-            case R.id.button_reset: {
+            case R.id.button_forcestop: {
                 CustomUtils.forceStopSelf(this);
             }
             break;
@@ -450,13 +458,14 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         mNotificationSwitch = findViewById(R.id.switch_notification);
         mNotificationTip = findViewById(R.id.notification_tip);
         mVipTitle = findViewById(R.id.tv_viptitle);
-        mResetBtn = findViewById(R.id.button_reset);
+        mForceStopBtn = findViewById(R.id.button_forcestop);
         mTips = findViewById(R.id.tvTips);
         mFollowFacebookIv = findViewById(R.id.followFacebookIv);
         mGPlayGroup = findViewById(R.id.rl_gplay);
         mGPlay = findViewById(R.id.ivGplay);
         mGPlayTitle = findViewById(R.id.tvGplay);
         mGPlayQuestion = findViewById(R.id.ivGplayQuestion);
+        mCopyMyOrder = findViewById(R.id.ivCopyMyOrder);
 
         mSubBtn.setOnClickListener(this);
         mOneTimeConsumeBtn.setOnClickListener(this);
@@ -467,10 +476,11 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         mFaqBtn.setOnClickListener(this);
         mLottieGift.setOnClickListener(this);
         mNotificationSwitch.setOnCheckedChangeListener(this);
-        mResetBtn.setOnClickListener(this);
+        mForceStopBtn.setOnClickListener(this);
         mFollowFacebookIv.setOnClickListener(this);
         mGPlay.setOnClickListener(this);
         mGPlayQuestion.setOnClickListener(this);
+        mCopyMyOrder.setOnClickListener(this);
 
         try {
             if (MainApp.getApp().isMainApp()) {
@@ -782,6 +792,17 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
             }
         }
         return true;
+    }
+
+    private void copyMyOrder() {
+        if (CustomUtils.isPay() && MainApp.getApp().mOrderMap.containsKey("orderId")) {
+            String orderId = (String) MainApp.getApp().mOrderMap.get("orderId");
+            ((ClipboardManager) MainApp.getApp().getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(
+                    ClipData.newPlainText("my subscription order", orderId));
+            DlgCtrlUtils.showToast("Copy my order successful!!");
+        } else {
+            DlgCtrlUtils.showToast("not find my order");
+        }
     }
 
     // repack
