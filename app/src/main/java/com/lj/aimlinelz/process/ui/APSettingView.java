@@ -58,7 +58,7 @@ public class APSettingView extends BaseFloatingView implements View.OnClickListe
         mNormalBtn = inflate.findViewById(R.id.setting_normal);
         mBoldBtn = inflate.findViewById(R.id.setting_bold);
         mBtnRestart = inflate.findViewById(R.id.button_restart);
-        mBtnReset = inflate.findViewById(R.id.button_forcestop);
+        mBtnReset = inflate.findViewById(R.id.button_reset);
         mAppState = MainApp.getApp().getAppState();
         inflate.findViewById(R.id.close).setOnClickListener(v -> removeView());
         if (CustomUtils.isEnableTrackLine()) {
@@ -235,7 +235,7 @@ public class APSettingView extends BaseFloatingView implements View.OnClickListe
                 NotificationUtils.showRestartNotify();
             }
             break;
-            case R.id.button_forcestop:{
+            case R.id.button_reset:{
                 try {
                     ScreenLocationManager.getInstance().mIsLocationDetectOk = false;
                     ScreenLocationManager.getInstance().mIsNeedRedect = false;
