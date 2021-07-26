@@ -26,6 +26,7 @@ import com.lj.aimlinelz.R;
 import com.lj.aimlinelz.norecord.BallData.BallBean.LineBean;
 import com.lj.aimlinelz.norecord.calcLineHelper.calcLineData;
 import com.lj.aimlinelz.utils.Contants;
+import com.lj.aimlinelz.utils.CustomUtils;
 
 public class LineFragment extends Fragment {
     private static final String TAG = "LineFragment";
@@ -228,6 +229,7 @@ public class LineFragment extends Fragment {
                     LineBean lineH = ballBean.getBall().getH();
                     LineBean lineRebound = ballBean.getBall().getRebound();
                     if (!rcFrame.isEmpty() && (!lineB.isDot() || !lineRebound.isDot())) { // 四线反射
+                        savePadFrameData(rcFrame);
                         PointF centerPoint = new PointF(lineBase.getX2(), lineBase.getY2()); // lineB的起点可能和lineFrame靠得太近，所以导致线走反向，所以取它的内部延长线的一个点做计算
                         PointF touchPoint = new PointF(lineB.getX2(), lineB.getY2());
                         if (!lineRebound.isDot()) {
@@ -361,6 +363,21 @@ public class LineFragment extends Fragment {
             //
         }
         mHandler.postDelayed(() -> reflashCtrl(), 2000);
+    }
+
+    boolean mIsSaveFrameData = false;
+    private void savePadFrameData(RectF rcFrame) {
+        try {
+            if (!rcFrame.isEmpty() && mIsSaveFrameData == false && CustomUtils.isTablet()) {
+                mIsSaveFrameData = true;
+                Bundle bundle = new Bundle();
+                bundle.putString("rcFrame", JSON.toJSONString(rcFrame));
+                bundle.putString("method", "savePadFrameData");
+                VirtualEngineCall.invoke(bundle);
+            }
+        } catch (Exception e) {
+            //
+        }
     }
 }
 

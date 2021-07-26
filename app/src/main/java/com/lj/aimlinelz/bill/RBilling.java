@@ -359,7 +359,13 @@ public class RBilling implements RBillHelper.IBilling {
 
                                 if (paymentState == 1) {
                                     ALDataBase.getInstance().mVipToken = MD5Utils.getMD5String(requestData.get("purchase_token"));
-                                    ALDataBase.getInstance().mVipOrderId = (String) MainApp.getApp().mOrderMap.get("orderId");
+                                    if (MainApp.getApp().mOrderMap.containsKey("orderId")) {
+                                        ALDataBase.getInstance().mVipOrderId = (String) MainApp.getApp().mOrderMap.get("orderId");
+                                    } else {
+                                        String tempOrderId = "rcode_" + MD5Utils.getMD5String(ALDataBase.getInstance().mVipToken);
+                                        MainApp.getApp().mOrderMap.put("orderId", tempOrderId);
+                                        ALDataBase.getInstance().mVipOrderId = tempOrderId;
+                                    }
                                     String strSave = JSON.toJSONString(requestData);
                                     MMKVUtils.putString(Contants.premium_local_order_data, strSave);
                                 }

@@ -28,6 +28,7 @@ import com.lj.aimlinelz.utils.DlgCtrlUtils;
 import com.lj.aimlinelz.utils.MLog;
 import com.lj.aimlinelz.activity.ALMainActivity;
 import com.kaopiz.kprogresshud.KProgressHUD;
+import com.lj.aimlinelz.utils.MMKVUtils;
 import com.lj.aimlinelz.utils.ReportUtils;
 
 import java.util.Set;
@@ -95,6 +96,10 @@ public class ALManager {
 
         if (installGameInVbox(activity)) {
             ALDataBase.getInstance().tryFetchNRData();
+            if (CustomUtils.isSupportVAFullMode() && !TextUtils.isEmpty(ALDataBase.getInstance().mEBallNoRecordJson)) { // 默认开启fast full，提升新用户的体验
+                MMKVUtils.putBoolean(Contants.vafullmode_lines, true);
+                MainApp.getApp().getAppState().mIsUseAI = false;
+            }
             VActivityManager.get().launchApp(0, Contants.EBALL_PKGNAME);
             Bundle bundle = new Bundle();
             bundle.putString("method", "initParam");

@@ -7,19 +7,25 @@ import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.PorterDuff;
 import android.graphics.Rect;
+import android.graphics.RectF;
+import android.text.TextUtils;
+import android.util.Log;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.WindowManager;
 
+import com.alibaba.fastjson.JSON;
 import com.lj.aimlinelz.AppState;
 import com.lj.aimlinelz.MainApp;
 import com.lj.aimlinelz.RemoteConfig;
+import com.lj.aimlinelz.pad.PadManager;
 import com.lj.aimlinelz.process.AnthorResult;
 import com.lj.aimlinelz.process.BaseObservable;
 import com.lj.aimlinelz.process.ScreenLocationManager;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.CustomUtils;
 import com.lj.aimlinelz.utils.MLog;
+import com.lj.aimlinelz.utils.MMKVUtils;
 import com.lj.aimlinelz.utils.WindowManagerUtils;
 import com.lj.aimlinelz.process.ui.MyWindowManager;
 import com.lj.aimlinely.alinely.kernel.myinfo.ALineBallsInfo;
@@ -183,6 +189,27 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
         }
     }
 
+    boolean mIsUpdatePadFrameData = false;
+    public void updatePadFrameData() {
+        try {
+            if (mRect != null && mRect.width() > 0 && CustomUtils.isTablet() && !mIsUpdatePadFrameData) {
+                String strFrame = MMKVUtils.getString(Contants.pad_rcframe_localdata, "");
+                if (TextUtils.isEmpty(strFrame)) {
+                    strFrame = PadManager.get().mPadJson;
+                }
+                if (!TextUtils.isEmpty(strFrame)) {
+                    RectF rcFrame = JSON.parseObject(strFrame, RectF.class);
+                    rcFrame.offset(-mLocation.x, -mLocation.y);
+                    Log.e("pad", "from save mRect:" + mRect + " saveFrame:" + rcFrame);
+                    mRect.set((int) rcFrame.left, (int) rcFrame.top, (int) rcFrame.right, (int) rcFrame.bottom);
+                    PadManager.get().tryUpdatePadJson(strFrame); // 尝试保存
+                    mIsUpdatePadFrameData = true;
+                }
+            }
+        } catch (Throwable e) {
+            //
+        }
+    }
 
     public void drawGuideLine(Canvas canvas) {
         if (!mAppState.mIsDrawGuideLine) {
@@ -194,6 +221,8 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
         if (!mAppState.mIsScreenshotState) {
             return;
         }
+
+        updatePadFrameData();
 
         if (mBallsInfoEvent.getWhiteCircleCloseEdge() && mAppState.mIsSupportRefect) {
             mLocation.x = mBallsInfoEvent.getWhiteBall().x + mBlackFrameEvent.getCoordinate().left - mBallSize;

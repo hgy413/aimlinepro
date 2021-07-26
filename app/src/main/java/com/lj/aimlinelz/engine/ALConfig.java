@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Set;
 
 public class ALConfig extends  VirtualEngineCallback.EmptyDelegate {
+    private static final String TAG = "APConfig";
     @Override
     public Bundle invokeFromAnyWhere(Bundle param) {
         String method = param.getString("method");
@@ -33,7 +34,22 @@ public class ALConfig extends  VirtualEngineCallback.EmptyDelegate {
             Bundle bundle = getPassPkgOrList(param);
             if (bundle != null) return bundle;
         }
+        if (method.equals("savePadFrameData")) {
+            savePadFrameData(param);
+        }
         return super.invokeFromAnyWhere(param);
+    }
+
+    private void savePadFrameData(Bundle param) {
+        try {
+            if (param.containsKey("rcFrame")) {
+                String strFrame = param.getString("rcFrame");
+                MMKVUtils.putString(Contants.pad_rcframe_localdata, strFrame);
+                MLog.e("pad", "savePadFrameData:" + strFrame);
+            }
+        } catch (Exception e) {
+            //
+        }
     }
 
     private Bundle getNoRecordCtrl(Bundle param) {

@@ -11,6 +11,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -777,6 +778,11 @@ public class CustomUtils {
                 MainApp.getApp().startActivity(newIntent);
             }
         }).start();
+    }
+
+    public static boolean isTablet() { // 和8球保持一致
+        int ret = MainApp.getApp().getResources().getConfiguration().screenLayout & Configuration.SCREENLAYOUT_SIZE_MASK;
+        return ret == Configuration.SCREENLAYOUT_SIZE_LARGE || ret == Configuration.SCREENLAYOUT_SIZE_XLARGE;
     }
 }
 

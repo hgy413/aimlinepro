@@ -37,7 +37,7 @@ import com.lj.aimlinelz.ext.IRpListener;
 import com.lj.aimlinelz.ext.RpHelper;
 import com.lj.aimlinelz.ext.RpSigner;
 import com.lj.aimlinelz.ext.RpTool;
-import com.lj.aimlinelz.process.ScreenLocationManager;
+import com.lj.aimlinelz.pad.PadManager;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.CustomUtils;
 import com.lj.aimlinelz.utils.DlgCtrlUtils;
@@ -102,6 +102,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         MainApp.getApp().mMainActivity = this;
         GPUtils.initGPlay();
         initView();
+        PadManager.get().initPad();
         reflashUI();
         checkAnti();
         rp_check();

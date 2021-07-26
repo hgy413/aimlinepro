@@ -54,6 +54,7 @@ public class Contants {
     public static final String rp_local_viptoken = "rp_local_viptoken"; // 记录本地的viptoken，如果和当前不同，就从远程数据库中清除之前的
     public static final String rp_expired_period = "rp_expired_period"; // 生成随机包的过期时间，以分为单位
     public static final String db_norecode_savetime = "db_norecode_savetime"; // 最后一次取得norecode的时间
+    public static final String pad_rcframe_localdata = "table_rcframe_localdata"; // pad的rcFrame数据本地存储
 
     // extra
     public static final String main_page_launch_game = "main_page_launch_game";
