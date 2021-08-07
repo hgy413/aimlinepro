@@ -77,8 +77,8 @@ public class ALDataBase {
         return instance;
     }
 
-    public boolean isValid() {
-        return mMainDatabase != null && mRPDatabase != null && mRPData != null && mVipToken != null && mRpPkgName != null; // 仅在匿名登陆成功时才初始化
+    public boolean isValid() { // mIsInitMainData 来确保已检测过 mIsMainExceedLimit
+        return mMainDatabase != null && mIsInitMainData && mRPDatabase != null && mRPData != null && mVipToken != null && mRpPkgName != null; // 仅在匿名登陆成功时才初始化
     }
 
     public boolean rp_checkValid() {
