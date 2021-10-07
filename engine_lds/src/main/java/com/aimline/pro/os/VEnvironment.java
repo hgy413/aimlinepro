@@ -33,7 +33,7 @@ public class VEnvironment {
     static {
         File host = new File(getContext().getApplicationInfo().dataDir);
         // Point to: /
-        ROOT = ensureCreated(new File(host, "AimAssist"));
+        ROOT = ensureCreated(new File(host, "AimLine"));
         // Point to: /data/
         DATA_DIRECTORY = ensureCreated(new File(ROOT, "data"));
         // Point to: /data/user/
