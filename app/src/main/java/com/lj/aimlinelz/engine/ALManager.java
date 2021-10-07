@@ -53,6 +53,9 @@ public class ALManager {
     }
 
     public boolean startGameInVbox(ALMainActivity activity) {
+        if (!CustomUtils.checkFacebookEnv(activity)) {
+            return false;
+        }
         if (MainApp.getApp().isMainApp()) {
             if (!ALDataBase.getInstance().isValid()) {
                 DlgCtrlUtils.showToast(activity.getString(R.string.waiting_data_network));

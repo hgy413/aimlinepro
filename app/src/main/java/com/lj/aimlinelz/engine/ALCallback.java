@@ -14,7 +14,7 @@ import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.norecord.LineFragment;
 
 public class ALCallback extends AppCallback.EmptyCallbackDelegate {
-
+    private static final String TAG = "ALCallback";
     @Override
     public void beforeActivityCreate(Activity activity) {
         super.beforeActivityCreate(activity);
@@ -29,9 +29,11 @@ public class ALCallback extends AppCallback.EmptyCallbackDelegate {
     @Override
     public void afterActivityCreate(Activity activity) {
         super.afterActivityCreate(activity);
-        activity.getFragmentManager()
-                .beginTransaction().add(android.R.id.content,
-                new LineFragment(), "LineFragment").commitAllowingStateLoss();
+        if (activity.getClass().getName().contains("com.miniclip.eightballpool.EightBallPoolActivity")) {
+            activity.getFragmentManager()
+                    .beginTransaction().add(android.R.id.content,
+                    new LineFragment(), "LineFragment").commitAllowingStateLoss();
+        }
     }
 
     @Override

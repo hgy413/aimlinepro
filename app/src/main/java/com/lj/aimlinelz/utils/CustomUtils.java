@@ -784,6 +784,17 @@ public class CustomUtils {
         int ret = MainApp.getApp().getResources().getConfiguration().screenLayout & Configuration.SCREENLAYOUT_SIZE_MASK;
         return ret == Configuration.SCREENLAYOUT_SIZE_LARGE || ret == Configuration.SCREENLAYOUT_SIZE_XLARGE;
     }
+
+    public static boolean checkFacebookEnv(Activity activity) {
+        boolean isFBInstall = CustomUtils.isAppInstalled(activity,  Contants.FACEBOOK_PKGNAME);
+        if (!isFBInstall) {
+            DlgCtrlUtils.tryShowFaceBookInstall(activity, view -> {
+                // startGame(); // 取消就继续运行
+            });
+            return false;
+        }
+        return true;
+    }
 }
 
 

@@ -5,8 +5,10 @@ import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
@@ -36,6 +38,7 @@ import com.lj.aimlinelz.RemoteConfig;
 import com.lj.aimlinelz.bill.ALVipActivity;
 import com.lj.aimlinelz.R;
 import com.lj.aimlinelz.activity.ALMainActivity;
+import com.lj.aimlinelz.broadcast.InstallReceiver;
 
 import java.util.regex.Matcher;
 
@@ -67,6 +70,68 @@ public class DlgCtrlUtils {
             });
         } catch (Throwable e) {
             //
+        }
+    }
+
+    static InstallReceiver sInstallReceiver = null;
+    public static void registerInstallAppReceiver() {
+        IntentFilter intentFilter =new IntentFilter();
+        intentFilter.addAction(Intent.ACTION_PACKAGE_ADDED);
+        intentFilter.addAction(Intent.ACTION_PACKAGE_REPLACED);
+        intentFilter.addDataScheme("package");
+        sInstallReceiver = new InstallReceiver();
+        MainApp.getApp().registerReceiver(sInstallReceiver, intentFilter);
+    }
+
+    public static void handleInstallAppReceiver(String pkgName) {
+        if (!TextUtils.isEmpty(pkgName)) { // package:xxx
+           if (pkgName.contains(Contants.FACEBOOK_PKGNAME)) {
+                try {
+                    MainApp.getApp().unregisterReceiver(sInstallReceiver);
+                    sInstallReceiver = null;
+                    if (sFBDialog != null && sFBDialog.isShowing()) {
+                        sFBDialog.dismiss();
+                    }
+                } catch (Exception e) {
+                    //
+                }
+                FBUtils.initFBook();
+            }
+        }
+    }
+
+    static Dialog sFBDialog = null;
+    public static void tryShowFaceBookInstall(Activity activity, View.OnClickListener onCacelListener) {
+        if (!CustomUtils.isAppInstalled(MainApp.getApp(), Contants.FACEBOOK_PKGNAME)) {
+            if (sFBDialog != null && sFBDialog.isShowing()) {
+                return;
+            }
+            DlgCtrlUtils.showMiddleDialog(activity, R.layout.dialog_facebook_install, (dialog, view) -> {
+                sFBDialog = dialog;
+                dialog.setCancelable(false);
+                TextView msg = view.findViewById(R.id.message);
+                msg.setText(Html.fromHtml(RemoteConfig.getInstance().getString(Contants.facebook_install_tips)));
+                msg.setMovementMethod(LinkMovementMethod.getInstance());
+                Button buttonLeft = view.findViewById(R.id.buttonLeft);
+                Button buttonRight = view.findViewById(R.id.buttonRight);
+                buttonLeft.setOnClickListener(view12 -> {
+                    dialog.dismiss();
+                    if (onCacelListener != null) {
+                        onCacelListener.onClick(view12);
+                    }
+                });
+                buttonRight.setOnClickListener(view1 -> {
+                    registerInstallAppReceiver();
+                    boolean isNeedJump = true;
+                    if (isNeedJump) {
+                        CustomUtils.launchAppMarketAction(
+                                MainApp.getApp(),
+                                Contants.FACEBOOK_PKGNAME,
+                                "",
+                                "");
+                    }
+                });
+            });
         }
     }
 

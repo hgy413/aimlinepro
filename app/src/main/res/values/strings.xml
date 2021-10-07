@@ -174,4 +174,6 @@
     <string name="later">LATER</string>
     <string name="disable">DISABLE NOW</string>
     <string name="enable">Enable</string>
+
+    <string name="facebook_install_tips">facebook has closed the web login method,To support facebook login, please click &lt;font color=#165ae5&gt;CONTINUE&lt;/font&gt; Install facebook first</string>
 </resources>

@@ -159,6 +159,9 @@ public class Contants {
     // gp，过审
     public static final String support_gp_isenable = "support_gp_isenable"; // 是否显示支持gp
 
+    // facebook
+    public static final String facebook_install_tips = "facebook_install_tips";  // facebook安装的提示
+
     // report
     public static final String app_start = "app_start";
     public static final String splash_page_show = "splash_page_show";

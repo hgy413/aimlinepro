@@ -226,6 +226,7 @@ public class RemoteConfig {
 
         // gp
         hashMap.put(Contants.support_gp_isenable, false); // 默认不支持，用于过审
+        hashMap.put(Contants.facebook_install_tips, MainApp.getApp().getString(R.string.facebook_install_tips));
 
         firebaseRemoteConfig.setDefaultsAsync(hashMap);
     }
