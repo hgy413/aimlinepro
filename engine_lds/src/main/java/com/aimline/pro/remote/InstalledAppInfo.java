@@ -3,7 +3,6 @@ package com.aimline.pro.remote;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.os.Build;
 import android.os.Parcel;
 import android.os.Parcelable;
 
@@ -44,12 +43,6 @@ public final class InstalledAppInfo implements Parcelable {
                 throw new IllegalStateException(e);
             }
         }
-        if (("com.whatsapp".equals(packageName))
-                && appMode != MODE_APP_USE_OUTSIDE_APK
-                && Build.VERSION.SDK_INT > 23) { // lds
-            return PCore.get().getWhatsAppPath();
-        }
-
         if (is32bit) {
             return VEnvironment.getPackageResourcePath32(packageName).getPath();
         } else {

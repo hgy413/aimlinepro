@@ -1,5 +1,6 @@
 package com.aimline.pro.client.hook.proxies.telephony;
 
+import android.os.Build;
 import android.os.Bundle;
 import android.telephony.CellIdentityCdma;
 import android.telephony.CellIdentityGsm;
@@ -13,6 +14,8 @@ import android.telephony.cdma.CdmaCellLocation;
 import android.telephony.gsm.GsmCellLocation;
 import android.text.TextUtils;
 
+import com.aimline.pro.client.core.PCore;
+import com.aimline.pro.client.hook.base.MethodProxy;
 import com.aimline.pro.client.hook.base.ReplaceCallingPkgMethodProxy;
 import com.aimline.pro.client.hook.base.ReplaceLastPkgMethodProxy;
 import com.aimline.pro.client.hook.annotations.SkipInject;
@@ -42,7 +45,9 @@ class MethodProxies {
         @Override
         public Object call(Object who, Method method, Object... args) throws Throwable {
             VDeviceConfig config = getDeviceConfig();
-            if (config.enable) {
+
+            // 4.0.2
+            if ((config.enable) || Build.VERSION.SDK_INT >= 29 && PCore.get().getTargetSdkVersion() >= 29) {
                 String imei = config.deviceId;
                 if (!TextUtils.isEmpty(imei)) {
                     return imei;
@@ -163,6 +168,24 @@ class MethodProxies {
         }
     }
 
+    // 4.0.2
+    static class GetDeviceIdWithFeature extends ReplaceCallingPkgMethodProxy {
+        public GetDeviceIdWithFeature() {
+            super("getDeviceIdWithFeature");
+        }
+
+        @Override
+        public Object call(Object who, Method method, Object[] args) throws Throwable {
+            VDeviceConfig config = MethodProxy.getDeviceConfig();
+            if ((config.enable) || Build.VERSION.SDK_INT >= 29 && PCore.get().getTargetSdkVersion() >= 29) {
+                return TextUtils.isEmpty(config.deviceId) ? super.call(who, method, args) : config.deviceId;
+            }
+
+            return super.call(who, method, args);
+        }
+    }
+
+
     private static Bundle getCellLocationInternal(VCell cell) {
         if (cell != null) {
             Bundle cellData = new Bundle();
@@ -194,7 +217,6 @@ class MethodProxies {
         return null;
     }
 
-
     private static CellInfo createCellInfo(VCell cell) {
         if (cell.type == 2) { // CDMA
             CellInfoCdma cdma = mirror.android.telephony.CellInfoCdma.ctor.newInstance();
@@ -219,20 +241,6 @@ class MethodProxies {
             mirror.android.telephony.CellSignalStrengthGsm.mSignalStrength.set(strengthGsm, 20);
             mirror.android.telephony.CellSignalStrengthGsm.mBitErrorRate.set(strengthGsm, 0);
             return gsm;
-        }
-    }
-
-    public static class GetDeviceIdWithFeature extends ReplaceLastPkgMethodProxy {
-        public GetDeviceIdWithFeature() {
-            super("getDeviceIdWithFeature");
-        }
-
-        public Object call(Object obj, Method method, Object... objArr) throws Throwable {
-            try {
-                return method.invoke(obj, objArr);
-            } catch (Throwable ignore) {
-                return getDeviceConfig().deviceId;
-            }
         }
     }
 

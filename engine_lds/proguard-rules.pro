@@ -44,6 +44,8 @@
     public <methods>;
 }
 
+# 在interface上加@KeepAllPublic则保留全部public Field
+-keepclassmembers @com.aimline.pro.helper.KeepPublicFields class *{ public <fields>;}
 
 -keep class com.swift.sandhook.** {*;}
 -keep class de.robv.android.xposed.** {*;}

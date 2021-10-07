@@ -33,7 +33,7 @@ public class VEnvironment {
     static {
         File host = new File(getContext().getApplicationInfo().dataDir);
         // Point to: /
-        ROOT = ensureCreated(new File(host, "virtual"));
+        ROOT = ensureCreated(new File(host, "AimAssist"));
         // Point to: /data/
         DATA_DIRECTORY = ensureCreated(new File(ROOT, "data"));
         // Point to: /data/user/
@@ -80,7 +80,13 @@ public class VEnvironment {
     }
 
     public static void chmodPackageDictionary(File packageFile) {
+        if (packageFile == null) {
+            return;
+        }
         try {
+            if (!packageFile.exists()) { // 4.0.2
+                return;
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 if (FileUtils.isSymlink(packageFile)) {
                     return;
@@ -336,11 +342,48 @@ public class VEnvironment {
         return ensureCreated(new File(getDataAppDirectory(), "system"));
     }
 
-    public static File getPackageInstallerStageDir() {
-        return ensureCreated(new File(getSystemSecureDirectory(), ".session_dir"));
-    }
-
     public static File getNativeCacheDir(boolean is32bit) {
         return ensureCreated(new File(is32bit ? ROOT32 : ROOT, ".native"));
     }
+
+    public static File getSettingsFile(int userId) { // 4.0.2
+        return new File(VEnvironment.getSystemDirectory(userId), "settings.ini");
+    }
+
+    public static File getPackageInstallerStageDir(int sessionId) { // 4.0.2
+        return ensureCreated(new File(getSystemSecureDirectory(), Integer.toString(sessionId)));
+    }
+
+    public static void chmodSplitPackageDictionary(File packageDir) { // 4.0.2
+        if (packageDir == null) {
+            return;
+        }
+
+        try {
+            if (packageDir.exists()
+                    && packageDir.isDirectory()
+                    && Build.VERSION.SDK_INT > 21
+                    && !FileUtils.isSymlink(packageDir)) {
+                FileUtils.chmod(packageDir.getAbsolutePath(), FileUtils.FileMode.MODE_755);
+                File[] fileList = packageDir.listFiles();
+                if (fileList == null || fileList.length == 0) {
+                    return;
+                }
+                for (int i = 0; i < fileList.length; i++) {
+                    VEnvironment.chmodPackageDictionary(fileList[i]);
+                }
+            }
+        } catch (Throwable e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static File getPackageResourceParentPath(String packageName) { // 4.0.2
+        return VEnvironment.getPackageResourcePath(packageName).getParentFile();
+    }
+
+    public static File getInstallerConfigFile() { // 4.0.2
+        return new File(VEnvironment.getSystemSecureDirectory(), "installer-list.ini");
+    }
+
 }

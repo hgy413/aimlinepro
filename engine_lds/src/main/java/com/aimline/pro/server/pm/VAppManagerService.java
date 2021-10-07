@@ -7,6 +7,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.RemoteCallbackList;
 import android.os.RemoteException;
@@ -35,7 +36,7 @@ import com.aimline.pro.remote.InstallOptions;
 import com.aimline.pro.remote.InstallResult;
 import com.aimline.pro.remote.InstalledAppInfo;
 import com.aimline.pro.server.accounts.VAccountManagerService;
-import com.aimline.pro.server.am.BroadcastSystem;
+import com.aimline.pro.server.am.AttributeCache;
 import com.aimline.pro.server.am.UidSystem;
 import com.aimline.pro.server.am.VActivityManagerService;
 import com.aimline.pro.server.bit32.V32BitPluginHelper;
@@ -54,6 +55,9 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+
+import mirror.android.content.pm.PackageParserMarshmallow;
+import mirror.android.content.pm.PackageParserMarshmallow.PackageLite;
 
 import static com.aimline.pro.remote.InstalledAppInfo.MODE_APP_COPY_APK;
 import static com.aimline.pro.remote.InstalledAppInfo.MODE_APP_USE_OUTSIDE_APK;
@@ -112,18 +116,19 @@ public class VAppManagerService extends IAppManager.Stub {
                 if (outInfo == null) {
                     return;
                 }
-                InstallResult res = installPackage(outInfo.publicSourceDir, InstallOptions.USE_SOURCE_LOCATIONAPK|InstallOptions.FORCE_UPDATE, false, false); // todo ludashi modify
+                InstallResult res = installPackage(-1, outInfo.publicSourceDir, InstallOptions.USE_SOURCE_LOCATIONAPK|InstallOptions.FORCE_UPDATE, false, false); // todo ludashi modify
                 VLog.e(TAG, "Update package %s %s", res.packageName, res.isSuccess ? "success" : "failed");
             } else if (action.equals(Intent.ACTION_PACKAGE_REMOVED)) {
                 if (intent.getBooleanExtra(Intent.EXTRA_DATA_REMOVED, false)) {
                     VLog.e(TAG, "Removing package %s...", ps.packageName);
-                    uninstallPackageFully(ps, true);
+                    uninstallPackageFully(ps, true, -1); // 4.0.2
                 }
             }
             result.finish();
         }
     };
 
+    private int mGmsState = GmsSupport.GmsState.ENABLE_GMS_CURUSER; // 4.0.2
 
     public static VAppManagerService get() {
         return sService.get();
@@ -186,7 +191,7 @@ public class VAppManagerService extends IAppManager.Stub {
 
     private void cleanUpResidualFiles(PackageSetting ps) {
         VLog.e(TAG, "cleanup residual files for : %s", ps.packageName);
-        uninstallPackageFully(ps, false);
+        uninstallPackageFully(ps, false, -1); // 4.0.2
     }
 
 
@@ -215,7 +220,7 @@ public class VAppManagerService extends IAppManager.Stub {
         File cacheFile = VEnvironment.getPackageCacheFile(ps.packageName);
         VPackage pkg = null;
         try {
-            pkg = PackageParserEx.readPackageCache(ps.packageName);
+            pkg = PackageParserEx.readPackageCache(ps, new readPkgCallBack());
         } catch (Throwable e) {
             e.printStackTrace();
         }
@@ -224,20 +229,14 @@ public class VAppManagerService extends IAppManager.Stub {
         }
         VEnvironment.chmodPackageDictionary(cacheFile);
         PackageCacheManager.put(pkg, ps);
-        if (modeUseOutsideApk && GmsSupport.isGoogleAppOrService(pkg.packageName)) { // lds
-            try {
-                PackageInfo outInfo = PCore.get().getUnHookPackageManager().getPackageInfo(ps.packageName, 0);
-                if (pkg.mVersionCode != outInfo.versionCode) {
-                    VLog.d(TAG, "app (" + ps.packageName + ") has changed version, update it.");
-                    installPackage(outInfo.applicationInfo.publicSourceDir, InstallOptions.USE_SOURCE_LOCATIONAPK|InstallOptions.FORCE_UPDATE, false, false); // todo ludashi modify
-                }
-            } catch (PackageManager.NameNotFoundException e) {
-                e.printStackTrace();
-                return false;
+        if (modeUseOutsideApk && GmsSupport.isGoogleAppOrService(pkg.packageName)) { // 4.0.2
+            PackageInfo outInfo = PCore.get().getOutsidePackageInfo(ps.packageName, 0);
+            if (pkg.mVersionCode != outInfo.versionCode) {
+                VLog.d(TAG, "app (" + ps.packageName + ") has changed version, update it.");
+                installPackage(-1, outInfo.applicationInfo.publicSourceDir, InstallOptions.USE_SOURCE_LOCATIONAPK | InstallOptions.FORCE_UPDATE, false, false); // todo ludashi modify
             }
-
+            VLog.e(TAG, "loadPackage " + pkg + ", google tools " + this.mGmsState);
         }
-        BroadcastSystem.getInstance().addReceiverArrayMap(pkg); // lds
         return true;
     }
 
@@ -273,7 +272,7 @@ public class VAppManagerService extends IAppManager.Stub {
         InstallResult res;
         synchronized (this) {
             this.preInstallSpecialPkg(); // lds
-            res = this.installPackage(path, options, true, true); // lds
+            res = this.installPackage(-1, path, options, true, true); // 4.0.2
         }
         if (receiver != null) {
             android.os.Bundle data = new Bundle();
@@ -288,7 +287,7 @@ public class VAppManagerService extends IAppManager.Stub {
             for (String pkgName : SpecialComponentList.getPreInstallPackages()) {
                 if (!isAppInstalled(pkgName)) {
                     try {
-                        installPackage(PCore.get().getUnHookPackageManager().getApplicationInfo(pkgName, 0).publicSourceDir, InstallOptions.USE_SOURCE_LOCATIONAPK, false, false);
+                        installPackage(-1, PCore.get().getUnHookPackageManager().getApplicationInfo(pkgName, 0).publicSourceDir, InstallOptions.USE_SOURCE_LOCATIONAPK, false, false);
                     } catch (PackageManager.NameNotFoundException unused) {
                     }
                 }
@@ -304,14 +303,17 @@ public class VAppManagerService extends IAppManager.Stub {
         synchronized (VActivityManagerService.get()) {
             PackageSetting ps = PackageCacheManager.getSetting(packageName);
             if (ps != null && ps.appMode == MODE_APP_USE_OUTSIDE_APK) {
-                V32BitPluginHelper.copyPackage32(ps.getApkPath(false), packageName);
+                String apkPath = ps.getApkPath(false);
+                if (apkPath != null) { // 4.0.2
+                    V32BitPluginHelper.copyPackage32(new File(apkPath).getParent(), packageName);
+                }
             }
         }
     }
 
     public InstallResult installPackage(String path, int options, boolean isNotify) { // lds
-        synchronized (this) {
-            return installPackage(path, options, isNotify, false);
+        synchronized (this) { // 4.0.2
+            return this.installPackage(-1, path, options, isNotify, false);
         }
     }
 
@@ -320,22 +322,90 @@ public class VAppManagerService extends IAppManager.Stub {
         if (TextUtils.isEmpty(pkgName)) {
             return;
         }
-
-        BroadcastSystem.getInstance().removeBroadcastDataAndUnregister(pkgName);
+        // 4.0.2
         VActivityManagerService.get().killAppByPkg(pkgName,  VUserHandle.USER_ALL);
         PackageCacheManager.remove(pkgName);
     }
 
+    // 4.0.2
+    public InstallResult installPackage(int userId, String path, int options, boolean isNotify) {
+        synchronized (this) { // 4.0.2
+            return this.installPackage(userId, path, options, isNotify, false);
+        }
+    }
+
     // lds
-    private InstallResult installPackage(String path, int options, boolean isNotify, boolean isResever) {
+    private InstallResult installPackage(int userId, String path, int options, boolean isNotify, boolean isResever) { // 4.0.2
         long installTime = System.currentTimeMillis();
         if (path == null) {
             return InstallResult.makeFailure(PCore.get().getContext().getString(R.string.please_provide_apk_file_path));
         }
 
-        File packageFile = new File(path);
+        boolean useSourceLocationApk = (options & InstallOptions.USE_SOURCE_LOCATIONAPK) == 0 ? false : true;
+        String newPath = path;
+        if (useSourceLocationApk && newPath.contains("com.android.chrome")) {
+            newPath = new File(newPath).getParent();
+        }
+
+        File packageFile = new File(newPath);
         if (!packageFile.exists() || !packageFile.isFile()) {
             return InstallResult.makeFailure(PCore.get().getContext().getString(R.string.apk_file_does_not_exists_please_provide_valid_file_path));
+        }
+
+        String baseCodePath;
+        File baseCodeFile;
+        File pkgResFile;
+        File newPackageFile = null;
+        if (useSourceLocationApk) {
+            newPackageFile = packageFile;
+        } else {
+            try {
+                boolean isDirectory = packageFile.isDirectory();
+                if (isDirectory) {
+                    Object packageLite = PackageParserMarshmallow.parsePackageLite(packageFile, 0);
+                    if (packageLite == null) {
+                        return InstallResult.makeFailure("parsePackageLite split apk fail.");
+                    }
+                    String parsePackageLite = PackageLite.packageName(packageLite);
+                    baseCodePath = PackageLite.baseCodePath(packageLite);
+                    if (parsePackageLite == null) {
+                        pkgResFile = null;
+                    } else {
+                        pkgResFile = VEnvironment.getPackageResourceParentPath(parsePackageLite);
+                    }
+                    if (pkgResFile == null) {
+                        return InstallResult.makeFailure("get PackageLite packageName fail.");
+                    }
+                    VLog.i(TAG, "installPackage copy split " + packageFile + " to " + pkgResFile);
+                    FileUtils.copyDir(packageFile, pkgResFile);
+                    VEnvironment.chmodSplitPackageDictionary(pkgResFile);
+                    baseCodeFile = new File(baseCodePath);
+                    packageFile = pkgResFile;
+                    newPackageFile = baseCodeFile;
+                } else {
+                    try {
+                        PackageManager pm = PCore.get().getContext().getPackageManager();
+                        if (pm == null) {
+                            baseCodeFile = null;
+                        } else {
+                            PackageInfo archiveInfo = pm.getPackageArchiveInfo(newPath, 0);
+                            baseCodeFile = archiveInfo == null ? null : VEnvironment.getPackageResourcePath(archiveInfo.packageName);
+                        }
+                        if (baseCodeFile == null) {
+                            return InstallResult.makeFailure("get package info fail.");
+                        }
+                        VLog.e(TAG, "installPackage copy apk " + packageFile + " to " + baseCodeFile);
+                        FileUtils.copyFile(packageFile, baseCodeFile);
+                        VEnvironment.chmodPackageDictionary(baseCodeFile);
+                        packageFile = baseCodeFile;
+                        newPackageFile = baseCodeFile;
+                    } catch (Throwable e) {
+                        //
+                    }
+                }
+            } catch (Throwable e) {
+                e.printStackTrace();
+            }
         }
 
         VPackage pkg = null;// package info parsed form apk file
@@ -343,10 +413,13 @@ public class VAppManagerService extends IAppManager.Stub {
             pkg = PackageParserEx.parsePackage(packageFile);
         } catch (Throwable e) {
             e.printStackTrace();
+            pkg = null;
         }
+
         if (pkg == null || pkg.packageName == null) {
             return InstallResult.makeFailure(PCore.get().getContext().getString(R.string.broken_apk_file_please_select_another_apk_file));
         }
+
         InstallResult res = new InstallResult();
         res.packageName = pkg.packageName;
 
@@ -365,49 +438,32 @@ public class VAppManagerService extends IAppManager.Stub {
             killAndRemove(pkg.packageName);
         }
 
-        boolean useSourceLocationApk = (options & InstallOptions.USE_SOURCE_LOCATIONAPK) == 0 ? false : true;
+        ps.installSdkVersion = Build.VERSION.SDK_INT;
         Set<String> abiList = null;
         if (useSourceLocationApk) {
             abiList = NativeLibraryHelperCompat.getPrimaryCpuAbi(pkg.packageName);
         } else {
             abiList = NativeLibraryHelperCompat.getSupportAbiList(packageFile.getPath());
         }
-
-        boolean support64bit = false;
-        if (!abiList.isEmpty() && !NativeLibraryHelperCompat.contain64bitAbi(abiList)) {
-            support64bit = false;
-        } else {
+        boolean support64bit = abiList.isEmpty() ? true : NativeLibraryHelperCompat.contain64bitAbi(abiList);
+        if (TextUtils.equals(pkg.packageName, "com.android.vending")) {
             support64bit = true;
         }
-        if (GmsSupport.VENDING_PKG.equals(pkg.packageName)) {
-            support64bit = true;
-        }
-        ps.is32Bit = (VirtualRuntime.is64bit()) && !support64bit;
+        ps.is32Bit = (VirtualRuntime.is64bit()) && support64bit == false;
         if (!ps.is32Bit) {
-            NativeLibraryHelperCompat.copyNativeBinaries(packageFile, VEnvironment.getAppLibDirectory(pkg.packageName));
+            int copyRet = NativeLibraryHelperCompat.copyNativeBinaries(packageFile, VEnvironment.getAppLibDirectory(pkg.packageName));
+            VLog.e(VAppManagerService.TAG, "copyNativeBinaries ret " + copyRet);
         }
         if (ps.is32Bit || !VirtualRuntime.is64bit()) {
             ps.flag = PackageSetting.FLAG_RUN_32BIT;
         } else {
             ps.flag = PackageSetting.FLAG_RUN_64BIT;
         }
-
-        if (!useSourceLocationApk) {
-            File privatePackageFile = VEnvironment.getPackageResourcePath(pkg.packageName);
-            try {
-                FileUtils.copyFile(packageFile, privatePackageFile);
-            } catch (IOException e) {
-                //noinspection ResultOfMethodCallIgnored
-                privatePackageFile.delete();
-                return InstallResult.makeFailure(PCore.get().getContext().getString(R.string.unable_to_copy_package_file));
-            }
-            packageFile = privatePackageFile;
-            VEnvironment.chmodPackageDictionary(packageFile);
-        }
-
+        setGmsState(ps);
         if (ps.is32Bit && !useSourceLocationApk) {
             V32BitPluginHelper.copyPackage32(packageFile.getPath(), pkg.packageName);
         }
+        handleSpecialApp(useSourceLocationApk, pkg.packageName, newPackageFile);
         ps.appMode = useSourceLocationApk ? MODE_APP_USE_OUTSIDE_APK : MODE_APP_COPY_APK;
         ps.packageName = pkg.packageName;
         ps.appId = VUserHandle.getAppId(mUidSystem.getOrCreateUid(pkg));
@@ -416,31 +472,32 @@ public class VAppManagerService extends IAppManager.Stub {
         } else {
             ps.firstInstallTime = installTime;
             ps.lastUpdateTime = installTime;
-            for (int userId : VUserManagerService.get().getUserIds()) {
-                boolean installed = userId == 0;
-                ps.setUserState(userId, false/*launched*/, false/*hidden*/, installed);
+            for (int uid : VUserManagerService.get().getUserIds()) {
+                boolean installed = uid == 0;
+                ps.setUserState(uid, false/*launched*/, false/*hidden*/, installed);
             }
         }
         PackageParserEx.savePackageCache(pkg);
         PackageCacheManager.put(pkg, ps);
         mPersistenceLayer.save();
+        AttributeCache.instance().removePackage(ps.packageName);
         if (!useSourceLocationApk) {
             try {
-                ArtDexOptimizer.optimizeDex(packageFile.getPath(), VEnvironment.getOdexFile(ps.packageName).getPath());
+                ArtDexOptimizer.optimizeDex(newPackageFile.getPath(), VEnvironment.getOdexFile(ps.packageName).getPath());
             } catch (IOException e) {
                 e.printStackTrace();
             }
         }
-        BroadcastSystem.getInstance().addReceiverArrayMap(pkg);
         if (isNotify) {
-            this.notifyAppInstalled(ps, -1);
+            this.notifyAppInstalled(ps, userId, newPackageFile.getAbsolutePath(), ps.appMode);
         }
-        if (SpecialComponentList.isSocialAppListContains(ps.packageName)) {
-            GmsSupport.installGApps(0); // lds 自动安装gms
+        if (mGmsState != GmsSupport.GmsState.ENABLE_GMS_ALLUSER && SpecialComponentList.isSupportGmsAppList(ps.packageName)) {
+            setGoogleToolsState(GmsSupport.GmsState.ENABLE_GMS_CURUSER, 0);
         }
-        if (ps.packageName.equals(GmsSupport.GMS_PKG)) {
+	    if (ps.packageName.equals(GmsSupport.GMS_PKG)) {
             writeGmsMobStoreAccount(0, ps.packageName);
         }
+
         res.isSuccess = true;
         return res;
     }
@@ -481,11 +538,19 @@ public class VAppManagerService extends IAppManager.Stub {
             if (ps != null) {
                 if (!ps.isInstalled(userId)) {
                     ps.setInstalled(userId, true);
-                    notifyAppInstalled(ps, userId);
-                    if (ps.packageName.equals(GmsSupport.GMS_PKG)) {
+                    notifyAppInstalled(ps, userId, ps.getApkPath(ps.is32Bit), ps.appMode); // 4.0.2
+					if (ps.packageName.equals(GmsSupport.GMS_PKG)) {
                         writeGmsMobStoreAccount(userId, ps.packageName);
                     }
                     mPersistenceLayer.save();
+                    if (mGmsState == GmsSupport.GmsState.ENABLE_GMS_ALLUSER) { // 4.0.2
+                        GmsSupport.installGms(userId);
+                    } else if (SpecialComponentList.isSupportGmsAppList(ps.packageName)) {
+                        GmsSupport.installGms(userId);
+                        if (mGmsState != GmsSupport.GmsState.ENABLE_GMS_ALLUSER) {
+                            setGoogleToolsState(GmsSupport.GmsState.ENABLE_GMS_CURUSER, userId);
+                        }
+                    }
                     return true;
                 }
             }
@@ -507,10 +572,10 @@ public class VAppManagerService extends IAppManager.Stub {
     }
 
     @Override
-    public synchronized boolean uninstallPackage(String packageName) {
+    public synchronized boolean uninstallPackage(String packageName, int userId) { // 4.0.2
         PackageSetting ps = PackageCacheManager.getSetting(packageName);
         if (ps != null) {
-            uninstallPackageFully(ps, true);
+            uninstallPackageFully(ps, true, userId);
             return true;
         }
         return false;
@@ -528,7 +593,7 @@ public class VAppManagerService extends IAppManager.Stub {
                 return false;
             }
             if (userIds.length == 1) {
-                uninstallPackageFully(ps, true);
+                uninstallPackageFully(ps, true, userId);
             } else {
                 // Just hidden it
                 VActivityManagerService.get().killAppByPkg(packageName, userId);
@@ -608,10 +673,9 @@ public class VAppManagerService extends IAppManager.Stub {
         PCore.get().getContext().sendBroadcast(intent);
     }
 
-    private void uninstallPackageFully(PackageSetting ps, boolean notify) {
+    private void uninstallPackageFully(PackageSetting ps, boolean notify, int userId) { // 4.0.2
         String packageName = ps.packageName;
         try {
-            BroadcastSystem.getInstance().removeBroadcastDataAndUnregister(packageName); // lds
             VActivityManagerService.get().killAppByPkg(packageName, VUserHandle.USER_ALL);
             if (!ps.is32Bit) {
                 VEnvironment.getPackageResourcePath(packageName).delete();
@@ -634,7 +698,7 @@ public class VAppManagerService extends IAppManager.Stub {
             e.printStackTrace();
         } finally {
             if (notify) {
-                notifyAppUninstalled(ps, -1);
+                notifyAppUninstalled(ps, userId);
             }
         }
     }
@@ -703,7 +767,7 @@ public class VAppManagerService extends IAppManager.Stub {
         return setting.isInstalled(userId);
     }
 
-    private void notifyAppInstalled(PackageSetting setting, int userId) {
+    private void notifyAppInstalled(PackageSetting setting, int userId, String path, int appMode) { // 4.0.2
         final String pkg = setting.packageName;
         int N = mRemoteCallbackList.beginBroadcast();
         while (N-- > 0) {
@@ -719,7 +783,7 @@ public class VAppManagerService extends IAppManager.Stub {
                 e.printStackTrace();
             }
         }
-        sendInstalledBroadcast(pkg, new VUserHandle(userId));
+        sendInstalledBroadcast(pkg, new VUserHandle(userId), userId, path, appMode);
         mRemoteCallbackList.finishBroadcast();
         VAccountManagerService.get().refreshAuthenticatorCache(null);
     }
@@ -739,22 +803,24 @@ public class VAppManagerService extends IAppManager.Stub {
                 e.printStackTrace();
             }
         }
-        sendUninstalledBroadcast(pkg, new VUserHandle(userId));
+        sendUninstalledBroadcast(pkg, new VUserHandle(userId), userId, setting.appMode);
         mRemoteCallbackList.finishBroadcast();
         VAccountManagerService.get().refreshAuthenticatorCache(null);
     }
 
 
-    private void sendInstalledBroadcast(String packageName, VUserHandle user) {
+    private void sendInstalledBroadcast(String packageName, VUserHandle user, int userId, String path, int appMode)  { // 4.0.2
         Intent intent = new Intent(Intent.ACTION_PACKAGE_ADDED);
         intent.setData(Uri.parse("package:" + packageName));
         VActivityManagerService.get().sendBroadcastAsUser(intent, user);
+        sendBroadcastAsUser(userId, packageName, path, appMode, "com.lody.virtual.client.pm.PACKAGE_ADDED");
     }
 
-    private void sendUninstalledBroadcast(String packageName, VUserHandle user) {
+    private void sendUninstalledBroadcast(String packageName, VUserHandle user, int userId, int appMode) { // 4.0.2
         Intent intent = new Intent(Intent.ACTION_PACKAGE_REMOVED);
         intent.setData(Uri.parse("package:" + packageName));
         VActivityManagerService.get().sendBroadcastAsUser(intent, user);
+        sendBroadcastAsUser(userId, packageName, null, appMode, "com.lody.virtual.client.pm.PACKAGE_REMOVED");
     }
 
     @Override
@@ -816,6 +882,51 @@ public class VAppManagerService extends IAppManager.Stub {
     }
 
     @Override
+    public boolean setGoogleToolsState(int iGmsState) { // 4.0.2
+        return setGoogleToolsState(iGmsState, -1);
+    }
+
+    public boolean setGoogleToolsState(int iGmsState, int userId) { // 4.0.2
+        VLog.e(TAG, "setGoogleToolsState " + mGmsState + " to " + iGmsState);
+        if (iGmsState == GmsSupport.GmsState.ENABLE_GMS_ALLUSER) {
+            int[] userIds = VUserManagerService.get().getUserIds();
+            if (userIds != null) {
+                for (int i = 0; i < userIds.length; ++i) {
+                    GmsSupport.installGms(userIds[i]);
+                }
+            }
+        } else if (iGmsState == GmsSupport.GmsState.ENABLE_GMS_CURUSER) {
+            GmsSupport.installGms(userId);
+        }
+
+        boolean bRet = false;
+        if (mGmsState != iGmsState) {
+            bRet = true;
+            mGmsState = iGmsState;
+            VActivityManagerService.get().killAllApps();
+            synchronized (PackageCacheManager.PACKAGE_CACHE) {
+                for (VPackage pkg : PackageCacheManager.PACKAGE_CACHE.values()) {
+                    PackageSetting ps = (PackageSetting) (pkg.mExtras);
+                    if (ps != null && GmsSupport.isGmsApp(ps.packageName)) {
+                        if (iGmsState == GmsSupport.GmsState.DISABLE_GMS) {
+                            ps.setState(GmsSupport.GmsState.ENABLE_GMS_CURUSER);
+                        } else {
+                            ps.setState(iGmsState);
+                        }
+                    }
+                }
+            }
+            mPersistenceLayer.save();
+        }
+        return bRet;
+    }
+
+    @Override
+    public int getGoogleToolsState() { // 4.0.2
+        return mGmsState;
+    }
+
+    @Override
     public synchronized boolean isIORelocateWork() {
         return true;
     }
@@ -861,5 +972,97 @@ public class VAppManagerService extends IAppManager.Stub {
             }
         }
         throw new PackageManager.NameNotFoundException();
+    }
+
+    public class readPkgCallBack { // 4.0.2
+        public VPackage handleException(PackageSetting ps) {
+            if (ps == null || Build.VERSION.SDK_INT < 30 || ps.installSdkVersion >= 30) {
+                return null;
+            }
+
+            String strPath;
+            if (ps.appMode == 1) {
+                PackageInfo pkgInfo = PCore.get().getOutsidePackageInfo(ps.packageName, 0);
+                if (pkgInfo == null) {
+                    strPath = null;
+                } else {
+                    strPath = pkgInfo.applicationInfo == null ? null : pkgInfo.applicationInfo.sourceDir;
+                }
+            } else {
+                strPath = ps.getApkPath();
+            }
+            File apkFile;
+            if (strPath != null) {
+                File file = new File(strPath);
+                apkFile = (!file.exists() || !file.isFile()) ? new File(strPath) : file.getParentFile();
+            } else {
+                apkFile = null;
+            }
+            if (apkFile != null && apkFile.exists()) {
+                try {
+                    VPackage vpkg = PackageParserEx.parsePackage(apkFile);
+                    if (vpkg != null) {
+                        PackageParserEx.savePackageCache(vpkg);
+                        ps.installSdkVersion = Build.VERSION.SDK_INT;
+                        mPersistenceLayer.changed = true;
+                        return vpkg;
+                    }
+                } catch (Throwable throwable) {
+                    throwable.printStackTrace();
+                }
+            }
+            return null;
+        }
+    }
+
+    private void setGmsState(PackageSetting ps) { // 4.0.2
+        if (ps != null && (GmsSupport.isGmsApp(ps.packageName))) {
+            if (mGmsState == 0) {
+                ps.setState(2);
+                return;
+            } else {
+                ps.setState(mGmsState);
+            }
+        }
+    }
+
+    private void handleSpecialApp(boolean useSourceLocationApk, String packageName, File packageFile) { // 4.0.2
+        if (!useSourceLocationApk && (SpecialComponentList.isWhatsAppOrDoc(packageName))) {
+            String path = PCore.get().getWhatsAppPath();
+            if (path != null) {
+                File file = new File(path);
+                if (!file.exists()) {
+                    file.mkdirs();
+                }
+                if (file.exists()) {
+                    try {
+                        File apkFile = new File(file, packageName + ".apk");
+                        if (apkFile.exists()) {
+                            apkFile.delete();
+                        }
+                        FileUtils.copyFile(packageFile, apkFile);
+                    } catch (Throwable e) {
+                        e.printStackTrace();
+                    }
+                }
+            }
+        }
+    }
+
+    private void sendBroadcastAsUser(int userId, String packageName, String path, int appMode, String action) { // 4.0.2
+        Intent intent = new Intent(action);
+        intent.putExtra("user.id", userId);
+        intent.putExtra("apk.install.mode", appMode);
+        intent.putExtra("base.apk.path", path);
+        intent.setData(Uri.parse("package://" + packageName));
+        Context context = PCore.get().getContext();
+        if (context != null) {
+            intent.setPackage(context.getPackageName());
+            context.sendBroadcast(intent);
+        }
+    }
+
+    public void updateGoogleToolsState(int value) { // 4.0.2
+        this.mGmsState = value;
     }
 }

@@ -5,7 +5,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.text.TextUtils;
 
+import com.aimline.pro.GmsSupport;
 import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.ad.AdProxyManager;
 import com.aimline.pro.client.core.SettingConfig;
@@ -204,7 +206,17 @@ public abstract class MethodProxy {
                 return false;
             }
 
-            return VirtualRuntime.is64bit() ? true: PCore.get().isVPkgEnable(packageName);
+            if (!VirtualRuntime.is64bit()) { // 4.0.2
+                return PCore.get().isVPkgEnable(packageName);
+            }
+        }
+
+        // 4.0.2
+        String appName = PClient.get().getCurrentPackage();
+        if ((TextUtils.equals(appName, "com.whatsapp.w4b"))
+                && (TextUtils.equals(packageName, GmsSupport.GMS_PKG))) {
+            PackageSetting ps = PCore.get().getPkgSetting(appName);
+            return ps == null || !ps.is32Bit ? true : false;
         }
 
         return true;

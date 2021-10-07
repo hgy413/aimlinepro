@@ -67,6 +67,10 @@ public class BuildCompat {
         return Build.DISPLAY.toLowerCase().contains("flyme");
     }
 
+    public static boolean isFlyme8() { // 4.0.2
+        return TextUtils.equals(SystemPropertiesCompat.get("ro.build.flyme.version"), "8");
+    }
+
     public static boolean isColorOS() {
         return SystemPropertiesCompat.isExist("ro.build.version.opporom")
                 || SystemPropertiesCompat.isExist("ro.rom.different.version");

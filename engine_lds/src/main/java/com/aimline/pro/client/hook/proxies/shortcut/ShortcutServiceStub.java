@@ -86,7 +86,7 @@ public class ShortcutServiceStub extends BinderInvocationProxy {
         addMethodProxy(new WrapperShortcutInfo("addDynamicShortcuts", 1, false));
         addMethodProxy(new WrapperShortcutInfo("setDynamicShortcuts", 1, false));
         addMethodProxy(new UnWrapperShortcutInfo("getDynamicShortcuts"));
-        addMethodProxy(new WrapperShortcutInfo("createShortcutResultIntent", 1, null));
+        addMethodProxy(new WrapperShortcutInfo("createShortcutResultIntent", 1, new Intent())); // 4.0.2
         addMethodProxy(new WrapperShortcutInfo("updateShortcuts", 1, false));
         addMethodProxy(new ReplaceCallingPkgMethodProxy("getManifestShortcuts") {
             @Override

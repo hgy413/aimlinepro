@@ -48,7 +48,7 @@ public class SyncAdaptersCache {
         SyncAdapterInfo(SyncAdapterType adapterType, ServiceInfo serviceInfo) {
             this.type = adapterType;
             this.serviceInfo = serviceInfo;
-            this.componentName = ComponentUtils.toComponentName(serviceInfo);
+            this.componentName = ComponentUtils.isSameComponent(serviceInfo);
         }
 
     }

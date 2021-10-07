@@ -15,6 +15,7 @@ import android.os.RemoteException;
 
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.VirtualRuntime;
+import com.aimline.pro.remote.ReceiverInfo;
 import com.aimline.pro.server.IPackageInstaller;
 import com.aimline.pro.server.interfaces.IPackageManager;
 
@@ -301,6 +302,23 @@ public class VPackageManager extends BaseVManager<IPackageManager> {
             return getService().getComponentEnabledSetting(component, userId);
         } catch (RemoteException e) {
             return VirtualRuntime.crash(e);
+        }
+    }
+
+    public String getApkPath(String packageName, int arg2, int userId) { // 4.0.2
+        try {
+            return getService().getApkPath(packageName, arg2, userId);
+        }
+        catch(RemoteException v2) {
+            return (String)VirtualRuntime.crash(v2);
+        }
+    }
+
+    public List<ReceiverInfo> getReceiverInfos(String packageName, String processName, int userId) { // 4.0.2
+        try {
+            return getService().getReceiverInfos(packageName, processName, userId);
+        } catch (RemoteException v2) {
+            return (List<ReceiverInfo>)VirtualRuntime.crash(v2);
         }
     }
 }

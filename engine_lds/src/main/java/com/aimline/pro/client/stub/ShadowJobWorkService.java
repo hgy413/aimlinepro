@@ -19,7 +19,6 @@ import android.util.Log;
 import com.aimline.pro.client.core.InvocationStubManager;
 import com.aimline.pro.client.hook.proxies.am.ActivityManagerStub;
 import com.aimline.pro.helper.collection.SparseArray;
-import com.aimline.pro.helper.compat.JobWorkItemCompat;
 import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.os.VUserHandle;
 import com.aimline.pro.server.job.VJobSchedulerService;
@@ -58,6 +57,7 @@ public class ShadowJobWorkService extends Service {
     public static void startJob(Context context, JobParameters jobParams) {
         Intent intent = new Intent("action.startJob");
         intent.setPackage(context.getPackageName());
+        intent.setComponent(new ComponentName(context.getPackageName(), ShadowJobWorkService.class.getName())); // 4.0.2
         intent.putExtra("jobParams", jobParams);
         context.startService(intent);
 
@@ -225,11 +225,8 @@ public class ShadowJobWorkService extends Service {
             if(debug) {
                 VLog.i(TAG, "ShadowJobService:dequeueWork:%d", this.jobId);
             }
-            JobWorkItem workItem = clientCallback.dequeueWork(jobId);
-            if(workItem != null){
-                return JobWorkItemCompat.redirect(workItem, packageName);
-            }
-            return null;
+            JobWorkItem workItem = clientCallback.dequeueWork(jobId); // 4.0.2
+            return workItem;
         }
 
         public void startJob(boolean wait){
@@ -272,7 +269,12 @@ public class ShadowJobWorkService extends Service {
 
         @Override
         public void onServiceDisconnected(ComponentName name) {
-
+            try { // 4.0.2
+                unbindService(this);
+            } catch (Exception e) {
+                //
+            }
+            clientJobService = null;
         }
 
         void forceFinishJob() {
@@ -296,6 +298,12 @@ public class ShadowJobWorkService extends Service {
                     clientJobService.stopJob(jobParams);
                 } catch (RemoteException e) {
                     e.printStackTrace();
+                    try { // 4.0.2
+                        mJobSessions.remove(jobId);
+                    } catch (Exception exception) {
+                        //
+                    }
+                    unbindService(this);
                 }
             }
             mJobSessions.remove(jobId);

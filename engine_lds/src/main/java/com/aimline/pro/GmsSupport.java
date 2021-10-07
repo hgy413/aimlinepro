@@ -20,6 +20,12 @@ import java.util.Set;
  *
  */
 public class GmsSupport {
+    public class GmsState { // 4.0.2
+        public static final int DISABLE_GMS = 0x0;
+        public static final int ENABLE_GMS_ALLUSER = 0x01;
+        public static final int ENABLE_GMS_CURUSER = 0x02;
+    }
+
     private static final String TAG = "GmsSupport";
     public static final HashSet<String> GOOGLE_APP = new HashSet<>();
     public static final HashSet<String> GOOGLE_SERVICE = new HashSet<>();
@@ -136,6 +142,16 @@ public class GmsSupport {
         context.startActivity(intent);
     }
 
+    public static boolean isGmsApp(String pkgName) { // 4.0.2
+        return pkgName == null ? false : GmsSupport.GOOGLE_GMS.contains(pkgName);
+    }
+
+    public static HashSet<String> getGApps() { // 4.0.2
+        HashSet<String> hashSet = new HashSet();
+        hashSet.addAll(GmsSupport.GOOGLE_SERVICE);
+        hashSet.addAll(GmsSupport.GOOGLE_APP);
+        return hashSet;
+    }
 
     public static void launchAppMarketAction(Context context, String packageName,
                                              String marketPkg, String searchGameName) {
@@ -184,5 +200,4 @@ public class GmsSupport {
             }
         }
     }
-
 }

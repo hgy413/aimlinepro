@@ -1,6 +1,7 @@
 package com.aimline.pro.client.hook.proxies.task;
 
 import android.annotation.TargetApi;
+import android.content.Intent;
 import android.os.IBinder;
 
 import com.aimline.pro.client.hook.annotations.Inject;
@@ -8,6 +9,8 @@ import com.aimline.pro.client.hook.annotations.LogInvocation;
 import com.aimline.pro.client.hook.base.BinderInvocationProxy;
 import com.aimline.pro.client.hook.base.StaticMethodProxy;
 import com.aimline.pro.client.ipc.VActivityManager;
+import com.aimline.pro.helper.compat.ProxyFCPUriCompat;
+import com.aimline.pro.helper.utils.ArrayUtils;
 
 import java.lang.reflect.Method;
 
@@ -52,6 +55,13 @@ public class ActivityTaskManagerStub extends BinderInvocationProxy {
             public Object call(Object who, Method method, Object... args) throws Throwable {
                 IBinder token = (IBinder) args[0];
                 VActivityManager.get().onFinishActivity(token);
+                int index = ArrayUtils.indexOfLast(args, Intent.class, 0);
+                if (index > 0) { // 4.0.2
+                    Intent v2 = ProxyFCPUriCompat.get().fakeFileUri(((Intent) args[index]));
+                    if (v2 != null) {
+                        args[index] = v2;
+                    }
+                }
                 return super.call(who, method, args);
             }
 

@@ -40,7 +40,11 @@ public class ShadowPendingReceiver extends BroadcastReceiver {
             IntentSenderData data = VActivityManager.get().getIntentSender(ext.sender);
             Intent fillIn = ext.fillIn;
             if (fillIn != null) {
-                finalIntent.fillIn(fillIn, data.flags);
+                if (data == null) { // 4.0.2
+                    finalIntent.fillIn(fillIn, 0);
+                } else {
+                    finalIntent.fillIn(fillIn, data.flags);
+                }
             }
             int flagsMask = ext.flagsMask;
             int flagsValues = ext.flagsValues;

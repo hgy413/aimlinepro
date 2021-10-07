@@ -9,6 +9,7 @@ import android.content.res.TypedArray;
 import android.os.Build;
 import android.os.Bundle;
 
+import com.aimline.pro.client.ExternalStorageHook;
 import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.core.InvocationStubManager;
 import com.aimline.pro.client.core.PCore;
@@ -18,6 +19,7 @@ import com.aimline.pro.client.hook.proxies.am.HCallbackStub;
 import com.aimline.pro.client.interfaces.IInjector;
 import com.aimline.pro.helper.compat.ActivityManagerCompat;
 import com.aimline.pro.helper.utils.Reflect;
+import com.aimline.pro.helper.utils.VLog;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -26,6 +28,8 @@ import java.util.List;
 import mirror.android.app.ActivityThread;
 import mirror.android.content.pm.ActivityInfoOreo;
 import mirror.com.android.internal.R_Hide;
+
+import static com.aimline.pro.client.hook.base.MethodProxy.getHostPkg;
 
 /**
  *
@@ -132,7 +136,7 @@ public final class AppInstrumentation extends InstrumentationDelegate implements
                 Object request = bundle.getParcelable("request");
                 Object loginBehavior = Reflect.on(request).get("loginBehavior");
                 Reflect.on(request)
-                        .set("loginBehavior", loginBehavior.getClass().getEnumConstants()[4]);
+                        .set("loginBehavior", loginBehavior.getClass().getEnumConstants()[1]);
             } catch (Throwable e) {
                 //
             }
@@ -170,6 +174,11 @@ public final class AppInstrumentation extends InstrumentationDelegate implements
                 }
             }
         }
+        try { // 4.0.2
+            ExternalStorageHook.hook(PCore.get().getContext(), activity.getBaseContext());
+        } catch (Exception e) {
+            VLog.e(TAG, e.toString());
+        }
         setActivityOrientation(activity);  // lds
         super.callActivityOnCreate(activity, icicle);
         PCore.get().getAppCallback().afterActivityCreate(activity); // my
@@ -182,7 +191,7 @@ public final class AppInstrumentation extends InstrumentationDelegate implements
         PCore.get().getAppCallback().afterActivityResume(activity); // my
         if (!AppInstrumentation.mActivityList.contains(activity.getClass().getName())) {
             // lds
-            PCore.get().sendBroadcast("com.aimline.pro.app.RESUME_ACTIVITY",
+            PCore.get().sendBroadcast(getHostPkg() + ".app.RESUME_ACTIVITY",
                     "resume_activity_pkg_name", PClient.get().getCurrentPackage());
         }
     }
@@ -217,6 +226,13 @@ public final class AppInstrumentation extends InstrumentationDelegate implements
     @Override
     public void callApplicationOnCreate(Application app) {
         checkActivityCallback();
+
+        try { // 4.0.2
+            ExternalStorageHook.hook(PCore.get().getContext(), app.getBaseContext());
+        } catch (Exception e) {
+            VLog.e(TAG, e.toString());
+        }
+
         super.callApplicationOnCreate(app);
     }
 

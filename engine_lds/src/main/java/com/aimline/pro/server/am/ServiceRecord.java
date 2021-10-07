@@ -21,6 +21,7 @@ public class ServiceRecord extends Binder {
     ProcessRecord process;
     int foregroundId;
     Notification foregroundNoti;
+    public int bindCount = 0; // 4.0.2
 
     public boolean containConnection(IServiceConnection connection) {
         synchronized (bindings) {

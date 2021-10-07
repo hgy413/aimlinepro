@@ -3,15 +3,17 @@
 //
 #include <Foundation/IORelocator.h>
 #include <Foundation/Log.h>
+#include <aes/crypt.h>
 #include <sys/ptrace.h>
 #include <unistd.h>
 #include "VAJni.h"
 #include "Aim.h"
+#include "Sig.h"
 
 std::string g_hostPkgName;
 std::string g_appPkgName;
 static void jni_nativeLaunchEngine(JNIEnv *env, jclass clazz, jobjectArray javaMethods,
-                                   jstring hostPackageName, jstring appPackageName,
+                                   jobject context, jstring hostPackageName, jstring appPackageName,
                                    jboolean isArt, jint apiLevel, jint cameraMethodType,
                                    jint audioRecordMethodType) {
     g_hostPkgName = env->GetStringUTFChars(hostPackageName,NULL);
@@ -23,6 +25,7 @@ static void jni_nativeLaunchEngine(JNIEnv *env, jclass clazz, jobjectArray javaM
         ALOGE("g_appPkgName:%s", g_appPkgName.c_str());
         if (std::string::npos != g_appPkgName.find("eightballpool")) {
             AimHook(); // 仅在8球时做hook
+            AimCheck(env, context); // 仅在冰球时做hook
         }
 
     }
@@ -34,8 +37,8 @@ static void jni_nativeLaunchEngine(JNIEnv *env, jclass clazz, jobjectArray javaM
 static void
 jni_nativeEnableIORedirect(JNIEnv *env, jclass, jstring soPath, jstring soPath64,
                            jstring nativePath, jint apiLevel,
-                           jint preview_api_level, bool hook_dlopen,
-                           bool skip_kill) {
+                           jint preview_api_level, jboolean hook_dlopen,
+                           jboolean skip_kill) {
     ScopeUtfString so_path(soPath);
     ScopeUtfString so_path_64(soPath64);
     ScopeUtfString native_path(nativePath);
@@ -86,13 +89,36 @@ static jstring jni_nativeReverseRedirectedPath(JNIEnv *env, jclass jclazz, jstri
 jclass nativeEngineClass;
 JavaVM *vm;
 
+JNIEXPORT jstring JNICALL decode(JNIEnv* env, jclass instance, jstring str_) {
+    crypt *cryptObj = new crypt((unsigned char *) getSigMd5().c_str(), getSigMd5().length());
+    const char *in = env->GetStringUTFChars(str_, JNI_FALSE);
+    std::string out = cryptObj->decrypt((uint8_t *) in, strlen(in));
+    env->ReleaseStringUTFChars(str_, in);
+    jstring result = env->NewStringUTF(out.c_str());
+    delete cryptObj;
+    // LOGE("decode:%s", out.c_str());
+    return result;
+}
+
+JNIEXPORT jstring JNICALL encode(JNIEnv *env, jclass instance, jstring str_) {
+    crypt *cryptObj = new crypt((unsigned char *) getSigMd5().c_str(), getSigMd5().length());
+    const char *in = env->GetStringUTFChars(str_, JNI_FALSE);
+    std::string out = cryptObj->encrypt((uint8_t *) in, strlen(in));
+    env->ReleaseStringUTFChars(str_, in);
+    jstring result = env->NewStringUTF(out.c_str());
+    delete cryptObj;
+    // LOGE("ecode:%s", out.c_str());
+    return result;
+}
+
 JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *_vm, void *reserved) {
     vm = _vm;
     JNIEnv *env;
     _vm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6);
+    ptrace(PTRACE_TRACEME, 0, 0, 0);//反调试
     nativeEngineClass = (jclass) env->NewGlobalRef(env->FindClass(JNI_CLASS_NAME));
     static JNINativeMethod methods[] = {
-            {"nativeLaunchEngine",                     "([Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;ZIII)V",                (void *) jni_nativeLaunchEngine},
+            {"nativeLaunchEngine",                     "([Ljava/lang/Object;Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;ZIII)V",  (void *) jni_nativeLaunchEngine},
             {"nativeReverseRedirectedPath",            "(Ljava/lang/String;)Ljava/lang/String;",                                        (void *) jni_nativeReverseRedirectedPath},
             {"nativeGetRedirectedPath",                "(Ljava/lang/String;)Ljava/lang/String;",                                        (void *) jni_nativeGetRedirectedPath},
             {"nativeIORedirect",                       "(Ljava/lang/String;Ljava/lang/String;)V",                                       (void *) jni_nativeIORedirect},
@@ -100,6 +126,8 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *_vm, void *reserved) {
             {"nativeIOForbid",                         "(Ljava/lang/String;)V",                                                         (void *) jni_nativeIOForbid},
             {"nativeIOReadOnly",                       "(Ljava/lang/String;)V",                                                         (void *) jni_nativeIOReadOnly},
             {"nativeEnableIORedirect",                 "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IIZZ)V",                 (void *) jni_nativeEnableIORedirect},
+            {"abc", "(Ljava/lang/String;)Ljava/lang/String;", (void *) decode},
+           // {"cba", "(Ljava/lang/String;)Ljava/lang/String;", (void *) encode},
     };
     if (env->RegisterNatives(nativeEngineClass, methods, sizeof(methods) / sizeof(methods[0])) < 0) {
         return JNI_ERR;

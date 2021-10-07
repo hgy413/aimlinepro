@@ -39,18 +39,14 @@ class TaskRecord {
         return null;
     }
 
-    public ActivityRecord getTopActivityRecord() {
-        return getTopActivityRecord(false);
-    }
-
-    public ActivityRecord getTopActivityRecord(boolean containFinishedActivity) {
+    public ActivityRecord getTopActivityRecord() { // 4.0.2
         synchronized (activities) {
             if (activities.isEmpty()) {
                 return null;
             }
             for (int i = activities.size() - 1; i >= 0; i--) {
                 ActivityRecord r = activities.get(i);
-                if (containFinishedActivity || !r.marked) {
+                if (!r.marked) {
                     return r;
                 }
             }

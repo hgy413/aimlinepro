@@ -44,7 +44,11 @@ public class ShadowPendingActivity extends Activity {
             IntentSenderData data = VActivityManager.get().getIntentSender(ext.sender);
             Intent fillIn = ext.fillIn;
             if (fillIn != null) {
-                finalIntent.fillIn(fillIn, data.flags);
+                if (data == null) { // 4.0.2
+                    finalIntent.fillIn(fillIn, 0);
+                } else {
+                    finalIntent.fillIn(fillIn, data.flags);
+                }
             }
             int flagsMask = ext.flagsMask;
             int flagsValues = ext.flagsValues;
@@ -52,7 +56,7 @@ public class ShadowPendingActivity extends Activity {
             flagsValues &= flagsMask;
             finalIntent.setFlags((finalIntent.getFlags() & ~flagsMask) | flagsValues);
             ActivityInfo info = PCore.get().resolveActivityInfo(intent, data.userId);
-            int res = VActivityManager.get().startActivity(finalIntent, info, ext.resultTo, ext.options, ext.resultWho, ext.requestCode, data.userId);
+            int res = VActivityManager.get().startActivity(finalIntent, info, ext.resultTo, ext.options, ext.resultWho, ext.requestCode, data.userId, null);
             if (res != 0 && ext.resultTo != null && ext.requestCode > 0) {
                 VActivityManager.get().sendCancelActivityResult(ext.resultTo, ext.resultWho, ext.requestCode);
             }

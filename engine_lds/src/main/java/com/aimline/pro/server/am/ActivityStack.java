@@ -1,15 +1,18 @@
 package com.aimline.pro.server.am;
 
+import android.annotation.SuppressLint;
 import android.app.ActivityManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.IInterface;
 import android.os.RemoteException;
+import android.text.TextUtils;
 
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.Constants;
@@ -20,6 +23,7 @@ import com.aimline.pro.helper.compat.ObjectsCompat;
 import com.aimline.pro.helper.utils.ArrayUtils;
 import com.aimline.pro.helper.utils.ClassUtils;
 import com.aimline.pro.helper.utils.ComponentUtils;
+import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.remote.AppTaskInfo;
 import com.aimline.pro.remote.StubActivityRecord;
 
@@ -43,7 +47,7 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
  */
 
 /* package */ class ActivityStack {
-
+    private static final String TAG = "ActivityStack";
     private final ActivityManager mAM;
     private final VActivityManagerService mService;
 
@@ -156,7 +160,7 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
 
     int startActivitiesLocked(int userId, Intent[] intents, ActivityInfo[] infos, String[] resolvedTypes, IBinder resultTo, Bundle options, int callingUid) {
         for (int i = 0; i < intents.length; i++) {
-            startActivityLocked(userId, intents[i], infos[i], resultTo, options, null, 0, callingUid);
+            startActivityLocked(userId, intents[i], infos[i], resultTo, options, null, 0, callingUid, null);
         }
         return 0;
     }
@@ -202,8 +206,7 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
         return (info.flags & 0x20) == 0 ? v0 : v0 | 0x800000;
     }
 
-    int startActivityLocked(int userId, Intent intent, ActivityInfo info, IBinder resultTo, Bundle options,
-                            String resultWho, int requestCode, int callingUid) {
+    int startActivityLocked(int userId, Intent intent, ActivityInfo info, IBinder resultTo, Bundle options, String resultWho, int requestCode, int callingUid, Intent newIntent) { // 4.0.2
         synchronized (mHistory) {
             optimizeTasksLocked();
         }
@@ -274,7 +277,7 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
             }
             return startActivityInNewTaskLocked(mLauncherFlags, sourceRecord, userId, intent, info
                     , options,
-                    callingUid);
+                    callingUid, newIntent);
         }
 
         mAM.moveTaskToFront(reuseTask.taskId, 0);
@@ -292,7 +295,7 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
         }
         ActivityRecord notifyNewIntentActivityRecord = null;
         boolean marked = false;
-        ComponentName component = ComponentUtils.toComponentName(info);
+        ComponentName component = ComponentUtils.isSameComponent(info);
         if (info.launchMode == LAUNCH_SINGLE_INSTANCE) {
             synchronized (reuseTask.activities) {
                 for (ActivityRecord r : reuseTask.activities) {
@@ -373,6 +376,13 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
                 }
             }
         }
+
+
+        // 4.0.2
+        if (((ActivityStack.isCleanWhenTaskResetFlags(intent)) || (ActivityStack.isDocumentLaunchMode(info))) && findActivityRcord(userId, affinity, intent, info) == null) {
+            clearTask = false;
+        }
+
         if (clearTask) {
             synchronized (reuseTask.activities) {
                 for (ActivityRecord r : reuseTask.activities) {
@@ -402,8 +412,23 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
             if (sourceTask == reuseTask) {
                 startFrom = sourceRecord;
             } else {
-                startFrom = reuseTask.getTopActivityRecord(true);
+                startFrom = reuseTask.getTopActivityRecord();
             }
+            VLog.e(TAG, "startFrom " + startFrom + ", destIntent " + destIntent);
+            if (Build.VERSION.SDK_INT >= 30) { // 4.0.2
+                if (newIntent != null && destIntent.getComponent() != null) {
+                    boolean is32Bit = StubManifest.is32bitPackageName(destIntent.getComponent().getPackageName());
+                    if (is32Bit) {
+                        fillIn(destIntent, newIntent);
+                        return 0;
+                    }
+                    if (startFrom != null && (startFrom.process != null && (startFrom.process.is32bit) && !is32Bit)) {
+                        fillIn(destIntent, newIntent);
+                        return 0;
+                    }
+                }
+            }
+
             if (startFrom != null) {
                 String hostPkg = PCore.get().getHostPackageName(startFrom.info.packageName);
                 if (Build.VERSION.SDK_INT >= 30) {
@@ -433,7 +458,7 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
 
 
     private int startActivityInNewTaskLocked(int launcherFlags, ActivityRecord sourceRecord,
-                                             final int userId, Intent intent, final ActivityInfo info, final Bundle options, int callingUid) {
+                                             final int userId, Intent intent, final ActivityInfo info, final Bundle options, int callingUid, Intent newIntent) {
         ActivityRecord targetRecord = newActivityRecord(sourceRecord, intent, info, null);
         final Intent destIntent = startActivityProcess(userId, sourceRecord, targetRecord, intent,
                 info,
@@ -449,6 +474,10 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
                 noAnimation = intent.getBooleanExtra("_VA_|no_animation", false);
             } catch (Throwable e) {
                 // ignore
+            }
+            if (newIntent != null) { // 4.0.2
+                this.fillIn(destIntent, newIntent);
+                return 0;
             }
             if (noAnimation) {
                 destIntent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
@@ -605,7 +634,7 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
         targetIntent.setClassName(StubManifest.getStubPackageName(is32bit), fetchStubActivity(vpid, info));
         ComponentName component = intent.getComponent();
         if (component == null) {
-            component = ComponentUtils.toComponentName(info);
+            component = ComponentUtils.isSameComponent(info);
         }
         targetIntent.setType(component.flattenToString());
         ComponentName caller = sourceRecord != null ? sourceRecord.component : null;
@@ -684,20 +713,23 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
             while (N-- > 0) {
                 TaskRecord task = mHistory.valueAt(N);
                 synchronized (task.activities) {
-                    Iterator<ActivityRecord> iterator = task.activities.iterator();
-                    while (iterator.hasNext()) {
-                        ActivityRecord r = iterator.next();
-                        if (r.process.pid != record.pid) {
-                            continue;
+                    try {
+                        Iterator<ActivityRecord> iterator = task.activities.iterator();
+                        while (iterator.hasNext()) {
+                            ActivityRecord r = iterator.next();
+                            if (r.process.pid != record.pid) {
+                                continue;
+                            }
+                            iterator.remove();
+                            if (task.activities.isEmpty()) {
+                                mHistory.remove(task.taskId);
+                            }
                         }
-                        iterator.remove();
-                        if (task.activities.isEmpty()) {
-                            mHistory.remove(task.taskId);
-                        }
+                    } catch (Throwable e) { // 4.0.2
+                        //
                     }
                 }
             }
-
         }
     }
 
@@ -749,5 +781,122 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
             }
             return null;
         }
+    }
+
+    @SuppressLint("WrongConstant")
+    private void fillIn(Intent destIntent, Intent newIntent) { // 4.0.2
+        if(newIntent != null) {
+            newIntent.fillIn(destIntent, 0xFF);
+        }
+    }
+
+    public static boolean isCleanWhenTaskResetFlags(Intent intent) { // 4.0.2
+        return Build.VERSION.SDK_INT >= 21 && intent != null && (intent.getFlags() & 0x80000) == 0x80000;
+    }
+
+    public static boolean isDocumentLaunchMode(ActivityInfo info) { // 4.0.2
+        return Build.VERSION.SDK_INT >= 21
+                && info != null ? info.documentLaunchMode == ActivityInfo.DOCUMENT_LAUNCH_INTO_EXISTING || info.documentLaunchMode == ActivityInfo.DOCUMENT_LAUNCH_ALWAYS : false;
+    }
+
+    private ActivityRecord findActivityRcord(int userId, String affinity, Intent intent, ActivityInfo info) { // 4.0.2
+        int size = this.mHistory.size();
+        List<ActivityManager.RunningTaskInfo> runningTaskList = size <= 0 ? null : this.mAM.getRunningTasks(size + 1);
+        boolean isOk = (ActivityStack.isCleanWhenTaskResetFlags(intent)) || (ActivityStack.isDocumentLaunchMode(info)) ? true : false;
+        Uri uri = isOk == false ? null : intent.getData();
+        ComponentName component = intent.getComponent();
+        if (info.targetActivity != null) {
+            component = new ComponentName(info.packageName, info.targetActivity);
+        }
+
+        if (runningTaskList != null && Build.VERSION.SDK_INT >= 21) {
+            for (ActivityManager.RunningTaskInfo tif : runningTaskList) {
+                TaskRecord task = mHistory.get(tif.id);
+                if (task == null || task.userId != userId) {
+                    continue;
+                }
+
+                ActivityRecord r = findActivityRcordByTask(task);
+                if (r == null || r.info.launchMode == 3) {
+                    continue;
+                }
+                Intent taskRoot = task.taskRoot;
+                Uri newUri = taskRoot != null && (ActivityStack.isCleanWhenTaskResetFlags(taskRoot)) ? taskRoot.getData() : null;
+                if (taskRoot == null || taskRoot.getComponent() == null || taskRoot.getComponent().compareTo(component) != 0 || !ObjectsCompat.equals(uri, newUri)) {
+                    continue;
+                }
+
+                return r;
+            }
+        }
+
+        for (int i=0; i< mHistory.size(); i++) {
+            TaskRecord task = mHistory.valueAt(i);
+            if (userId == task.userId && (TextUtils.equals(task.affinity, affinity))) {
+                if (Build.VERSION.SDK_INT >= 21) {
+                    Intent taskRoot = task.taskRoot;
+                    boolean isData = ActivityStack.isCleanWhenTaskResetFlags(taskRoot);
+                    Uri myUri = taskRoot != null && (isData) ? taskRoot.getData() : null;
+                    if ((isOk != false || (isData)) && (taskRoot == null || taskRoot.getComponent() == null || taskRoot.getComponent().compareTo(component) != 0 || !ObjectsCompat.equals(uri, myUri))) {
+                        continue;
+                    }
+                }
+
+                for (int j = task.activities.size() - 1; j >= 0; --j) {
+                    ActivityRecord r = task.activities.get(j);
+                    if (!r.marked && r.info.launchMode != 3) {
+                        return r;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private ActivityRecord findActivityRcordByTask(TaskRecord task) { // 4.0.2
+        int N = task.activities.size() - 1;
+        while (N >= 0) {
+            ActivityRecord r = task.activities.get(N);
+            if (r.marked) {
+                --N;
+                continue;
+            }
+
+            return r;
+        }
+
+        return null;
+    }
+
+    public ActivityRecord getTopActivityRecord() { // 4.0.2
+        synchronized (mHistory) {
+            try {
+                List<ActivityManager.RunningTaskInfo> runningTaskList = mAM.getRunningTasks(1);
+                ActivityManager.RunningTaskInfo rtf = runningTaskList == null || runningTaskList.size() <= 0 ? null : runningTaskList.get(0);
+                if (rtf != null) {
+                    TaskRecord task = mHistory.get(rtf.id);
+                    if (task != null) {
+                        ActivityRecord r = this.findActivityRcordByTask(task);
+                        return r;
+                    }
+                }
+            } catch (Throwable e) {
+                //
+            }
+        }
+        return null;
+    }
+
+    boolean topActivityIsLoging() { // 4.0.2
+        ActivityRecord r = getTopActivityRecord();
+        if (r != null) {
+            return r.process == null || r.component == null
+                    || !TextUtils.equals(r.process.processName, "com.google.android.gms.ui")
+                    || !TextUtils.equals(r.component.getClassName(), "com.google.android.gms.auth.uiflows.minutemaid.MinuteMaidActivity")
+                    && !TextUtils.equals(r.component.getClassName(), "com.google.android.gms.auth.uiflows.addaccount.PreAddAccountActivity") ? false : true;
+        }
+
+        return false;
     }
 }

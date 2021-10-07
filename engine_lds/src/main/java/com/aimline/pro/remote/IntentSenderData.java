@@ -14,14 +14,16 @@ public class IntentSenderData implements Parcelable {
     public int flags;
     public int type;
     public int userId;
+    public int vuid; // 4.0.2
 
-    public IntentSenderData(String creator, IBinder token, Intent intent, int flags, int type, int userId) {
+    public IntentSenderData(String creator, IBinder token, Intent intent, int flags, int type, int userId, int vuid) {
         this.creator = creator;
         this.token = token;
         this.intent = intent;
         this.flags = flags;
         this.type = type;
         this.userId = userId;
+        this.vuid = vuid;
     }
 
     public PendingIntent getPendingIntent() {
@@ -53,6 +55,7 @@ public class IntentSenderData implements Parcelable {
         dest.writeInt(this.flags);
         dest.writeInt(this.type);
         dest.writeInt(this.userId);
+        dest.writeInt(this.vuid);
     }
 
     protected IntentSenderData(Parcel in) {
@@ -62,6 +65,7 @@ public class IntentSenderData implements Parcelable {
         this.flags = in.readInt();
         this.type = in.readInt();
         this.userId = in.readInt();
+        this.vuid = in.readInt();
     }
 
     public static final Creator<IntentSenderData> CREATOR = new Creator<IntentSenderData>() {
@@ -83,5 +87,6 @@ public class IntentSenderData implements Parcelable {
         this.flags = other.flags;
         this.type = other.type;
         this.userId = other.userId;
+        this.vuid = other.vuid;
     }
 }

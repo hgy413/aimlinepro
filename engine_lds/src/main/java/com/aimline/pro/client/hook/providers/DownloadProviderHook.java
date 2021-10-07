@@ -5,13 +5,16 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.TextUtils;
 
+import com.aimline.pro.client.ProNEngine;
 import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.base.MethodBox;
 import com.aimline.pro.helper.compat.BuildCompat;
 import com.aimline.pro.helper.utils.VLog;
 
+import java.io.File;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Arrays;
 
@@ -43,9 +46,34 @@ class DownloadProviderHook extends ExternalProviderHook {
     @Override
     public Uri insert(MethodBox methodBox, Uri url, ContentValues initialValues) throws InvocationTargetException {
         VLog.e("DownloadManager", "insert: " + initialValues);
-        if ((PClient.get().hostSdkBigApp(29)) && ((int) initialValues.getAsInteger("destination")) == 6) { // lds
+        int destination = initialValues.getAsInteger("destination");
+        if ((PClient.get().hostSdkBigApp(29)) && destination == 6) { // lds
             return null;
         }
+
+        // 4.0.2
+        String redirectedPath = null;
+        if (PCore.get().getTargetSdkVersion() >= 29 && Build.VERSION.SDK_INT >= 29 && destination == 4) {
+            try { // 加个try catch保险点
+                String hint = initialValues.getAsString("hint");
+                if (hint != null) {
+                    Uri hintUri = DownloadProviderHook.getUri(hint);
+                    if (hintUri != null) {
+                        String v2_1 = ProNEngine.getRedirectedPath(hintUri.getPath());
+                        if (v2_1 != null) {
+                            redirectedPath = Uri.fromFile(new File(v2_1)).toString();
+                        }
+                    }
+
+                    if (redirectedPath != null && !TextUtils.equals(redirectedPath, hint)) {
+                        initialValues.put("hint", redirectedPath);
+                    }
+                }
+            } catch (Throwable e) {
+                //
+            }
+        }
+
         String notificationPkg = initialValues.getAsString(COLUMN_NOTIFICATION_PACKAGE);
         if (notificationPkg == null) {
             return methodBox.call();
@@ -92,4 +120,9 @@ class DownloadProviderHook extends ExternalProviderHook {
         return super.query(methodBox, url, projection, selection, selectionArgs, sortOrder, originQueryArgs);
     }
 
+    // 4.0.2
+    private static Uri getUri(String str) {
+        Uri uri = Uri.parse(str);
+        return TextUtils.equals(uri.getScheme(), "file") ? uri : null;
+    }
 }

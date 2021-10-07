@@ -46,6 +46,7 @@ public class BackupManagerStub extends BinderInvocationProxy {
 
 		if (BuildCompat.isPie()) {
 			addMethodProxy(new ResultStaticMethodProxy("updateTransportAttributes", null));
+			addMethodProxy(new ResultStaticMethodProxy("updateTransportAttributesForUser", null)); // 4.0.2
 			addMethodProxy(new ResultStaticMethodProxy("isBackupServiceActive", false)); // lds
 		}
 		if (BuildCompat.isQ()) {

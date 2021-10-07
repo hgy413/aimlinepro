@@ -54,6 +54,7 @@ class PackagePersistenceLayer extends PersistenceLayer {
                 PackageSetting ps = (PackageSetting) pkg.mExtras;
                 ps.writeToParcel(p, 0);
             }
+            p.writeInt(mService.getGoogleToolsState()); // 4.0.2
         }
     }
 
@@ -81,6 +82,9 @@ class PackagePersistenceLayer extends PersistenceLayer {
             if (!mService.loadPackage(setting)) {
                 changed = true;
             }
+        }
+        if (version >= 7) { // 4.0.2
+            this.mService.updateGoogleToolsState(p.readInt());
         }
     }
 

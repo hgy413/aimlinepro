@@ -105,13 +105,29 @@ public class ArrayUtils {
 		return -1;
 	}
 
-	public static int indexOfLast(Object[] array, Class<?> type) {
+	public static int indexOfLast(Object[] array, Class<?> type) { // 4.0.2
 		if (!isEmpty(array)) {
 			for (int N = array.length; N > 0; N--) {
 				Object one = array[N - 1];
-				if (one != null && one.getClass() == type) {
+				if (one != null && type.isInstance(one)) {
 					return N - 1;
 				}
+			}
+		}
+		return -1;
+	}
+
+	public static int indexOfLast(Object[] array, Class<?> type, int start) { // 4.0.2
+		if (start < 0) {
+			start = 0;
+		}
+		if (!isEmpty(array)) {
+			while (start < array.length) {
+				if (type.isInstance(array[start])) {
+					return start;
+				}
+
+				++start;
 			}
 		}
 		return -1;

@@ -22,7 +22,9 @@ import com.aimline.pro.os.VEnvironment;
 import com.aimline.pro.os.VUserHandle;
 import com.aimline.pro.os.VUserInfo;
 import com.aimline.pro.os.VUserManager;
+import com.aimline.pro.remote.VDeviceConfig;
 import com.aimline.pro.server.am.VActivityManagerService;
+import com.aimline.pro.server.device.VDeviceManagerService;
 import com.aimline.pro.server.interfaces.IUserManager;
 
 import org.xmlpull.v1.XmlPullParser;
@@ -454,6 +456,12 @@ public class VUserManagerService extends IUserManager.Stub {
         VUserInfo primary = new VUserInfo(0,
                 mContext.getResources().getString(R.string.owner_name), null,
                 VUserInfo.FLAG_ADMIN | VUserInfo.FLAG_PRIMARY | VUserInfo.FLAG_INITIALIZED);
+        // 4.0.2
+        VDeviceConfig deviceConfig = VDeviceManagerService.get().getDeviceConfig(0);
+        VDeviceManagerService.get().setEnable(0, true);
+        if(deviceConfig != null) {
+            VLog.e(LOG_TAG, "fallbackToSingleUserLocked deviceInfo " + deviceConfig);
+        }
         mUsers.put(0, primary);
         mNextSerialNumber = MIN_USER_ID;
         updateUserIdsLocked();

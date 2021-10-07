@@ -4,7 +4,6 @@ import android.app.ActivityManager;
 import android.content.ContentProvider;
 import android.content.ContentValues;
 import android.content.Context;
-import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
@@ -19,7 +18,6 @@ import com.aimline.pro.client.stub.KeepAliveService;
 import com.aimline.pro.helper.compat.BundleCompat;
 import com.aimline.pro.helper.compat.NotificationChannelCompat;
 import com.aimline.pro.server.accounts.VAccountManagerService;
-import com.aimline.pro.server.am.BroadcastSystem;
 import com.aimline.pro.server.am.VActivityManagerService;
 import com.aimline.pro.server.content.VContentService;
 import com.aimline.pro.server.device.VDeviceManagerService;
@@ -61,11 +59,7 @@ public final class BinderProvider extends ContentProvider {
                 NotificationChannelCompat
                         .checkOrCreateChannel(context, NotificationChannelCompat.DEFAULT_ID, "default");
             }
-            try {
-                context.startService(new Intent(context, KeepAliveService.class));
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
+            KeepAliveService.startService(context);
         }
 
         if (!PCore.get().isStartup()) {
@@ -77,7 +71,6 @@ public final class BinderProvider extends ContentProvider {
         addService(ServiceManagerNative.USER, VUserManagerService.get());
         VAppManagerService.systemReady();
         addService(ServiceManagerNative.APP, VAppManagerService.get());
-        BroadcastSystem.initInstance(VActivityManagerService.get(), VAppManagerService.get());  // lds
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             addService(ServiceManagerNative.JOB, VJobSchedulerService.get());
         }

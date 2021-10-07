@@ -10,6 +10,7 @@ public class MethodProxies {
     static class GetTasksInAtm extends com.aimline.pro.client.hook.proxies.am.MethodProxies.GetTasks {}
     static class OverridePendingTransitionInAtm extends com.aimline.pro.client.hook.proxies.am.MethodProxies.OverridePendingTransition { } // todo ludashi add
     static class SetTaskDescriptionInAtm extends com.aimline.pro.client.hook.proxies.am.MethodProxies.SetTaskDescription {}
+    static class ShouldUpRecreateTaskInAtm extends com.aimline.pro.client.hook.proxies.am.MethodProxies.ShouldUpRecreateTask {} // 4.0.2
     static class StartActivitiesInAtm extends com.aimline.pro.client.hook.proxies.am.MethodProxies.StartActivities {}
     static class StartActivityAndWaitInAtm extends com.aimline.pro.client.hook.proxies.am.MethodProxies.StartActivityAndWait {}
     static class StartActivityAsUserInAtm extends com.aimline.pro.client.hook.proxies.am.MethodProxies.StartActivityAsUser {}

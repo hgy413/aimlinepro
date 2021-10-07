@@ -88,4 +88,8 @@ interface IPackageManager{
     void setComponentEnabledSetting(in ComponentName componentName, int newState, int flags, int userId);
 
     int getComponentEnabledSetting(in ComponentName component, int userId);
+
+    String getApkPath(String packageName, int reserve, int userId); // 4.0.2
+
+    List<ReceiverInfo> getReceiverInfos(String packageName, String processName, int userId); // 4.0.2
 }

@@ -128,10 +128,7 @@ public class JobServiceStub extends BinderInvocationProxy {
 
         @Override
         public Object call(Object who, Method method, Object... args) throws Throwable {
-            JobInfo jobInfo = (JobInfo) args[0];
-            JobWorkItem workItem = (JobWorkItem)args[1]; //todo 多开大师
-            // JobWorkItem workItem = JobWorkItemCompat.redirect((JobWorkItem)args[1], getAppPkg());
-            return VJobScheduler.get().enqueue(jobInfo, workItem);
+            return VJobScheduler.get().enqueue(((JobInfo)args[0]), ((JobWorkItem)args[1])); // 4.0.2
         }
     }
 }

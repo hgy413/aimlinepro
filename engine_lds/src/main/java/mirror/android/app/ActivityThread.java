@@ -50,6 +50,13 @@ public class ActivityThread {
     @MethodParams({IBinder.class, String.class, int.class, int.class, Intent.class})
     public static RefMethod<Void> sendActivityResult;
     public static RefMethod<IBinder> getApplicationThread;
+    public static RefStaticObject<Boolean> USE_CACHE;
+
+    public static void USE_CACHE(boolean isEnable) { // 4.0.2
+        if (USE_CACHE != null) {
+            USE_CACHE.set(isEnable);
+        }
+    }
 
     public static Object installProvider(Object mainThread, Context context, ProviderInfo providerInfo, Object holder) throws Throwable {
         if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.ICE_CREAM_SANDWICH_MR1) {

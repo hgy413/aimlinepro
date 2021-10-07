@@ -7,7 +7,6 @@ import android.net.Uri;
 import android.net.Uri.Builder;
 import android.os.Build.VERSION;
 import android.os.Bundle;
-import android.os.Parcelable;
 import android.text.TextUtils;
 import android.util.Base64;
 import android.util.Log;
@@ -17,6 +16,7 @@ import com.aimline.pro.client.ipc.ServiceManagerNative;
 import com.aimline.pro.client.ipc.VPackageManager;
 import com.aimline.pro.helper.utils.Reflect;
 import com.aimline.pro.helper.utils.VLog;
+import com.aimline.pro.os.VUserHandle;
 
 import java.io.UnsupportedEncodingException;
 import java.util.HashMap;
@@ -26,6 +26,8 @@ import java.util.Set;
 
 public class ProxyFCPUriCompat {
     private static final boolean DEBUG = true;
+    public static final String va_start_uid = "_va_start_uid_";
+    public static final String va_end_uid = "_va_end_uid_";
     private static final String SUFFIX = "@_outside";
     private static final String TAG = "UriCompat";
     private static ProxyFCPUriCompat sInstance = new ProxyFCPUriCompat();
@@ -73,7 +75,18 @@ public class ProxyFCPUriCompat {
         return PCore.getConfig().getProxyFileContentProviderAuthority();
     }
 
-    private String encode(String str) throws UnsupportedEncodingException {
+    private String encode(String str) throws UnsupportedEncodingException { // 4.0.2
+        try {
+            String v1 = Uri.parse(str).getAuthority();
+            if (!TextUtils.isEmpty(v1) && !v1.contains("_va_start_uid_")) {
+                return new String(Base64.encode(str.replace(v1, v1 + "_va_start_uid_"
+                        + VUserHandle.myUserId() + "_va_end_uid_").getBytes("utf-8"), 10), "US-ASCII");
+            }
+        } catch (Exception v0) {
+            v0.printStackTrace();
+            return new String(Base64.encode(str.getBytes("utf-8"), 10), "US-ASCII");
+        }
+
         return new String(Base64.encode(str.getBytes("utf-8"), 10), "US-ASCII");
     }
 
@@ -149,6 +162,7 @@ public class ProxyFCPUriCompat {
     }
 
     public Intent fakeFileUri(Intent intent) {
+        int v2 = 0;
         if (needFake(intent)) {
             Uri data = intent.getData();
             if (data != null) {
@@ -172,35 +186,31 @@ public class ProxyFCPUriCompat {
                 }
             }
             Bundle extras = intent.getExtras();
-            if (extras != null) {
-                int i2 = 0;
+            if (extras != null) { // 4.0.2
                 for (String str : extras.keySet()) {
                     Object obj = extras.get(str);
-                    Parcelable fakeFileUri;
-                    int i3;
                     if (obj instanceof Intent) {
-                        fakeFileUri = fakeFileUri((Intent) obj);
-                        if (fakeFileUri != null) {
-                            extras.putParcelable(str, fakeFileUri);
-                            i3 = 1;
-                        } else {
-                            i3 = i2;
+                        Intent fakeFileUri = fakeFileUri(((Intent) obj));
+                        if (fakeFileUri == null) {
+                            continue;
                         }
-                        i2 = i3;
+
+                        extras.putParcelable(str, fakeFileUri);
                     } else {
-                        if (obj instanceof Uri) {
-                            fakeFileUri = wrapperUri((Uri) obj);
-                            if (fakeFileUri != null) {
-                                extras.putParcelable(str, fakeFileUri);
-                                i3 = 1;
-                                i2 = i3;
-                            }
+                        if (!(obj instanceof Uri)) {
+                            continue;
                         }
-                        i3 = i2;
-                        i2 = i3;
+
+                        Uri fakeFileUri = this.wrapperUri(((Uri) obj));
+                        if (fakeFileUri == null) {
+                            continue;
+                        }
+
+                        extras.putParcelable(str, fakeFileUri);
                     }
+                    v2 = 1;
                 }
-                if (i2 != 0) {
+                if (v2 != 0) {
                     intent.putExtras(extras);
                 }
             }

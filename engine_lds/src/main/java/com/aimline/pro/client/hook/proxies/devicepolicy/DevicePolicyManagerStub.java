@@ -1,5 +1,6 @@
 package com.aimline.pro.client.hook.proxies.devicepolicy;
 
+import android.content.ComponentName;
 import android.content.Context;
 
 import com.aimline.pro.client.core.PCore;
@@ -69,6 +70,13 @@ public class DevicePolicyManagerStub extends BinderInvocationProxy {
         if (BuildCompat.isR()) {
             addMethodProxy(new ResultStaticMethodProxy("getFactoryResetProtectionPolicy", null));
         }
+
+        // 4.0.2
+        addMethodProxy(new GetDeviceOwnerComponent());
+        addMethodProxy(new NotifyPendingSystemUpdate());
+        addMethodProxy(new NotifyPendingSystemUpdate());
+        addMethodProxy(new GetProfileOwnerName());
+        addMethodProxy(new GetDeviceOwnerName());
     }
 
     public class GetKeyguardDisabledFeatures extends MethodProxy {
@@ -93,6 +101,61 @@ public class DevicePolicyManagerStub extends BinderInvocationProxy {
 
         public String getMethodName() {
             return "getStorageEncryptionStatus";
+        }
+    }
+
+    // 4.0.2
+    private static class GetDeviceOwnerComponent extends MethodProxy {
+        @Override
+        public String getMethodName() {
+            return "getDeviceOwnerComponent";
+        }
+
+        @Override
+        public Object call(Object who, Method method, Object... args) throws Throwable {
+            return new ComponentName(getAppPkg(), "");
+        }
+    }
+
+    // 4.0.2
+    static class NotifyPendingSystemUpdate extends MethodProxy {
+
+        @Override
+        public String getMethodName() {
+            return "notifyPendingSystemUpdate";
+        }
+
+        @Override
+        public Object call(Object who, Method method, Object... args) throws Throwable {
+            return 0;
+        }
+    }
+
+    // 4.0.2
+    static class GetProfileOwnerName extends MethodProxy {
+
+        @Override
+        public Object call(Object who, Method method, Object... args) throws Throwable {
+            return null;
+        }
+
+        @Override
+        public String getMethodName() {
+            return "getProfileOwnerName";
+        }
+    }
+
+    // 4.0.2
+    static class GetDeviceOwnerName extends MethodProxy {
+
+        @Override
+        public String getMethodName() {
+            return "getDeviceOwnerName";
+        }
+
+        @Override
+        public Object call(Object who, Method method, Object... args) throws Throwable {
+            return null;
         }
     }
 }

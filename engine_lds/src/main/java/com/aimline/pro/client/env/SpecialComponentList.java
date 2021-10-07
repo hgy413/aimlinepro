@@ -2,11 +2,12 @@ package com.aimline.pro.client.env;
 
 import android.Manifest;
 import android.content.ComponentName;
-import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.SharedPreferences;
+import android.os.Build;
+import android.text.TextUtils;
 
+import com.aimline.pro.GmsSupport;
 import com.aimline.pro.client.core.PCore;
 
 import java.util.ArrayList;
@@ -40,11 +41,18 @@ public final class SpecialComponentList {
     private static final HashSet<String> SPEC_SYSTEM_APP_LIST = new HashSet<>(3);
     private static final Set<String> SYSTEM_BROADCAST_ACTION = new HashSet<>(7);
     private static final Set<String> PRE_INSTALL_PACKAGES = new HashSet<>(7);
-    private static final List<String> SOCIAL_APP_LIST = new ArrayList<String>(1);
+    private static final List<String> SUPPORT_GMS_APP_LIST = new ArrayList<String>(1);
     private static final Map<String, List<Integer>> WHATSAPP_MAP = new HashMap<>();
     public static final List<String> FACEBOOK_APP_LIST = new ArrayList(2);
-    private static final Set<String> INSTAGRAM_APP_SET = new HashSet(1);
     private static final String PROTECT_ACTION_PREFIX = "_VA_protected_";
+
+    private static final Set<String> INSTAGRAM_APP_SET = new HashSet(2); // 4.0.2
+    private static final Set<String> TENECNENT_APP_SET = new HashSet();
+    private static final Set<String> WHATSAPP_OR_DOC = new HashSet(1);
+    private static final Set<String> SINA_ACTIVITY = new HashSet(1);
+    private static final Set<String> PERMISSION_SET = new HashSet();
+    private static final Set<String> CHAT_APP_SET = new HashSet(3);
+    private static final Map<String, String[]> APP_PERMISSION_MAP = new HashMap(2);
 
     static {
         SYSTEM_BROADCAST_ACTION.add(Intent.ACTION_SCREEN_ON);
@@ -114,19 +122,37 @@ public final class SpecialComponentList {
         //     }
         // }
         PRE_INSTALL_PACKAGES.add("com.huawei.hwid");
-
-        SOCIAL_APP_LIST.add("com.snapchat.android");
-        SOCIAL_APP_LIST.add("com.google.android.youtube");
-        SOCIAL_APP_LIST.add("com.google.android.gm");
-        SOCIAL_APP_LIST.add("com.google.android.apps.plus");
-
-        WHATSAPP_MAP.put("com.whatsapp", Arrays.asList(19));
-
-        FACEBOOK_APP_LIST.add("com.facebook.katana");
-        FACEBOOK_APP_LIST.add("com.facebook.orca");
-        FACEBOOK_APP_LIST.add("com.facebook.lite");
-
+        SUPPORT_GMS_APP_LIST.add("com.snapchat.android");
+        SUPPORT_GMS_APP_LIST.add("com.google.android.youtube");
+        SUPPORT_GMS_APP_LIST.add("com.google.android.gm");
+        SUPPORT_GMS_APP_LIST.add("com.google.android.apps.plus");
+        SUPPORT_GMS_APP_LIST.add("com.riotgames.league.wildrift");
+        SUPPORT_GMS_APP_LIST.add("com.android.vending");
+        SUPPORT_GMS_APP_LIST.add("com.google.android.play.games");
+        WHATSAPP_MAP.put("com.whatsapp", Arrays.asList(new Integer[]{((int) 19)}));
+        INSTAGRAM_APP_SET.add("com.facebook.katana");
+        INSTAGRAM_APP_SET.add("com.facebook.orca");
+        INSTAGRAM_APP_SET.add("com.facebook.lite");
         INSTAGRAM_APP_SET.add("com.instagram.android");
+        FACEBOOK_APP_LIST.add("com.facebook.orca");
+        FACEBOOK_APP_LIST.add("com.facebook.katana");
+        PERMISSION_SET.add("android.permission.SEND_SMS");
+        PERMISSION_SET.add("android.permission.RECEIVE_SMS");
+        PERMISSION_SET.add("android.permission.READ_SMS");
+        PERMISSION_SET.add("android.permission.RECEIVE_WAP_PUSH");
+        PERMISSION_SET.add("android.permission.RECEIVE_MMS");
+        PERMISSION_SET.add("android.permission.READ_CELL_BROADCASTS");
+        PERMISSION_SET.add("android.permission.READ_CALL_LOG");
+        PERMISSION_SET.add("android.permission.WRITE_CALL_LOG");
+        PERMISSION_SET.add("android.permission.PROCESS_OUTGOING_CALLS");
+        addTencentApp("com.tencent.mm");
+        CHAT_APP_SET.add("com.eg.android.AlipayGphone");
+        CHAT_APP_SET.add("in.mohalla.sharechat");
+        WHATSAPP_OR_DOC.add("com.whatsapp");
+        WHATSAPP_OR_DOC.add("com.google.android.apps.docs");
+        SINA_ACTIVITY.add("com.sina.weibo.sdk.share.WbShareTransActivity");
+        APP_PERMISSION_MAP.put("com.android.chrome", new String[]{"android.permission.GET_ACCOUNTS"});
+        APP_PERMISSION_MAP.put("com.igg.android.lordsmobile", new String[]{"android.permission.WRITE_EXTERNAL_STORAGE"});
     }
 
     public static Set<String> getPreInstallPackages() {
@@ -159,7 +185,13 @@ public final class SpecialComponentList {
                 return true;
             }
         }
-        return false;
+        // 4.0.2
+        return intent.getPackage() != null
+                || component != null
+                || action == null
+                || !TextUtils.equals(action, "android.intent.action.GET_CONTENT")
+                || !intent.hasCategory("android.intent.category.OPENABLE")
+                ? false : true;
     }
 
     /**
@@ -258,37 +290,46 @@ public final class SpecialComponentList {
         return WHATSAPP_MAP.get(key) != null && WHATSAPP_MAP.get(key).contains(value);
     }
 
-    // lds
-    public static boolean isGmsOrSocialAppListContains(String packageName) {
-        return "com.google.android.gms".equals(packageName) ||
-                isSocialAppListContains(packageName);
+    // 4.0.2
+    public static boolean isGmsAppOrSupportGmsAppListContains(String packageName) {
+        return GmsSupport.isGmsApp(packageName) ? true : isSupportGmsAppList(packageName);
     }
 
     // lds
-    public static boolean isSocialAppListContains(String packageName) {
-        return isEnableGms();
-        //return SOCIAL_APP_LIST.contains(packageName);
+    public static boolean isSupportGmsAppList(String packageName) {
+        return PCore.get().getGoogleToolsState() == GmsSupport.GmsState.ENABLE_GMS_ALLUSER; //SOCIAL_APP_LIST.contains(packageName);
     }
 
-    private static SharedPreferences sharedPreferences = null;
-    public static boolean isEnableGms() {
-        if (sharedPreferences == null) {
-            sharedPreferences = PCore.get().getContext().getSharedPreferences("GMS",
-                    Context.MODE_PRIVATE);
+    // 4.0.2
+    public static void addTencentApp(String pkgName) {
+        TENECNENT_APP_SET.add(pkgName);
+    }
+
+    public static boolean isTenecentApp(String pkgName) {
+        return TENECNENT_APP_SET.contains(pkgName);
+    }
+
+    public static boolean isAtPermissionList(String pkgName) {
+        return PERMISSION_SET.contains(pkgName);
+    }
+
+    public static boolean isSinaActivity(String actName) {
+        return SINA_ACTIVITY.contains(actName);
+    }
+
+    public static boolean isWhatsAppOrDoc(String pkgName) {
+        if (pkgName == null) {
+            return false;
         }
-        return sharedPreferences.getBoolean("enable", true);
+
+        return Build.VERSION.SDK_INT < 26 || Build.VERSION.SDK_INT > 23 ? SpecialComponentList.WHATSAPP_OR_DOC.contains(pkgName) : false;
     }
 
-    public static void setEnableGms(boolean enable) {
-        if (sharedPreferences == null) {
-            sharedPreferences = PCore.get().getContext().getSharedPreferences("GMS",
-                    Context.MODE_PRIVATE);
-        }
-        sharedPreferences.edit().putBoolean("enable", enable).apply();
+    public static String[] getPermission(String pkgName) {
+        return APP_PERMISSION_MAP.get(pkgName);
     }
 
-    // lds
-    public static boolean isInstargamAppSetContains(String packageName) {
-        return packageName != null && INSTAGRAM_APP_SET.contains(packageName);
+    public static boolean isChatApp(String pkgName) {
+        return pkgName == null ? false : CHAT_APP_SET.contains(pkgName);
     }
 }

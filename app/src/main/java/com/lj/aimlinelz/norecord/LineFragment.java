@@ -334,7 +334,7 @@ public class LineFragment extends Fragment {
                 if (miEBallNoRecordRet != 1 // 在设置前已初始化
                         && miEBallNoRecordRet != 3 // 设置成功
                         && miEBallNoRecordRet != 4) { // 设置失败
-                    miEBallNoRecordRet = BallDataNative.setEBallData(mEBallNoRecordJson);
+                    miEBallNoRecordRet = BallDataNative.setEBallData(PCore.get().getContext(),mEBallNoRecordJson);
                     Log.e(TAG, "remote record ret:" + miEBallNoRecordRet);
                 }
             }

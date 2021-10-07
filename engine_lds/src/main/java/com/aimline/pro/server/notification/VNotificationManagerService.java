@@ -49,7 +49,7 @@ public class VNotificationManagerService extends INotificationManager.Stub {
      */
     @Override
     public int dealNotificationId(int id, String packageName, String tag, int userId) {
-        return id;
+        return id + userId * 100000; // 4.0.2
     }
 
     /***

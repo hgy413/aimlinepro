@@ -3,6 +3,7 @@ package com.aimline.pro.server.pm.installer;
 import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.IntentSender;
+import android.content.pm.DataLoaderParamsParcel;
 import android.content.pm.IPackageInstallObserver2;
 import android.content.pm.IPackageInstallerSession;
 import android.os.Build;
@@ -10,25 +11,33 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
+import android.os.Parcel;
 import android.os.ParcelFileDescriptor;
 import android.os.RemoteException;
 import android.system.ErrnoException;
 import android.system.Os;
 import android.system.OsConstants;
 import android.text.TextUtils;
+import android.util.SparseIntArray;
 
 import com.aimline.pro.helper.utils.FileUtils;
 import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.remote.InstallOptions;
 import com.aimline.pro.remote.InstallResult;
+import com.aimline.pro.server.pm.DataLoaderParams;
 import com.aimline.pro.server.pm.VAppManagerService;
 
 import java.io.File;
 import java.io.FileDescriptor;
+import java.io.FileFilter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+
+import mirror.android.content.pm.PackageParserMarshmallow;
 
 import static android.system.OsConstants.O_CREAT;
 import static android.system.OsConstants.O_RDONLY;
@@ -96,6 +105,9 @@ public class PackageInstallerSession extends IPackageInstallerSession.Stub {
     private File mResolvedBaseFile;
     private final List<File> mResolvedStagedFiles = new ArrayList<>();
 
+    private PackageSessionProvider mProvider; // 4.0.2
+    private SparseIntArray childSessionArray = new SparseIntArray();
+
 
     private final Handler.Callback mHandlerCallback = new Handler.Callback() {
         @Override
@@ -118,7 +130,39 @@ public class PackageInstallerSession extends IPackageInstallerSession.Stub {
         }
     };
 
-    public PackageInstallerSession(VPackageInstallerService.InternalCallback callback, Context context, Looper looper, String installerPackageName, int sessionId, int userId, int installerUid, SessionParams params, File stageDir) {
+    private static FileFilter mFileFilter = new FileFilter() { // 4.0.2
+        @Override
+        public boolean accept(File pathname) {
+            if (pathname.isDirectory() || pathname.getName().endsWith(REMOVE_SPLIT_MARKER_EXTENSION)) {
+                return false;
+            }
+            if (Build.VERSION.SDK_INT < 28 || !isDexMetadataFile(pathname)) {
+                return true;
+            }
+            return false;
+        }
+    };
+    private boolean mIsEnable = false; // 4.0.2
+    private int mVersion; // 4.0.2
+    private int parentSeesionId = -1; // 4.0.2
+
+    public PackageInstallerSession(Parcel in, VPackageInstallerService.InternalCallback callback, Context context,
+                                   Looper looper, PackageSessionProvider provider, int flags) { // 4.0.2
+        this.installerPackageName = in.readString();
+        this.sessionId = in.readInt();
+        this.userId = in.readInt();
+        this.installerUid = in.readInt();
+        this.mPackageName = in.readString();
+        this.params = new SessionParams(in, flags);
+        this.stageDir = new File(in.readString());
+        this.mCallback = callback;
+        this.mContext = context;
+        this.mHandler = new Handler(looper, this.mHandlerCallback);
+        this.mProvider = provider;
+    }
+
+    public PackageInstallerSession(VPackageInstallerService.InternalCallback callback, Context context, Looper looper, String installerPackageName,
+                                   int sessionId, int userId, int installerUid, SessionParams params, File stageDir, PackageSessionProvider provider) {
         this.mCallback = callback;
         this.mContext = context;
         this.mHandler = new Handler(looper, mHandlerCallback);
@@ -129,6 +173,7 @@ public class PackageInstallerSession extends IPackageInstallerSession.Stub {
         this.mPackageName = params.appPackageName;
         this.params = params;
         this.stageDir = stageDir;
+        this.mProvider = provider;
     }
 
     public SessionInfo generateInfo() {
@@ -151,7 +196,20 @@ public class PackageInstallerSession extends IPackageInstallerSession.Stub {
         return info;
     }
 
-    private void commitLocked() throws PackageManagerException {
+    private void commitLocked() throws PackageManagerException { // 4.0.2
+        List<PackageInstallerSession> sessionList = getSessionList();
+        synchronized(mLock) {
+            if (this.isMultiPackage()) {
+                for (PackageInstallerSession obj : sessionList) {
+                    obj.commitLockedInner();
+                }
+            } else {
+                commitLockedInner();
+            }
+        }
+    }
+
+    private void commitLockedInner() throws PackageManagerException { // 4.0.2
         if (mDestroyed) {
             throw new PackageManagerException(INSTALL_FAILED_INTERNAL_ERROR, "Session destroyed");
         }
@@ -165,40 +223,81 @@ public class PackageInstallerSession extends IPackageInstallerSession.Stub {
         }
         validateInstallLocked();
         mInternalProgress = 0.5f;
+        int returnCode = 1;
         computeProgressLocked(true);
-        boolean success = false;
-        for (File file : stageDir.listFiles()) {
-            VLog.e(TAG, "found apk in stage dir: " + file.getPath());
-            InstallResult res = VAppManagerService.get().installPackage(file.getPath(), InstallOptions.COMPARE_VERSION, true); // lds
-            if (res.isSuccess) {
-                success = true;
-            }
+        File apkPath = this.mResolvedStagedFiles.size() <= 1 ? new File(this.mResolvedBaseFile.getAbsolutePath()) : this.stageDir.getAbsoluteFile();
+        InstallResult res = VAppManagerService.get().installPackage(this.userId, apkPath.getPath(), InstallOptions.COMPARE_VERSION|InstallOptions.FORCE_UPDATE, true);
+        boolean success = res.isSuccess;
+        this.destroyInternal();
+        if (!success) {
+            returnCode = INSTALL_FAILED_ABORTED;
         }
-        // We've reached point of no return; call into PMS to install the stage.
-        // Regardless of success or failure we always destroy session.
-        destroyInternal();
-        int returnCode = success ? INSTALL_SUCCEEDED : INSTALL_FAILED_ABORTED;
-        dispatchSessionFinished(returnCode, null, null);
+        this.dispatchSessionFinished(returnCode, res.error, null);
     }
 
-    private void validateInstallLocked() throws PackageManagerException {
+    private List<PackageInstallerSession> getSessionList() { // 4.0.2
+        if (!isMultiPackage()) {
+            return null;
+        }
+        int[] childSessionIds = getChildSessionIds();
+        ArrayList arrayList = new ArrayList(childSessionIds.length);
+        for (int id : childSessionIds) {
+            arrayList.add(this.mProvider.getSession(id));
+        }
+        return arrayList;
+    }
+
+    private void validateInstallLocked() throws PackageManagerException { // 4.0.2
         mResolvedBaseFile = null;
         mResolvedStagedFiles.clear();
-        File[] addedFiles = this.mResolvedStageDir.listFiles();
+        File[] addedFiles = this.mResolvedStageDir.listFiles(mFileFilter);
         if (addedFiles == null || addedFiles.length == 0) {
             throw new PackageManagerException(INSTALL_FAILED_INVALID_APK, "No packages staged");
         }
-        for (File addedFile : addedFiles) {
-            if (!addedFile.isDirectory()) {
-                final String targetName = "base.apk";
-                final File targetFile = new File(mResolvedStageDir, targetName);
-                if (!addedFile.equals(targetFile)) {
-                    addedFile.renameTo(targetFile);
+        if (addedFiles.length == 1) {
+            File file = addedFiles[0];
+            File targetFile = new File(this.mResolvedStageDir, "base.apk");
+            if (!file.equals(targetFile)) {
+                file.renameTo(targetFile);
+            }
+            this.mResolvedBaseFile = targetFile;
+            this.mResolvedStagedFiles.add(targetFile);
+        } else {
+            HashSet hashSet = new HashSet();
+            String strApkName;
+            for (File addedFile : addedFiles) {
+                try {
+                    Object parseApkLite = PackageParserMarshmallow.parseApkLite(addedFile, 256);
+                    String splitName = PackageParserMarshmallow.ApkLite.splitName(parseApkLite);
+                    String packageName = PackageParserMarshmallow.ApkLite.packageName(parseApkLite);
+                    int versionCode = PackageParserMarshmallow.ApkLite.versionCode(parseApkLite);
+                    if (hashSet.add(splitName)) {
+                        if (this.mPackageName == null) {
+                            this.mPackageName = packageName;
+                            this.mVersion = versionCode;
+                        }
+                        if (splitName == null) {
+                            strApkName = "base.apk";
+                        } else {
+                            strApkName = "split_" + splitName + ".apk";
+                        }
+                        if (isValid(strApkName)) {
+                            File targetFile = new File(this.mResolvedStageDir, strApkName);
+                            if (!addedFile.equals(targetFile)) {
+                                addedFile.renameTo(targetFile);
+                            }
+                            if (splitName == null) {
+                                this.mResolvedBaseFile = targetFile;
+                            }
+                            this.mResolvedStagedFiles.add(targetFile);
+                        }
+                    }
+                } catch (Throwable throwable) {
+                    throwable.printStackTrace();
                 }
-                mResolvedBaseFile = targetFile;
-                mResolvedStagedFiles.add(targetFile);
             }
         }
+
         if (mResolvedBaseFile == null) {
             throw new PackageManagerException(INSTALL_FAILED_INVALID_APK,
                     "Full install must include a base package");
@@ -214,7 +313,6 @@ public class PackageInstallerSession extends IPackageInstallerSession.Stub {
             computeProgressLocked(forcePublish);
         }
     }
-
 
     private static float constrain(float amount, float low, float high) {
         return amount < low ? low : (amount > high ? high : amount);
@@ -427,6 +525,74 @@ public class PackageInstallerSession extends IPackageInstallerSession.Stub {
         dispatchSessionFinished(INSTALL_FAILED_ABORTED, "Session was abandoned", null);
     }
 
+    @Override
+    public boolean isMultiPackage() { // 4.0.2
+        return this.params.isMultiPackage;
+    }
+
+    @Override
+    public int[] getChildSessionIds() { // 4.0.2
+        int[] copy;
+        synchronized (this.mLock) {
+            copy = new int[this.childSessionArray.size()];
+            for (int i = 0; i < this.childSessionArray.size(); i++) {
+                copy[i] = this.childSessionArray.keyAt(i);
+            }
+        }
+        return copy;
+    }
+
+    @Override
+    public void removeChildSessionId(int id) { // 4.0.2
+        PackageInstallerSession session = this.mProvider.getSession(id);
+        synchronized (this.mLock) {
+            int indexOfKey = this.childSessionArray.indexOfKey(id);
+            if (session != null) {
+                session.setParentSeesionId(-1);
+            }
+            if (indexOfKey >= 0) {
+                this.childSessionArray.removeAt(indexOfKey);
+            }
+        }
+    }
+
+    @Override
+    public void addChildSessionId(int id) { // 4.0.2
+        PackageInstallerSession session = this.mProvider.getSession(id);
+        if (session != null && (!session.isParentSeesionIdValid() || session.parentSeesionId == this.sessionId)
+                && !session.mIsEnable && !session.mDestroyed) {
+            synchronized (mLock) {
+                this.notAllowAfterSealing("addChildSessionId");
+                if (this.childSessionArray.indexOfKey(id) >= 0) {
+                    return;
+                }
+
+                session.setParentSeesionId(this.sessionId);
+                this.childSessionArray.put(id, 0);
+                return;
+            }
+
+        }
+        throw new IllegalStateException("Unable to add child session " + id + " as it does not exist or is in an invalid state.");
+    }
+
+    @Override
+    public DataLoaderParamsParcel getDataLoaderParams() { // 4.0.2
+        DataLoaderParams dataLoaderParams = this.params.dataLoaderParams;
+        DataLoaderParamsParcel data = dataLoaderParams != null ? dataLoaderParams.getData() : null;
+        return data;
+    }
+
+    @Override
+    public int getParentSessionId() { // 4.0.2
+        return this.parentSeesionId;
+    }
+
+    @Override
+    public boolean isStaged() { // 4.0.2
+        return false;
+    }
+
     private void destroyInternal() {
         synchronized (mLock) {
             mSealed = true;
@@ -510,4 +676,103 @@ public class PackageInstallerSession extends IPackageInstallerSession.Stub {
         }
     }
 
+    public static boolean isDexMetadataFile(File file) { // 4.0.2
+        return isDexMetadataFile(file.getName());
+    }
+
+    private static boolean isDexMetadataFile(String fileName) { // 4.0.2
+        return fileName.endsWith(".dm");
+    }
+
+    private static boolean isVowel(char ch) { // 4.0.2
+        return (ch == 0 || ch == '/') ? false : true;
+    }
+
+    private static void addThreeDot(StringBuilder sb, int position) { // 4.0.2
+        byte[] bytes = sb.toString().getBytes(StandardCharsets.UTF_8);
+        if (bytes.length > position) {
+            int pos = position - 3;
+            while (bytes.length > pos) {
+                sb.deleteCharAt(sb.length() / 2);
+                bytes = sb.toString().getBytes(StandardCharsets.UTF_8);
+            }
+            sb.insert(sb.length() / 2, "...");
+        }
+    }
+
+    private static String convertRelativePath(String strApkName) { // 4.0.2
+        if (TextUtils.isEmpty(strApkName) || ".".equals(strApkName) || "..".equals(strApkName)) {
+            return "(invalid)";
+        }
+        StringBuilder sb = new StringBuilder(strApkName.length());
+        for (int i = 0; i < strApkName.length(); i++) {
+            char charAt = strApkName.charAt(i);
+            if (isVowel(charAt)) {
+                sb.append(charAt);
+            } else {
+                sb.append('_');
+            }
+        }
+        addThreeDot(sb, 255);
+        return sb.toString();
+    }
+
+    private static boolean isValid(String strApkName) { // 4.0.2
+        return strApkName != null && strApkName.equals(convertRelativePath(strApkName));
+    }
+
+    public void setParentSeesionId(int id) { // 4.0.2
+        synchronized (this.mLock) {
+            if (id != -1) {
+                if (this.parentSeesionId != -1) {
+                    throw new IllegalStateException("The parent of " + " is alreadyset to " + this.parentSeesionId);
+                }
+            }
+            this.parentSeesionId = id;
+        }
+    }
+
+    public void writeToParcel(Parcel in, int id) { // 4.0.2
+        in.writeString(this.installerPackageName);
+        in.writeInt(this.sessionId);
+        in.writeInt(this.userId);
+        in.writeInt(this.installerUid);
+        in.writeString(this.mPackageName);
+        this.params.writeToParcel(in, id);
+        in.writeString(this.stageDir.getAbsolutePath());
+    }
+
+    boolean isParentSeesionIdValid() { // 4.0.2
+        return this.parentSeesionId != -1;
+    }
+
+    private void tryThrowAfterDestruction(String strInfo) { // 4.0.2
+        if (this.mPrepared) {
+            if (!this.mDestroyed) {
+                return;
+            }
+
+            throw new SecurityException(strInfo + " not allowed after destruction");
+        }
+
+        throw new IllegalStateException(strInfo + " before prepared");
+    }
+
+    private void notAllowAfterCommit(String strInfo) { // 4.0.2
+        this.tryThrowAfterDestruction(strInfo);
+        if (!this.mIsEnable) {
+            return;
+        }
+
+        throw new SecurityException(strInfo + " not allowed after commit");
+    }
+
+    private void notAllowAfterSealing(String strInfo) { // 4.0.2
+        this.notAllowAfterCommit(strInfo);
+        if (!this.mSealed) {
+            return;
+        }
+
+        throw new SecurityException(strInfo + " not allowed after sealing");
+    }
 }

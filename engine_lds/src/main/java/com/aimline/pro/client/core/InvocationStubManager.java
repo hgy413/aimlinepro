@@ -15,9 +15,12 @@ import com.aimline.pro.client.hook.proxies.appops.FlymePermissionServiceStub;
 import com.aimline.pro.client.hook.proxies.appops.SmtOpsManagerStub;
 import com.aimline.pro.client.hook.proxies.appwidget.AppWidgetManagerStub;
 import com.aimline.pro.client.hook.proxies.content.integrity.AppIntegrityManagerStub;
+import com.aimline.pro.client.hook.proxies.cross.ICrossProfileAppsStub;
 import com.aimline.pro.client.hook.proxies.network.TetheringServiceStub;
 import com.aimline.pro.client.hook.proxies.os.StatsManagerStub;
 import com.aimline.pro.client.hook.proxies.os.UpdateEngineStub;
+import com.aimline.pro.client.hook.proxies.print.PrintManagerStub;
+import com.aimline.pro.client.hook.proxies.role.RoleManagerStub;
 import com.aimline.pro.client.hook.proxies.slice.SliceManagerStub;
 import com.aimline.pro.client.hook.proxies.task.ActivityTaskManagerStub;
 import com.aimline.pro.client.hook.proxies.audio.AudioManagerStub;
@@ -214,6 +217,8 @@ public final class InvocationStubManager {
                 if (ISmtOpsService.TYPE != null) {
                     addInjector(new SmtOpsManagerStub());
                 }
+
+                addInjector(new PrintManagerStub()); // 4.0.2
             }
             if (Build.VERSION.SDK_INT >= LOLLIPOP_MR1) {
                 addInjector(new GraphicsStatsStub());
@@ -229,6 +234,9 @@ public final class InvocationStubManager {
                 addInjector(new DevicePolicyManagerStub());
                 addInjector(new BatteryStatsHub());
                 addInjector(new UpdateEngineStub());
+            }
+            if (Build.VERSION.SDK_INT >= 28) { // 4.0.2
+                addInjector(new ICrossProfileAppsStub());
             }
             if (BuildCompat.isOreo()) {
                 addInjector(new AutoFillManagerStub());
@@ -256,6 +264,7 @@ public final class InvocationStubManager {
                 } else {
                     addInjector(new PerfManagerStub());
                 }
+                addInjector(new RoleManagerStub()); // 4.0.2
             }
             if (Build.VERSION.SDK_INT >= 30) {
                 addInjector(new PermissionManagerStub());

@@ -2,10 +2,12 @@ package mirror.android.providers;
 
 
 import android.annotation.TargetApi;
+import android.content.ContentResolver;
 import android.os.Build;
 import android.os.IInterface;
 
 import mirror.RefClass;
+import mirror.RefMethod;
 import mirror.RefObject;
 import mirror.RefStaticObject;
 
@@ -44,5 +46,14 @@ public class Settings {
     public static class System {
         public static Class<?> TYPE = RefClass.load(System.class, android.provider.Settings.System.class);
         public static RefStaticObject<Object> sNameValueCache;
+    }
+
+    public static class Config { // 4.0.2
+        public static Class<?> TYPE = RefClass.load(Config.class, "android.provider.Settings$Config");
+        private static RefMethod<Object> getString;
+
+        public static Object getString(ContentResolver resolver, String name) {
+            return getString == null ? null : getString.call(new Object[]{resolver, name});
+        }
     }
 }

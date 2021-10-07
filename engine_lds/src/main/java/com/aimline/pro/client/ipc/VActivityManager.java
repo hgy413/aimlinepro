@@ -15,6 +15,7 @@ import android.os.IBinder;
 import android.os.IInterface;
 import android.os.Process;
 import android.os.RemoteException;
+import android.text.TextUtils;
 
 import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.core.PCore;
@@ -60,7 +61,7 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
         return sAM;
     }
 
-    public int startActivity(Intent intent, ActivityInfo info, IBinder resultTo, Bundle options, String resultWho, int requestCode, int userId) {
+    public int startActivity(Intent intent, ActivityInfo info, IBinder resultTo, Bundle options, String resultWho, int requestCode, int userId, Intent newIntent) { // 4.0.2
         if (info == null) {
             info = PCore.get().resolveActivityInfo(intent, userId);
             if (info == null) {
@@ -68,7 +69,7 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
             }
         }
         try {
-            return getService().startActivity(intent, info, resultTo, options, resultWho, requestCode, userId);
+            return getService().startActivity(intent, info, resultTo, options, resultWho, requestCode, userId, newIntent); // 4.0.2
         } catch (RemoteException e) {
             return VirtualRuntime.crash(e);
         }
@@ -82,6 +83,18 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
         }
     }
 
+    public int startActivity(Intent intent, int userId, int requestCode, IBinder resultTo) { // 4.0.2
+        if (userId < 0) {
+            return ActivityManagerCompat.START_NOT_CURRENT_USER_ACTIVITY;
+        }
+
+        ActivityInfo info = PCore.get().resolveActivityInfo(intent, userId);
+        if (info == null) {
+            return ActivityManagerCompat.START_INTENT_NOT_RESOLVED;
+        }
+        return startActivity(intent, info, resultTo, null, null, requestCode, userId, null);
+    }
+
     public int startActivity(Intent intent, int userId) {
         if (userId < 0) {
             return ActivityManagerCompat.START_NOT_CURRENT_USER_ACTIVITY;
@@ -90,7 +103,7 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
         if (info == null) {
             return ActivityManagerCompat.START_INTENT_NOT_RESOLVED;
         }
-        return startActivity(intent, info, null, null, null, 0, userId);
+        return startActivity(intent, info, null, null, null, 0, userId, null);
     }
 
     public void appDoneExecuting(String packageName) {
@@ -208,6 +221,15 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
     public void killApplicationProcess(String procName, int uid) {
         try {
             getService().killApplicationProcess(procName, uid);
+        } catch (RemoteException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void restartApp(String pkg, int userId) {
+        try {
+            //Log.e("VActivityManager", "restartApp:" + pkg, new Exception());
+            getService().restartApp(pkg, userId);
         } catch (RemoteException e) {
             e.printStackTrace();
         }
@@ -450,9 +472,9 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
         }
     }
 
-    public int checkPermission(String permission, int pid, int uid) {
+    public int checkPermission(String permission, int pid, int uid, String appPkgName) { // 4.0.2
         try {
-            return getService().checkPermission(PCore.get().is32BitEngine(), permission, pid, uid);
+            return getService().checkPermission(PCore.get().is32BitEngine(), permission, pid, uid, appPkgName);
         } catch (RemoteException e) {
             return VirtualRuntime.crash(e);
         }
@@ -517,7 +539,7 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
     public boolean bindService(Context context, Intent service, ServiceConnection connection, int flags) {
         try {
             IServiceConnection conn = ServiceConnectionDelegate.getDelegate(context, connection, flags);
-            return getService().bindService(null, null, service, null, conn, flags, 0) > 0;
+            return getService().bindService(null, null, service, null, conn, flags, 0, null, null) > 0;
         } catch (RemoteException e) {
             return VirtualRuntime.crash(e);
         }
@@ -540,9 +562,9 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
         }
     }
 
-    public int bindService(IBinder caller, IBinder token, Intent service, String resolvedType, IServiceConnection connection, int flags, int userId) {
+    public int bindService(IBinder caller, IBinder token, Intent service, String resolvedType, IServiceConnection connection, int flags, int userId, String instanceName, String appPkgName) { // 4.0.2
         try {
-            return getService().bindService(caller, token, service, resolvedType, connection, flags, userId);
+            return getService().bindService(caller, token, service, resolvedType, connection, flags, userId, instanceName, appPkgName);
         } catch (RemoteException e) {
             return VirtualRuntime.crash(e);
         }
@@ -624,5 +646,57 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
             }
         }
         return false;
+    }
+
+    public final void putSettingsString(int segmentType, String key, String value) { // 4.0.2
+        try {
+            if (TextUtils.isEmpty(key)) {
+                return;
+            }
+
+            getService().putSettingsString(getUserId(), segmentType, key, value);
+        } catch (RemoteException v3) {
+            VirtualRuntime.crash(v3);
+        }
+    }
+
+    public final String getSettingsString(int segmentType, String arg5) { // 4.0.2
+        try {
+            return TextUtils.isEmpty(arg5) ? null : getService().getSettingsString(getUserId(), segmentType, arg5);
+        } catch (RemoteException e) {
+            VirtualRuntime.crash(e);
+            return null;
+        }
+    }
+
+    public int getUidForIntentSender(IBinder iBinder) { // 4.0.2
+        try {
+            return getService().getUidForIntentSender(iBinder);
+        }
+        catch(Exception unused_ex) {
+            return -1;
+        }
+    }
+
+    public int getAppIdByPid(int pid) { // 4.0.2
+        try {
+            return getService().getAppIdByPid(pid);
+        } catch (RemoteException e) {
+            return VirtualRuntime.crash(e);
+        }
+    }
+
+    public ComponentName getTopActivity() { // 4.0.2
+        try {
+            return getService().getTopActivity(this.getUserId());
+        }
+        catch(RemoteException e) {
+            VirtualRuntime.crash(e);
+            return null;
+        }
+    }
+
+    private int getUserId() { // 4.0.2
+        return VUserHandle.getUserId(PClient.get().getVUid());
     }
 }

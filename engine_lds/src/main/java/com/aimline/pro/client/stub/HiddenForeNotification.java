@@ -1,19 +1,26 @@
 package com.aimline.pro.client.stub;
 
+import android.annotation.SuppressLint;
 import android.app.Notification;
 import android.app.Notification.Builder;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.os.Build;
 import android.os.Build.VERSION;
 import android.os.IBinder;
+import android.text.TextUtils;
 import android.widget.RemoteViews;
 
 import com.aimline.pro.R;
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.compat.NotificationChannelCompat;
+
+import java.util.List;
 
 public class HiddenForeNotification extends Service {
     public static final int ID = 2781;
@@ -57,15 +64,35 @@ public class HiddenForeNotification extends Service {
     }
 
     // lds
-    public static void setContentIntent(Context context, Notification.Builder builder) {
-        Intent intent = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+    public static void setContentIntent(Context context, Notification.Builder builder) { // 4.0.2
+        Intent intent = getLaunchIntentForPackage(context, context.getPackageName());
         if (intent == null) {
             return;
         }
 
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         intent.putExtra("main_from", "main_from_resident_push");
         builder.setContentIntent(PendingIntent.getActivity(context, 1001, intent, 0));
+    }
+
+    public static Intent getLaunchIntentForPackage(Context context, String packageName) { // 4.0.2
+        PackageManager packageManager = context.getPackageManager();
+        Intent intent = new Intent("android.intent.action.MAIN");
+        intent.addCategory("android.intent.category.LAUNCHER");
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        @SuppressLint("WrongConstant")
+        List<ResolveInfo> resolveInfoList = packageManager.queryIntentActivities(intent, PackageManager.GET_ACTIVITIES);
+        String pkgName = null;
+        for (ResolveInfo info : resolveInfoList) {
+            if (info.activityInfo.packageName.equals(packageName)) {
+                pkgName = info.activityInfo.name;
+                break;
+            }
+        }
+        if (TextUtils.isEmpty(pkgName)) {
+            return null;
+        }
+        intent.setComponent(new ComponentName(packageName, pkgName));
+        return intent;
     }
 
     @Override

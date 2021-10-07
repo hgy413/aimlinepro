@@ -10,7 +10,7 @@ import mirror.android.app.slice.ISliceManager;
 
 public class SliceManagerStub extends BinderInvocationProxy {
     public SliceManagerStub() {
-        super(ISliceManager.asInterface, "slice");
+        super(ISliceManager.Stub.asInterface, "slice");
     }
 
     public void onBindMethods() {

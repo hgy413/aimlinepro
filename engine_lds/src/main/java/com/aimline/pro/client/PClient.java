@@ -31,9 +31,8 @@ import android.os.StrictMode;
 import com.aimline.pro.SandXposed;
 import com.aimline.pro.client.core.CrashHandler;
 import com.aimline.pro.client.core.InvocationStubManager;
-import com.aimline.pro.client.core.SettingConfig;
 import com.aimline.pro.client.core.PCore;
-import com.aimline.pro.client.env.SpecialComponentList;
+import com.aimline.pro.client.delegate.ActivityLifecycleCallback;
 import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.client.fixer.ContextFixer;
 import com.aimline.pro.client.hook.delegate.AppInstrumentation;
@@ -43,30 +42,27 @@ import com.aimline.pro.client.hook.secondary.ProxyServiceFactory;
 import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.client.ipc.VDeviceManager;
 import com.aimline.pro.client.ipc.VPackageManager;
-import com.aimline.pro.client.ipc.VirtualStorageManager;
+import com.aimline.pro.client.r.Huawei;
+import com.aimline.pro.client.sta.StaticReceiverSystem;
 import com.aimline.pro.client.stub.StubManifest;
 import com.aimline.pro.feature.Features;
 import com.aimline.pro.feature.LdsHookMethod;
 import com.aimline.pro.helper.collection.ArrayMap;
 import com.aimline.pro.helper.compat.BuildCompat;
 import com.aimline.pro.helper.compat.NativeLibraryHelperCompat;
-import com.aimline.pro.helper.compat.StorageManagerCompat;
 import com.aimline.pro.helper.compat.StrictModeCompat;
 import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.os.VEnvironment;
 import com.aimline.pro.os.VUserHandle;
 import com.aimline.pro.remote.ClientConfig;
 import com.aimline.pro.remote.InstalledAppInfo;
-import com.aimline.pro.remote.PendingResultData;
 import com.aimline.pro.remote.VDeviceConfig;
 
 import java.io.File;
-import java.lang.reflect.Field;
 import java.security.Security;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -254,6 +250,11 @@ public final class PClient extends IVClient.Stub {
         return mBoundApplication != null;
     }
 
+    @Override
+    public boolean finishReceiver(IBinder token) { // 4.0.2
+        return StaticReceiverSystem.get().removeFromMap(token);
+    }
+
     public void initProcess(ClientConfig clientConfig) {
         if (this.clientConfig != null) {
             throw new RuntimeException("reject init process: " + clientConfig.processName + ", this process is : " + this.clientConfig.processName);
@@ -362,16 +363,7 @@ public final class PClient extends IVClient.Stub {
         VLog.i(TAG, "Binding application %s (%s [%d])", data.appInfo.packageName, data.processName, Process.myPid());
         mBoundApplication = data;
         VirtualRuntime.setupRuntime(data.processName, data.appInfo);
-        if (PCore.get().is32BitEngine()) {
-            File apkFile = new File(info.getApkPath());
-            File libDir = new File(data.appInfo.nativeLibraryDir);
-            if (!apkFile.exists()) {
-                PCore.get().requestCopyPackage32(packageName);
-            }
-            if (!libDir.exists()) { // lds
-                NativeLibraryHelperCompat.copyNativeBinaries(apkFile, libDir);
-            }
-        }
+        isNeedCopySplitFor32BitEngine(packageName, info, data.appInfo); // 4.0.2
         int targetSdkVersion = data.appInfo.targetSdkVersion;
         if (targetSdkVersion < Build.VERSION_CODES.GINGERBREAD) {
             StrictMode.ThreadPolicy newPolicy = new StrictMode.ThreadPolicy.Builder(StrictMode.getThreadPolicy()).permitNetwork().build();
@@ -404,10 +396,10 @@ public final class PClient extends IVClient.Stub {
             System.setProperty("java.io.tmpdir",
                     new File(VEnvironment.getDataUserPackageDirectory(userId, info.packageName), "cache").getAbsolutePath());
         }
-        ProNEngine.launchEngine();
+        ProNEngine.launchEngine(packageName);
         if (getConfig().isEnableIORedirect()) {
             if (PCore.get().isIORelocateWork()) {
-                startIORelocater(info, is32Bit);
+                NativeHook.startIORelocater(info, is32Bit);
             } else {
                 VLog.w(TAG, "IO Relocate verify fail.");
             }
@@ -415,6 +407,7 @@ public final class PClient extends IVClient.Stub {
         Object mainThread = PCore.mainThread();
         ProNEngine.startDexOverride();
         initDataStorage(is32Bit, userId, packageName);
+        StaticReceiverSystem.get().registerReceiver(processName, PCore.get().getContext(), data.appInfo, userId); // 4.0.2
         Context context = createPackageContext(data.appInfo.packageName);
         File codeCacheDir;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -466,7 +459,6 @@ public final class PClient extends IVClient.Stub {
         if (CompatibilityInfo.ctorLG != null) {
             compatInfo = CompatibilityInfo.ctorLG.newInstance(data.appInfo, configuration.screenLayout, configuration.smallestScreenWidthDp, false, 0);
         }
-
         if (compatInfo != null) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
@@ -509,6 +501,7 @@ public final class PClient extends IVClient.Stub {
         }
 
         fixHwApiCache();
+        Huawei.disableApiCache(); // 4.0.2
         PCore.get().getAppCallback().beforeStartApplication(packageName, processName, context); // my
         try {
             LoadedApk.getClassLoader.call(data.info);
@@ -550,6 +543,7 @@ public final class PClient extends IVClient.Stub {
             }
         }
         PCore.get().getAppCallback().afterApplicationCreate(packageName, processName, mInitialApplication); // my
+        mInitialApplication.registerActivityLifecycleCallbacks(new ActivityLifecycleCallback()); // 4.0.2
         VActivityManager.get().appDoneExecuting(info.packageName);
     }
 
@@ -586,14 +580,15 @@ public final class PClient extends IVClient.Stub {
     }
 
 
-    private void fixWeChatRecovery(Application app) {
+    private void fixWeChatRecovery(Application app) { // 4.0.2
         try {
-            Field field = app.getClassLoader().loadClass("com.tencent.recovery.Recovery").getField("context");
-            field.setAccessible(true);
-            if (field.get(null) != null) {
+            app.getClassLoader().loadClass("com.tencent.recovery.Recovery").getField("context").setAccessible(true);
+            if (app.getClassLoader().loadClass("com.tencent.recovery.Recovery").getField("context").get(null) != null) {
                 return;
             }
-            field.set(null, app.getBaseContext());
+
+            Context context = app.getBaseContext();
+            app.getClassLoader().loadClass("com.tencent.recovery.Recovery").getField("context").set(null, context);
         } catch (Throwable e) {
             e.printStackTrace();
         }
@@ -643,98 +638,6 @@ public final class PClient extends IVClient.Stub {
         }
     }
 
-
-    @SuppressLint("SdCardPath")
-    private void startIORelocater(InstalledAppInfo info, boolean is32bit) {
-        String packageName = info.packageName;
-        int userId = VUserHandle.myUserId();
-        String dataDir, de_dataDir, libPath;
-        if (is32bit) {
-            dataDir = VEnvironment.getDataUserPackageDirectory32(userId, packageName).getPath();
-            de_dataDir = VEnvironment.getDeDataUserPackageDirectory32(userId, packageName).getPath();
-            libPath = VEnvironment.getAppLibDirectory32(packageName).getAbsolutePath();
-        } else {
-            dataDir = VEnvironment.getDataUserPackageDirectory(userId, packageName).getPath();
-            de_dataDir = VEnvironment.getDeDataUserPackageDirectory(userId, packageName).getPath();
-            libPath = VEnvironment.getAppLibDirectory(packageName).getAbsolutePath();
-        }
-        VDeviceConfig deviceConfig = getDeviceConfig();
-        if (deviceConfig.enable) {
-            File wifiMacAddressFile = getDeviceConfig().getWifiFile(userId, is32bit);
-            if (wifiMacAddressFile != null && wifiMacAddressFile.exists()) {
-                String wifiMacAddressPath = wifiMacAddressFile.getPath();
-                ProNEngine.redirectFile("/sys/class/net/wlan0/address", wifiMacAddressPath);
-                ProNEngine.redirectFile("/sys/class/net/eth0/address", wifiMacAddressPath);
-                ProNEngine.redirectFile("/sys/class/net/wifi/address", wifiMacAddressPath);
-            }
-        }
-        LinuxCompat.forgeProcDriver(is32bit);
-        File dataAppPkgDir,sysDir,odexFile;
-        if (PCore.getConfig().isHostIntent()) { // lds
-            if (is32bit) {
-                odexFile = VEnvironment.getOdexFile32(packageName);
-                sysDir = VEnvironment.getSystemDirectory32(userId);
-                dataAppPkgDir = VEnvironment.getDataAppPackageDirectory32(packageName);
-            } else {
-                odexFile = VEnvironment.getOdexFile(packageName);
-                sysDir = VEnvironment.getSystemDirectory(userId);
-                dataAppPkgDir = VEnvironment.getDataAppPackageDirectory(packageName);
-            }
-            ProNEngine.whitelistFile(odexFile.getPath());
-            ProNEngine.whitelistFile(odexFile.getAbsolutePath());
-            ProNEngine.whitelist(sysDir.getPath());
-            ProNEngine.whitelist(sysDir.getAbsolutePath());
-            ProNEngine.whitelist(dataAppPkgDir.getPath());
-            ProNEngine.whitelist(dataAppPkgDir.getAbsolutePath());
-            File dataDirFile = new File(dataDir);
-            ProNEngine.whitelist(dataDirFile.getPath());
-            ProNEngine.whitelist(dataDirFile.getAbsolutePath());
-            File v10_2 = new File(PCore.get().getContext().getApplicationInfo().dataDir);
-            ProNEngine.forbid(v10_2.getPath(), false);
-            ProNEngine.forbid(v10_2.getAbsolutePath(), false);
-        }
-
-        ProNEngine.whitelist(VEnvironment.getUserAppLibDirectory(userId, packageName).getPath());
-        ProNEngine.whitelist("/dev/");
-        ProNEngine.redirectDirectory("/tmp/", new File(dataDir, "cache").getAbsolutePath());
-        ProNEngine.redirectDirectory("/data/data/" + packageName, dataDir);
-        ProNEngine.redirectDirectory("/data/user/0/" + packageName, dataDir);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            ProNEngine.redirectDirectory("/data/user_de/" + VUserHandle.realUserId() + "/" + packageName, de_dataDir);
-        }
-
-        SettingConfig.AppLibConfig appLibConfig = getConfig().getAppLibConfig(packageName);
-        if (appLibConfig == SettingConfig.AppLibConfig.UseRealLib) {
-            if (info.appMode != MODE_APP_USE_OUTSIDE_APK
-                    || !PCore.get().isOutsideInstalled(info.packageName)) {
-                appLibConfig = SettingConfig.AppLibConfig.UseOwnLib;
-            }
-        }
-        ProNEngine.whitelist("/data/data/" + packageName + "/lib/");
-        ProNEngine.whitelist("/data/user/0/" + packageName + "/lib/");
-        if(appLibConfig == SettingConfig.AppLibConfig.UseOwnLib) {
-            ProNEngine.redirectDirectory("/data/data/" + packageName + "/lib/", libPath);
-            ProNEngine.redirectDirectory("/data/user/0/" + packageName + "/lib/", libPath);
-        }
-
-        VirtualStorageManager vsManager = VirtualStorageManager.get();
-        String vsPath = vsManager.getVirtualStorage(info.packageName, userId);
-        boolean enable = vsManager.isVirtualStorageEnable(info.packageName, userId);
-        if (enable && vsPath != null) {
-            File vsDirectory = new File(vsPath);
-            if (vsDirectory.exists() || vsDirectory.mkdirs()) {
-                HashSet<String> mountPoints = getMountPoints();
-                for (String mountPoint : mountPoints) {
-                    ProNEngine.redirectDirectory(mountPoint, vsPath);
-                }
-            }
-        }
-        if (Build.VERSION.SDK_INT >= 30 && (SpecialComponentList.isInstargamAppSetContains(info.packageName))) {
-            NativeHook.init(PCore.get().getContext(), userId, packageName);
-        }
-        ProNEngine.enableIORedirect(info);
-    }
-
     private void forbidHost() {
         ActivityManager am = (ActivityManager) PCore.get().getContext().getSystemService(Context.ACTIVITY_SERVICE);
         for (ActivityManager.RunningAppProcessInfo info : am.getRunningAppProcesses()) {
@@ -754,20 +657,6 @@ public final class PClient extends IVClient.Stub {
                 ProNEngine.forbid("/proc/" + info.pid + "/cmdline", true);
             }
         }
-    }
-
-    @SuppressLint("SdCardPath")
-    private HashSet<String> getMountPoints() {
-        HashSet<String> mountPoints = new HashSet<>(3);
-        mountPoints.add("/mnt/sdcard/");
-        mountPoints.add("/sdcard/");
-        mountPoints.add("/storage/emulated/0/");
-        String[] points = StorageManagerCompat.getAllPoints(PCore.get().getContext());
-        if (points != null) {
-            Collections.addAll(mountPoints, points);
-        }
-        return mountPoints;
-
     }
 
     private Context createPackageContext(String packageName) {
@@ -911,8 +800,7 @@ public final class PClient extends IVClient.Stub {
         sendMessage(NEW_INTENT, data);
     }
 
-    @Override
-    public void scheduleReceiver(String processName, ComponentName component, Intent intent, PendingResultData pendingResult) {
+    public void scheduleReceiver(String processName, ComponentName component, Intent intent, BroadcastReceiver.PendingResult pendingResult) { // 4.0.2
         ReceiverData receiverData = new ReceiverData();
         receiverData.pendingResult = pendingResult;
         receiverData.intent = intent;
@@ -963,11 +851,8 @@ public final class PClient extends IVClient.Stub {
 
 
     private void handleReceiver(ReceiverData data) {
-        BroadcastReceiver.PendingResult result = data.pendingResult.build(); // lds
+        BroadcastReceiver.PendingResult result = data.pendingResult; // 4.0.2
         try {
-            if (!isAppRunning()) { // lds
-                bindApplication(data.component.getPackageName(), data.processName);
-            }
             Context context = mInitialApplication.getBaseContext();
             Context receiverContext = ContextImpl.getReceiverRestrictedContext.call(context);
             String className = data.component.getClassName();
@@ -980,14 +865,15 @@ public final class PClient extends IVClient.Stub {
             }
             receiver.onReceive(receiverContext, data.intent);
             if (mirror.android.content.BroadcastReceiver.getPendingResult.call(receiver) != null) {
-                result.finish(); // todo ludashi modify
+                IBinder binder = mirror.android.content.BroadcastReceiver.PendingResult.mToken.get(result);
+                VActivityManager.get().broadcastFinish(binder); // 4.0.2
+                return;
             }
         } catch (Exception e) {
             throw new RuntimeException(
                     "Unable to start receiver " + data.component
                             + ": " + e.toString(), e);
         }
-        VActivityManager.get().broadcastFinish(data.pendingResult.mToken);
     }
 
     public ClassLoader getClassLoader() {
@@ -1018,7 +904,7 @@ public final class PClient extends IVClient.Stub {
                     context,
                     PCore.mainThread(),
                     info.name,
-                    clientConfig.token,
+                    clientConfig.token, // 此处 4.0.2写错了，用data.token，可能就登不上去了
                     mInitialApplication,
                     ActivityManagerNative.getDefault.call()
             );
@@ -1188,7 +1074,7 @@ public final class PClient extends IVClient.Stub {
     }
 
     private final class ReceiverData {
-        PendingResultData pendingResult; // todo ludashi modify
+        BroadcastReceiver.PendingResult pendingResult;
         Intent intent;
         ComponentName component;
         String processName;
@@ -1284,5 +1170,34 @@ public final class PClient extends IVClient.Stub {
         }
 
         return PCore.get().getTargetSdkVersion() < sdkversion || getCurrentTargetSdkVersion() >= sdkversion ? false : true;
+    }
+
+    // 4.0.2
+    private void isNeedCopySplitFor32BitEngine(String packageName, InstalledAppInfo info, ApplicationInfo applicationInfo) {
+        if (PCore.get().is32BitEngine()) {
+            File apkFile = new File(info.getApkPath());
+            String[] splitSourceDirs = null;
+            if (Build.VERSION.SDK_INT >= 21) {
+                splitSourceDirs = applicationInfo.splitSourceDirs;
+            }
+            boolean isNeedCopySplit = false;
+            if (splitSourceDirs != null && splitSourceDirs.length != 0) {
+                for (String dir : splitSourceDirs) {
+                    if (!new File(dir).exists()) {
+                        isNeedCopySplit = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!apkFile.exists() || (isNeedCopySplit)) {
+                PCore.get().requestCopyPackage32(packageName);
+            }
+
+            File libDir = new File(applicationInfo.nativeLibraryDir);
+            if (!libDir.exists()) {
+                NativeLibraryHelperCompat.copyNativeBinaries(apkFile, libDir);
+            }
+        }
     }
 }

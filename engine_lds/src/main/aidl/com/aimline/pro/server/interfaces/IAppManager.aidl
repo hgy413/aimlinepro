@@ -44,7 +44,7 @@ interface IAppManager{
 
     boolean uninstallPackageAsUser(String packageName, int userId);
 
-    boolean uninstallPackage(String packageName);
+    boolean uninstallPackage(String packageName, int userId); // 4.0.2
 
     List<InstalledAppInfo> getInstalledApps(int flags);
 
@@ -66,10 +66,19 @@ interface IAppManager{
 
     boolean cleanPackageData(in String pkg, int userId);
 
-    void setAppRequestListener(IAppRequestListener listener);  // todo ludashi新增
-    void sendBroadcast(String action, String extraName, String extraValue, boolean is32BitPlugin); // todo ludashi新增
-    PackageSetting getPkgSetting(String packageName);// todo ludashi新增
-    void clearAppRequestListener(); // todo ludashi新增
-    IAppRequestListener getAppRequestListener(); // todo ludashi新增
-    boolean isVPkgEnable(String packageName);// todo ludashi新增
+    void setAppRequestListener(IAppRequestListener listener);  // lds
+
+    void sendBroadcast(String action, String extraName, String extraValue, boolean is32BitPlugin);  // lds
+
+    void clearAppRequestListener();  // lds
+
+    PackageSetting getPkgSetting(String packageName);  // lds
+
+    IAppRequestListener getAppRequestListener(); // lds
+
+    boolean isVPkgEnable(String packageName);  // lds
+
+    boolean setGoogleToolsState(int state); // 4.0.2
+
+    int getGoogleToolsState(); // 4.0.2
 }

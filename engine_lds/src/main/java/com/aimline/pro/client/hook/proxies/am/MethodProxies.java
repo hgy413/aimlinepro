@@ -19,13 +19,16 @@ import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.Icon;
 import android.net.Uri;
+import android.os.Binder;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.IInterface;
 import android.os.RemoteException;
+import android.provider.Settings;
 import android.text.TextUtils;
 
+import com.aimline.pro.GmsSupport;
 import com.aimline.pro.client.ProNEngine;
 import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.ad.AdProxyManager;
@@ -42,6 +45,8 @@ import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.client.ipc.VNotificationManager;
 import com.aimline.pro.client.ipc.VPackageManager;
 import com.aimline.pro.client.stub.ChooserActivity;
+import com.aimline.pro.client.stub.GoogleLoginAccountActivity;
+import com.aimline.pro.client.stub.ProxyContentProvider;
 import com.aimline.pro.client.stub.StubManifest;
 import com.aimline.pro.helper.compat.ActivityManagerCompat;
 import com.aimline.pro.helper.compat.BuildCompat;
@@ -86,6 +91,7 @@ import mirror.android.app.IActivityManager;
 import mirror.android.app.LoadedApk;
 import mirror.android.content.ContentProviderHolderOreo;
 import mirror.android.content.IIntentReceiverJB;
+import mirror.android.content.IntentSender;
 import mirror.android.content.pm.ParceledListSlice;
 import mirror.android.content.pm.UserInfo;
 
@@ -94,6 +100,7 @@ import mirror.android.content.pm.UserInfo;
  */
 @SuppressWarnings("unused")
 public class MethodProxies {
+    private static final String TAG = "VAM";
 
     static class FinishReceiver extends MethodProxy {
         @Override
@@ -358,6 +365,11 @@ public class MethodProxies {
         }
     }
 
+    /*
+        IIntentSender getIntentSender(int type, in String packageName, in IBinder token,
+            in String resultWho, int requestCode, in Intent[] intents, in String[] resolvedTypes,
+            int flags, in Bundle options, int userId);
+    * */
     static class GetIntentSender extends MethodProxy {
         protected int iAdd = 0;       // lds
 
@@ -379,6 +391,13 @@ public class MethodProxies {
             int type = (int) args[0];
             int flags = (int) args[iAdd + 7];
             Intent[] intents = (Intent[]) args[iAdd + 5];
+
+            try { // 4.0.2
+                int requestCode = iAdd + 4;
+                args[requestCode] = ((Integer)args[requestCode]) + PClient.get().getVUid();
+            } catch (Throwable e) {
+                //
+            }
 
             int fillInFlags = Intent.FILL_IN_ACTION
                     | Intent.FILL_IN_DATA
@@ -409,7 +428,7 @@ public class MethodProxies {
                 IInterface sender = (IInterface) method.invoke(who, args);
                 if (sender != null) {
                     IBinder token = sender.asBinder();
-                    IntentSenderData data = new IntentSenderData(creator, token, intent, flags, type, VUserHandle.myUserId());
+                    IntentSenderData data = new IntentSenderData(creator, token, intent, flags, type, VUserHandle.myUserId(), PClient.get().getVUid());
                     VActivityManager.get().addOrUpdateIntentSender(data);
                 }
                 return sender;
@@ -463,6 +482,14 @@ public class MethodProxies {
                 requestCode = (int) args[resultToIndex + 2];
             }
             int userId = VUserHandle.myUserId();
+            if (Settings.ACTION_APP_NOTIFICATION_SETTINGS.equals(intent.getAction())) {  // 4.0.2
+                if (PClient.get().getCurrentPackage().equals(intent.getStringExtra("android.provider.extra.APP_PACKAGE"))) {
+                    intent.putExtra("android.provider.extra.APP_PACKAGE", PCore.get().getHostPkg());
+                } else if (PClient.get().getCurrentPackage().equals(intent.getStringExtra("app_package"))) {
+                    intent.putExtra("app_package", PCore.get().getHostPkg());
+                    intent.putExtra("app_uid", PCore.get().myUid());
+                }
+            }
 
             // lds
             ComponentName componentName = intent.getComponent();
@@ -490,6 +517,13 @@ public class MethodProxies {
                     args[intentIndex] = homeIntent;
                 }
                 return method.invoke(who, args);
+            }
+
+            // 4.0.2 这可能导致 gplay直接登陆不上
+            if (intent.getPackage() == null && intent.getComponent() == null && (TextUtils.equals(Settings.ACTION_ADD_ACCOUNT, intent.getAction()))) {
+                intent = new Intent(MethodProxy.getHostContext(), GoogleLoginAccountActivity.class);
+                intent.setComponent(new ComponentName(MethodProxy.getHostContext(), GoogleLoginAccountActivity.class));
+                args[intentIndex] = intent;
             }
 
             Uri uri = intent.getData();
@@ -520,6 +554,7 @@ public class MethodProxies {
             }
             String pkg = intent.getPackage();
             if (pkg != null && !isAppPkg(pkg)) {
+                ProxyFCPUriCompat.get().fakeFileUri(intent); // 4.0.2
                 return method.invoke(who, args);
             }
 
@@ -538,7 +573,6 @@ public class MethodProxies {
 
             // chooser
             if (ChooserActivity.check(intent)) {
-                // intent = ComponentUtils.processOutsideIntent(userId, VirtualCore.get().is32BitEngine(), intent); // todo ludashi del
                 args[intentIndex] = intent;
                 Bundle extras = new Bundle();
                 extras.putInt(Constants.EXTRA_USER_HANDLE, userId);
@@ -565,12 +599,11 @@ public class MethodProxies {
             ActivityInfo activityInfo = PCore.get().resolveActivityInfo(intent, userId);
             if (activityInfo == null
                     || !isFaceBookFilter(activityInfo.packageName)// lds
-                    || (activityInfo.packageName.equals("com.android.vending") && activityInfo.name.contains("LaunchUrlHandlerActivity"))) {
+                    || (activityInfo.packageName.equals(GmsSupport.VENDING_PKG) && activityInfo.name.contains("LaunchUrlHandlerActivity"))) {
                 VLog.e("VActivityManager", "Unable to resolve activityInfo : %s", intent);
                 if (intent.getPackage() != null && isAppPkg(intent.getPackage())) {
                     return ActivityManagerCompat.START_INTENT_NOT_RESOLVED;
                 }
-                //args[intentIndex] = ComponentUtils.processOutsideIntent(userId, VCore.get().is64BitEngine(), intent);
                 args[intentIndex] = ProxyFCPUriCompat.get().fakeFileUri(intent);
                 ResolveInfo resolveInfo = PCore.get().getUnHookPackageManager().resolveActivity(intent, 0);
                 if (resolveInfo == null || resolveInfo.activityInfo == null) {
@@ -584,15 +617,59 @@ public class MethodProxies {
                 try { // lds
                     return method.invoke(who, args);
                 } catch (Exception e) {
-                    return userId;
+                    return 0;
                 }
             }
-            int res = VActivityManager.get().startActivity(intent, activityInfo, resultTo, options, resultWho, requestCode, VUserHandle.myUserId());
+            // 4.0.2
+            Bundle bundle;
+            boolean isReplaceExtrasForMeizu = replaceExtrasForMeizu(intent);
+            if (isReplaceExtrasForMeizu) {
+                bundle = intent.getExtras();
+                intent.replaceExtras(new Bundle());
+            } else {
+                bundle = null;
+            }
+            VLog.e(TAG, "startActivity intent " + intent + ", activityInfo " + activityInfo + ", options " + options + ", resultWho " + resultWho + ", requestCode " + requestCode + ", resultTo " + resultTo);
+            Intent newIntent = new Intent();
+            int res = VActivityManager.get().startActivity(intent, activityInfo, resultTo, options, resultWho, requestCode, VUserHandle.myUserId(), newIntent);
+            VLog.e(TAG, "startActivity intent " + intent + ", res " + res + ", newIntent " + newIntent);
             if (res != 0 && resultTo != null && requestCode > 0) {
                 VActivityManager.get().sendCancelActivityResult(resultTo, resultWho, requestCode);
             }
+
+            // 4.0.2
+            if (newIntent.getComponent() != null) {
+                Intent extra = newIntent.getParcelableExtra("_VA_|_intent_");
+                if (isReplaceExtrasForMeizu && extra != null && extra.getExtras() != null) {
+                    extra.replaceExtras(bundle);
+                }
+
+                args[intentIndex] = newIntent;
+                return method.invoke(who, args);
+            }
             PackageSetting ps = PCore.get().getPkgSetting(activityInfo.packageName); // lds
             return ps == null || !ps.is32Bit || (PCore.get().is32BitEngineInstalled()) ? ((int)0) : ((int)0);
+        }
+
+        private boolean replaceExtrasForMeizu(Intent intent) { // 4.0.2
+            if (!Build.BRAND.equalsIgnoreCase("Meizu")) {
+                return false;
+            }
+
+            if (!BuildCompat.isFlyme8()) {
+                return false;
+            }
+
+            if (intent == null) {
+                return false;
+            }
+
+            ComponentName componentName = intent.getComponent();
+            if (componentName == null) {
+                return false;
+            }
+
+            return componentName.getClassName().contains("com.tencent.mm.plugin.appbrand.ui.AppBrandUI") ? true : false;
         }
 
         private boolean handleInstallRequest(Intent intent) {
@@ -692,7 +769,7 @@ public class MethodProxies {
         }
     }
 
-    static class ShouldUpRecreateTask extends MethodProxy {
+    public static class ShouldUpRecreateTask extends MethodProxy {
 
         @Override
         public String getMethodName() {
@@ -954,14 +1031,12 @@ public class MethodProxies {
         public Object call(Object who, Method method, Object... args) throws Throwable {
             int intentIndex;
             int resultToIndex;
-            IInterface target; // lds
             int resultWhoIndex;
             int optionsIndex;
             int requestCodeIndex;
             int flagsMaskIndex;
             int flagsValuesIndex;
             if (BuildCompat.isOreo()) {
-                target = (IInterface)args[1];
                 intentIndex = 3;
                 resultToIndex = 5;
                 resultWhoIndex = 6;
@@ -970,7 +1045,6 @@ public class MethodProxies {
                 flagsValuesIndex = 9;
                 optionsIndex = 10;
             } else {
-                target = (IInterface)Reflect.on(args[1]).get("mTarget");
                 intentIndex = 2;
                 resultToIndex = 4;
                 resultWhoIndex = 5;
@@ -989,7 +1063,11 @@ public class MethodProxies {
             Intent fillIn = new Intent();
             IInterface sender;
 
+            // 4.0.2
+            Object targetTemp = args[1];
+            IInterface target = (targetTemp instanceof IInterface) ? ((IInterface)targetTemp) : IntentSender.mTarget.get(targetTemp);
             fillIn.putExtra("_VA_|_ext_", new IntentSenderExtData(target.asBinder(), originFillIn, resultTo, resultWho, requestCode, options, flagsMask, flagsValues));
+            VLog.e(TAG, "startActivityIntentSender target " + targetTemp + ", originFillIn " + originFillIn + ", resultTo " + resultTo + ", resultWho " + resultWho + ", options " + options + ", flagsMask " + flagsMask + ", flagsValues " + flagsValues + ", token " + target.asBinder() + ", fillIn " + fillIn);
             args[intentIndex] = fillIn;
             return super.call(who, method, args);
         }
@@ -1035,6 +1113,11 @@ public class MethodProxies {
         }
     }
 
+    /*
+    *     int bindIsolatedService(in IApplicationThread caller, in IBinder token, in Intent service,
+            in String resolvedType, in IServiceConnection connection, int flags,
+            in String instanceName, in String callingPackage, int userId);
+    * */
     static class BindServiceQ extends BindService {
 
         @Override
@@ -1045,6 +1128,13 @@ public class MethodProxies {
         @Override
         public Object call(Object who, Method method, Object... args) throws Throwable {
             args[7] = PCore.get().getHostPkg();
+            // 4.0.2
+            instanceName.set(null);
+            if (Build.VERSION.SDK_INT > 28 && args != null && args.length > 6 && ((args[6] instanceof String))) {
+                instanceName.set((String)args[6]);
+                args[6] = null;
+                VLog.e(TAG, "bindIsolatedService instanceName " + ((String) instanceName.get()));
+            }
             return super.call(who, method, args);
         }
 
@@ -1055,6 +1145,8 @@ public class MethodProxies {
     }
 
     static class BindService extends MethodProxy {
+        ThreadLocal<String> instanceName; // 4.0.2
+
         public static final HashSet<String> mBlockAction = new HashSet<>();
         public static final HashSet<String> mBlockClsName = new HashSet<>();
 
@@ -1062,8 +1154,13 @@ public class MethodProxies {
             mBlockAction.add("com.android.vending.contentfilters.IContentFiltersService.BIND");
             mBlockAction.add("com.google.android.apps.gcs.NETWORK_STATUS_RECEIVER");
             mBlockAction.add("com.google.android.gms.carsetup.DRIVING_MODE");
+            mBlockAction.add("com.google.android.gms.auth.api.phone.service.SmsRetrieverApiService.START");
             mBlockClsName.add("com.google.android.finsky.contentfilter.impl.ContentFiltersService");
             mBlockClsName.add("com.google.android.gms.phenotype.service.sync.PackageUpdateTaskService");
+        }
+
+        BindService() {
+            this.instanceName = new ThreadLocal();
         }
 
         @Override
@@ -1090,10 +1187,15 @@ public class MethodProxies {
                 return method.invoke(who, args);
             }
             ServiceInfo serviceInfo = PCore.get().resolveServiceInfo(service, userId);
+            VLog.e(TAG, method.getName() + " token " + token + ", caller " + caller + ", resolvedType " + resolvedType + ", flags " + flags + ", service " + service + ", serviceInfo " + serviceInfo + ", callingPid " + Binder.getCallingPid() + ", callingUid " + Binder.getCallingUid());
+            if (service != null && service.getAction() != null) {
+                VLog.e(TAG, method.getName() + " service " + service + ", action " + service.getAction());
+            }
             if (serviceInfo != null && isFaceBookFilter(serviceInfo.packageName)) { // lds
                 if (MethodProxy.isAppProcess()
-                        && ("com.google.android.gms".equals(serviceInfo.packageName))
-                        && !SpecialComponentList.isGmsOrSocialAppListContains(PClient.get().getCurrentPackage())) { // lds
+                        && GmsSupport.isGmsApp(serviceInfo.packageName) // 4.0.2
+                        && !SpecialComponentList.isGmsAppOrSupportGmsAppListContains(PClient.get().getCurrentPackage())
+                        && PCore.get().getGoogleToolsState() != GmsSupport.GmsState.ENABLE_GMS_ALLUSER) { // 4.0.2
                     return 0;
                 }
                 if (mBlockClsName.contains(serviceInfo.name)) {
@@ -1104,9 +1206,13 @@ public class MethodProxies {
                     service.setComponent(new ComponentName(serviceInfo.packageName, serviceInfo.name));
                 }
                 fixGmsAnr(conn);
-                ServiceConnectionDelegate connDelegate = ServiceConnectionDelegate.getDelegate(conn); // todo ludashi modify
+                ServiceConnectionDelegate connDelegate = ServiceConnectionDelegate.getDelegate(conn); // lds
                 return VActivityManager.get().bindService(caller.asBinder(), token, service, resolvedType,
-                        connDelegate, flags, userId);
+                        connDelegate, flags, userId, instanceName.get(), PClient.get().getCurrentPackage());
+            }
+
+            if (instanceName.get() != null && args != null && args.length > 6 && args[6] == null) { // 4.0.2
+                args[6] = instanceName.get();
             }
             ResolveInfo resolveInfo = PCore.get().getUnHookPackageManager().resolveService(service, 0);
             if (resolveInfo == null) {
@@ -1140,7 +1246,7 @@ public class MethodProxies {
                             .contains("GooglePlayServicesConnection")) {
                         Field fieldQueue = connection.getClass().getDeclaredField("queue");
                         fieldQueue.setAccessible(true);
-                        fieldQueue.set(connection, new LinkedBlockingQueue<IBinder>(10));
+                        fieldQueue.set(connection, new LinkedBlockingQueue<IBinder>(50));
                     }
                 }
             }
@@ -1345,9 +1451,22 @@ public class MethodProxies {
         }
 
         @Override
+        public Object afterCall(Object who, Method method, Object[] args, Object result) throws Throwable {
+            if (result != null) { // 4.0.2
+                ComponentName componentName = VActivityManager.get().getCallingActivity(((IBinder) args[0]));
+                return componentName == null ? super.afterCall(who, method, args, result) : componentName;
+            }
+
+            return super.afterCall(who, method, args, result);
+        }
+
+        @Override
         public Object call(Object who, Method method, Object... args) throws Throwable {
             IBinder token = (IBinder) args[0];
-            return VActivityManager.get().getCallingActivity(token);
+            // 4.0.2
+            ComponentName componentName = VActivityManager.get().getCallingActivity(token);
+            VLog.e(TAG, "getCallingActivity " + componentName);
+            return componentName == null ? super.call(who, method, args) : componentName;
         }
 
         @Override
@@ -1446,7 +1565,8 @@ public class MethodProxies {
             }
             int pid = (int) args[1];
             int uid = (int) args[2];
-            return VActivityManager.get().checkPermission(permission, pid, uid);
+            String appPkgName = PClient.get().getCurrentPackage();
+            return VActivityManager.get().checkPermission(permission, pid, uid, appPkgName);
         }
 
         @Override
@@ -1468,7 +1588,8 @@ public class MethodProxies {
             String permission = (String) args[0];
             int pid = (int) args[1];
             int uid = (int) args[2];
-            return VActivityManager.get().checkPermission(permission, pid, uid);
+            String appPkgName = PClient.get().getCurrentPackage();
+            return VActivityManager.get().checkPermission(permission, pid, uid, appPkgName); // 4.0.2
         }
 
         @Override
@@ -1607,6 +1728,11 @@ public class MethodProxies {
                 return method.invoke(who, args);
             }
             filter = new IntentFilter(filter);
+            if (filter.hasCategory("__VA__|_static_receiver_")) { // 4.0.2
+                mirror.android.content.IntentFilter.mCategories.get(filter).remove("__VA__|_static_receiver_");
+                return method.invoke(who, args);
+            }
+
             SpecialComponentList.protectIntentFilter(filter);
             args[IDX_IntentFilter] = filter;
             if (args.length > IDX_IIntentReceiver && args[IDX_IIntentReceiver] instanceof IIntentReceiver) {
@@ -1736,8 +1862,22 @@ public class MethodProxies {
 
         @Override
         public Object call(Object who, Method method, Object... args) throws Throwable {
+            String uri = null;
             int nameIdx = getProviderNameIndex();
             String name = (String) args[nameIdx];
+            int myUserId = VUserHandle.myUserId();
+
+            try { // 4.0.2
+                if (name.contains("_va_start_uid_")) {
+                    uri = ProxyContentProvider.splitUri(name);
+                    myUserId = ProxyContentProvider.getMyUserId(name);
+                    args[nameIdx] = uri;
+                    name = uri;
+                }
+            } catch (Exception e) {
+                //
+            }
+
             if ((name.startsWith(StubManifest.STUB_CP_AUTHORITY)
                     || name.startsWith(StubManifest.STUB_CP_AUTHORITY_32BIT)
                     || name.equals(getConfig().get32bitHelperAuthority()))
@@ -2296,7 +2436,7 @@ public class MethodProxies {
                 args[8] = (int) (((int) (((Integer) args[8]))) & 0xFFFFFF00);
                 IInterface v0 = (IInterface) method.invoke(who, args);
                 if (v0 != null) {
-                    IntentSenderData v1 = new IntentSenderData(creator, v0.asBinder(), v14, ((int) (((Integer) args[8]))), ((int) (((Integer) args[0]))), VUserHandle.myUserId());
+                    IntentSenderData v1 = new IntentSenderData(creator, v0.asBinder(), v14, ((int) (((Integer) args[8]))), ((int) (((Integer) args[0]))), VUserHandle.myUserId(), PClient.get().getVUid());
                     VActivityManager.get().addOrUpdateIntentSender(v1);
                 }
 
@@ -2312,5 +2452,56 @@ public class MethodProxies {
         }
     }
 
+    // 4.0.2
+    static class GetUidForIntentSender extends MethodProxy {
 
+        @Override
+        public Object afterCall(Object who, Method method, Object[] args, Object result) throws Throwable {
+            if (((result instanceof Integer)) && ((Integer) result) != MethodProxy.getRealUid()) {
+                return result;
+            }
+
+            if (args != null && ((args[0] instanceof IInterface))) {
+                IInterface v4 = (IInterface) args[0];
+                int v5 = VActivityManager.get().getUidForIntentSender(v4.asBinder());
+                return v5 < 0 ? result : ((int) VUserHandle.getAppId(v5));
+            }
+
+            return result;
+        }
+
+        @Override
+        public Object call(Object who, Method method, Object... args) throws Throwable {
+            return super.call(who, method, args);
+        }
+
+        @Override
+        public String getMethodName() {
+            return "getUidForIntentSender";
+        }
+
+        @Override
+        public boolean isEnable() {
+            return MethodProxy.isAppProcess();
+        }
+    }
+
+    // 4.0.2
+    static class UpdateServiceGroup extends MethodProxy {
+
+        @Override
+        public Object call(Object who, Method method, Object... args) throws Throwable {
+            return null;
+        }
+
+        @Override
+        public String getMethodName() {
+            return "updateServiceGroup";
+        }
+
+        @Override
+        public boolean isEnable() {
+            return MethodProxy.isAppProcess();
+        }
+    }
 }

@@ -76,7 +76,7 @@ public class NativeLibraryHelperCompat {
             }
 
             String abi = null;
-            Set<String> abiSet = getSupportAbiList(apkFile.getAbsolutePath());
+            Set<String> abiSet = getDirSupportAbiList(apkFile.getAbsolutePath()); // 4.0.2
             if (abiSet == null || abiSet.isEmpty()) {
                 return 0;
             }
@@ -278,5 +278,35 @@ public class NativeLibraryHelperCompat {
             return ABI != null && is64bitAbi(ABI);
         }
 
+    }
+
+    // 4.0.2
+    public static boolean isApk(File file) {
+        return isApk(file.getName());
+    }
+
+    public static boolean isApk(String path) {
+        return path.endsWith(".apk");
+    }
+
+    public static Set getDirSupportAbiList(String apk) {   // 4.0.2
+        File apkFile = new File(apk);
+        if (apk != null && (apkFile.isDirectory())) {
+            File[] fileList = apkFile.listFiles();
+            if (fileList != null) {
+                HashSet v5 = new HashSet();
+                int v2;
+                for (v2 = 0; v2 < fileList.length; ++v2) {
+                    File file = fileList[v2];
+                    if ((file.isFile()) && (NativeLibraryHelperCompat.isApk(file))) {
+                        v5.addAll(getSupportAbiList(file.getAbsolutePath()));
+                    }
+                }
+
+                return v5;
+            }
+        }
+
+        return NativeLibraryHelperCompat.getSupportAbiList(apk);
     }
 }

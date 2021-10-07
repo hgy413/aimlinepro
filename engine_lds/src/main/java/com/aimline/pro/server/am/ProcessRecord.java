@@ -35,6 +35,7 @@ final class ProcessRecord extends Binder {
     public boolean is32bit;
     public int callingVUid;
     public int userId;
+    public boolean isRestart;
     public ConditionVariable initLock = new ConditionVariable();
     public final ServiceConnection conn = new ServiceConnection() {
         @Override

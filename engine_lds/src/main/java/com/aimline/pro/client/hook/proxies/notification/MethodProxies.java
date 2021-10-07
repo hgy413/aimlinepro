@@ -133,7 +133,13 @@ class MethodProxies {
         @Override
         public Object call(Object who, Method method, Object[] args) throws Throwable {
             MethodParameterUtils.replaceFirstAppPkg(args);
-            return args.length < 2 || !(args[1] instanceof String) || !NotificationChannelCompat.DAEMON_ID.equals(((String) args[1])) ? method.invoke(who, args) : null;
+            try {
+                return args.length < 2 || !(args[1] instanceof String) ||
+                        !NotificationChannelCompat.DAEMON_ID.equals(
+                                args[1]) ? method.invoke(who, args) : null;
+            } catch (Throwable ignore) {
+                return 0;
+            }
         }
 
         @Override

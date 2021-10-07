@@ -2,65 +2,101 @@ package com.aimline.pro.helper.compat;
 
 import android.Manifest;
 import android.content.Context;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.stub.RequestPermissionsActivity;
+import com.aimline.pro.helper.Keep;
 import com.aimline.pro.server.IRequestPermissionsResult;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+@Keep
 public class PermissionCompat {
-    public static Set<String> DANGEROUS_PERMISSION = new HashSet<String>() {{
+    public static Set<String> DANGEROUS_PERMISSION = new HashSet<>();
+
+    static {
         // CALENDAR group
-        add(Manifest.permission.READ_CALENDAR);
-        add(Manifest.permission.WRITE_CALENDAR);
+        addDangerousPermission(Manifest.permission.READ_CALENDAR);
+        addDangerousPermission(Manifest.permission.WRITE_CALENDAR);
 
         // CAMERA
-        add(Manifest.permission.CAMERA);
+        addDangerousPermission(Manifest.permission.CAMERA);
 
         // CONTACTS
-        add(Manifest.permission.READ_CONTACTS);
-        add(Manifest.permission.WRITE_CONTACTS);
-        add(Manifest.permission.GET_ACCOUNTS);
+        addDangerousPermission(Manifest.permission.READ_CONTACTS);
+        addDangerousPermission(Manifest.permission.WRITE_CONTACTS);
+        addDangerousPermission(Manifest.permission.GET_ACCOUNTS);
 
         // LOCATION
-        add(Manifest.permission.ACCESS_FINE_LOCATION);
-        add(Manifest.permission.ACCESS_COARSE_LOCATION);
+        addDangerousPermission(Manifest.permission.ACCESS_FINE_LOCATION);
+        addDangerousPermission(Manifest.permission.ACCESS_COARSE_LOCATION);
 
         // PHONE
-        add(Manifest.permission.READ_PHONE_STATE);
-        add(Manifest.permission.CALL_PHONE);
+        addDangerousPermission(Manifest.permission.READ_PHONE_STATE);
+        addDangerousPermission(Manifest.permission.CALL_PHONE);
         if (Build.VERSION.SDK_INT >= 16) {
-            add(Manifest.permission.READ_CALL_LOG);
-            add(Manifest.permission.WRITE_CALL_LOG);
+            addDangerousPermission(Manifest.permission.READ_CALL_LOG);
+            addDangerousPermission(Manifest.permission.WRITE_CALL_LOG);
         }
-        add(Manifest.permission.ADD_VOICEMAIL);
-        add(Manifest.permission.USE_SIP);
-        add(Manifest.permission.PROCESS_OUTGOING_CALLS);
+        addDangerousPermission(Manifest.permission.ADD_VOICEMAIL);
+        addDangerousPermission(Manifest.permission.USE_SIP);
+        addDangerousPermission(Manifest.permission.PROCESS_OUTGOING_CALLS);
 
         // SMS
-        add(Manifest.permission.SEND_SMS);
-        add(Manifest.permission.RECEIVE_SMS);
-        add(Manifest.permission.READ_SMS);
-        add(Manifest.permission.RECEIVE_WAP_PUSH);
-        add(Manifest.permission.RECEIVE_MMS);
+        addDangerousPermission(Manifest.permission.SEND_SMS);
+        addDangerousPermission(Manifest.permission.RECEIVE_SMS);
+        addDangerousPermission(Manifest.permission.READ_SMS);
+        addDangerousPermission(Manifest.permission.RECEIVE_WAP_PUSH);
+        addDangerousPermission(Manifest.permission.RECEIVE_MMS);
 
-        add(Manifest.permission.RECORD_AUDIO);
+        addDangerousPermission(Manifest.permission.RECORD_AUDIO);
         // STORAGE
-        add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        addDangerousPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE);
         if (Build.VERSION.SDK_INT >= 16) {
-            add(Manifest.permission.READ_EXTERNAL_STORAGE);
+            addDangerousPermission(Manifest.permission.READ_EXTERNAL_STORAGE);
         }
         if (Build.VERSION.SDK_INT >= 20) {
             // SENSORS
-            add(Manifest.permission.BODY_SENSORS);
+            addDangerousPermission(Manifest.permission.BODY_SENSORS);
         }
-    }};
+    }
+
+    private static HashSet<String> sHostPermission;
+
+    private static HashSet<String> getHostPermission() {
+        if (sHostPermission == null) {
+            sHostPermission = new HashSet<>();
+            String[] permissions = getHostRequestedPermission();
+            if (permissions != null && permissions.length > 0) {
+                sHostPermission.addAll(Arrays.asList(permissions));
+            }
+        }
+        return sHostPermission;
+    }
+
+    private static String[] getHostRequestedPermission() {
+        try {
+            PackageInfo packageInfo =
+                    PCore.get().getUnHookPackageManager().getPackageInfo(PCore.get().getHostPkg(),
+                            PackageManager.GET_PERMISSIONS);
+            return packageInfo.requestedPermissions;
+        } catch (Throwable ignore) {
+            return null;
+        }
+    }
+
+    private static void addDangerousPermission(String permission) {
+        if (getHostPermission().contains(permission)) {
+            DANGEROUS_PERMISSION.add(permission);
+        }
+    }
 
     public static String[] findDangerousPermissions(List<String> permissions) {
         if (permissions == null) {
@@ -96,12 +132,12 @@ public class PermissionCompat {
         return targetSdkVersion < android.os.Build.VERSION_CODES.M;
     }
 
-    public static boolean checkPermissions(String[] permissions, boolean is32Bit) {
+    public static boolean checkPermissions(String[] permissions, boolean is64Bit) {
         if (permissions == null) {
             return true;
         }
         for (String per : permissions) {
-            if (!PCore.get().checkSelfPermission(per, is32Bit)) {
+            if (!PCore.get().checkSelfPermission(per, is64Bit)) {
                 return false;
             }
         }

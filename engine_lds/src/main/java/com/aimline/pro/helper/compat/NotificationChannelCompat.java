@@ -8,6 +8,7 @@ import android.app.NotificationChannelGroup;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.os.Build;
+import android.text.TextUtils;
 
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.Constants;
@@ -35,15 +36,20 @@ public class NotificationChannelCompat {
             if (manager == null) { // lds
                 return;
             }
+            int importance = NotificationManager.IMPORTANCE_LOW;
+            if (TextUtils.equals(channelId, NotificationChannelCompat.DEFAULT_ID)) {
+                importance = NotificationManager.IMPORTANCE_HIGH;
+            }
+
             NotificationChannel channel = manager.getNotificationChannel(channelId);
             if (channel == null) {
-                createNotificationChannel(channelId, name, NotificationManager.IMPORTANCE_LOW, manager);
+                createNotificationChannel(channelId, name, importance, manager); // 4.0.2
                 return;
             }
 
-            if (channel.getImportance() != NotificationManager.IMPORTANCE_LOW) { // lds
+            if (channel.getImportance() != importance) { // 4.0.2
                 manager.deleteNotificationChannel(channelId);
-                createNotificationChannel(channelId, name, NotificationManager.IMPORTANCE_LOW, manager);
+                NotificationChannelCompat.createNotificationChannel(channelId, name, importance, manager);
             }
         }
     }

@@ -19,4 +19,8 @@ public class Activity {
     public static RefObject<Intent> mResultData;
     public static RefObject<IBinder> mToken;
     public static RefObject<String> mEmbeddedID;
+
+    public static IBinder getToken(android.app.Activity arg1) { // 4.0.2
+        return mToken == null ? null : mToken.get(arg1);
+    }
 }

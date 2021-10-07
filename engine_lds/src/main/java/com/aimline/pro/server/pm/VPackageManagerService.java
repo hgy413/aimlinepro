@@ -14,14 +14,18 @@ import android.content.pm.ProviderInfo;
 import android.content.pm.ResolveInfo;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
+import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.IBinder;
 import android.text.TextUtils;
 import android.util.Log;
 
+import com.aimline.pro.GmsSupport;
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.SpecialComponentList;
 import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.client.fixer.ComponentFixer;
+import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.client.stub.StubManifest;
 import com.aimline.pro.helper.compat.ObjectsCompat;
 import com.aimline.pro.helper.compat.PermissionCompat;
@@ -30,7 +34,9 @@ import com.aimline.pro.helper.utils.SignaturesUtils;
 import com.aimline.pro.helper.utils.Singleton;
 import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.os.VUserHandle;
+import com.aimline.pro.remote.ReceiverInfo;
 import com.aimline.pro.remote.VParceledListSlice;
+import com.aimline.pro.server.am.VActivityManagerService;
 import com.aimline.pro.server.interfaces.IPackageManager;
 import com.aimline.pro.server.pm.installer.VPackageInstallerService;
 import com.aimline.pro.server.pm.parser.PackageParserEx;
@@ -42,8 +48,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 
 /**
@@ -104,18 +112,81 @@ public class VPackageManagerService extends IPackageManager.Stub {
     private final Map<String, VPackage> mPackages = PackageCacheManager.PACKAGE_CACHE;
     private final Map<String, String[]> mDangerousPermissions = new HashMap<>();
 
+    // 4.0.2
+    private final Set<String> mHostRequestedPermissionSet  = new HashSet(20);;
+    private HandlerThread mHandlerThread;
+    private Handler mHandler;
 
     private VPackageManagerService() {
+        mHandlerThread  = new HandlerThread("VPMS");
+        this.loadHostRequestedPermission();
+        mHandlerThread.start();
+        mHandler = new Handler(this.mHandlerThread.getLooper());
+        mHandler.post(new Runnable() {
+            @Override
+            public void run() {
+                tryAutoStartAssistant();
+            }
+        });
+    }
+
+    private void tryAutoStartAssistant() { // 4.0.2
+        if (Build.VERSION.SDK_INT < 21) {
+            return;
+        }
+        PackageManager pm = PCore.get().getPackageManager();
+        if (pm != null) {
+            if (VPackageManagerService.getApplicationInfo(pm, StubManifest.PACKAGE_NAME_32BIT, 0x80) == null) {
+                return;
+            }
+
+            try {
+                VActivityManager.get().tryStartAndCheck32BitStartPermission();
+            } catch (Throwable e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    private static ApplicationInfo getApplicationInfo(PackageManager pm, String pkgName, int flags) { // 4.0.2
+        if (pm != null && !TextUtils.isEmpty(pkgName)) {
+            try {
+                return pm.getApplicationInfo(pkgName, flags);
+            } catch (Exception unused_ex) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private void loadHostRequestedPermission() { // 4.0.2
+        try {
+            mHostRequestedPermissionSet.clear();
+            String hostPkg = PCore.get().getHostPkg();
+            PackageInfo info = PCore.get().getOutsidePackageInfo(hostPkg, 0x1000);
+            if (info != null && info.requestedPermissions != null && info.requestedPermissions.length > 0) {
+                String[] permissions = info.requestedPermissions;
+                for (int i = 0; i < permissions.length; ++i) {
+                    this.mHostRequestedPermissionSet.add(permissions[i]);
+                }
+            }
+        } catch (Throwable e) {
+            e.printStackTrace();
+        }
     }
 
     public static void systemReady() {
         new VUserManagerService(PCore.get().getContext(), get(), new char[0], get().mPackages);
+        try { // 4.0.2
+            PCore.get().getContext().getExternalFilesDir("tombstones");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     public static VPackageManagerService get() {
         return gService.get();
     }
-
 
     void analyzePackageLocked(VPackage pkg) {
         int N = pkg.activities.size();
@@ -123,6 +194,9 @@ public class VPackageManagerService extends IPackageManager.Stub {
             VPackage.ActivityComponent a = pkg.activities.get(i);
             if (a.info.processName == null) {
                 a.info.processName = a.info.packageName;
+            }
+            if (SpecialComponentList.FACEBOOK_APP_LIST.contains(pkg.packageName)) { // 4.0.2
+                a.info.enabled = true;
             }
             mActivities.addActivity(a, "activity");
         }
@@ -256,6 +330,9 @@ public class VPackageManagerService extends IPackageManager.Stub {
             VPackage p = mPackages.get(packageName);
             if (p != null) {
                 PackageSetting ps = (PackageSetting) p.mExtras;
+                if (ps != null && (ps.is0State())) { // 4.0.2
+                    return null;
+                }
                 return generatePackageInfo(p, ps, flags, userId);
             }
         }
@@ -314,6 +391,9 @@ public class VPackageManagerService extends IPackageManager.Stub {
             VPackage p = mPackages.get(component.getPackageName());
             if (p != null) {
                 PackageSetting ps = (PackageSetting) p.mExtras;
+                if (ps != null && (ps.is0State())) { // 4.0.2
+                    return null;
+                }
                 VPackage.ActivityComponent a = mActivities.mActivities.get(component);
                 if (a != null) {
                     ActivityInfo activityInfo =
@@ -346,7 +426,7 @@ public class VPackageManagerService extends IPackageManager.Stub {
 
 	// lds
     public static boolean isEnabledLPr(ComponentInfo componentInfo, int flags, int userId) {
-        ComponentName component = ComponentUtils.toComponentName(componentInfo);
+        ComponentName component = ComponentUtils.isSameComponent(componentInfo);
         int state = ComponentStateManager.get(userId).get(component);
         if (state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT) { 
             return (VirtualRuntime.is64bit()) || !"com.facebook.orca".equals(component.getPackageName())
@@ -372,6 +452,9 @@ public class VPackageManagerService extends IPackageManager.Stub {
             VPackage p = mPackages.get(component.getPackageName());
             if (p != null) {
                 PackageSetting ps = (PackageSetting) p.mExtras;
+                if (ps != null && (ps.is0State())) { // 4.0.2
+                    return null;
+                }
                 VPackage.ActivityComponent a = mReceivers.mActivities.get(component);
                 if (a != null && isEnabledLPr(a.info, flags, userId)) {
                     ActivityInfo receiverInfo =
@@ -392,6 +475,9 @@ public class VPackageManagerService extends IPackageManager.Stub {
             VPackage p = mPackages.get(component.getPackageName());
             if (p != null) {
                 PackageSetting ps = (PackageSetting) p.mExtras;
+                if (ps != null && (ps.is0State())) { // 4.0.2
+                    return null;
+                }
                 VPackage.ServiceComponent s = mServices.mServices.get(component);
                 if (s != null) {
                     ServiceInfo serviceInfo =
@@ -412,6 +498,9 @@ public class VPackageManagerService extends IPackageManager.Stub {
             VPackage p = mPackages.get(component.getPackageName());
             if (p != null) {
                 PackageSetting ps = (PackageSetting) p.mExtras;
+                if (ps != null && (ps.is0State())) { // 4.0.2
+                    return null;
+                }
                 VPackage.ProviderComponent provider = mProvidersByComponent.get(component);
                 if (provider != null && isEnabledLPr(provider.info, flags, userId)) {
                     ProviderInfo providerInfo =
@@ -500,6 +589,10 @@ public class VPackageManagerService extends IPackageManager.Stub {
             }
             final VPackage pkg = mPackages.get(pkgName);
             if (pkg != null) {
+                PackageSetting ps = (PackageSetting)pkg.mExtras;
+                if (ps != null && (ps.is0State())) { // 4.0.2
+                    return Collections.emptyList();
+                }
                 return mActivities.queryIntentForPackage(intent, resolvedType, flags, pkg.activities, userId);
             }
             return Collections.emptyList();
@@ -591,6 +684,10 @@ public class VPackageManagerService extends IPackageManager.Stub {
             }
             final VPackage pkg = mPackages.get(pkgName);
             if (pkg != null) {
+                PackageSetting ps = (PackageSetting)pkg.mExtras;
+                if (ps != null && (ps.is0State())) { // 4.0.2
+                    return Collections.emptyList();
+                }
                 return mServices.queryIntentForPackage(intent, resolvedType, flags, pkg.services, userId);
             }
             return Collections.emptyList();
@@ -629,6 +726,10 @@ public class VPackageManagerService extends IPackageManager.Stub {
             }
             final VPackage pkg = mPackages.get(pkgName);
             if (pkg != null) {
+                PackageSetting ps = (PackageSetting)pkg.mExtras;
+                if (ps != null && (ps.is0State())) { // 4.0.2
+                    return Collections.emptyList();
+                }
                 return mProviders.queryIntentForPackage(intent, resolvedType, flags, pkg.providers, userId);
             }
             return Collections.emptyList();
@@ -648,6 +749,9 @@ public class VPackageManagerService extends IPackageManager.Stub {
                     continue;
                 }
                 PackageSetting ps = (PackageSetting) p.owner.mExtras;
+                if (ps != null && (ps.is0State())) { // 4.0.2
+                    continue;
+                }
                 if (processName == null
                         || (ps.appId == VUserHandle.getAppId(vuid) && p.info.processName.equals(processName))) {
                     ProviderInfo providerInfo =
@@ -670,6 +774,9 @@ public class VPackageManagerService extends IPackageManager.Stub {
         synchronized (mPackages) {
             for (VPackage p : mPackages.values()) {
                 PackageSetting ps = (PackageSetting) p.mExtras;
+                if (ps != null && (ps.is0State())) { // 4.0.2
+                    continue;
+                }
                 PackageInfo info = generatePackageInfo(p, ps, flags, userId);
                 if (info != null) {
                     pkgList.add(info);
@@ -687,6 +794,9 @@ public class VPackageManagerService extends IPackageManager.Stub {
         synchronized (mPackages) {
             for (VPackage p : mPackages.values()) {
                 PackageSetting ps = (PackageSetting) p.mExtras;
+                if (ps != null && (ps.is0State())) { // 4.0.2
+                    continue;
+                }
                 ApplicationInfo info = PackageParserEx.generateApplicationInfo(p, flags,
                         ps.readUserState(userId), userId);
                 if (info != null) {
@@ -756,6 +866,9 @@ public class VPackageManagerService extends IPackageManager.Stub {
         }
         if (provider != null && isEnabledLPr(provider.info, flags, userId)) {
             PackageSetting ps = (PackageSetting) provider.owner.mExtras;
+            if (ps != null && (ps.is0State())) { // 4.0.2
+                return null;
+            }
             ProviderInfo providerInfo =
                     PackageParserEx.generateProviderInfo(provider, flags, ps.readUserState(userId), userId);
             if (providerInfo != null) {
@@ -774,6 +887,9 @@ public class VPackageManagerService extends IPackageManager.Stub {
             VPackage p = mPackages.get(packageName);
             if (p != null) {
                 PackageSetting ps = (PackageSetting) p.mExtras;
+                if (ps != null && (ps.is0State())) { // 4.0.2
+                    return null;
+                }
                 return PackageParserEx.generateApplicationInfo(p, flags, ps.readUserState(userId),
                         userId);
             }
@@ -788,12 +904,13 @@ public class VPackageManagerService extends IPackageManager.Stub {
         synchronized (this) {
             List<String> pkgList = new ArrayList<>(2);
             for (VPackage p : mPackages.values()) {
-                // todo hujun 注释了games才能弹出GP登录界面
-                // PackageSetting settings = (PackageSetting) p.mExtras;
-                // if (VUserHandle.getUid(userId, settings.appId) == uid) { // lds
-                //     pkgList.add(p.packageName);
-                // }
-                pkgList.add(p.packageName);
+                PackageSetting ps = (PackageSetting) p.mExtras;
+                if (ps != null && (ps.is0State())) { // 4.0.2
+                    continue;
+                }
+                if (VUserHandle.getUid(userId, ps.appId) == uid) { // lds
+                    pkgList.add(p.packageName);
+                }
             }
             if (pkgList.isEmpty()) {
                 VLog.e(TAG, "getPackagesForUid return an empty result.");
@@ -810,6 +927,9 @@ public class VPackageManagerService extends IPackageManager.Stub {
             VPackage p = mPackages.get(packageName);
             if (p != null) {
                 PackageSetting ps = (PackageSetting) p.mExtras;
+                if (ps != null && (ps.is0State())) { // 4.0.2
+                    return -1;
+                }
                 return VUserHandle.getUid(userId, ps.appId);
             }
             return -1;
@@ -822,6 +942,9 @@ public class VPackageManagerService extends IPackageManager.Stub {
         synchronized (mPackages) {
             for (VPackage p : mPackages.values()) {
                 PackageSetting ps = (PackageSetting) p.mExtras;
+                if (ps != null && (ps.is0State())) { // 4.0.2
+                    continue;
+                }
                 if (ps.appId == appId) {
                     return ps.packageName;
                 }
@@ -837,6 +960,10 @@ public class VPackageManagerService extends IPackageManager.Stub {
             VPackage p = mPackages.get(packageName);
             if (p == null || p.mSharedUserId == null) {
                 // noinspection unchecked
+                return Collections.EMPTY_LIST;
+            }
+            PackageSetting ps = (PackageSetting)p.mExtras;
+            if (ps != null && (ps.is0State())) { // 4.0.2
                 return Collections.EMPTY_LIST;
             }
             ArrayList<String> list = new ArrayList<>();
@@ -878,6 +1005,51 @@ public class VPackageManagerService extends IPackageManager.Stub {
         checkUserId(userId);
         synchronized (mPackages) {
             return ComponentStateManager.get(userId).get(component); // lds
+        }
+    }
+
+    @Override
+    public String getApkPath(String packageName, int arg2, int userId) { // 4.0.2
+        checkUserId(userId);
+        synchronized (mPackages) {
+            VPackage v1_1 = this.mPackages.get(packageName);
+            return v1_1 != null ? ((PackageSetting) v1_1.mExtras).getApkPath() : null;
+        }
+    }
+
+    @Override
+    public List<ReceiverInfo> getReceiverInfos(String packageName, String processName, int userId) { // 4.0.2
+        List<ReceiverInfo> retList = new ArrayList();
+        synchronized (mPackages) {
+            VPackage vpkg = this.mPackages.get(packageName);
+            if (vpkg == null) {
+                return Collections.emptyList();
+            }
+
+            PackageSetting ps = (PackageSetting) vpkg.mExtras;
+            if (ps != null && (ps.is0State())) {
+                return Collections.emptyList();
+            }
+
+            for (Object v2_1 : vpkg.receivers) {
+                VPackage.ActivityComponent v2_2 = (VPackage.ActivityComponent) v2_1;
+                if (!this.isEnabledLPr(v2_2.info, 0, userId)) {
+                    continue;
+                }
+
+                if (!v2_2.info.processName.equals(processName)) {
+                    continue;
+                }
+
+                ArrayList v3 = new ArrayList();
+                for (Object v5 : v2_2.intents) {
+                    v3.add(((VPackage.ActivityIntentInfo) v5).filter);
+                }
+
+                retList.add(new ReceiverInfo(v2_2.info, v3));
+            }
+
+            return retList;
         }
     }
 
@@ -933,11 +1105,7 @@ public class VPackageManagerService extends IPackageManager.Stub {
                 || "android.permission.INTERACT_ACROSS_USERS_FULL".equals(permission)) {
             return PackageManager.PERMISSION_DENIED;
         }
-        PermissionInfo permissionInfo = getPermissionInfo(permission, 0);
-        if (permissionInfo != null) {
-            return PackageManager.PERMISSION_GRANTED;
-        }
-        return PCore.getPM().checkPermission(permission, StubManifest.getStubPackageName(is32bit));
+        return checkUidPermission(is32bit, permission, pkgName, 0); // 4.0.2
     }
 
     @Override
@@ -967,12 +1135,37 @@ public class VPackageManagerService extends IPackageManager.Stub {
         return SignaturesUtils.compareSignatures(pkgOne.signatures, pkgTwo.signatures);
     }
 
-    public int checkUidPermission(boolean is32bit, String permission, int uid) {
-        PermissionInfo info = getPermissionInfo(permission, 0);
-        if (info != null) {
-            return PackageManager.PERMISSION_GRANTED;
+    public int checkUidPermission(boolean is32bit, String permission, String appPkgName, int uid) { // 4.0.2
+        if (SpecialComponentList.isAtPermissionList(permission) && !this.mHostRequestedPermissionSet.contains(permission)) {
+            return 0;
         }
-        return PCore.getPM().checkPermission(permission, StubManifest.getStubPackageName(is32bit));
+
+        if (getPermissionInfo(permission, 0) != null) {
+            return 0;
+        }
+
+        PermissionInfo info = null;
+        try {
+            info = PCore.get().getUnHookPackageManager().getPermissionInfo(permission, 0);
+        } catch (Throwable e) {
+            e.printStackTrace();
+        }
+        if (info == null) {
+            return 0;
+        }
+        if ((info.protectionLevel & 0x10) != 0) {
+            boolean isGms = GmsSupport.getGApps().contains(appPkgName);
+            if (isGms) {
+                return 0;
+            }
+        }
+        int ret = PCore.getPM().checkPermission(permission, StubManifest.getStubPackageName(is32bit));
+        if ((TextUtils.equals(appPkgName, "com.google.android.gms"))
+                && ((TextUtils.equals(permission, "android.permission.READ_PHONE_STATE"))
+                && !this.mHostRequestedPermissionSet.contains("android.permission.SEND_SMS") && (VActivityManagerService.get().topActivityIsLoging()))) {
+            ret = -1;
+        }
+        return ret;
     }
 
     private final class ActivityIntentResolver extends IntentResolver<VPackage.ActivityIntentInfo, ResolveInfo> {

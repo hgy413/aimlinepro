@@ -1,9 +1,11 @@
 package com.aimline.pro.client;
 
+import android.content.Context;
 import android.os.Binder;
 import android.os.Build;
 import android.os.Process;
 import android.text.TextUtils;
+import android.util.Log;
 import android.util.Pair;
 
 import com.aimline.pro.client.core.PCore;
@@ -17,6 +19,8 @@ import com.aimline.pro.helper.utils.ArrayUtils;
 import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.os.VEnvironment;
 import com.aimline.pro.remote.InstalledAppInfo;
+
+import org.chickenhook.restrictionbypass.Unseal;
 
 import java.io.File;
 import java.io.IOException;
@@ -38,6 +42,7 @@ public class ProNEngine {
 
     private static boolean sFlag = false;
     private static boolean sEnabled = false;
+    private static boolean sBypassedP = false;
 
     static {
         try {
@@ -220,14 +225,14 @@ public class ProNEngine {
         sEnabled = true;
     }
 
-    public static void launchEngine() {
+    public static void launchEngine(String packageName) {
         if (sFlag) {
             return;
         }
         Object[] methods = {NativeMethods.gOpenDexFileNative, NativeMethods.gCameraNativeSetup, NativeMethods.gAudioRecordNativeCheckPermission,
                 NativeMethods.gMediaRecorderNativeSetup, NativeMethods.gAudioRecordNativeSetup};
         try {
-            nativeLaunchEngine(methods, PCore.get().getHostPkg(), PClient.get().getCurrentPackage(), VirtualRuntime.isArt(), Build.VERSION.SDK_INT, NativeMethods.gCameraMethodType, NativeMethods.gAudioRecordMethodType);
+            nativeLaunchEngine(methods, PCore.get().getContext(),PCore.get().getHostPkg(), packageName, VirtualRuntime.isArt(), Build.VERSION.SDK_INT, NativeMethods.gCameraMethodType, NativeMethods.gAudioRecordMethodType);
         } catch (Throwable e) {
             VLog.e(TAG, VLog.getStackTraceString(e));
         }
@@ -304,7 +309,7 @@ public class ProNEngine {
         return file.getAbsolutePath();
     }
 
-    private static native void nativeLaunchEngine(Object[] method, String hostPackageName, String appPackageName, boolean isArt, int apiLevel, int cameraMethodType, int audioRecordMethodType);
+    private static native void nativeLaunchEngine(Object[] method, Context context, String hostPackageName, String appPackageName, boolean isArt, int apiLevel, int cameraMethodType, int audioRecordMethodType);
 
     private static native void nativeMark();
 
@@ -321,6 +326,11 @@ public class ProNEngine {
     private static native void nativeIOReadOnly(String path);
 
     private static native void nativeEnableIORedirect(String soPath, String soPath64, String cachePath, int apiLevel, int previewApiLevel, boolean hookDlopen, boolean skipKill);
+
+    // AES解密
+    public static native String abc(String str);
+    // AES加密
+    // public static native String cba(String str);
 
     public static int onGetUid(int uid) {
         if (!PClient.get().isAppRunning()) {
@@ -341,6 +351,19 @@ public class ProNEngine {
             for (index = 0; index < count; ++index) {
                 VLog.d(TAG, "thread：" + index + " = " + threads[index].getName() + ", id = " + threads[index].getId());
             }
+        }
+    }
+
+    public static void bypassHiddenAPIEnforcementPolicyIfNeeded() {
+        if (!sBypassedP) {
+            if (BuildCompat.isPie()) {
+                try {
+                    Unseal.unseal();
+                } catch (Exception e) {
+                    Log.e("BypassProvider", "Unable to unseal hidden api access", e);
+                }
+            }
+            sBypassedP = true;
         }
     }
 }

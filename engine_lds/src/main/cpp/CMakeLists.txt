@@ -11,13 +11,18 @@ add_definitions("-DCORE_SO_NAME=\"lib${LIBRARY_NAME}.so\"")
 
 
 include_directories(.)
+include_directories(hashlibrary)
 set(CMAKE_ANDROID_STL_TYPE c++_static)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11")
+set(CMAKE_C_VISIBILITY_PRESET hidden)
+set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 
 add_library(
         ${LIBRARY_NAME}
         SHARED
         Jni/VAJni.cpp
+        Jni/Sig.cpp
+        Jni/SigSha1.cpp
         Jni/Helper.cpp
         Jni/Aim.cpp
         Jni/AimInfo.cpp
@@ -38,6 +43,15 @@ add_library(
         Substrate/SubstrateHook.cpp
         Substrate/SubstratePosixMemory.cpp
         Substrate/And64InlineHook.cpp
+        hashlibrary/crc32.cpp
+        hashlibrary/digest.cpp
+        hashlibrary/keccak.cpp
+        hashlibrary/md5.cpp
+        hashlibrary/sha1.cpp
+        hashlibrary/sha3.cpp
+        hashlibrary/sha256.cpp
+        aes/aes256.cpp
+        aes/crypt.cpp
 )
 
 find_library(log-lib log)

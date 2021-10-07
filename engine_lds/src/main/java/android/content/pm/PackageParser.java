@@ -111,6 +111,14 @@ public class PackageParser {
         public ApplicationInfo applicationInfo;
         public String mVersionName;
 
+        // 4.0.2
+        public String[] splitCodePaths;
+        public int[] splitFlags;
+        public String[] splitNames;
+        public int[] splitRevisionCodes;
+        public ArrayList<String> usesOptionalLibraries;
+
+
         // Applications hardware preferences
         public ArrayList<ConfigurationInfo> configPreferences = null;
 

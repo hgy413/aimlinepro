@@ -13,6 +13,7 @@ import android.os.ParcelFileDescriptor;
 
 import com.aimline.pro.helper.compat.ContentProviderCompat;
 import com.aimline.pro.helper.compat.ProxyFCPUriCompat;
+import com.aimline.pro.os.VUserHandle;
 
 // lds
 public class ProxyContentProvider extends ContentProvider {
@@ -20,6 +21,41 @@ public class ProxyContentProvider extends ContentProvider {
 
     public boolean onCreate() {
         return true;
+    }
+
+    public static Uri parseUri(Uri uri) { // 4.0.2
+        try {
+            return Uri.parse(ProxyContentProvider.splitUri(uri.toString()));
+        } catch (Exception e) {
+            return uri;
+        }
+    }
+
+    public static String splitUri(String uri) { // 4.0.2
+        try {
+            if (uri.contains(ProxyFCPUriCompat.va_start_uid)) {
+                String start = uri.split(ProxyFCPUriCompat.va_start_uid)[0];
+                String end = "";
+                if (uri.split(ProxyFCPUriCompat.va_end_uid).length > 1) {
+                    end = uri.split(ProxyFCPUriCompat.va_end_uid)[1];
+                }
+                return start + end;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return uri;
+    }
+
+    public static int getMyUserId(String name) { // 4.0.2
+        try {
+            if (name.contains(ProxyFCPUriCompat.va_start_uid)) {
+                return Integer.valueOf(name.split(ProxyFCPUriCompat.va_start_uid)[1].split(ProxyFCPUriCompat.va_end_uid)[0]).intValue();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return VUserHandle.myUserId();
     }
 
     private Uri unWrapperUri(String str, Uri uri) {
@@ -33,7 +69,7 @@ public class ProxyContentProvider extends ContentProvider {
         }
         try {
             return ContentProviderCompat.acquireContentProviderClientRetry(getContext(), unWrapperUri)
-                    .query(unWrapperUri, strArr, str, strArr2, str2);
+                    .query(parseUri(unWrapperUri), strArr, str, strArr2, str2);
         } catch (Exception e) {
             return new MatrixCursor(new String[0]);
         }
@@ -45,7 +81,7 @@ public class ProxyContentProvider extends ContentProvider {
         if (unWrapperUri != null) {
             try {
                 str = ContentProviderCompat.acquireContentProviderClientRetry(getContext(), unWrapperUri)
-                                .getType(unWrapperUri);
+                                .getType(parseUri(unWrapperUri));
             } catch (Exception e) {
             }
         }
@@ -58,7 +94,7 @@ public class ProxyContentProvider extends ContentProvider {
         if (unWrapperUri != null) {
             try {
                 uri2 = ContentProviderCompat.acquireContentProviderClientRetry(getContext(), unWrapperUri)
-                                .insert(unWrapperUri, contentValues);
+                                .insert(parseUri(unWrapperUri), contentValues);
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -72,7 +108,7 @@ public class ProxyContentProvider extends ContentProvider {
         if (unWrapperUri != null) {
             try {
                 i = ContentProviderCompat.acquireContentProviderClientRetry(getContext(), unWrapperUri)
-                                .bulkInsert(unWrapperUri, contentValuesArr);
+                                .bulkInsert(parseUri(unWrapperUri), contentValuesArr);
             } catch (Throwable th) {
                 th.printStackTrace();
             }
@@ -86,7 +122,7 @@ public class ProxyContentProvider extends ContentProvider {
         if (unWrapperUri != null) {
             try {
                 i = ContentProviderCompat.acquireContentProviderClientRetry(getContext(), unWrapperUri)
-                                .delete(unWrapperUri, str, strArr);
+                                .delete(parseUri(unWrapperUri), str, strArr);
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -100,7 +136,7 @@ public class ProxyContentProvider extends ContentProvider {
         if (unWrapperUri != null) {
             try {
                 i = ContentProviderCompat.acquireContentProviderClientRetry(getContext(), unWrapperUri)
-                                .update(unWrapperUri, contentValues, str, strArr);
+                                .update(parseUri(unWrapperUri), contentValues, str, strArr);
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -114,7 +150,7 @@ public class ProxyContentProvider extends ContentProvider {
         if (unWrapperUri != null) {
             try {
                 assetFileDescriptor = ContentProviderCompat.acquireContentProviderClientRetry(getContext(),
-                        unWrapperUri).openAssetFile(unWrapperUri, str);
+                        unWrapperUri).openAssetFile(parseUri(unWrapperUri), str);
             } catch (Throwable th) {
             }
         }
@@ -128,7 +164,7 @@ public class ProxyContentProvider extends ContentProvider {
         if (unWrapperUri != null) {
             try {
                 assetFileDescriptor = ContentProviderCompat.acquireContentProviderClientRetry(getContext(),
-                        unWrapperUri).openAssetFile(unWrapperUri, str, cancellationSignal);
+                        unWrapperUri).openAssetFile(parseUri(unWrapperUri), str, cancellationSignal);
             } catch (Throwable th) {
             }
         }
@@ -141,7 +177,7 @@ public class ProxyContentProvider extends ContentProvider {
         if (unWrapperUri != null) {
             try {
                 parcelFileDescriptor = ContentProviderCompat.acquireContentProviderClientRetry(getContext(),
-                        unWrapperUri).openFile(unWrapperUri, str);
+                        unWrapperUri).openFile(parseUri(unWrapperUri), str);
             } catch (Exception e) {
             }
         }
@@ -155,7 +191,7 @@ public class ProxyContentProvider extends ContentProvider {
         if (unWrapperUri != null) {
             try {
                 parcelFileDescriptor = ContentProviderCompat.acquireContentProviderClientRetry(getContext(),
-                        unWrapperUri).openFile(unWrapperUri, str, cancellationSignal);
+                        unWrapperUri).openFile(parseUri(unWrapperUri), str, cancellationSignal);
             } catch (Exception e) {
             }
         }

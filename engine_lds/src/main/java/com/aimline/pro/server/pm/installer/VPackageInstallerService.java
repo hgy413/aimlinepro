@@ -14,6 +14,7 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
 import android.os.Message;
+import android.os.Parcel;
 import android.os.RemoteCallbackList;
 import android.os.RemoteException;
 import android.text.TextUtils;
@@ -29,6 +30,9 @@ import com.aimline.pro.remote.VParceledListSlice;
 import com.aimline.pro.server.IPackageInstaller;
 import com.aimline.pro.server.pm.VAppManagerService;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.security.SecureRandom;
 import java.util.ArrayList;
@@ -42,7 +46,7 @@ import static com.aimline.pro.server.pm.installer.PackageHelper.installStatusToS
  *
  */
 @TargetApi(Build.VERSION_CODES.LOLLIPOP)
-public class VPackageInstallerService extends IPackageInstaller.Stub {
+public class VPackageInstallerService extends IPackageInstaller.Stub implements PackageSessionProvider {
 
     private static final String TAG = "PackageInstaller";
 
@@ -74,6 +78,50 @@ public class VPackageInstallerService extends IPackageInstaller.Stub {
         mInstallThread.start();
         mInstallHandler = new Handler(mInstallThread.getLooper());
         mCallbacks = new Callbacks(mInstallThread.getLooper());
+        readSessionsLocked(); // 4.0.2
+    }
+
+    private void readSessionsLocked() { // 4.0.2
+        File installerConfigFile = VEnvironment.getInstallerConfigFile();
+        this.mSessions.clear();
+        if (!installerConfigFile.exists()) {
+            return;
+        }
+
+        Parcel p = Parcel.obtain();
+
+        try {
+            FileInputStream input = new FileInputStream(installerConfigFile);
+            int N = (int) installerConfigFile.length();
+            byte[] byteBuf = new byte[N];
+            int v5 = input.read(byteBuf);
+            input.close();
+            if (v5 != N) {
+                throw new IOException("Unable to read installer config.");
+            }
+
+            p.unmarshall(byteBuf, 0, N);
+            p.setDataPosition(0);
+            int v0_4 = p.readInt();
+            if (v0_4 > 0) {
+                if (v0_4 <= 2) {
+                    if (this.mSessions.size() != 0) {
+                        this.mSessions.clear();
+                    }
+                    int N2 = p.readInt();
+                    for (int i = 0; i < N2; i++) {
+                        int N3 = p.readInt();
+                        PackageInstallerSession session = new PackageInstallerSession(p, this.mInternalCallback, this.mContext, this.mInstallHandler.getLooper(), this, v0_4);
+                        this.mSessions.put(N3, session);
+                    }
+                    return;
+                }
+            }
+        } catch (Throwable e) {
+            e.printStackTrace();
+        } finally {
+            p.recycle();
+        }
     }
 
     public static VPackageInstallerService get() {
@@ -114,12 +162,13 @@ public class VPackageInstallerService extends IPackageInstaller.Stub {
                         "Too many active sessions for UID " + callingUid);
             }
             sessionId = allocateSessionIdLocked();
-            session = new PackageInstallerSession(mInternalCallback, mContext, mInstallHandler.getLooper(), installerPackageName, sessionId, userId, callingUid, params, VEnvironment.getPackageInstallerStageDir());
+            session = new PackageInstallerSession(mInternalCallback, mContext, mInstallHandler.getLooper(), installerPackageName, sessionId, userId, callingUid, params, VEnvironment.getPackageInstallerStageDir(sessionId),this);
         }
         synchronized (mSessions) {
             mSessions.put(sessionId, session);
         }
         mCallbacks.notifySessionCreated(session.sessionId, session.userId);
+        this.postWriteSessionsLocked(); // 4.0.2
         return sessionId;
     }
 
@@ -234,7 +283,7 @@ public class VPackageInstallerService extends IPackageInstaller.Stub {
 
     @Override
     public void uninstall(String packageName, String callerPackageName, int flags, IntentSender statusReceiver, int userId) {
-        boolean success = VAppManagerService.get().uninstallPackage(packageName);
+        boolean success = VAppManagerService.get().uninstallPackage(packageName, userId);
         if (statusReceiver != null) {
             final Intent fillIn = new Intent();
             fillIn.putExtra(PackageInstaller.EXTRA_PACKAGE_NAME, packageName);
@@ -274,6 +323,13 @@ public class VPackageInstallerService extends IPackageInstaller.Stub {
         } while (n++ < 32);
 
         throw new IllegalStateException("Failed to allocate session ID");
+    }
+
+    @Override
+    public PackageInstallerSession getSession(int session) { // 4.0.2
+        synchronized (mSessions) {
+            return mSessions.get(session);
+        }
     }
 
     private static class Callbacks extends Handler {
@@ -412,6 +468,7 @@ public class VPackageInstallerService extends IPackageInstaller.Stub {
     class InternalCallback {
         public void onSessionBadgingChanged(PackageInstallerSession session) {
             mCallbacks.notifySessionBadgingChanged(session.sessionId, session.userId);
+            postWriteSessionsLocked(); // 4.0.2
         }
 
         public void onSessionActiveChanged(PackageInstallerSession session, boolean active) {
@@ -430,6 +487,7 @@ public class VPackageInstallerService extends IPackageInstaller.Stub {
                 public void run() {
                     synchronized (mSessions) {
                         mSessions.remove(session.sessionId);
+                        writeSessionsLocked(); // 4.0.2
                     }
                 }
             });
@@ -438,13 +496,50 @@ public class VPackageInstallerService extends IPackageInstaller.Stub {
         public void onSessionPrepared(PackageInstallerSession session) {
             // We prepared the destination to write into; we want to persist
             // this, but it's not critical enough to block for.
+            postWriteSessionsLocked(); // 4.0.2
         }
 
         public void onSessionSealedBlocking(PackageInstallerSession session) {
             // It's very important that we block until we've recorded the
             // session as being sealed, since we never want to allow mutation
             // after sealing.
+            synchronized (mSessions) { // 4.0.2
+                writeSessionsLocked();
+            }
         }
     }
 
+    private void postWriteSessionsLocked() { // 4.0.2
+        mInstallHandler.post(new Runnable() {
+            @Override
+            public void run() {
+                synchronized (mSessions) {
+                    writeSessionsLocked();
+                }
+            }
+        });
+    }
+
+    private void writeSessionsLocked() { // 4.0.2
+        File installerConfigFile = VEnvironment.getInstallerConfigFile();
+        Parcel p = Parcel.obtain();
+
+        try {
+            p.writeInt(1);
+            p.writeInt(this.mSessions.size());
+            int N = this.mSessions.size();
+            for (int i = 0; i < N; i++) {
+                PackageInstallerSession session = (PackageInstallerSession) this.mSessions.valueAt(i);
+                p.writeInt(this.mSessions.keyAt(i));
+                session.writeToParcel(p, 0);
+            }
+            FileOutputStream outputStream = new FileOutputStream(installerConfigFile);
+            outputStream.write(p.marshall());
+            outputStream.close();
+        } catch (Throwable e) {
+            e.printStackTrace();
+        } finally {
+            p.recycle();
+        }
+    }
 }

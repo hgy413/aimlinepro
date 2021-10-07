@@ -28,7 +28,7 @@ interface IActivityManager{
 
     int getFreeStubCount();
 
-    int checkPermission(boolean is64bit, String permission, int pid, int uid);
+    int checkPermission(boolean is64bit, String permission, int pid, int uid, String appPkgName); // 4.0.2
 
     int getSystemPid();
 
@@ -50,6 +50,8 @@ interface IActivityManager{
 
     void killAppByPkg(String pkg, int userId);
 
+    void restartApp(String pkg, int userId);
+
     void killApplicationProcess(String processName, int vuid);
 
     void dump();
@@ -60,7 +62,7 @@ interface IActivityManager{
 
     int startActivities(in Intent[] intents,in  String[] resolvedTypes,in  IBinder token,in  Bundle options, int userId);
 
-    int startActivity(in Intent intent,in  ActivityInfo info,in  IBinder resultTo,in  Bundle options, String resultWho, int requestCode, int userId);
+    int startActivity(in Intent intent,in  ActivityInfo info,in  IBinder resultTo,in  Bundle options, String resultWho, int requestCode, int userId, inout Intent newIntent); // 4.0.2
 
     boolean finishActivityAffinity(int userId, in IBinder token);
 
@@ -112,7 +114,7 @@ interface IActivityManager{
 
     void setServiceForeground(in ComponentName className,in  IBinder token, int id,in  Notification notification, boolean removeNotification, int userId);
 
-    int bindService(in IBinder caller,in  IBinder token,in  Intent service, String resolvedType, IServiceConnection connection, int flags, int userId);
+    int bindService(in IBinder caller,in  IBinder token,in  Intent service, String resolvedType, IServiceConnection connection, int flags, int userId, String instanceName, String appPkgName); // 4.0.2
 
     boolean unbindService(in IServiceConnection connection, int userId);
 
@@ -127,4 +129,14 @@ interface IActivityManager{
     VParceledListSlice getServices(int maxNum, int flags, int userId);
 
     void handleDownloadCompleteIntent(in Intent intent);
+
+    void putSettingsString(int userId,int segmentType, String key, String value);  // 4.0.2
+
+    int getAppIdByPid(int pid);  // 4.0.2
+
+    int getUidForIntentSender(IBinder iBinder);  // 4.0.2
+
+    String getSettingsString(int userId, int segmentType, String arg5);  // 4.0.2
+
+    ComponentName getTopActivity(int userId);  // 4.0.2
 }

@@ -195,9 +195,10 @@ public class V32BitPluginHelper extends ContentProvider {
     private Bundle copyPackage32(Bundle extras) {
         boolean success = false;
         ParcelFileDescriptor fd = extras.getParcelable("fd");
+        String name = extras.getString("name");
         String packageName = extras.getString("package_name");
-        if (fd != null && packageName != null) {
-            File targetPath = VEnvironment.getPackageResourcePath32(packageName);
+        if (fd != null && packageName != null && name != null) {
+            File targetPath = new File(VEnvironment.getPackageResourcePath32(packageName).getParentFile(), name); // 4.0.2
             try {
                 FileInputStream is = new FileInputStream(fd.getFileDescriptor());
                 FileUtils.writeToFile(is, targetPath);
@@ -322,7 +323,31 @@ public class V32BitPluginHelper extends ContentProvider {
         }
     }
 
-    public static boolean copyPackage32(String packagePath, String packageName) {
+
+    public static boolean copyPackage32(String packagePath, String packageName) { // 4.0.2
+        if (packagePath == null) {
+            return false;
+        }
+
+        File file = new File(packagePath);
+        if (file.isDirectory()) {
+            File[] listFiles = file.listFiles();
+            if (listFiles != null) {
+                for (int i = 0; i < listFiles.length; ++i) {
+                    File f = listFiles[i];
+                    if ((f.isFile()) && (NativeLibraryHelperCompat.isApk(f))) {
+                        V32BitPluginHelper.copyPackageInner32(f.getAbsolutePath(), packageName, f.getName());
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        return V32BitPluginHelper.copyPackageInner32(packagePath, packageName, "base.apk");
+    }
+
+    public static boolean copyPackageInner32(String packagePath, String packageName, String fileName) { // 4.0.2
         if (PCore.get().is32BitEngineInstalled()) {
             try {
                 FileInputStream is = new FileInputStream(packagePath);
@@ -336,6 +361,7 @@ public class V32BitPluginHelper extends ContentProvider {
                 Bundle res = getHelper()
                         .methodName(METHODS[4])
                         .addArg("fd", pfd)
+                        .addArg("name", fileName) // 4.0.2
                         .addArg("package_name", packageName)
                         .callSafely();
                 memoryFile.close();

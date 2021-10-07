@@ -11,6 +11,9 @@ import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.os.VEnvironment;
 import com.aimline.pro.remote.InstalledAppInfo;
 
+import java.io.File;
+
+import static com.aimline.pro.remote.InstalledAppInfo.MODE_APP_COPY_APK;
 import static com.aimline.pro.remote.InstalledAppInfo.MODE_APP_USE_OUTSIDE_APK;
 
 /**
@@ -25,7 +28,7 @@ public class PackageSetting implements Parcelable {
 
     public static final int FIRST_V2_VERSION = 5;
 
-    public static final int CURRENT_VERSION = 6;  // lds
+    public static final int CURRENT_VERSION = 8;  // lds
 
     private static final PackageUserState DEFAULT_USER_STATE = new PackageUserState();
 
@@ -40,7 +43,12 @@ public class PackageSetting implements Parcelable {
     public long lastUpdateTime;
     public boolean is32Bit; // lds
 
+    public int gms_state; //  // 4.0.2 gms状态 0为不安装gms
+    public int installSdkVersion;
+
     public PackageSetting() {
+        this.is32Bit = false;
+        this.gms_state = 2;
         version = CURRENT_VERSION;
     }
 
@@ -156,6 +164,9 @@ public class PackageSetting implements Parcelable {
         dest.writeLong(this.firstInstallTime);
         dest.writeLong(this.lastUpdateTime);
         dest.writeInt(this.is32Bit ? 1 : 0); // lds
+        // 4.0.2
+        dest.writeInt(this.gms_state);
+        dest.writeInt(this.installSdkVersion);
     }
 
     PackageSetting(int version, Parcel in) {
@@ -170,8 +181,15 @@ public class PackageSetting implements Parcelable {
         if (version >= 6) { // lds
             this.is32Bit = in.readInt() != 0 ? true : false;
         }
-    }
+        // 4.0.2
+        if (version >= 7) {
+            this.gms_state = in.readInt();
+        }
 
+        if (version >= 8) {
+            this.installSdkVersion = in.readInt();
+        }
+    }
 
     public static final Parcelable.Creator<PackageSetting> CREATOR = new Parcelable.Creator<PackageSetting>() {
         @Override
@@ -184,4 +202,45 @@ public class PackageSetting implements Parcelable {
             return new PackageSetting[size];
         }
     };
+
+    public String[] getSplitSourceDirs32(String[] splitSourceDirs) { // 4.0.2
+        if (is32Bit && appMode == MODE_APP_COPY_APK && splitSourceDirs != null && splitSourceDirs.length != 0) {
+            String[] v0 = new String[splitSourceDirs.length];
+            int i;
+            for (i = 0; i < splitSourceDirs.length; ++i) {
+                File v2 = new File(splitSourceDirs[i]);
+                v0[i] = new File(VEnvironment.getPackageResourcePath32(this.packageName).getParent(), v2.getName()).getAbsolutePath();
+            }
+
+            return v0;
+        }
+
+        return null;
+    }
+
+    public String getApkPath() { // 4.0.2
+        if (this.appMode == MODE_APP_USE_OUTSIDE_APK) {
+            try {
+                return PCore.get().getUnHookPackageManager().getApplicationInfo(this.packageName, 0).publicSourceDir;
+            } catch (PackageManager.NameNotFoundException e) {
+                e.printStackTrace();
+                return null;
+            }
+        }
+
+        if (this.is32Bit) {
+            String path = VEnvironment.getPackageResourcePath32(this.packageName).getPath();
+            return new File(path).exists() ? path : VEnvironment.getPackageResourcePath(this.packageName).getPath();
+        }
+
+        return VEnvironment.getPackageResourcePath(this.packageName).getPath();
+    }
+
+    public void setState(int s) { // 4.0.2
+        this.gms_state = s;
+    }
+
+    public boolean is0State() { // 4.0.2
+        return this.gms_state == 0;
+    }
 }

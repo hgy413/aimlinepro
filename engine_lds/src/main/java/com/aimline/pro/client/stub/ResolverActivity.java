@@ -37,6 +37,7 @@ import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.Constants;
 import com.aimline.pro.client.ipc.VActivityManager;
+import com.aimline.pro.client.ipc.VPackageManager;
 import com.aimline.pro.helper.utils.Reflect;
 import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.os.VUserHandle;
@@ -393,7 +394,7 @@ public class ResolverActivity extends Activity implements AdapterView.OnItemClic
                 startActivity(intent);
             } else {
                 intent.addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT);
-                int res = VActivityManager.get().startActivity(intent, info, mResultTo, mOptions, mResultWho, mRequestCode, mLaunchedFromUid);
+                int res = VActivityManager.get().startActivity(intent, info, mResultTo, mOptions, mResultWho, mRequestCode, mLaunchedFromUid,null);
                 if (res != 0 && mResultTo != null && mRequestCode > 0) {
                     VActivityManager.get().sendCancelActivityResult(mResultTo, mResultWho, mRequestCode);
                 }
@@ -475,7 +476,7 @@ public class ResolverActivity extends Activity implements AdapterView.OnItemClic
 
         private void rebuildList() {
             List<ResolveInfo> currentResolveList;
-
+            List<ResolveInfo> innerResolveList = new ArrayList();
 //            try {
 //                mLastChosen = AppGlobals.getPackageManager().getLastChosenActivity(
 //                        mIntent, mIntent.resolveTypeIfNeeded(getContentResolver()),
@@ -492,6 +493,12 @@ public class ResolverActivity extends Activity implements AdapterView.OnItemClic
                 currentResolveList = mOrigResolveList = mPm.queryIntentActivities(
                         mIntent, PackageManager.MATCH_DEFAULT_ONLY
                                 | (mAlwaysUseOption ? PackageManager.GET_RESOLVED_FILTER : 0));
+
+                // 4.0.2
+                innerResolveList = VPackageManager.get().queryIntentActivities(mIntent,
+                        mIntent.resolveTypeIfNeeded(PCore.get().getContext().getContentResolver()),
+                        PackageManager.MATCH_DEFAULT_ONLY | (mAlwaysUseOption ? PackageManager.GET_RESOLVED_FILTER : 0),
+                        0);
                 // Filter out any activities that the launched uid does not
                 // have permission for.  We don't do this when we have an explicit
                 // list of resolved activities, because that only happens when
@@ -539,6 +546,12 @@ public class ResolverActivity extends Activity implements AdapterView.OnItemClic
                         }
                     }
                 }
+
+                if(innerResolveList.size() != 0) { // 4.0.2
+                    currentResolveList.addAll(innerResolveList);
+                    N = currentResolveList.size();
+                }
+
                 if (N > 1) {
                     ResolveInfo.DisplayNameComparator rComparator =
                             new ResolveInfo.DisplayNameComparator(mPm);

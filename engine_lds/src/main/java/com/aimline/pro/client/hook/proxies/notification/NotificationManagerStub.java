@@ -8,6 +8,7 @@ import com.aimline.pro.client.hook.annotations.Inject;
 import com.aimline.pro.client.hook.base.MethodInvocationProxy;
 import com.aimline.pro.client.hook.base.MethodInvocationStub;
 import com.aimline.pro.client.hook.base.ReplaceCallingPkgMethodProxy;
+import com.aimline.pro.client.hook.base.ResultStaticMethodProxy;
 import com.aimline.pro.client.hook.base.StaticMethodProxy;
 import com.aimline.pro.client.hook.utils.MethodParameterUtils;
 import com.aimline.pro.helper.compat.BuildCompat;
@@ -36,6 +37,7 @@ public class NotificationManagerStub extends MethodInvocationProxy<MethodInvocat
     protected void onBindMethods() {
         super.onBindMethods();
         addMethodProxy(new ReplaceCallingPkgMethodProxy("enqueueToast"));
+        addMethodProxy(new ReplaceCallingPkgMethodProxy("enqueueToastForLog"));
         addMethodProxy(new ReplaceCallingPkgMethodProxy("enqueueToastEx"));
         addMethodProxy(new ReplaceCallingPkgMethodProxy("cancelToast"));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -55,8 +57,7 @@ public class NotificationManagerStub extends MethodInvocationProxy<MethodInvocat
         if(BuildCompat.isOreo()) {
             addMethodProxy(new ReplaceCallingPkgMethodProxy("createNotificationChannelGroups"));
             addMethodProxy(new ReplaceCallingPkgMethodProxy("getNotificationChannelGroups"));
-            addMethodProxy(new ReplaceCallingPkgMethodProxy("deleteNotificationChannelGroup"));
-            addMethodProxy(new ReplaceCallingPkgMethodProxy("getNotificationChannelForPackage"));  // lds
+            addMethodProxy(new ReplaceCallingPkgMethodProxy("getNotificationChannelForPackage"));
             addMethodProxy(new ReplaceCallingPkgMethodProxy("createNotificationChannelsForPackage"));
             addMethodProxy(new StaticMethodProxy("createNotificationChannels") { // lds
                 @Override
@@ -103,6 +104,10 @@ public class NotificationManagerStub extends MethodInvocationProxy<MethodInvocat
                         }
                     }
                 });
+				// 4.0.2
+                addMethodProxy(new ResultStaticMethodProxy("setNotificationDelegate", null));
+                addMethodProxy(new ResultStaticMethodProxy("getNotificationDelegate", null));
+                addMethodProxy(new ResultStaticMethodProxy("canNotifyAsPackage", Boolean.valueOf(false)));
             } else {
                 addMethodProxy(new ReplaceCallingPkgMethodProxy("getNotificationChannel"));
             }
@@ -121,6 +126,11 @@ public class NotificationManagerStub extends MethodInvocationProxy<MethodInvocat
             addMethodProxy(new ReplaceCallingPkgMethodProxy("shouldHideSilentStatusIcons"));
             addMethodProxy(new ReplaceCallingPkgMethodProxy("canNotifyAsPackage"));
         }
+     	// 4.0.2
+        if (Build.VERSION.SDK_INT >= 28) {
+            addMethodProxy(new ReplaceCallingPkgMethodProxy("getNotificationChannelGroup"));
+        }
+
         if (Build.VERSION.SDK_INT >= 30) {
             addMethodProxy(new StaticMethodProxy("getConversationNotificationChannel") {
                 @Override

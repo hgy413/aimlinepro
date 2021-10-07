@@ -25,6 +25,8 @@ public class VirtualRuntime {
 
     private static String sInitialPackageName;
     private static String sProcessName;
+    private static boolean mInit;
+    private static boolean mIs64Bit;
 
     public static Handler getUIHandler() {
         return sUIHandler;
@@ -57,15 +59,20 @@ public class VirtualRuntime {
         throw new RuntimeException("transact remote server failed", e);
     }
 
-    public static boolean is64bit() {
+    public static boolean is64bit() { // 4.0.2
+        if (mInit) {
+            return mIs64Bit;
+        }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
-            return false;
+            mIs64Bit = false;
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            mIs64Bit = Process.is64Bit();
+        } else {
+            mIs64Bit = VMRuntime.is64Bit.call(VMRuntime.getRuntime.call());
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            return Process.is64Bit();
-        }
-        return VMRuntime.is64Bit.call(VMRuntime.getRuntime.call());
 
+        mInit = true;
+        return mIs64Bit;
     }
 
     public static void exit() {

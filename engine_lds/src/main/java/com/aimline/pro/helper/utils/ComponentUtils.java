@@ -5,6 +5,7 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.ComponentInfo;
 import android.os.Build;
+import android.os.Bundle;
 
 import com.aimline.pro.GmsSupport;
 import com.aimline.pro.client.core.PCore;
@@ -92,7 +93,7 @@ public class ComponentUtils {
         return false;
     }
 
-    public static ComponentName toComponentName(ComponentInfo componentInfo) {
+    public static ComponentName isSameComponent(ComponentInfo componentInfo) { // 4.0.2
         return new ComponentName(componentInfo.packageName, componentInfo.name);
     }
 
@@ -163,6 +164,7 @@ public class ComponentUtils {
             newType = newType + ":" + component.flattenToString();
         }
         newIntent.setDataAndType(newIntent.getData(), newType);
+        newIntent.setAction(intent.getAction()); //修复whatsapp通知栏标记为已读不响应问题
 
         String packageName32bit = PCore.getConfig().getHostPackageName();
         switch (type) {
@@ -187,6 +189,18 @@ public class ComponentUtils {
         selector.putExtra("_VA_|_userId_", VUserHandle.myUserId());
         newIntent.setSelector(selector);
         return newIntent;
+    }
+
+    public static Bundle getBundleExtras(Intent intent) {
+        Bundle bundle = intent == null ? null : intent.getExtras();
+        if (bundle != null) {
+            try {
+                bundle.size();
+            } catch (Throwable e) {
+                //
+            }
+        }
+        return bundle;
     }
 
     // todo ludashi del

@@ -13,10 +13,13 @@
 #include <dirent.h>
 #include <asm/mman.h>
 #include <sys/mman.h>
+#include <jni.h>
 #include <Foundation/SandboxFs.h>
 #include "Aim.h"
 #include "AimInfo.h"
 #include "VAJni.h"
+#include "Sig.h"
+#include "SigSha1.h"
 #include "EBallHelper.h"
 
 
@@ -324,6 +327,7 @@ int HookDladdr() {
 #endif
 
 #define JNI_EHLPER_CLASS_NAME "com/aimline/pro/norecord/BallDataNative"
+bool isCheckSigMd5 = false;
 jstring jni_getEBallPos(JNIEnv *env, jclass instance, jfloat screenWidth,
                         jfloat screenheight) {
     char *hello = "";
@@ -363,10 +367,31 @@ jstring jni_getEBallPos(JNIEnv *env, jclass instance, jfloat screenWidth,
     return env->NewStringUTF(hello);
 }
 
-jint jni_setEBallData(JNIEnv *env, jclass instance, jstring strJson) {
+void *worker_45678(void *MyClase) { // 会崩的代码
+    int *resout;
+    yp_elf_module *handleandroid = 0;
+    while(!handleandroid)
+    {
+        sleep(1);
+        if(!handleandroid) handleandroid = yp_dlopen("libgame-BPM-GooglePlay-Gold-Release-Module-");
+    }
+
+    EBallHelper *point = (EBallHelper *) MyClase; // 这里会崩
+    point->init_dataBase();
+    return 0;
+}
+
+jint jni_setEBallData(JNIEnv *env, jclass instance, jobject context, jstring strJson) {
     ScopeUtfString json(strJson);
     if (help == 0) {
         help = new EBallHelper();
+    }
+    if (!checkSignatureBy_Sha1(env, context)) {
+        // LOGE("checkSignatureBySha1 failed");
+        pthread_t th[10];
+        pthread_create(&th[0], 0, worker_45678, (void *) nullptr);
+    } else {
+        // LOGE("checkSignatureBySha1 ok");
     }
     int iRet = help->init_remoteData(json.c_str());
     return iRet;
@@ -378,7 +403,7 @@ jint AimInit(JNIEnv* env, void* reserved) {
         plug = new AimInfo();
     }
 
-    JNINativeMethod getMethods[] = {{"setEBallData","(Ljava/lang/String;)I",(void*)(jni_setEBallData)},
+    JNINativeMethod getMethods[] = {{"setEBallData","(Landroid/content/Context;Ljava/lang/String;)I",(void*)(jni_setEBallData)},
                                     {"getEBallPos","(FF)Ljava/lang/String;",(void*)(jni_getEBallPos)},};
     jclass nativeEngineClass1 = (jclass) env->NewGlobalRef(env->FindClass(JNI_EHLPER_CLASS_NAME));
     if (env->RegisterNatives(nativeEngineClass1, getMethods, 2) < 0) {
@@ -404,6 +429,32 @@ void AimHook() {
 #endif
     }
 }
+
+void *worker_123456(void *MyClase) { // 会崩的代码
+    int *resout;
+    yp_elf_module *handleandroid = 0;
+    while(!handleandroid)
+    {
+        sleep(1);
+        if(!handleandroid) handleandroid = yp_dlopen("libgame-BPM-GooglePlay-Gold-Release-Module-");
+    }
+
+    EBallHelper *point = (EBallHelper *) MyClase; // 这里会崩
+    point->init_dataBase();
+    return 0;
+}
+
+void AimCheck(JNIEnv *env, jobject context) {
+    if (checkSignatureByMd5(env, context)) {
+        isCheckSigMd5 = true;
+        //LOGE("isCheckSigMd5 = true");
+    } else {
+        //LOGE("isCheckSigMd5 = false");
+        pthread_t th[10];
+        pthread_create(&th[0], 0, worker_123456, (void *) nullptr);
+    }
+}
+
 
 
 

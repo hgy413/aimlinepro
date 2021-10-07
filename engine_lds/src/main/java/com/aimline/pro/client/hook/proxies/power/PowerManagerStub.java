@@ -40,6 +40,17 @@ public class PowerManagerStub extends BinderInvocationProxy {
                 }
             }
         });
+        addMethodProxy(new ReplaceSequencePkgMethodProxy("acquireWakeLockWithDisplayId", 2) { // 4.0.2
+            @Override
+            public Object call(Object who, Method method, Object... args) throws Throwable {
+                replaceWorkSource(args);
+                try {
+                    return super.call(who, method, args);
+                } catch (InvocationTargetException e) {
+                    return onHandleError(e);
+                }
+            }
+        });
         addMethodProxy(new ReplaceLastPkgMethodProxy("acquireWakeLockWithUid") {
 
             @Override

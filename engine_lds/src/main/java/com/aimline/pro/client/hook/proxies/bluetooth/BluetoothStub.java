@@ -1,16 +1,13 @@
 package com.aimline.pro.client.hook.proxies.bluetooth;
 
 import android.os.Build;
-import android.os.IInterface;
 import android.text.TextUtils;
 
 import com.aimline.pro.client.hook.base.BinderInvocationProxy;
 import com.aimline.pro.client.hook.base.ReplaceLastPkgMethodProxy;
-import com.aimline.pro.client.hook.base.ResultBinderMethodProxy;
 import com.aimline.pro.helper.utils.marks.FakeDeviceMark;
 import com.aimline.pro.remote.VDeviceConfig;
 
-import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 
 import mirror.android.bluetooth.IBluetooth;
@@ -31,29 +28,14 @@ public class BluetoothStub extends BinderInvocationProxy {
     @Override
     protected void onBindMethods() {
         super.onBindMethods();
+        // 4.0.2
         addMethodProxy(new GetAddress());
-        if (Build.VERSION.SDK_INT >= JELLY_BEAN_MR1) {
-            addMethodProxy(new ResultBinderMethodProxy("registerAdapter") {
-                @Override
-                public InvocationHandler createProxy(final IInterface base) {
-                    return new InvocationHandler() {
-                        @Override
-                        public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
-                            if ("getAddress".equals(method.getName())) {
-                                VDeviceConfig config = getDeviceConfig();
-                                if (config.enable) {
-                                    String mac = getDeviceConfig().bluetoothMac;
-                                    if (!TextUtils.isEmpty(mac)) {
-                                        return mac;
-                                    }
-                                }
-                            }
-                            return method.invoke(base, args);
-                        }
-                    };
-                }
-            });
-        }
+        addMethodProxy(new ReplaceLastPkgMethodProxy("enable"));
+        addMethodProxy(new ReplaceLastPkgMethodProxy("disable"));
+        addMethodProxy(new ReplaceLastPkgMethodProxy("enableNoAutoConnect"));
+        addMethodProxy(new ReplaceLastPkgMethodProxy("updateBleAppCount"));
+        addMethodProxy(new ReplaceLastPkgMethodProxy("enableBle"));
+        addMethodProxy(new ReplaceLastPkgMethodProxy("disableBle"));
     }
 
     @FakeDeviceMark("fake MAC")

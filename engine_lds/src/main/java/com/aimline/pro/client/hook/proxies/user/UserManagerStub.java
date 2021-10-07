@@ -40,5 +40,19 @@ public class UserManagerStub extends BinderInvocationProxy {
         addMethodProxy(new ResultStaticMethodProxy("createUser", null));
         addMethodProxy(new ResultStaticMethodProxy("createProfileForUser", null));
         addMethodProxy(new ResultStaticMethodProxy("getProfiles", Collections.EMPTY_LIST));
+
+        // 4.0.2
+        addMethodProxy(new ResultStaticMethodProxy("isManagedProfile", false));
+        addMethodProxy(new ResultStaticMethodProxy("setUserEnabled", null));
+        addMethodProxy(new ResultStaticMethodProxy("removeUser", false));
+        addMethodProxy(new ResultStaticMethodProxy("setUserName", null));
+        addMethodProxy(new ResultStaticMethodProxy("setUserIcon", null));
+        addMethodProxy(new ResultStaticMethodProxy("canAddMoreManagedProfiles", false));
+        addMethodProxy(new ResultStaticMethodProxy("setUserRestrictions", null));
+        addMethodProxy(new ResultStaticMethodProxy("setUserRestriction", null));
+        addMethodProxy(new ResultStaticMethodProxy("markGuestForDeletion", true));
+        addMethodProxy(new ResultStaticMethodProxy("createRestrictedProfile", null));
+        addMethodProxy(new ResultStaticMethodProxy("getPrimaryUser", null));
+        addMethodProxy(new ResultStaticMethodProxy("hasBaseUserRestriction", false));
     }
 }

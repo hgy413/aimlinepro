@@ -197,7 +197,12 @@ public class VJobSchedulerService extends IJobService.Stub {
         saveJobs();
         mirror.android.app.job.JobInfo.jobId.set(job, config.virtualJobId);
         mirror.android.app.job.JobInfo.service.set(job, mJobProxyComponent);
-        return mScheduler.schedule(job);
+        try { // 4.0.2
+            return mScheduler.schedule(job);
+        } catch (Throwable e) {
+            e.printStackTrace();
+        }
+        return 0;
     }
 
     private void saveJobs() {
@@ -389,6 +394,11 @@ public class VJobSchedulerService extends IJobService.Stub {
         saveJobs();
         mirror.android.app.job.JobInfo.jobId.set(job, config.virtualJobId);
         mirror.android.app.job.JobInfo.service.set(job, mJobProxyComponent);
-        return mScheduler.enqueue(job, workItem.get());
+        try { // 4.0.2
+            return mScheduler.enqueue(job, workItem.get());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 0;
     }
 }

@@ -8,6 +8,7 @@ import android.content.IntentSender;
 import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.IPackageDataObserver;
+import android.content.pm.IPackageDeleteObserver;
 import android.content.pm.IPackageDeleteObserver2;
 import android.content.pm.IPackageInstallerCallback;
 import android.content.pm.PackageInfo;
@@ -29,9 +30,9 @@ import com.aimline.pro.GmsSupport;
 import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.SpecialComponentList;
-import com.aimline.pro.client.fixer.ComponentFixer;
 import com.aimline.pro.client.hook.base.MethodProxy;
 import com.aimline.pro.client.hook.utils.MethodParameterUtils;
+import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.client.ipc.VPackageManager;
 import com.aimline.pro.helper.compat.ParceledListSliceCompat;
 import com.aimline.pro.helper.utils.ArrayUtils;
@@ -52,7 +53,7 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 
-import mirror.android.content.pm.PackageInfoP;
+import mirror.android.content.pm.PackageInfoPie;
 import mirror.android.content.pm.ParceledListSlice;
 
 /**
@@ -93,11 +94,14 @@ class MethodProxies {
 
         @Override
         public Object call(Object who, Method method, Object... args) throws Throwable {
-            IPackageDataObserver observer = ArrayUtils.getFirst(args, IPackageDataObserver.class);
-            if (observer != null) {
+            int index = ArrayUtils.indexOfLast(args, IPackageDataObserver.class, 0);
+            if (index >= 0) { // 4.0.2
+                IPackageDataObserver observer = (IPackageDataObserver) args[index];
                 observer.onRemoveCompleted(getAppPkg(), true);
+                return (int) 0;
             }
-            return 0;
+
+            return super.call(who, method, args);
         }
 
         @Override
@@ -274,6 +278,7 @@ class MethodProxies {
             if (info != null && isFaceBookFilter(info.packageName)) { // lds
                 return info;
             }
+            args[ArrayUtils.indexOfLast(args, Integer.class)] = (int)0; // 4.0.2
             info = (ServiceInfo) method.invoke(who, args);
             if (info == null || !isVisiblePackage(info.applicationInfo)) {
                 return null;
@@ -332,6 +337,7 @@ class MethodProxies {
             int flags = (int) args[1];
             ActivityInfo info = VPackageManager.get().getActivityInfo(componentName, flags, userId);
             if (info == null || !isFaceBookFilter(info.packageName)) { // lds
+                args[ArrayUtils.indexOfLast(args, Integer.class)] = (int)0; // 4.0.2
                 info = (ActivityInfo) method.invoke(who, args);
                 if (info == null || !isVisiblePackage(info.applicationInfo)) {
                     return null;
@@ -529,6 +535,7 @@ class MethodProxies {
             int userId = VUserHandle.myUserId();
             ProviderInfo info = VPackageManager.get().resolveContentProvider(name, flags, userId);
             if (info == null || !isFaceBookFilter(info.packageName)) { // lds
+                args[ArrayUtils.indexOfLast(args, Integer.class)] = (int)0; // 4.0.2
                 info = (ProviderInfo) method.invoke(who, args);
                 if (info != null && isVisiblePackage(info.applicationInfo)) {
                     return info;
@@ -563,6 +570,7 @@ class MethodProxies {
                     iterator.remove();
                 }
             }
+            args[ArrayUtils.indexOfLast(args, Integer.class)] = (int)0; // 4.0.2
             Object _hostResult = method.invoke(who, args);
             if (_hostResult != null && appResult != null) { // AOV vivo 21x
                 List<ResolveInfo> hostResult = slice ? ParceledListSlice.getList.call(_hostResult)
@@ -645,19 +653,32 @@ class MethodProxies {
             int userId = VUserHandle.myUserId();
             List<ResolveInfo> appResult = VPackageManager.get().queryIntentActivities((Intent) args[0],
                     (String) args[1], (Integer) args[2], userId);
+            if (appResult != null) { // lds
+                Iterator<ResolveInfo> iterator = appResult.iterator();
+                while (iterator.hasNext()) {
+                    ResolveInfo info = iterator.next();
+                    if (info == null || (info.activityInfo == null || isFaceBookFilter(info.activityInfo.packageName))) { // lds
+                        continue;
+                    }
+                    iterator.remove();
+                }
+            }
+
             Object _hostResult = method.invoke(who, args);
-            if (_hostResult != null) {
+            if (_hostResult != null && appResult != null) {
+                if (slice) { // lds
+                    _hostResult = ParceledListSlice.getList.call(_hostResult);
+                }
                 List<ResolveInfo> hostResult = slice ? ParceledListSlice.getList.call(_hostResult)
                         : (List) _hostResult;
-                if (hostResult != null) {
+                if (appResult.size() == 0 && hostResult != null) {
                     Iterator<ResolveInfo> iterator = hostResult.iterator();
                     while (iterator.hasNext()) {
                         ResolveInfo info = iterator.next();
-                        if (info == null || info.activityInfo == null || !isVisiblePackage(info.activityInfo.applicationInfo)) {
-                            iterator.remove();
-                        } else {
-                            ComponentFixer.fixOutsideComponentInfo(info.activityInfo);
+                        if (info != null && info.activityInfo != null && !PCore.get().isAppInstalled(info.activityInfo.packageName)) { // lds
+                            continue;
                         }
+                        iterator.remove();
                     }
                     appResult.addAll(hostResult);
                 }
@@ -787,8 +808,8 @@ class MethodProxies {
             int intValue = flags & -4194305;
 
             // lds
-            if (isAppProcess() && GmsSupport.GMS_PKG.equals(pkg)
-                    && !SpecialComponentList.isGmsOrSocialAppListContains(PClient.get().getCurrentPackage())) {
+            if (isAppProcess() && GmsSupport.isGmsApp(pkg) && !SpecialComponentList.isGmsAppOrSupportGmsAppListContains(PClient.get().getCurrentPackage())
+                    && PCore.get().getGoogleToolsState() != GmsSupport.GmsState.ENABLE_GMS_ALLUSER) { // 4.0.2
                 return null;
             }
             if ((0x400000 & flags) != 0) {
@@ -798,18 +819,30 @@ class MethodProxies {
             if ((flags & MATCH_FACTORY_ONLY) != 0) {
                 return method.invoke(who, args);
             }
+
+            // 4.0.2
+            if ((TextUtils.equals(pkg, "com.google.android.gms")) && ((TextUtils.equals(currentPkg, "com.whatsapp")) || (TextUtils.equals(currentPkg, "com.whatsapp.w4b")))) {
+                ComponentName topActivity = VActivityManager.get().getTopActivity();
+                if (topActivity != null) {
+                    String className = topActivity.getClassName();
+                    if ((TextUtils.equals(className, "com.whatsapp.Conversation")) || (TextUtils.equals(className, "com.whatsapp.location.LocationPicker"))) {
+                        return null;
+                    }
+                }
+            }
+
             PackageInfo packageInfo = VPackageManager.get().getPackageInfo(pkg, flags, userId);
             if (packageInfo != null && isFaceBookFilter(packageInfo.packageName)) { // lds
                 if (Build.VERSION.SDK_INT < 28 || (134217728 & intValue) == 0) {
                     z = false;
                 }
-                if (Build.VERSION.SDK_INT >= 28 && ((intValue & 64) != 0 || z)) {
+                if (Build.VERSION.SDK_INT >= 28 && ((intValue & 64) != 0 || z)) { // 重要代码，调起gp的关键
                     MethodParameterUtils.replaceLastAppUid(args);
                     try {
                         PackageInfo outPackageInfo = (PackageInfo) method.invoke(who, args);
                         if (outPackageInfo != null) {
-                            PackageInfoP.signingInfo.set(packageInfo,
-                                    PackageInfoP.signingInfo.get(outPackageInfo));
+                            PackageInfoPie.signingInfo.set(packageInfo,
+                                    PackageInfoPie.signingInfo.get(outPackageInfo));
                             int length = outPackageInfo.signatures != null ? outPackageInfo.signatures.length : 0;
                             if (length > 0) {
                                 Signature[] signatureArr = new Signature[length];
@@ -823,7 +856,7 @@ class MethodProxies {
                 }
                 return packageInfo;
             }
-            MethodParameterUtils.replaceLastAppUid(args); // dk
+            args[ArrayUtils.indexOfLast(args, Integer.class)] = (int)0; // 4.0.2
             packageInfo = (PackageInfo) method.invoke(who, args);
             if (packageInfo != null) {
                 if (isVisiblePackage(packageInfo.applicationInfo)) {
@@ -1148,12 +1181,22 @@ class MethodProxies {
 
         @Override
         public Object call(Object who, Method method, Object... args) throws Throwable {
-            String pkgName = (String) args[0];
             try {
+                String pkgName = (String) args[0];
                 PCore.get().uninstallPackage(pkgName);
-                IPackageDeleteObserver2 observer = (IPackageDeleteObserver2) args[1];
-                if (observer != null) {
-                    observer.onPackageDeleted(pkgName, 0, "done.");
+                int observerIndex = ArrayUtils.indexOfLast(args, IPackageDeleteObserver.class, 0);
+                int v1 = ArrayUtils.indexOfLast(args, IPackageDeleteObserver2.class, 0);
+                if (observerIndex >= 0) { // 4.0.2
+                    IPackageDeleteObserver observer = (IPackageDeleteObserver) args[observerIndex];
+                    if (observer != null) {
+                        observer.packageDeleted(pkgName, 0);
+                        return 0;
+                    }
+                } else if (v1 >= 0) {
+                    IPackageDeleteObserver2 observer2 = (IPackageDeleteObserver2) args[v1];
+                    if (observer2 != null) {
+                        observer2.onPackageDeleted(pkgName, 0, "done.");
+                    }
                 }
             } catch (Throwable e) {
                 // Ignore
@@ -1213,7 +1256,8 @@ class MethodProxies {
         public Object call(Object who, Method method, Object... args) throws Throwable {
             String pkg = (String) args[0];
             String currentPkg = PClient.get().getCurrentPackage();
-            if (isAppProcess() && GmsSupport.GMS_PKG.equals(pkg) && !SpecialComponentList.isGmsOrSocialAppListContains(currentPkg)) { // lds
+            if (isAppProcess() && GmsSupport.isGmsApp(pkg) && !SpecialComponentList.isGmsAppOrSupportGmsAppListContains(PClient.get().getCurrentPackage())
+                    && PCore.get().getGoogleToolsState() != GmsSupport.GmsState.ENABLE_GMS_ALLUSER) { // 4.0.2 gms安装时为1
                 return null;
             }
             int flags = (int) args[1];
@@ -1225,6 +1269,7 @@ class MethodProxies {
             if (info != null && isFaceBookFilter(info.packageName)) { // lds
                 return info;
             }
+            args[ArrayUtils.indexOfLast(args, Integer.class)] = (int)0; // 4.0.2
             info = (ApplicationInfo) method.invoke(who, args);
             if (info == null || !isVisiblePackage(info)) {
                 return null;
@@ -1256,11 +1301,11 @@ class MethodProxies {
             int userId = VUserHandle.myUserId();
             ProviderInfo info = VPackageManager.get().getProviderInfo(componentName, flags, userId);
             if (info == null || !MethodProxy.isFaceBookFilter(info.packageName)) { // lds
+                args[ArrayUtils.indexOfLast(args, Integer.class)] = (int)0; // 4.0.2
                 info = (ProviderInfo) method.invoke(who, args);
                 if (info == null || !isVisiblePackage(info.applicationInfo)) {
                     return null;
                 }
-                ComponentFixer.fixOutsideComponentInfo(info);
             }
             return info;
         }
@@ -1330,13 +1375,22 @@ class MethodProxies {
             } else {
                 packageInfos = PCore.get().getUnHookPackageManager().getInstalledPackages(flags);
             }
-
             packageInfos.addAll(VPackageManager.get().getInstalledPackages(flags, userId));
+
+            List<PackageInfo> newPkgInfos = new ArrayList(); // 4.0.2
+            for (PackageInfo pif : packageInfos) {
+                if (pif != null && !MethodProxy.isFaceBookFilter(pif.packageName)) {
+                    continue;
+                }
+
+                newPkgInfos.add(pif);
+            }
+
             boolean slice = ParceledListSliceCompat.isReturnParceledListSlice(method);
             if (ParceledListSliceCompat.isReturnParceledListSlice(method)) {
-                return ParceledListSliceCompat.create(packageInfos);
+                return ParceledListSliceCompat.create(newPkgInfos);
             } else {
-                return packageInfos;
+                return newPkgInfos;
             }
         }
 
@@ -1370,6 +1424,7 @@ class MethodProxies {
                     iterator.remove();
                 }
             }
+            args[ArrayUtils.indexOfLast(args, Integer.class)] = (int)0; // 4.0.2
             Object _hostResult = method.invoke(who, args);
             List<ResolveInfo> hostResult = slice ? ParceledListSlice.getList.call(_hostResult)
                     : (List) _hostResult;
@@ -1407,11 +1462,11 @@ class MethodProxies {
             int flags = (int) args[1];
             ActivityInfo info = VPackageManager.get().getReceiverInfo(componentName, flags, 0);
             if (info == null || !isFaceBookFilter(info.packageName)) { // lds
+                args[ArrayUtils.indexOfLast(args, Integer.class)] = (int)0; // 4.0.2
                 info = (ActivityInfo) method.invoke(who, args);
                 if (info == null || !isVisiblePackage(info.applicationInfo)) {
                     return null;
                 }
-                ComponentFixer.fixOutsideComponentInfo(info);
             }
             return info;
         }
@@ -1493,7 +1548,7 @@ class MethodProxies {
                     iterator.remove();
                 }
             }
-
+            args[ArrayUtils.indexOfLast(args, Integer.class)] = (int)0; // 4.0.2
             Object _hostResult = method.invoke(who, args);
             List<ResolveInfo> hostResult = slice ? ParceledListSlice.getList.call(_hostResult)
                     : (List) _hostResult;
@@ -1561,6 +1616,48 @@ class MethodProxies {
         @Override
         public String getMethodName() {
             return "getSharedLibraries";
+        }
+    }
+
+    // 4.0.2
+    static class DeletePackageAsUser extends DeletePackage {
+        @Override
+        public String getMethodName() {
+            return "deletePackageAsUser";
+        }
+    }
+
+    // 4.0.2
+    static class GetInstallSourceInfo extends MethodProxy {
+
+        @Override
+        public Object call(Object who, Method method, Object... args) throws Throwable {
+            MethodParameterUtils.replaceFirstAppPkg(args);
+            return super.call(who, method, args);
+        }
+
+        @Override
+        public String getMethodName() {
+            return "getInstallSourceInfo";
+        }
+
+        @Override
+        public boolean isEnable() {
+            return MethodProxy.isAppProcess();
+        }
+    }
+
+    // 4.0.2
+    static class SetApplicationCategoryHint extends MethodProxy {
+
+        @Override
+        public Object call(Object who, Method method, Object... args) throws Throwable {
+            return 0;
+        }
+
+        @Override
+        public String getMethodName() {
+            return "setApplicationCategoryHint";
         }
     }
 }

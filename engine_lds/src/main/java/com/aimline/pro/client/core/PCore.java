@@ -36,6 +36,7 @@ import com.aimline.pro.BuildConfig;
 import com.aimline.pro.R;
 import com.aimline.pro.SandXposed;
 import com.aimline.pro.client.PClient;
+import com.aimline.pro.client.ProNEngine;
 import com.aimline.pro.client.env.Constants;
 import com.aimline.pro.client.env.SpecialComponentList;
 import com.aimline.pro.client.env.VirtualRuntime;
@@ -48,6 +49,7 @@ import com.aimline.pro.client.ipc.VPackageManager;
 import com.aimline.pro.client.stub.StubManifest;
 import com.aimline.pro.helper.compat.BuildCompat;
 import com.aimline.pro.helper.compat.PermissionCompat;
+import com.aimline.pro.helper.compat.ShortcutCompat;
 import com.aimline.pro.helper.utils.BitmapUtils;
 import com.aimline.pro.helper.utils.FileUtils;
 import com.aimline.pro.helper.utils.VLog;
@@ -60,6 +62,7 @@ import com.aimline.pro.server.interfaces.IAppManager;
 import com.aimline.pro.server.interfaces.IAppRequestListener;
 import com.aimline.pro.server.interfaces.IPackageObserver;
 import com.aimline.pro.server.pm.PackageSetting;
+import com.swift.sandhook.utils.ReflectionUtils;
 
 import java.io.File;
 import java.io.IOException;
@@ -115,7 +118,7 @@ public final class PCore extends BaseVManager<IAppManager> {
     private TaskDescriptionDelegate mTaskDescriptionDelegate;
     private SettingConfig mConfig;
     private AppRequestListener mAppRequestListener;
-    private String mWhatsAppPath;
+    private String mWhatsAppPath = "/sdcard/multispace/copyapk/"; // 4.0.2
     private HashSet<String> mHostDangerousPermission;
 
     private PCore() {
@@ -322,6 +325,7 @@ public final class PCore extends BaseVManager<IAppManager> {
             mHostPkgInfo = unHookPackageManager.getPackageInfo(packageName, PackageManager.GET_GIDS);
             detectProcessType();
             if (isServerProcess() || isVAppProcess()) {
+                ProNEngine.bypassHiddenAPIEnforcementPolicyIfNeeded();
                 mainThread = ActivityThread.currentActivityThread.call();
             }
             if (is32BitEngine()) {
@@ -384,9 +388,9 @@ public final class PCore extends BaseVManager<IAppManager> {
     public List<ActivityManager.RunningAppProcessInfo> getRunningAppProcessesEx() {
         ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
         List<ActivityManager.RunningAppProcessInfo> list = new ArrayList<>(am.getRunningAppProcesses());
-        List<ActivityManager.RunningAppProcessInfo> list64 = V32BitPluginHelper.getRunningAppProcess32();
-        if (list64 != null) {
-            list.addAll(list64);
+        List<ActivityManager.RunningAppProcessInfo> list32 = V32BitPluginHelper.getRunningAppProcess32();
+        if (list32 != null) {
+            list.addAll(list32);
         }
         return list;
     }
@@ -763,6 +767,41 @@ public final class PCore extends BaseVManager<IAppManager> {
         return true;
     }
 
+    public boolean updateShortcut(int userId, String packageName, Intent splash, OnEmitShortcutListener listener) {
+        InstalledAppInfo setting = getInstalledAppInfo(packageName, 0);
+        if (setting == null) {
+            return false;
+        }
+        ApplicationInfo appInfo = setting.getApplicationInfo(userId);
+        PackageManager pm = context.getPackageManager();
+        String name;
+        Bitmap icon;
+        try {
+            CharSequence sequence = appInfo.loadLabel(pm);
+            name = sequence.toString();
+            icon = BitmapUtils.drawableToBitmap(appInfo.loadIcon(pm));
+        } catch (Throwable e) {
+            return false;
+        }
+        if (listener != null) {
+            String newName = listener.getName(name);
+            if (newName != null) {
+                name = newName;
+            }
+            Bitmap newIcon = listener.getIcon(icon);
+            if (newIcon != null) {
+                icon = newIcon;
+            }
+        }
+        Intent targetIntent = getLaunchIntent(packageName, userId);
+        if (targetIntent == null) {
+            return false;
+        }
+        Intent shortcutIntent = wrapperShortcutIntent(targetIntent, splash, packageName, userId);
+        String strTag = ShortcutCompat.getTag(packageName, userId);
+        return ShortcutCompat.updateShortcut(this.getContext(), shortcutIntent, strTag, name, icon, true);
+    }
+
     public boolean removeShortcut(int userId, String packageName, Intent splash, OnEmitShortcutListener listener) {
         InstalledAppInfo setting = getInstalledAppInfo(packageName, 0);
         if (setting == null) {
@@ -788,16 +827,10 @@ public final class PCore extends BaseVManager<IAppManager> {
             return false;
         }
         Intent shortcutIntent = wrapperShortcutIntent(targetIntent, splash, packageName, userId);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
 
-        } else {
-            Intent addIntent = new Intent();
-            addIntent.putExtra(Intent.EXTRA_SHORTCUT_INTENT, shortcutIntent);
-            addIntent.putExtra(Intent.EXTRA_SHORTCUT_NAME, name);
-            addIntent.setAction("com.android.launcher.action.UNINSTALL_SHORTCUT");
-            context.sendBroadcast(addIntent);
-        }
-        return true;
+        // 4.0.2
+        String strTag = ShortcutCompat.getTag(packageName, userId);
+        return ShortcutCompat.removeShortcut(this.getContext(), shortcutIntent, strTag, name);
     }
 
     /**
@@ -851,7 +884,7 @@ public final class PCore extends BaseVManager<IAppManager> {
 
     public boolean uninstallPackage(String pkgName) {
         try {
-            return getService().uninstallPackage(pkgName);
+            return getService().uninstallPackage(pkgName, this.myUserId());
         } catch (RemoteException e) {
             // Ignore
         }
@@ -1206,7 +1239,14 @@ public final class PCore extends BaseVManager<IAppManager> {
 
     // lds
     public ApplicationInfo getApplicationInfo() {
-        return context == null ? null : context.getApplicationInfo();
+        if (mHostPkgInfo != null) { // 4.0.2
+            ApplicationInfo info = mHostPkgInfo.applicationInfo;
+            if (info != null) {
+                return info;
+            }
+        }
+
+        return context == null ? null :context.getApplicationInfo();
     }
 
     // lds
@@ -1244,5 +1284,23 @@ public final class PCore extends BaseVManager<IAppManager> {
     // lds
     public String getWhatsAppPath() {
         return mWhatsAppPath;
+    }
+
+    public boolean setGoogleToolsState(int iGmsState) { // 4.0.2
+        try {
+            return ((IAppManager) ((BaseVManager) this).getService()).setGoogleToolsState(iGmsState);
+        } catch (RemoteException v2) {
+            VirtualRuntime.crash(v2);
+            return false;
+        }
+    }
+
+    public int getGoogleToolsState() { // 4.0.2
+        try {
+            return ((IAppManager) ((BaseVManager) this).getService()).getGoogleToolsState();
+        } catch (RemoteException e) {
+            VirtualRuntime.crash(e);
+            return 0;
+        }
     }
 }

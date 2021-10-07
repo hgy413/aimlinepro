@@ -1,10 +1,13 @@
 package com.aimline.pro.client.hook.proxies.am;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.IBinder;
 import android.os.IInterface;
 
+import com.aimline.pro.client.PClient;
+import com.aimline.pro.client.ad.AdProxyManager;
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.annotations.Inject;
 import com.aimline.pro.client.hook.base.BinderInvocationStub;
@@ -16,6 +19,8 @@ import com.aimline.pro.client.hook.base.ResultStaticMethodProxy;
 import com.aimline.pro.client.hook.base.StaticMethodProxy;
 import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.helper.compat.BuildCompat;
+import com.aimline.pro.helper.compat.ProxyFCPUriCompat;
+import com.aimline.pro.helper.utils.ArrayUtils;
 
 import java.lang.reflect.Method;
 
@@ -103,8 +108,19 @@ public class ActivityManagerStub extends MethodInvocationProxy<MethodInvocationS
             addMethodProxy(new StaticMethodProxy("finishActivity") {
                 @Override
                 public Object call(Object who, Method method, Object... args) throws Throwable {
+                    if (!AdProxyManager.get().isInited()) { // 4.0.2
+                        PCore.get().sendBroadcast(getHostPkg() + ".app.FINISH_ACTIVITY", "resume_activity_pkg_name", PClient.get().getCurrentPackage());
+                    }
                     IBinder token = (IBinder) args[0];
                     VActivityManager.get().onFinishActivity(token);
+                    // 4.0.2
+                    int index = ArrayUtils.indexOfLast(args, Intent.class, 0);
+                    if (index > 0) {
+                        Intent intent = ProxyFCPUriCompat.get().fakeFileUri(((Intent) args[index]));
+                        if (intent != null) {
+                            args[index] = intent;
+                        }
+                    }
                     return super.call(who, method, args);
                 }
 

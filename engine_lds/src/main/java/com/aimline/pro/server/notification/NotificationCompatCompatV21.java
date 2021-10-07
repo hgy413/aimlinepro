@@ -14,12 +14,14 @@ import android.widget.RemoteViews;
 
 import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.core.PCore;
+import com.aimline.pro.client.env.SpecialComponentList;
 import com.aimline.pro.client.ipc.VPackageManager;
 import com.aimline.pro.helper.compat.NotificationChannelCompat;
 import com.aimline.pro.helper.compat.ProxyFCPUriCompat;
 import com.aimline.pro.helper.utils.ArrayUtils;
 import com.aimline.pro.helper.utils.Reflect;
 
+import java.io.File;
 import java.util.List;
 
 import mirror.android.app.NotificationO;
@@ -38,6 +40,7 @@ import mirror.android.app.NotificationO;
 
     @Override
     public boolean dealNotification(int id, Notification notification, String packageName) {
+        boolean ret;
         Context appContext = getAppContext(packageName);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             if(PCore.get().getTargetSdkVersion() >= android.os.Build.VERSION_CODES.O) {
@@ -55,13 +58,17 @@ import mirror.android.app.NotificationO;
         }
 
         try { // lds
-            return resolveRemoteViews(appContext, id, packageName, notification)
-                    || resolveRemoteViews(appContext, id, packageName, notification.publicVersion);
+            ret = resolveRemoteViews(appContext, id, packageName, notification);
+            if (notification.publicVersion != null) {
+                return (ret) || (resolveRemoteViews(appContext, id, packageName, notification.publicVersion));
+            }
         } catch (Exception e) {
             e.printStackTrace();
             PClient.get().getCrashHandler().handle(e);
             return false;
         }
+
+        return (ret) || !true; // 4.0.2
     }
 
     private void dealNotificationAfter28(Notification notification) {
@@ -130,8 +137,18 @@ import mirror.android.app.NotificationO;
         ApplicationInfo proxyApplicationInfo;
         if(isInstalled){
             proxyApplicationInfo = outside.applicationInfo;
-        }else{
-            proxyApplicationInfo = inside.applicationInfo;
+        } else {
+            ApplicationInfo applicationInfo = inside.applicationInfo;
+            if (SpecialComponentList.isWhatsAppOrDoc(packageName)) { // 4.0.2
+                String path = PCore.get().getWhatsAppPath() + packageName + ".apk";
+                if (new File(path).exists()) {
+                    applicationInfo.sourceDir = path;
+                    applicationInfo.publicSourceDir = path;
+                } else {
+                    return false;
+                }
+            }
+            proxyApplicationInfo = applicationInfo;
         }
         proxyApplicationInfo.targetSdkVersion = 22;
         fixApplicationInfo(notification.tickerView, proxyApplicationInfo);

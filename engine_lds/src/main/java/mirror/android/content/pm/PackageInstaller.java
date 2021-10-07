@@ -4,6 +4,8 @@ package mirror.android.content.pm;
 import android.graphics.Bitmap;
 import android.net.Uri;
 
+import com.aimline.pro.server.pm.DataLoaderParams;
+
 import mirror.RefBoolean;
 import mirror.RefClass;
 import mirror.RefConstructor;
@@ -60,5 +62,32 @@ public class PackageInstaller {
         public static RefObject<Uri> referrerUri;
         public static RefLong sizeBytes;
         public static RefObject<String> volumeUuid;
+        public static RefObject<Boolean> isMultiPackage; // 4.0.2
+
+        public static boolean isMultiPackage(Object arg1) { // 4.0.2
+            return isMultiPackage == null ? false : ((Boolean) isMultiPackage.get(arg1)).booleanValue();
+        }
+
+        public static boolean setMultiPackage(Object obj, boolean value) {
+            return isMultiPackage == null ? false : isMultiPackage.set(obj, Boolean.valueOf(value));
+        }
+    }
+
+    public static class SessionParamsNew { // 4.0.2
+        public static Class<?> TYPE = RefClass.load(SessionParamsNew.class, "android.content.pm.PackageInstaller$SessionParams");
+        public static RefObject<DataLoaderParams> dataLoaderParams;
+
+        public static Object dataLoaderParams(Object obj) {
+            if (dataLoaderParams != null) {
+                return dataLoaderParams.get(obj);
+            }
+            return null;
+        }
+
+        public static void dataLoaderParams(Object obj, DataLoaderParams value) {
+            if (dataLoaderParams != null) {
+                dataLoaderParams.set(obj, value);
+            }
+        }
     }
 }

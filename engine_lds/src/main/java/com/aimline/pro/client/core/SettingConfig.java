@@ -90,6 +90,10 @@ public abstract class SettingConfig {
         return R.drawable.notify_close;
     }
 
+    public boolean isKeepAlive() { // 4.0.2
+        return true;
+    }
+
     /**
      * 是否禁止悬浮窗
      */

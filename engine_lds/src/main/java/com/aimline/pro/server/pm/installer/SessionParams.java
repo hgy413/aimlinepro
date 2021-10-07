@@ -2,6 +2,7 @@ package com.aimline.pro.server.pm.installer;
 
 
 import android.annotation.TargetApi;
+import android.content.pm.DataLoaderParamsParcel;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.graphics.Bitmap;
@@ -10,8 +11,11 @@ import android.os.Build;
 import android.os.Parcel;
 import android.os.Parcelable;
 
+import com.aimline.pro.server.pm.DataLoaderParams;
+
 import mirror.android.content.pm.PackageInstaller.SessionParamsLOLLIPOP;
 import mirror.android.content.pm.PackageInstaller.SessionParamsMarshmallow;
+import mirror.android.content.pm.PackageInstaller.SessionParamsNew;
 
 
 @TargetApi(Build.VERSION_CODES.LOLLIPOP)
@@ -49,11 +53,67 @@ public class SessionParams implements Parcelable {
     public String abiOverride;
     public String volumeUuid;
     public String[] grantedRuntimePermissions;
+    public boolean isMultiPackage; // 4.0.2
+    public DataLoaderParams dataLoaderParams; // 4.0.2
 
     public SessionParams(int mode) {
         this.mode = mode;
     }
 
+    protected SessionParams(Parcel in) {
+        this.mode = in.readInt();
+        this.installFlags = in.readInt();
+        this.installLocation = in.readInt();
+        this.sizeBytes = in.readLong();
+        this.appPackageName = in.readString();
+        this.appIcon = in.readParcelable(Bitmap.class.getClassLoader());
+        this.appLabel = in.readString();
+        this.appIconLastModified = in.readLong();
+        this.originatingUri = in.readParcelable(Uri.class.getClassLoader());
+        this.referrerUri = in.readParcelable(Uri.class.getClassLoader());
+        this.abiOverride = in.readString();
+        this.volumeUuid = in.readString();
+        this.grantedRuntimePermissions = in.createStringArray();
+
+        // 4.0.2
+        boolean isMulti = true;
+        if (in.readInt() == 0) {
+            isMulti = false;
+        }
+        this.isMultiPackage = isMulti;
+        DataLoaderParamsParcel data = (DataLoaderParamsParcel)in.readParcelable(DataLoaderParamsParcel.class.getClassLoader());
+        if (data != null) {
+            this.dataLoaderParams = new DataLoaderParams(data);
+        }
+    }
+
+    protected SessionParams(Parcel dest, int flags) { // 4.0.2
+        this.mode = dest.readInt();
+        this.installFlags = dest.readInt();
+        this.installLocation = dest.readInt();
+        this.sizeBytes = dest.readLong();
+        this.appPackageName = dest.readString();
+        this.appIcon = (Bitmap) dest.readParcelable(Bitmap.class.getClassLoader());
+        this.appLabel = dest.readString();
+        this.appIconLastModified = dest.readLong();
+        this.originatingUri = (Uri) dest.readParcelable(Uri.class.getClassLoader());
+        this.referrerUri = (Uri) dest.readParcelable(Uri.class.getClassLoader());
+        this.abiOverride = dest.readString();
+        this.volumeUuid = dest.readString();
+        this.grantedRuntimePermissions = dest.createStringArray();
+
+        boolean isMulti = true;
+        if (dest.readInt() == 0) {
+            isMulti = false;
+        }
+        this.isMultiPackage = isMulti;
+        if (flags >= 2) {
+            DataLoaderParamsParcel data = (DataLoaderParamsParcel) dest.readParcelable(DataLoaderParamsParcel.class.getClassLoader());
+            if (data != null) {
+                this.dataLoaderParams = new DataLoaderParams(data);
+            }
+        }
+    }
 
     public PackageInstaller.SessionParams build() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -70,6 +130,9 @@ public class SessionParams implements Parcelable {
             SessionParamsMarshmallow.abiOverride.set(params, abiOverride);
             SessionParamsMarshmallow.volumeUuid.set(params, volumeUuid);
             SessionParamsMarshmallow.grantedRuntimePermissions.set(params, grantedRuntimePermissions);
+            // 4.0.2
+            SessionParamsMarshmallow.setMultiPackage(params, this.isMultiPackage);
+            SessionParamsNew.dataLoaderParams(params, this.dataLoaderParams);
             return params;
         }
         PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(mode);
@@ -101,6 +164,10 @@ public class SessionParams implements Parcelable {
             params.abiOverride = SessionParamsMarshmallow.abiOverride.get(sessionParams);
             params.volumeUuid = SessionParamsMarshmallow.volumeUuid.get(sessionParams);
             params.grantedRuntimePermissions = SessionParamsMarshmallow.grantedRuntimePermissions.get(sessionParams);
+
+            // 4.0.2
+            params.isMultiPackage = SessionParamsMarshmallow.isMultiPackage(sessionParams);
+            params.dataLoaderParams = (DataLoaderParams) SessionParamsNew.dataLoaderParams(sessionParams);
             return params;
         }
         SessionParams params = new SessionParams(SessionParamsLOLLIPOP.mode.get(sessionParams));
@@ -137,22 +204,14 @@ public class SessionParams implements Parcelable {
         dest.writeString(this.abiOverride);
         dest.writeString(this.volumeUuid);
         dest.writeStringArray(this.grantedRuntimePermissions);
-    }
-
-    protected SessionParams(Parcel in) {
-        this.mode = in.readInt();
-        this.installFlags = in.readInt();
-        this.installLocation = in.readInt();
-        this.sizeBytes = in.readLong();
-        this.appPackageName = in.readString();
-        this.appIcon = in.readParcelable(Bitmap.class.getClassLoader());
-        this.appLabel = in.readString();
-        this.appIconLastModified = in.readLong();
-        this.originatingUri = in.readParcelable(Uri.class.getClassLoader());
-        this.referrerUri = in.readParcelable(Uri.class.getClassLoader());
-        this.abiOverride = in.readString();
-        this.volumeUuid = in.readString();
-        this.grantedRuntimePermissions = in.createStringArray();
+        dest.writeInt(this.isMultiPackage ? 1 : 0);
+        // 4.0.2
+        DataLoaderParams data = this.dataLoaderParams;
+        if (data != null) {
+            dest.writeParcelable(data.getData(), flags);
+        } else {
+            dest.writeParcelable(null, flags);
+        }
     }
 
     public static final Parcelable.Creator<SessionParams> CREATOR = new Parcelable.Creator<SessionParams>() {

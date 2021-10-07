@@ -12,6 +12,7 @@ import java.io.Closeable;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.FilenameFilter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.RandomAccessFile;
@@ -404,6 +405,65 @@ public class FileUtils {
                 this.mRefCount = mRefCount;
                 this.fOs = fOs;
                 this.fChannel = fChannel;
+            }
+        }
+    }
+
+    public static void copyDir(File source, File dest) throws IOException { // 4.0.2
+        if (source != null && dest != null) {
+            try {
+                if (dest.isDirectory()) {
+                    File parentFile = dest.getParentFile();
+                    File copyTmpDIr = new File(parentFile, ".copyTmpDir");
+                    File targetTmpDir = new File(parentFile, ".targetTmpDir");
+                    if (copyTmpDIr.exists()) {
+                        deleteDir(copyTmpDIr);
+                    }
+                    if (targetTmpDir.exists()) {
+                        deleteDir(targetTmpDir);
+                    }
+                    copyTmpDIr.mkdirs();
+                    File[] fileList = null;
+                    if (copyTmpDIr.exists()) {
+                        copyDirInner(source, copyTmpDIr);
+                        fileList = copyTmpDIr.listFiles(new FilenameFilter() {
+                            @Override
+                            public boolean accept(File dir, String name) {
+                                return name.endsWith(".apk");
+                            }
+                        });
+                    }
+                    if (fileList != null && fileList.length != 0) {
+                        if (!dest.renameTo(targetTmpDir)) {
+                            deleteDir(copyTmpDIr);
+                        } else if (copyTmpDIr.renameTo(dest)) {
+                            deleteDir(targetTmpDir);
+                            return;
+                        } else {
+                            targetTmpDir.renameTo(dest);
+                        }
+                    }
+                }
+            } catch (Throwable e) {
+                e.printStackTrace();
+            }
+            copyDirInner(source, dest);
+        }
+    }
+
+    public static void copyDirInner(File source, File dest) throws IOException { // 4.0.2
+        if (!(source == null || dest == null)) {
+            if (source == null || !source.isDirectory()) {
+                copyFile(source, dest);
+                return;
+            }
+            File[] listFiles = source.listFiles();
+            if (listFiles != null) {
+                for (File f : listFiles) {
+                    if (f.isFile()) {
+                        copyFile(f, new File(dest.isDirectory() ? dest : dest.getParentFile(), f.getName()));
+                    }
+                }
             }
         }
     }

@@ -4077,6 +4077,7 @@
             android:process=":x"
             android:taskAffinity="com.aimline.pro.request_permission"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <meta-data
             android:name="android.notch_support"
             android:value="true" />

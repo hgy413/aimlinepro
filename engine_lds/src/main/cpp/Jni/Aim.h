@@ -13,4 +13,5 @@
 jint AimInit(JNIEnv* env, void* reserved);
 
 void AimHook();
+void AimCheck(JNIEnv *env, jobject context);
 #endif //EBALLAIMASSIST_AIM_H

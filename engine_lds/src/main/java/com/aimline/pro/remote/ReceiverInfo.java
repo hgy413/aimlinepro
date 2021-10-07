@@ -1,36 +1,34 @@
 package com.aimline.pro.remote;
 
-import android.content.ComponentName;
 import android.content.IntentFilter;
+import android.content.pm.ActivityInfo;
 import android.os.Parcel;
 import android.os.Parcelable;
+
+import java.util.List;
 
 /**
  *
  */
-// lds
+// 4.0.2
 public class ReceiverInfo implements Parcelable {
-    public ComponentName componentName;
-    public IntentFilter[] filters;
-    public String name;
+    public ActivityInfo info;
+    public List<IntentFilter> filters;
 
-    public ReceiverInfo(ComponentName componentName, IntentFilter[] filters, String name) {
-        this.componentName = componentName;
+    public ReceiverInfo(ActivityInfo info, List<IntentFilter> filters) {
+        this.info = info;
         this.filters = filters;
-        this.name = name;
     }
 
     protected ReceiverInfo(Parcel in) {
-        componentName = in.readParcelable(ComponentName.class.getClassLoader());
-        filters = in.createTypedArray(IntentFilter.CREATOR);
-        name = in.readString();
+        info = in.readParcelable(ActivityInfo.class.getClassLoader());
+        filters = in.createTypedArrayList(IntentFilter.CREATOR);
     }
 
     @Override
     public void writeToParcel(Parcel dest, int flags) {
-        dest.writeParcelable(componentName, flags);
-        dest.writeTypedArray(filters, flags);
-        dest.writeString(name);
+        dest.writeParcelable(info, flags);
+        dest.writeTypedList(filters);
     }
 
     @Override
