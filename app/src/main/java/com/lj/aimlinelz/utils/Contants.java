@@ -155,6 +155,9 @@ public class Contants {
     public static final String db_norecode_fetch_timedelta = "db_norecode_fetch_timedelta"; // 多久尝试重试一次
     public static final String db_norecode_fetch_min_vcode = "db_norecode_fetch_min_vcode"; // 最小版本限制
 
+    // gp，过审
+    public static final String support_gp_isenable = "support_gp_isenable"; // 是否显示支持gp
+
     // report
     public static final String app_start = "app_start";
     public static final String splash_page_show = "splash_page_show";

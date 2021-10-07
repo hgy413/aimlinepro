@@ -162,4 +162,16 @@
     <string name="startchoose_cbx">Use current selection, no more prompt</string>
     <string name="need_giftcode">Before using  &lt;font color=#ff0000&gt;virtual start&lt;/font&gt;, you must apply for a &lt;font color=#496afc&gt;gift code&lt;/font&gt; first</string>
 
+    <string name="speed_mode">Fast Mode</string>
+    <string name="speed_mode_dialog_desc_disable">To ensure \"%1$s\" functions normally, you need to disable Fast Mode.</string>
+    <string name="speed_mode_dialog_desc_enable">Enable Fast Mode will stop Google Play services and restart some apps in AimLine. Are you sure to enable it?</string>
+    <string name="speed_mode_dialog_title_close">Disable Fast Mode</string>
+    <string name="speed_mode_dialog_title_disable">Fast Mode enabled</string>
+    <string name="speed_mode_dialog_title_enable">Enable Fast Mode</string>
+    <string name="speed_mode_dialog_title_has_disable">Fast Mode disabled</string>
+    <string name="speed_mode_note">Note: Enable Fast Mode can speed up AimLine running and reduce battery consumption. If you need to use Google Play services, for example, log in with a Google account, please disable this mode.</string>
+
+    <string name="later">LATER</string>
+    <string name="disable">DISABLE NOW</string>
+    <string name="enable">Enable</string>
 </resources>

@@ -224,6 +224,9 @@ public class RemoteConfig {
         hashMap.put(Contants.db_norecode_fetch_timedelta, 10080); // 7天拉取一次
         hashMap.put(Contants.db_norecode_fetch_min_vcode, 100);
 
+        // gp
+        hashMap.put(Contants.support_gp_isenable, false); // 默认不支持，用于过审
+
         firebaseRemoteConfig.setDefaultsAsync(hashMap);
     }
 }

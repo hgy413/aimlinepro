@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:background="@drawable/bg_speed_mode_dialog"
+    android:layout_width="294dp"
+    android:layout_height="wrap_content"
+    android:minHeight="203dp">
+
+    <TextView
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="#ff5aaf83"
+        android:layout_gravity="center_horizontal"
+        android:id="@+id/tv_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="22dp" />
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_below="@+id/rl_title">
+
+        <TextView
+            android:textSize="14sp"
+            android:textColor="#8a91a1"
+            android:id="@+id/tv_desc"
+            android:scrollbars="none"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginLeft="20dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginRight="20dp"
+            android:layout_weight="1"
+            android:lineSpacingExtra="1dp" />
+
+        <LinearLayout
+            android:orientation="horizontal"
+            android:id="@+id/ll_btn_opt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="20dp"
+            android:layout_marginTop="24dp"
+            android:layout_marginRight="20dp"
+            android:layout_marginBottom="28dp">
+
+            <Button
+                android:textSize="12sp"
+                android:textColor="#5aaf83"
+                android:ellipsize="end"
+                android:id="@+id/btn_cancel"
+                android:background="@drawable/dialog_update_btn_cancel"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginRight="20dp"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:layout_weight="1"
+                style="?android:attr/borderlessButtonStyle" />
+
+            <Button
+                android:textSize="12sp"
+                android:textColor="@color/white"
+                android:ellipsize="end"
+                android:id="@+id/btn_enable"
+                android:background="@drawable/dialog_update_btn_update"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:maxLines="2"
+                android:layout_weight="1"
+                style="?android:attr/borderlessButtonStyle" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

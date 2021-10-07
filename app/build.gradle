@@ -5,8 +5,8 @@ apply plugin: 'AndResGuard'
 apply plugin: 'stringfog'
 
 android {
-    compileSdkVersion 29
-    buildToolsVersion "29.0.3"
+    compileSdkVersion 30
+    buildToolsVersion "30.0.2"
 
     signingConfigs {
         release {
@@ -20,7 +20,7 @@ android {
     defaultConfig {
         applicationId "com.lj.aimlinepro"
         minSdkVersion 21
-        targetSdkVersion 29
+        targetSdkVersion 30
         versionCode 202
         versionName "2.0.2"
         ndk.abiFilters 'armeabi-v7a', 'arm64-v8a'
@@ -141,8 +141,10 @@ dependencies {
     implementation 'com.kaopiz:kprogresshud:1.2.0'
     implementation 'com.airbnb.android:lottie:3.4.2'
 
-    // mmkv
+    // third
     implementation 'com.tencent:mmkv-static:1.2.3'
+    implementation 'com.jonathanfinerty.once:once:1.3.1'
+    implementation 'com.tomergoldst.android:tooltips:1.1.0'
 
     // https://mvnrepository.com/artifact/com.google.firebase/firebase-bom
     implementation platform('com.google.firebase:firebase-bom:28.2.0')
@@ -159,6 +161,7 @@ dependencies {
 
     implementation project(":libSwipeBack")
     implementation project(':engine_lds')
+    implementation 'com.github.ChickenHook:RestrictionBypass:2.2'
 
     // 支付
     implementation 'com.anjlab.android.iab.v3:library:1.1.0'

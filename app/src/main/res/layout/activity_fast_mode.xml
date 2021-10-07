@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:background="#f5f5f5"
+    android:id="@+id/rl_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:id="@+id/nav_bar"
+        android:background="@color/white"
+        android:layout_width="match_parent"
+        android:layout_height="70dp">
+
+        <ImageButton
+            android:id="@+id/toolbar_nav_button"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:src="@drawable/icon_search_nav_back"
+            style="?attr/toolbarNavigationButtonStyle" />
+
+        <TextView
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="#1e642b"
+            android:ellipsize="end"
+            android:gravity="left|center_vertical|center_horizontal|center|start"
+            android:layout_gravity="center_vertical"
+            android:id="@+id/toolbar_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="Google Play Login"
+            android:singleLine="true"
+            android:layout_weight="1" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:id="@+id/ll_content"
+        android:background="@color/white"
+        android:layout_width="match_parent"
+        android:layout_height="57dp"
+        android:layout_marginTop="16dp"
+        android:layout_below="@+id/nav_bar">
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="24dp"
+            android:src="@drawable/icon_speed_mode_green" />
+
+        <TextView
+            android:textSize="15sp"
+            android:textColor="#ff1e642b"
+            android:layout_width="0dp"
+            android:layout_height="30dp"
+            android:layout_marginLeft="8dp"
+            android:text="Fast Mode"
+            android:layout_weight="1" />
+
+        <ToggleButton
+            android:enabled="false"
+            android:id="@+id/speed_mode_switch"
+            android:background="@drawable/selector_switch"
+            android:clickable="false"
+            android:layout_width="41dp"
+            android:layout_height="25dp"
+            android:layout_marginRight="19dp"
+            android:textOn=""
+            android:textOff="" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvNote"
+        android:textSize="12sp"
+        android:textColor="#ff9e9e9e"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginRight="16dp"
+        android:text="@string/speed_mode_note"
+        android:layout_below="@+id/ll_content" />
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="10dp"
+        android:id="@+id/rl_gplay"
+        android:layout_below="@+id/tvNote">
+
+        <ImageView
+            android:id="@+id/ivGplayQuestion"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_alignParentLeft="true"
+            android:layout_marginLeft="16dp"
+            android:layout_marginRight="16dp"
+            android:text="google login failed?"
+            android:src="@drawable/gplay_question" />
+
+        <com.lj.aimlinelz.view.MarqueeTextView
+            android:id="@+id/tvGplay"
+            android:layout_weight="1"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_toRightOf="@id/ivGplayQuestion"
+            android:layout_toLeftOf="@id/ivGplay"
+            android:layout_marginRight="16dp"
+            android:text="@string/gplay_login"
+            android:textColor="@color/black"
+            android:ellipsize="marquee"
+            android:focusable="true"
+            android:singleLine="true"
+            android:textSize="12sp" />
+
+        <ImageView
+            android:id="@+id/ivGplay"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_alignParentRight="true"
+            android:layout_marginRight="16dp"
+            android:src = "@drawable/gplay" />
+    </RelativeLayout>
+</RelativeLayout>

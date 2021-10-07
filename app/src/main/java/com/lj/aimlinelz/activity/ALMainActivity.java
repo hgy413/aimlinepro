@@ -19,14 +19,11 @@ import android.view.Surface;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
-import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationManagerCompat;
 
-import com.aimline.pro.GmsSupport;
-import com.aimline.pro.client.core.PCore;
 import com.airbnb.lottie.LottieAnimationView;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.lj.aimlinelz.AppState;
@@ -60,8 +57,12 @@ import com.lj.aimlinelz.permission.PermissionUtils;
 import com.lj.aimlinelz.process.service.GameService;
 import com.jaeger.library.StatusBarUtil;
 import com.kaopiz.kprogresshud.KProgressHUD;
+import com.tomergoldst.tooltips.ToolTip;
+import com.tomergoldst.tooltips.ToolTipsManager;
 
 import java.util.List;
+
+import jonathanfinerty.once.Once;
 
 public class ALMainActivity extends ALBaseActivity implements View.OnClickListener, MySwitchButton.OnCheckedChangeListener {
     private static final String TAG = "APMainActivity";
@@ -88,11 +89,10 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     private Button mForceStopBtn;
     private TextView mTips;
     private ImageView mFollowFacebookIv;
-    private RelativeLayout mGPlayGroup;
-    private ImageView mGPlay;
-    private MarqueeTextView mGPlayTitle;
-    private ImageView mGPlayQuestion;
+    private ImageView mGLogin;
     private TextView mCopyMyOrder;
+
+    private ToolTipsManager mGLoginTipsManager;
 
     public ALMainActivity() {
         mHandler = new Handler();
@@ -186,6 +186,12 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     }
 
     @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        showGLoginTips();
+    }
+
+    @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         if (requestCode == 1 && mRepackSigner != null) {
             MLog.e(TAG, "[rp]-resultCode:" + requestCode);
@@ -215,16 +221,15 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     @Override
     public void onClick(View v) {
         switch (v.getId()) {
+            case R.id.ivGplayLogin: {
+                if (mGLoginTipsManager != null) {
+                    mGLoginTipsManager.findAndDismiss(mGLogin);
+                }
+                startActivity(new Intent(this, FastModeActivity.class));
+            }
+            break;
             case R.id.ivCopyMyOrder: {
                 copyMyOrder();
-            }
-            break;
-            case R.id.ivGplayQuestion: {
-                DlgCtrlUtils.tryShowGPlayQustion(this);
-            }
-            break;
-            case R.id.ivGplay:{
-                GmsSupport.signIn(this);
             }
             break;
             case R.id.followFacebookIv:{
@@ -384,6 +389,30 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         }
     }
 
+    public void showGLoginTips() {
+        if (mGLogin.getVisibility() != View.VISIBLE) {
+            return;
+        }
+        if (!Once.beenDone(Once.THIS_APP_VERSION, "showGLoginTips")) {
+            if (mGLoginTipsManager == null) {
+                mGLoginTipsManager = new ToolTipsManager();
+            }
+
+            try {
+                MLog.e("hgy", "showGLoginTips");
+                ToolTip.Builder builder = new ToolTip.Builder(MainApp.getApp(), mGLogin, findViewById(R.id.cl_frame),
+                        "If you need Google Play Login, please click here to enable.", ToolTip.POSITION_ABOVE);
+                builder.setAlign(ToolTip.ALIGN_LEFT);
+                //builder.setBackgroundColor(Color.parseColor("#0EE473"));
+                builder.setTextAppearance(R.style.TooltipTextAppearance);
+                mGLoginTipsManager.show(builder.build());
+
+            } catch (Exception e) {
+
+            }
+        }
+    }
+
     boolean isShowPayInfo = false;
 
     private void tryShowPayInfo() {
@@ -461,10 +490,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         mForceStopBtn = findViewById(R.id.button_forcestop);
         mTips = findViewById(R.id.tvTips);
         mFollowFacebookIv = findViewById(R.id.followFacebookIv);
-        mGPlayGroup = findViewById(R.id.rl_gplay);
-        mGPlay = findViewById(R.id.ivGplay);
-        mGPlayTitle = findViewById(R.id.tvGplay);
-        mGPlayQuestion = findViewById(R.id.ivGplayQuestion);
+        mGLogin = findViewById(R.id.ivGplayLogin);
         mCopyMyOrder = findViewById(R.id.ivCopyMyOrder);
 
         mSubBtn.setOnClickListener(this);
@@ -478,8 +504,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         mNotificationSwitch.setOnCheckedChangeListener(this);
         mForceStopBtn.setOnClickListener(this);
         mFollowFacebookIv.setOnClickListener(this);
-        mGPlay.setOnClickListener(this);
-        mGPlayQuestion.setOnClickListener(this);
+        mGLogin.setOnClickListener(this);
         mCopyMyOrder.setOnClickListener(this);
 
         try {
@@ -539,19 +564,15 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
 
     public void reflashUI() {
         reflashExpireTime();
-        if (mGPlayGroup != null) {
-            if (CustomUtils.isPay()) {
-                mGPlayGroup.setVisibility(View.VISIBLE);
+        if (mGLogin != null) {
+            if (RemoteConfig.getInstance().getBoolean(Contants.support_gp_isenable)) {
+                if (CustomUtils.isPay()) {
+                    mGLogin.setVisibility(View.VISIBLE);
+                } else {
+                    mGLogin.setVisibility(View.GONE);
+                }
             } else {
-                mGPlayGroup.setVisibility(View.GONE);
-            }
-        }
-        if (mGPlayTitle != null) {
-            String gplayPkgName = "com.google.android.play.games";
-            if (!PCore.get().isOutsideInstalled(gplayPkgName)) {
-                mGPlayTitle.setText(getString(R.string.gplay_install));
-            } else {
-                mGPlayTitle.setText(getString(R.string.gplay_login));
+                mGLogin.setVisibility(View.GONE);
             }
         }
         if (mOneTimeConsumeBtn != null) {

@@ -28,6 +28,8 @@ import com.lj.aimlinelz.utils.MMKVUtils;
 
 import java.util.HashMap;
 
+import jonathanfinerty.once.Once;
+
 public class MainApp extends MultiDexApplication {
     private static volatile MainApp sApp;
     private volatile AppState mAppState;
@@ -192,6 +194,7 @@ public class MainApp extends MultiDexApplication {
         MMKVUtils.putLong(Contants.save_forcecheck_beforenum, MMKVUtils.getLong(Contants.save_forcecheck_beforenum, 0) + 1);
         RemoteConfig.getInstance().fetchFromRemote();
         ALinely.start(this);
+        Once.initialise(this);
         LooperCrashCatcher.start();
     }
 
