@@ -41,6 +41,7 @@ import com.lj.aimlinelz.pad.PadManager;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.CustomUtils;
 import com.lj.aimlinelz.utils.DlgCtrlUtils;
+import com.lj.aimlinelz.utils.FBUtils;
 import com.lj.aimlinelz.utils.GPUtils;
 import com.lj.aimlinelz.utils.MLog;
 import com.lj.aimlinelz.utils.MMKVUtils;
@@ -104,7 +105,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         StatusBarUtil.setTranslucent(this);
         setContentView(R.layout.activity_main);
         MainApp.getApp().mMainActivity = this;
-        GPUtils.initGPlay();
+        FBUtils.initFBook();
         initView();
         PadManager.get().initPad();
         reflashUI();
@@ -568,6 +569,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
             if (RemoteConfig.getInstance().getBoolean(Contants.support_gp_isenable)) {
                 if (CustomUtils.isPay()) {
                     mGLogin.setVisibility(View.VISIBLE);
+                    GPUtils.initGPlay();
                 } else {
                     mGLogin.setVisibility(View.GONE);
                 }

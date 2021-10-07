@@ -12,11 +12,15 @@ import com.lj.aimlinelz.MainApp;
 
 public class GPUtils {
     private static final String TAG = "GPUtils";
+    private static boolean mIsInitGPlay = false;
     public static void initGPlay() {
-        installGPlay();
-        ThreadUtil.execute(() -> {
-            GmsSupport.installGApps(0);
-        });
+        if (mIsInitGPlay == false) {
+            mIsInitGPlay = true;
+            installGPlay();
+            ThreadUtil.execute(() -> {
+                GmsSupport.installGApps(0);
+            });
+        }
     }
 
     public static void installGPlay() {
