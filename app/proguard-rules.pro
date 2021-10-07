@@ -135,8 +135,19 @@
     public static **[] values();
     public static ** valueOf(java.lang.String);
 }
+
+-keep public class com.lj.aimlinepro.R$*{
+public static final int *;
+}
+
+-keep public class com.lj.aimlinelz.R$*{
+public static final int *;
+}
+
 -keep class com.zui.** {*;}
 -keep class com.miui.** {*;}
 -keep class com.heytap.** {*;}
 -keep class a.** {*;}
 -keep class com.vivo.** {*;}
+
+-keep @interface np.annotation.NPVMP
