@@ -136,6 +136,7 @@ dependencies {
     implementation 'androidx.cardview:cardview:1.0.0'
 
     // ui
+    implementation 'com.github.GrenderG:Toasty:1.5.0'
     implementation 'com.makeramen:roundedimageview:2.3.0'
     implementation 'com.crowdfire.cfalertdialog:cfalertdialog:1.1.0'
     implementation 'com.kaopiz:kprogresshud:1.2.0'
