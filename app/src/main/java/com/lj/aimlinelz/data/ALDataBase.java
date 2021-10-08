@@ -176,6 +176,9 @@ public class ALDataBase {
                         mMainData = snapshot.getValue(ALMainData.class);
                         fetchMainData();
                         mIsInitMainData = true;
+                        if (MainApp.getApp().mMainActivity != null) { // 再刷一次，因为 isValid中增加了mIsInitMainData = true的条件，这个触发时间有一定延时
+                            MainApp.getApp().mMainActivity.reflashGiftBox();
+                        }
                     }
 
                     @Override
