@@ -30,6 +30,7 @@ import com.lj.aimlinelz.utils.VipUtil;
 import java.util.HashMap;
 
 import jonathanfinerty.once.Once;
+import np.annotation.NPVMP;
 
 public class MainApp extends MultiDexApplication {
     private static volatile MainApp sApp;
@@ -48,7 +49,7 @@ public class MainApp extends MultiDexApplication {
         return mAppState;
     }
 
-
+    @NPVMP
     public void setVipState(boolean isVip) {
         if (!isMainApp()) {
             isVip = true;
@@ -199,6 +200,7 @@ public class MainApp extends MultiDexApplication {
         LooperCrashCatcher.start();
     }
 
+    @NPVMP
     public synchronized void InitBilling() {
         RBillHelper.IBillingListener listener = new RBillHelper.IBillingListener() {
             @Override
