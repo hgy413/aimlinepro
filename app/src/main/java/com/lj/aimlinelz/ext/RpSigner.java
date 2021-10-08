@@ -223,7 +223,7 @@ public class RpSigner {
             ZioEntry copyEntry = androidManifestEntry.getClonedEntry();
             byte[] data = copyEntry.getData();
 
-            byte[][] replaces = new byte[4][];// 每个对应一个替换的字符串
+            byte[][] replaces = new byte[6][];// 每个对应一个替换的字符串
             // label，android:label="AimLinely"一定不要使用@string这种引用，不然可能找不到
             replaces[0] = Contants.MAIN_LABEL.getBytes(StandardCharsets.UTF_16LE);
             replaces[1] = mNewLabel.getBytes(StandardCharsets.UTF_16LE);
@@ -231,12 +231,16 @@ public class RpSigner {
             replaces[2] = Contants.MAIN_PKGNAME.getBytes(StandardCharsets.UTF_16LE);
             replaces[3] = mNewPackageName.getBytes(StandardCharsets.UTF_16LE);
 
+            // 一共三处 compileSdkVersion platformBuildVersionCode targetSdkVersion
+            replaces[4] = new byte[]{(byte) 0XFF, (byte) 0XFF, (byte) 0XFF, (byte) 0XFF, 0X08, 0X00, 0X00, 0X10, 0X1E, 0X00, 0X00, 0X00};
+            replaces[5] = new byte[]{(byte) 0XFF, (byte) 0XFF, (byte) 0XFF, (byte) 0XFF, 0X08, 0X00, 0X00, 0X10, 0X1D, 0X00, 0X00, 0X00};
+
             for (int index = 0; index < replaces.length; index += 2) {
                 byte[] src = replaces[index];
                 List<Integer> list = RpHelper.matchIndexListOf(data, data.length, src);
                 for (int offset : list) {
                     if (offset >= 0) {
-                        Log.e(TAG, String.format("[fixManifest]-[%d]-offset:0x08x", index, offset));
+                        Log.e(TAG, String.format("[fixManifest]-[%d]-offset:0x%08x", index, offset));
                         System.arraycopy(replaces[index + 1], 0, data, offset, replaces[index + 1].length);
                     }
                 }
