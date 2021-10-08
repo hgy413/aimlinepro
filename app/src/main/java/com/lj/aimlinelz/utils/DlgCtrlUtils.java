@@ -273,7 +273,7 @@ public class DlgCtrlUtils {
                 TextView contentView = view.findViewById(R.id.contentView);
                 Button okButton = view.findViewById(R.id.okButton);
                 titleView.setText("Exceed Limit");
-                String strMainContent ="You have exceeded the limit on the number of phones you are running AssistPro on.\n\nPlease contact us if you have reset your phone";
+                String strMainContent ="You have exceeded the limit on the number of phones you are running AimLinePro on.\n\nPlease contact us if you have reset your phone";
                 String strGiftContent ="You've been using gift code more than the limit.\n\nPlease contact us if you have reset your phone";
                 if (isMain) {
                     contentView.setText(strMainContent);
