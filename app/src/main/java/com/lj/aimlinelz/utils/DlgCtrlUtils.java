@@ -254,7 +254,7 @@ public class DlgCtrlUtils {
 
     public static void showToast(String text, int gravity, int duration) {
         try {
-            View inflate = LayoutInflater.from(MainApp.getApp()).inflate(R.layout.toast_layout, null);
+            View inflate = LayoutInflater.from(MainApp.getApp()).inflate(R.layout.toastlayout, null);
             ((TextView) inflate.findViewById(R.id.toast_tv)).setText(Html.fromHtml(text));
             Toast toast = new Toast(MainApp.getApp());
             toast.setGravity(gravity, 0, 0);
@@ -354,7 +354,7 @@ public class DlgCtrlUtils {
                     activity.startGameByType(0);
                 });
                 inButton.setOnClickListener(v -> {
-                    if (CustomUtils.isPay()) {
+                    if (VipUtil.isPay()) {
                         dialog.dismiss(); // 仅在VIP时消失
                         MMKVUtils.putLong(Contants.startchoose_gametype, 1);
                         activity.startGameByType(1);

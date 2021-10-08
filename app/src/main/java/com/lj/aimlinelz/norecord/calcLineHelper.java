@@ -5,7 +5,9 @@ import android.graphics.RectF;
 
 import com.lj.aimlinelz.utils.MLog;
 
+import np.annotation.NPVMP;
 
+@NPVMP
 public class calcLineHelper {
     public static double dUnknown10 = 0.0D;
 

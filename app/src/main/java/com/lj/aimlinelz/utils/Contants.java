@@ -34,7 +34,6 @@ public class Contants {
     public static final String first_rungame = "first_rungame";
     public static final String show_notify_guide = "show_notify_guide";
     public static final String show_notify_setting = "show_notify_setting";
-    public static final String pay_status = "pay_status";
     public static final String bank_shot = "bank_shot";
     public static final String three_lines = "three_lines";
     public static final String four_lines = "four_lines";

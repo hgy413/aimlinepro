@@ -48,6 +48,7 @@ import com.lj.aimlinelz.utils.MMKVUtils;
 import com.lj.aimlinelz.utils.NotificationPageHelper;
 import com.lj.aimlinelz.utils.ReportUtils;
 import com.lj.aimlinelz.utils.VersionUtils;
+import com.lj.aimlinelz.utils.VipUtil;
 import com.lj.aimlinelz.view.HighlightRippleButton;
 import com.lj.aimlinelz.view.MarqueeTextView;
 import com.lj.aimlinelz.view.MySwitchButton;
@@ -176,7 +177,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         super.onResume();
         if (mIsTryPremium) {
             mIsTryPremium = false;
-            if (CustomUtils.isPay()) {
+            if (VipUtil.isPay()) {
                 AppState appState = MainApp.getApp().getAppState();
                 appState.setRefect(CustomUtils.isEnableBankShot());
                 appState.setThreadLines(CustomUtils.isEnableThreeLines());
@@ -541,7 +542,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
 
     public void reflashExpireTime() {
         try {
-            if (CustomUtils.isPay()) {
+            if (VipUtil.isPay()) {
                 String key_autoRenewing = "autoRenewing";
                 if (MainApp.getApp().mOrderMap.containsKey(key_autoRenewing)) {
                     boolean autoRenewing = (boolean) MainApp.getApp().mOrderMap.get(key_autoRenewing);
@@ -567,7 +568,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         reflashExpireTime();
         if (mGLogin != null) {
             if (RemoteConfig.getInstance().getBoolean(Contants.support_gp_isenable)) {
-                if (CustomUtils.isPay()) {
+                if (VipUtil.isPay()) {
                     mGLogin.setVisibility(View.VISIBLE);
                     GPUtils.initGPlay();
                 } else {
@@ -600,11 +601,11 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
 
         mPayDesc.setLinksClickable(true);
         mPayDesc.setMovementMethod(LinkMovementMethod.getInstance());
-        if (CustomUtils.isPay()) { // 支付成功
+        if (VipUtil.isPay()) { // 支付成功
             MainApp.getApp().getAppState().mIsVip = true;
             mSubBtn.setVisibility(View.GONE);
             mPayDesc.setVisibility(View.GONE);
-            if (CustomUtils.isPay()) {
+            if (VipUtil.isPay()) {
                 mSwitchButton.setChecked(true);
                 mSwitchButton.setEnabled(false);
             } else {
@@ -633,7 +634,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     @Override
     public void onCheckedChanged(MySwitchButton view, boolean isChecked) {
         if (view == mSwitchButton) {
-            if (isChecked && !CustomUtils.isPay()) {
+            if (isChecked && !VipUtil.isPay()) {
                 Intent intent = new Intent(this, ALVipActivity.class);
                 intent.putExtra("source", Contants.main_page_switch);
                 startActivity(intent);
@@ -655,7 +656,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
 
         AppState appState = MainApp.getApp().getAppState();
         MMKVUtils.putBoolean(Contants.lengthen_trackline, true);
-        if (CustomUtils.isPay()) {
+        if (VipUtil.isPay()) {
             appState.setRefect(CustomUtils.isEnableBankShot());
             appState.mIsSupportThreeLines = CustomUtils.isEnableThreeLines();
             CustomUtils.updateGuideLineStyleAndState(true);
@@ -696,13 +697,13 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
             long curVerCode = CustomUtils.getVerCode();
             if (curVerCode < minVerCode || curVerCode > maxVerCode) {
                 startType = 0;
-                if (CustomUtils.isPay()) {
+                if (VipUtil.isPay()) {
                     startType = 1; // 旧版本卸载后，新版本启动时如果是VIP就默认以虚拟化运行
                 }
             }
         }
 
-        if (CustomUtils.isPay()) {
+        if (VipUtil.isPay()) {
             // 仅在vip时才支持虚拟化运行
         } else {
             startType = 0; // 仅在vip时才支持虚拟化运行
@@ -818,7 +819,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     }
 
     private void copyMyOrder() {
-        if (CustomUtils.isPay() && MainApp.getApp().mOrderMap.containsKey("orderId")) {
+        if (VipUtil.isPay() && MainApp.getApp().mOrderMap.containsKey("orderId")) {
             String orderId = (String) MainApp.getApp().mOrderMap.get("orderId");
             ((ClipboardManager) MainApp.getApp().getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(
                     ClipData.newPlainText("my subscription order", orderId));

@@ -50,17 +50,6 @@ import java.util.TimeZone;
 public class CustomUtils {
     private static final String TAG = "APCustomUtils";
 
-    public static boolean isPay() {
-        return MMKVUtils.getBoolean(Contants.pay_status, false);
-    }
-
-    public static void setPay(boolean isPay) {
-        if (BuildConfig.DEBUG) {
-            DlgCtrlUtils.showToast("setPay:" + isPay);
-        }
-        MMKVUtils.putBoolean(Contants.pay_status, isPay);
-    }
-
     public static boolean isEnableBankShot() {
         return MMKVUtils.getBoolean(Contants.bank_shot, false);
     }
@@ -585,7 +574,6 @@ public class CustomUtils {
     public static void tryForceCheckVip() {
         try {
             AppState appState = MainApp.getApp().getAppState();
-            MMKVUtils.putBoolean(Contants.pay_status, false);
             appState.mIsVip = false;
         } catch (Exception e) {
            //

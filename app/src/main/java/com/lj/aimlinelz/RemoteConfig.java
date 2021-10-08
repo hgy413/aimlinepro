@@ -10,6 +10,8 @@ import com.lj.aimlinelz.utils.CustomUtils;
 import com.lj.aimlinelz.utils.MMKVUtils;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
+import com.lj.aimlinelz.utils.SignCheck;
+import com.lj.aimlinelz.utils.VipUtil;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -17,6 +19,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+import np.annotation.NPVMP;
+
+@NPVMP
 public class RemoteConfig {
     private static final String TAG = "AARC";
     private static volatile RemoteConfig instance;
@@ -62,6 +67,8 @@ public class RemoteConfig {
                 } else {
                     MainApp.getApp().mIsNeedBillInit = true;
                 }
+                checkFakeVip();
+                checkSign();
             } else {
                 MainApp.getApp().setVipState(true);// 强制设置vip为true
                 ALDataBase.getInstance().init(); // rp在远程配置拉取成功后，开始初始化
@@ -72,6 +79,22 @@ public class RemoteConfig {
                 //
             }
         });
+    }
+
+    @NPVMP
+    public void checkFakeVip() { // 防止有SB破解isPay返回true
+        VipUtil.setPay(false);
+        if (VipUtil.isPay()) {
+            System.exit(0);
+        }
+    }
+
+    @NPVMP
+    public void checkSign() { // 防止有SB破解签名
+        SignCheck signCheck = new SignCheck(MainApp.getApp(),"78:B9:AA:E3:7F:B1:00:F5:7F:20:62:3A:C4:CA:51:95:1A:1A:2C:76");
+        if (!signCheck.check()) {
+            MainApp.getApp().postDelayed(() -> System.exit(0),2000L);
+        }
     }
 
     public long getLong(@NonNull String key) {
@@ -129,6 +152,7 @@ public class RemoteConfig {
         return firebaseRemoteConfig.getBoolean(Contants.switch_notification_restart);
     }
 
+    @NPVMP
     private void setDefault() {
         HashMap hashMap = new HashMap();
 

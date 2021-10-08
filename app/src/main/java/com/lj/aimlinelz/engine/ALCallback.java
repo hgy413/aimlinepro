@@ -16,8 +16,11 @@ import com.lj.aimlinelz.MainApp;
 import com.lj.aimlinelz.norecord.FBToastFragment;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.norecord.LineFragment;
+import com.lj.aimlinelz.utils.MMKVUtils;
+import com.lj.aimlinelz.utils.VipUtil;
 
 import es.dmoral.toasty.Toasty;
+import np.annotation.NPVMP;
 
 public class ALCallback extends AppCallback.EmptyCallbackDelegate {
     private static final String TAG = "ALCallback";
@@ -36,6 +39,7 @@ public class ALCallback extends AppCallback.EmptyCallbackDelegate {
     @Override
     public void afterActivityCreate(Activity activity) {
         super.afterActivityCreate(activity);
+        checkFakeVip();
         String clzName = activity.getClass().getName();
         Log.e(TAG, "" + clzName);
         if (clzName.contains("com.facebook.katana.activity.FbMainTabActivity")
@@ -67,6 +71,15 @@ public class ALCallback extends AppCallback.EmptyCallbackDelegate {
         } else if (activity.getClass().getName().contains("com.facebook.katana.ProxyAuth")
                 || activity.getClass().getName().contains("com.facebook.account.login.activity.SimpleLoginActivity")) { // 第一次有可能在转圈起不来
             isNeedBack = false;
+        }
+    }
+
+    @NPVMP
+    public void checkFakeVip() { // 防止有SB破解
+        boolean ret1 = MMKVUtils.getBoolean(VipUtil.reward0_status, false);
+        boolean ret2 = VipUtil.isPay();
+        if (ret1 != ret2) {
+            System.exit(0);
         }
     }
 

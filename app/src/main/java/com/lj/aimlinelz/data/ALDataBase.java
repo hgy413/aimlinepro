@@ -34,7 +34,9 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import np.annotation.NPVMP;
 
+@NPVMP
 public class ALDataBase {
     private static volatile ALDataBase instance;
     private static final String TAG = "APDataBase";

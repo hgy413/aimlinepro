@@ -25,6 +25,7 @@ import com.lj.aimlinelz.utils.ReflectionUtils;
 import com.lj.aimlinelz.bill.RBillHelper;
 import com.lj.aimlinelz.utils.LooperCrashCatcher;
 import com.lj.aimlinelz.utils.MMKVUtils;
+import com.lj.aimlinelz.utils.VipUtil;
 
 import java.util.HashMap;
 
@@ -53,7 +54,7 @@ public class MainApp extends MultiDexApplication {
             isVip = true;
             MLog.e("rp", "setVipState force is true");
         }
-        CustomUtils.setPay(isVip);
+        VipUtil.setPay(isVip);
         MMKVUtils.putBoolean(Contants.bank_shot, isVip);
         mAppState.mIsVip = isVip;
         mAppState.mIsSupportRefect = isVip;
