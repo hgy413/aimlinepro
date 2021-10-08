@@ -14,7 +14,7 @@ import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.WindowManager;
 
-import com.alibaba.fastjson.JSON;
+import com.google.gson.Gson;
 import com.lj.aimlinelz.AppState;
 import com.lj.aimlinelz.MainApp;
 import com.lj.aimlinelz.RemoteConfig;
@@ -198,7 +198,7 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
                     strFrame = PadManager.get().mPadJson;
                 }
                 if (!TextUtils.isEmpty(strFrame)) {
-                    RectF rcFrame = JSON.parseObject(strFrame, RectF.class);
+                    RectF rcFrame = new Gson().fromJson(strFrame, RectF.class);
                     rcFrame.offset(-mLocation.x, -mLocation.y);
                     Log.e("pad", "from save mRect:" + mRect + " saveFrame:" + rcFrame);
                     mRect.set((int) rcFrame.left, (int) rcFrame.top, (int) rcFrame.right, (int) rcFrame.bottom);

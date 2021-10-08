@@ -2,9 +2,9 @@ package com.lj.aimlinelz.norecord;
 
 import androidx.annotation.Keep;
 
-import com.alibaba.fastjson.annotation.JSONField;
+import com.google.gson.annotations.SerializedName;
 
-@Keep
+
 public class BallData {
 
     /**
@@ -12,7 +12,7 @@ public class BallData {
      * "Rebound":{"x1":%f,"y1":%f,"x2":%f,"y2":%f}}}
      */
 
-    @JSONField(name = "Ball")
+    @SerializedName("Ball")
     private BallBean ball;
 
     public BallBean getBall() {
@@ -23,21 +23,20 @@ public class BallData {
         this.ball = ball;
     }
 
-    @Keep
     public static class BallBean {
-        @JSONField(name = "A")
+        @SerializedName("A")
         private LineBean a;
-        @JSONField(name = "B")
+        @SerializedName("B")
         private LineBean b;
-        @JSONField(name = "Rebound")
+        @SerializedName("Rebound")
         private LineBean rebound;
-        @JSONField(name = "Frame")
+        @SerializedName("Frame")
         private LineBean frame; // 左下角，右上角，形成的小矩形向内缩进了球的半径大小
-        @JSONField(name = "G")
+        @SerializedName("G")
         private LineBean g; // 母球延长线
-        @JSONField(name = "H")
+        @SerializedName("H")
         private LineBean h; // 扩展延长线, x1记录x坐标的力度, y1记录y坐标的力度， x2, y2暂时不用
-        @JSONField(name = "BallBRebound")
+        @SerializedName("BallBRebound")
         private LineBean ballBRebound;
 
         public LineBean getA() {
@@ -96,11 +95,14 @@ public class BallData {
             this.ballBRebound = ballBRebound;
         }
 
-        @Keep
         public static class LineBean {
+            @SerializedName("x1")
             private float x1;
+            @SerializedName("y1")
             private float y1;
+            @SerializedName("x2")
             private float x2;
+            @SerializedName("y2")
             private float y2;
 
             public float getX1() {
@@ -138,7 +140,6 @@ public class BallData {
             public boolean isDot() {
                 return x1 == x2 && y1 == y2;
             }
-
 
             @Override
             public String toString() {

@@ -15,11 +15,11 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.aimline.pro.BuildConfig;
-import com.alibaba.fastjson.JSON;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.ValueEventListener;
+import com.google.gson.Gson;
 import com.lj.aimlinelz.R;
 import com.lj.aimlinelz.data.ALMainData;
 import com.lj.aimlinelz.data.ALRPData;
@@ -334,7 +334,7 @@ public class DataManagerActivity extends AppCompatActivity {
                         for (DataSnapshot child: snapshot.getChildren()) {
                             String key = child.getKey();//5_2_2
                             String strJson = child.getValue(String.class);
-                            NoRecordDataEmpty data1 = JSON.parseObject(strJson, NoRecordDataEmpty.class);
+                            NoRecordDataEmpty data1 = new Gson().fromJson(strJson, NoRecordDataEmpty.class);
                             MLog.e(TAG, strJson);
                         }
                     }

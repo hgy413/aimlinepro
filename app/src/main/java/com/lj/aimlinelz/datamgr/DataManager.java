@@ -2,13 +2,13 @@ package com.lj.aimlinelz.datamgr;
 
 import androidx.annotation.NonNull;
 
-import com.alibaba.fastjson.JSON;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
+import com.google.gson.Gson;
 import com.lj.aimlinelz.data.ALMainData;
 import com.lj.aimlinelz.data.ALRPData;
 import com.lj.aimlinelz.utils.DlgCtrlUtils;
@@ -193,7 +193,7 @@ public class DataManager {
         if (isValid()) {
             MLog.e(TAG, "[trySaveNRData]");
             String strVersion = noRecordData.strVersion.replace('.', '_');
-            String strJson = JSON.toJSONString(noRecordData);
+            String strJson = new Gson().toJson(noRecordData);
             mNRDataMgr.child(strVersion).setValue(strJson).addOnSuccessListener(aVoid -> {
                 MLog.e(TAG, "[trySaveNRData] success");
                 DlgCtrlUtils.showToast("[trySaveNRData] success");
@@ -205,7 +205,7 @@ public class DataManager {
         if (isValid()) {
             MLog.e(TAG, "[trySaveNRData32]");
             String strVersion = noRecordData.strVersion.replace('.', '_');
-            String strJson = JSON.toJSONString(noRecordData);
+            String strJson = new Gson().toJson(noRecordData);
             mNRData32Mgr.child(strVersion).setValue(strJson).addOnSuccessListener(aVoid -> {
                 MLog.e(TAG, "[trySaveNRData32] success");
                 DlgCtrlUtils.showToast("[trySaveNRData32] success");

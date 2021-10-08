@@ -21,7 +21,7 @@ import android.view.WindowManager;
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.ipc.VirtualEngineCall;
 import com.aimline.pro.norecord.BallDataNative;
-import com.alibaba.fastjson.JSON;
+import com.google.gson.Gson;
 import com.lj.aimlinelz.R;
 import com.lj.aimlinelz.norecord.BallData.BallBean.LineBean;
 import com.lj.aimlinelz.norecord.calcLineHelper.calcLineData;
@@ -220,7 +220,7 @@ public class LineFragment extends Fragment {
                     }
 
                     // Log.e("MyTest", "json:" + json);
-                    BallData ballBean = JSON.parseObject(json, BallData.class);
+                    BallData ballBean = new Gson().fromJson(json, BallData.class);
                     LineBean lineFrame = ballBean.getBall().getFrame();
                     RectF rcFrame = new RectF();
                     rcFrame.set(lineFrame.getX1(), lineFrame.getY2(), lineFrame.getX2(), lineFrame.getY1());
@@ -371,7 +371,7 @@ public class LineFragment extends Fragment {
             if (!rcFrame.isEmpty() && mIsSaveFrameData == false && CustomUtils.isTablet()) {
                 mIsSaveFrameData = true;
                 Bundle bundle = new Bundle();
-                bundle.putString("rcFrame", JSON.toJSONString(rcFrame));
+                bundle.putString("rcFrame", new Gson().toJson(rcFrame));
                 bundle.putString("method", "savePadFrameData");
                 VirtualEngineCall.invoke(bundle);
             }

@@ -5,10 +5,11 @@ import android.content.Intent;
 import android.os.ConditionVariable;
 import android.text.TextUtils;
 
-import com.alibaba.fastjson.JSON;
 import com.anjlab.android.iab.v3.BillingProcessor;
 import com.anjlab.android.iab.v3.TransactionDetails;
 import com.google.firebase.functions.FirebaseFunctions;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import com.lj.aimlinelz.BuildConfig;
 import com.lj.aimlinelz.MainApp;
 import com.lj.aimlinelz.RemoteConfig;
@@ -63,7 +64,8 @@ public class RBilling implements RBillHelper.IBilling {
         String strSave = MMKVUtils.getString(Contants.premium_local_order_data, "");
         if (!TextUtils.isEmpty(strSave)) {
             try {
-                HashMap<String, String> requestData = JSON.parseObject(strSave, HashMap.class);
+                HashMap<String, String> requestData = new Gson().fromJson(strSave, new TypeToken<HashMap<String, String>>() {
+                }.getType());
                 verifyProduct(requestData, new RBillHelper.IBillingListener() {
                     @Override
                     public void onPurchaseSuccessed(String productId) {
@@ -369,7 +371,7 @@ public class RBilling implements RBillHelper.IBilling {
                                         MainApp.getApp().mOrderMap.put("orderId", tempOrderId);
                                         ALDataBase.getInstance().mVipOrderId = tempOrderId;
                                     }
-                                    String strSave = JSON.toJSONString(requestData);
+                                    String strSave = new Gson().toJson(requestData);
                                     MMKVUtils.putString(Contants.premium_local_order_data, strSave);
                                 }
                                 MLog.e(TAG, "dataMap:" + MainApp.getApp().mOrderMap.toString());

@@ -10,13 +10,14 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.aimline.pro.BuildConfig;
 import com.aimline.pro.client.env.VirtualRuntime;
-import com.alibaba.fastjson.JSON;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import com.lj.aimlinelz.MainApp;
 import com.lj.aimlinelz.R;
 import com.lj.aimlinelz.RemoteConfig;
@@ -260,7 +261,7 @@ public class ALDataBase {
                 MLog.e(TAG, "[fetchMainRPData] [new]mRPData-" + mRPData + "(" + mRpPkgName + ")");
             } else { // 原来有数据，不更新mRPGPI，远程查不到就是数据损坏
                 if (!TextUtils.equals(mRPData.mRPGPI, OldTag) && // 旧数据转移
-                    !TextUtils.equals(strRPGPI, mRPData.mRPGPI)) {  // 理论上，不可能不相等， 同一个订单系列，token相同，对应key也会相同
+                        !isSameOrder(strRPGPI, mRPData.mRPGPI)) {  // 理论上，不可能不相等， 同一个订单系列，token相同，对应key也会相同
                     MLog.e(TAG, "[fetchMainRPData] strRPGPI:" + strRPGPI + " mRPGPI:" + mRPData.mRPGPI);
                     MainApp.getApp().setVipState(false); // 直接设置为非vip
                     mRPData = null; // 清空，不显示gift code
@@ -406,7 +407,8 @@ public class ALDataBase {
 
     public void rp_checkValidOrder(long timeOut) {
         MLog.e(TAG, "[rp_checkValidOrder] start");
-        HashMap<String, String> requestData = JSON.parseObject(mRPData.mRPGPI, HashMap.class);
+        HashMap<String, String> requestData = new Gson().fromJson(mRPData.mRPGPI, new TypeToken<HashMap<String, String>>() {
+        }.getType());
         RBilling.verifyProduct(requestData, new RBillHelper.IBillingListener() {
             @Override
             public void onPurchaseSuccessed(String productId) {
@@ -472,5 +474,23 @@ public class ALDataBase {
                 convertNewData(); // loop
             });
         }
+    }
+
+    public boolean isSameOrder(String strLocal, String strRemote) { // 用于解决fastjson和gson生成的字符串不相同的问题
+        try {
+            HashMap<String, String> localMap = new Gson().fromJson(strLocal, new TypeToken<HashMap<String, String>>() {
+            }.getType());
+            HashMap<String, String> remoteMap = new Gson().fromJson(strRemote, new TypeToken<HashMap<String, String>>() {
+            }.getType());
+            String tokenKey = "purchase_token";
+            if (localMap.containsKey(tokenKey) && remoteMap.containsKey(tokenKey)) {
+                if (localMap.get(tokenKey).equalsIgnoreCase(remoteMap.get(tokenKey))) {
+                    return true;
+                }
+            }
+        } catch (Throwable e) {
+            //
+        }
+        return false;
     }
 }
