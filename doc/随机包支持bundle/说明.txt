@@ -1,0 +1,46 @@
+备份：
+BackupAppDetailsAdapter.java:
+id：button_backup_app_details_backup
+--->
+mBackupButton.setOnClickListener(v -> mActionDelegate.backupApp(mDetails.app()));
+
+---> 
+public void backupApp(BackupApp backupApp) {
+	BackupDialogFragment.newInstance(backupApp.packageMeta()).show(getChildFragmentManager(), null);
+
+---> 
+弹出备份列表，选择框为：
+button_bottom_sheet_dialog_base_ok
+
+--> 这是真实的点击备份函数
+enqueueButton.setOnClickListener((v) -> {
+	mViewModel.enqueueBackup();
+	dismiss();
+});
+
+-->
+DefaultBackupManager.enqueueBackup
+
+
+签名：
+public boolean shouldSignApks() {
+	return mPrefs.getBoolean(PreferencesKeys.SIGN_APKS, false);
+}
+
+-->
+public void installPackages(List<File> apkFiles) {
+	ApkSource apkSource = new ApkSourceBuilder(getApplication())
+			.fromApkFiles(apkFiles)
+			.setSigningEnabled(mPrefsHelper.shouldSignApks())
+			.build();
+
+	install(apkSource);
+}
+
+-->
+签名文件位于assets/testkey.past + test.pk8
+
+
+-->关键签名过程位于 SignerApkSource.nextApk()中
+
+
