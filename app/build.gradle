@@ -46,7 +46,7 @@ android {
 }
 
 stringfog {
-    key 'aimline'
+    key 'aixline'
     enable true
     implementation 'com.github.megatronking.stringfog.xor.StringFogImpl'
     fogPackages = ['com.lj.aimlinelz']
