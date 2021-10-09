@@ -61,11 +61,11 @@ andResGuard {
             "*.png",
             "*.jpg",
             "*.jpeg",
-            "*.gif",
     ]
     whiteList = [
             // for your icon
             "R.drawable.icon",
+            "R.drawable.fblogin_question",
             // for fabric
             "R.string.com.crashlytics.*",
             // for google-services
@@ -124,7 +124,6 @@ andResGuard {
             "R.bool.com.crashlytics.Trace",
             "R.string.com.crashlytics.Trace",
             "R.string.com.crashlytics.CollectCustomKeys"
-
     ]
 }
 
