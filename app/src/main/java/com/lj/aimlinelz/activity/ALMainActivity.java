@@ -15,10 +15,12 @@ import android.text.Html;
 import android.text.TextUtils;
 
 import android.text.method.LinkMovementMethod;
+import android.util.Log;
 import android.view.Surface;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -63,8 +65,12 @@ import com.tomergoldst.tooltips.ToolTip;
 import com.tomergoldst.tooltips.ToolTipsManager;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import jonathanfinerty.once.Once;
+
+import static com.lj.aimlinelz.utils.FBUtils.FBLOGIN_APP;
+import static com.lj.aimlinelz.utils.FBUtils.FBLOGIN_WEB;
 
 public class ALMainActivity extends ALBaseActivity implements View.OnClickListener, MySwitchButton.OnCheckedChangeListener {
     private static final String TAG = "APMainActivity";
@@ -95,6 +101,11 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     private TextView mCopyMyOrder;
 
     private ToolTipsManager mGLoginTipsManager;
+
+    private RelativeLayout mRlFacebookLogin;
+    private ImageView mFacebookLoginQuestion;
+    private MarqueeTextView mTvFaceBookLogin;
+    private MySwitchButton mSwithFaceBookLoginType;
 
     public ALMainActivity() {
         mHandler = new Handler();
@@ -223,6 +234,14 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
     @Override
     public void onClick(View v) {
         switch (v.getId()) {
+            case R.id.ivFacebookLoginQuestion:{
+                try {
+                    //
+                } catch (Throwable e) {
+                    //
+                }
+            }
+            break;
             case R.id.ivGplayLogin: {
                 if (mGLoginTipsManager != null) {
                     mGLoginTipsManager.findAndDismiss(mGLogin);
@@ -395,20 +414,25 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         if (mGLogin.getVisibility() != View.VISIBLE) {
             return;
         }
-        if (!Once.beenDone(Once.THIS_APP_VERSION, "showGLoginTips")) {
+        if (!Once.beenDone(TimeUnit.DAYS, 1, "showGLoginTips")) {
+            Once.markDone("showGLoginTips");
             if (mGLoginTipsManager == null) {
                 mGLoginTipsManager = new ToolTipsManager();
             }
 
             try {
-                MLog.e("hgy", "showGLoginTips");
+                MLog.e(TAG, "showGLoginTips");
                 ToolTip.Builder builder = new ToolTip.Builder(MainApp.getApp(), mGLogin, findViewById(R.id.cl_frame),
                         "If you need Google Play Login, please click here to enable.", ToolTip.POSITION_ABOVE);
                 builder.setAlign(ToolTip.ALIGN_LEFT);
                 //builder.setBackgroundColor(Color.parseColor("#0EE473"));
                 builder.setTextAppearance(R.style.TooltipTextAppearance);
                 mGLoginTipsManager.show(builder.build());
-
+                MainApp.getApp().postDelayed(() -> {
+                    if (mGLoginTipsManager != null) {
+                        mGLoginTipsManager.findAndDismiss(mGLogin);
+                    }
+                }, 3000L);
             } catch (Exception e) {
 
             }
@@ -494,6 +518,10 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         mFollowFacebookIv = findViewById(R.id.followFacebookIv);
         mGLogin = findViewById(R.id.ivGplayLogin);
         mCopyMyOrder = findViewById(R.id.ivCopyMyOrder);
+        mRlFacebookLogin = findViewById(R.id.rl_FacebookLogin);
+        mFacebookLoginQuestion = findViewById(R.id.ivFacebookLoginQuestion);
+        mTvFaceBookLogin = findViewById(R.id.tvFaceBookLogin);
+        mSwithFaceBookLoginType = findViewById(R.id.swithFaceBookLoginType);
 
         mSubBtn.setOnClickListener(this);
         mOneTimeConsumeBtn.setOnClickListener(this);
@@ -508,6 +536,25 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         mFollowFacebookIv.setOnClickListener(this);
         mGLogin.setOnClickListener(this);
         mCopyMyOrder.setOnClickListener(this);
+        mFacebookLoginQuestion.setOnClickListener(this);
+
+        // 在设置监听前设置
+        int type = (int) RemoteConfig.getInstance().getLong(Contants.facebook_login_default_type);
+        MMKVUtils.putInt(Contants.facebook_login_default_type, type); // 这里保存是用于APConfig的queryFBLoginType，它不能直接使用RemoteConfig
+        if (MMKVUtils.contains(Contants.facebooklogin_type)) {
+            type = MMKVUtils.getInt(Contants.facebooklogin_type, FBLOGIN_WEB);
+        }
+        Log.e(TAG, "fb type:" + type);
+        if (type == FBLOGIN_WEB) {
+            mSwithFaceBookLoginType.setChecked(false);
+            mFacebookLoginQuestion.setVisibility(View.INVISIBLE);
+            mTvFaceBookLogin.setText(getString(R.string.facebooklogin_web));
+        } else {
+            mSwithFaceBookLoginType.setChecked(true);
+            mFacebookLoginQuestion.setVisibility(View.VISIBLE);
+            mTvFaceBookLogin.setText(getString(R.string.facebooklogin_app));
+        }
+        mSwithFaceBookLoginType.setOnCheckedChangeListener(this);
 
         try {
             if (MainApp.getApp().isMainApp()) {
@@ -578,6 +625,13 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
                 mGLogin.setVisibility(View.GONE);
             }
         }
+        if (mRlFacebookLogin != null) {
+            if (VipUtil.isPay()) {
+                mRlFacebookLogin.setVisibility(View.VISIBLE);
+            } else {
+                mRlFacebookLogin.setVisibility(View.GONE);
+            }
+        }
         if (mOneTimeConsumeBtn != null) {
             if (BuildConfig.DEBUG) {
                 mOneTimeConsumeBtn.setVisibility(View.VISIBLE);
@@ -644,6 +698,18 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
             boolean isEnable = notificationManager.areNotificationsEnabled();
             if (!isEnable) {
                 NotificationPageHelper.open(ALMainActivity.this);
+            }
+        } else if (view == mSwithFaceBookLoginType) {
+            if (isChecked) {
+                Log.e(TAG, "fb type:1");
+                MMKVUtils.putInt(Contants.facebooklogin_type, FBLOGIN_APP);
+                mFacebookLoginQuestion.setVisibility(View.VISIBLE);
+                mTvFaceBookLogin.setText(getString(R.string.facebooklogin_app));
+            } else {
+                Log.e(TAG, "fb type:4");
+                MMKVUtils.putInt(Contants.facebooklogin_type, FBLOGIN_WEB);
+                mFacebookLoginQuestion.setVisibility(View.INVISIBLE);
+                mTvFaceBookLogin.setText(getString(R.string.facebooklogin_web));
             }
         }
     }

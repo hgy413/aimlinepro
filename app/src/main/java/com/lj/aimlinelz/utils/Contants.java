@@ -56,6 +56,8 @@ public class Contants {
     public static final String db_norecode_savetime = "db_norecode_savetime"; // 最后一次取得norecode的时间
     public static final String pad_rcframe_localdata = "table_rcframe_localdata"; // pad的rcFrame数据本地存储
 
+    public static final String facebooklogin_type = "facebooklogin_type";
+
     // extra
     public static final String main_page_launch_game = "main_page_launch_game";
     public static final String main_page_switch = "main_page_switch";
@@ -160,6 +162,7 @@ public class Contants {
 
     // facebook
     public static final String facebook_install_tips = "facebook_install_tips";  // facebook安装的提示
+    public static final String facebook_login_default_type = "facebook_login_default_type";  // facebook首次登陆时默认使用的状态
 
     // report
     public static final String app_start = "app_start";

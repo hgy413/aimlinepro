@@ -13,6 +13,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
+import static com.lj.aimlinelz.utils.FBUtils.FBLOGIN_WEB;
+
 public class ALConfig extends  VirtualEngineCallback.EmptyDelegate {
     private static final String TAG = "APConfig";
     @Override
@@ -37,6 +39,10 @@ public class ALConfig extends  VirtualEngineCallback.EmptyDelegate {
         if (method.equals("savePadFrameData")) {
             savePadFrameData(param);
         }
+        if (method.equals("queryFBLoginType")) {
+            Bundle bundle = queryFBLoginType(param);
+            if (bundle != null) return bundle;
+        }
         return super.invokeFromAnyWhere(param);
     }
 
@@ -50,6 +56,21 @@ public class ALConfig extends  VirtualEngineCallback.EmptyDelegate {
         } catch (Exception e) {
             //
         }
+    }
+
+    private Bundle queryFBLoginType(Bundle param) {
+        Bundle bundle = new Bundle();
+        try {
+            int type = (int) MMKVUtils.getInt(Contants.facebook_login_default_type, FBLOGIN_WEB);
+            if (MMKVUtils.contains(Contants.facebooklogin_type)) {
+                type = MMKVUtils.getInt(Contants.facebooklogin_type, FBLOGIN_WEB);
+            }
+            bundle.putInt(Contants.facebooklogin_type, type);
+        } catch (Throwable e) {
+            //
+        }
+
+        return bundle;
     }
 
     private Bundle getNoRecordCtrl(Bundle param) {

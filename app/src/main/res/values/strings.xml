@@ -176,4 +176,7 @@
     <string name="enable">Enable</string>
 
     <string name="facebook_install_tips">facebook has closed the web login method,To support facebook login, please click &lt;font color=#165ae5&gt;CONTINUE&lt;/font&gt; Install facebook first</string>
+
+    <string name="facebooklogin_web">FaceBook Login(Web Method)</string>
+    <string name="facebooklogin_app">FaceBook Login(App Method)</string>
 </resources>

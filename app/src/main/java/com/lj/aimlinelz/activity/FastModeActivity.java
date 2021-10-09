@@ -21,6 +21,8 @@ import com.lj.aimlinelz.view.MarqueeTextView;
 import com.tomergoldst.tooltips.ToolTip;
 import com.tomergoldst.tooltips.ToolTipsManager;
 
+import java.util.concurrent.TimeUnit;
+
 import jonathanfinerty.once.Once;
 
 public class FastModeActivity extends AppCompatActivity implements View.OnClickListener {
@@ -76,7 +78,7 @@ public class FastModeActivity extends AppCompatActivity implements View.OnClickL
 
 
     public void showSpeedModeGLoginTips() {
-        if (!Once.beenDone(Once.THIS_APP_VERSION, "showSpeedModeGLoginTips")) {
+        if (!Once.beenDone(TimeUnit.DAYS, 1, "showSpeedModeGLoginTips")) {
             Once.markDone("showSpeedModeGLoginTips");
             if (mGLoginTipsManager == null) {
                 mGLoginTipsManager = new ToolTipsManager();

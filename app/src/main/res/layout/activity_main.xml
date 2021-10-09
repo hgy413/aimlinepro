@@ -150,7 +150,7 @@
         android:layout_marginBottom="10dp"
         android:background="@drawable/white_rect"
         android:orientation="vertical"
-        app:layout_constraintBottom_toTopOf="@id/start_game_btn"
+        app:layout_constraintBottom_toTopOf="@id/rl_FacebookLogin"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/ll_top">
@@ -367,6 +367,62 @@
                 android:textColor="#fff" />
         </ScrollView>
     </LinearLayout>
+
+    <RelativeLayout
+        android:id="@+id/rl_FacebookLogin"
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:layout_marginBottom="10dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toTopOf="@+id/start_game_btn"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <ImageView
+            android:id="@+id/ivFacebookLoginQuestion"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_alignParentLeft="true"
+            android:layout_marginLeft="16dp"
+            android:layout_marginRight="16dp"
+            android:text="how to login facebook login?"
+            android:visibility="invisible"
+            android:src="@drawable/gplay_question" />
+
+        <com.lj.aimlinelz.view.MarqueeTextView
+            android:id="@+id/tvFaceBookLogin"
+            android:layout_weight="1"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_toRightOf="@id/ivFacebookLoginQuestion"
+            android:layout_toLeftOf="@id/swithFaceBookLoginType"
+            android:layout_marginRight="16dp"
+            android:text="@string/facebooklogin_web"
+            android:textColor="@color/light_golden"
+            android:ellipsize="marquee"
+            android:focusable="true"
+            android:singleLine="true"
+            android:textSize="12sp" />
+
+        <com.lj.aimlinelz.view.MySwitchButton
+            android:id="@+id/swithFaceBookLoginType"
+            android:layout_width="48dp"
+            android:layout_height="24dp"
+            android:layout_centerVertical="true"
+            android:layout_marginRight="10dp"
+            app:sb_background="#ff27282b"
+            app:sb_border_width="0dp"
+            app:sb_button_color="#eeeeee"
+            app:sb_checked="false"
+            app:sb_checked_color="#FFC107"
+            app:sb_checkline_width="0dp"
+            app:sb_show_indicator="false"
+            app:sb_uncheck_color="#ff27282b"
+            app:sb_uncheckcircle_width="0dp"
+            android:layout_alignParentRight="true" />
+    </RelativeLayout>
 
     <ImageView
         android:id="@+id/ivGplayLogin"

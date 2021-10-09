@@ -81,4 +81,11 @@ public class MMKVUtils {
         }
         return false;
     }
+
+    public static boolean contains(String key) {
+        if (null != mmkv) {
+            return mmkv.contains(key);
+        }
+        return false;
+    }
 }

@@ -47,6 +47,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
 
+import static com.lj.aimlinelz.utils.FBUtils.FBLOGIN_APP;
+import static com.lj.aimlinelz.utils.FBUtils.FBLOGIN_WEB;
+
 public class CustomUtils {
     private static final String TAG = "APCustomUtils";
 
@@ -774,6 +777,9 @@ public class CustomUtils {
     }
 
     public static boolean checkFacebookEnv(Activity activity) {
+        if (MMKVUtils.getInt(Contants.facebooklogin_type, FBLOGIN_WEB) != FBLOGIN_APP) {
+            return true;
+        }
         boolean isFBInstall = CustomUtils.isAppInstalled(activity,  Contants.FACEBOOK_PKGNAME);
         if (!isFBInstall) {
             DlgCtrlUtils.tryShowFaceBookInstall(activity, view -> {
