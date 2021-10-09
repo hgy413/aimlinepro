@@ -12,15 +12,20 @@ import androidx.annotation.Nullable;
 import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.core.AppCallback;
 import com.aimline.pro.client.ipc.VActivityManager;
+import com.aimline.pro.helper.utils.Reflect;
 import com.lj.aimlinelz.MainApp;
 import com.lj.aimlinelz.norecord.FBToastFragment;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.norecord.LineFragment;
+import com.lj.aimlinelz.utils.FBUtils;
 import com.lj.aimlinelz.utils.MMKVUtils;
 import com.lj.aimlinelz.utils.VipUtil;
 
 import es.dmoral.toasty.Toasty;
 import np.annotation.NPVMP;
+
+import static com.lj.aimlinelz.utils.FBUtils.FBLOGIN_APP;
+import static com.lj.aimlinelz.utils.FBUtils.FBLOGIN_WEB;
 
 public class ALCallback extends AppCallback.EmptyCallbackDelegate {
     private static final String TAG = "ALCallback";
@@ -28,6 +33,18 @@ public class ALCallback extends AppCallback.EmptyCallbackDelegate {
     public void beforeActivityCreate(Activity activity) {
         super.beforeActivityCreate(activity);
         if (PClient.get().getCurrentApplication().getPackageName().equals(Contants.EBALL_PKGNAME)) {
+            if (activity.getClass().getCanonicalName().equals("com.facebook.FacebookActivity")) {
+                try {
+                    Bundle bundle = activity.getIntent().getBundleExtra("com.facebook.LoginFragment:Request");
+                    Object request = bundle.getParcelable("request");
+                    Object loginBehavior = Reflect.on(request).get("loginBehavior");
+                    int type = FBUtils.queryFBLoginType();
+                    Log.e(TAG, "fb type:" + type);
+                    Reflect.on(request).set("loginBehavior", loginBehavior.getClass().getEnumConstants()[type]);
+                } catch (Throwable e) {
+                    //
+                }
+            }
             if (activity.getClass().getCanonicalName().equals("com.miniclip.eightballpool.EightBallPoolActivity")) {
                 ALHelper.AimHook(PClient.get().getClassLoader());
             }
@@ -35,42 +52,57 @@ public class ALCallback extends AppCallback.EmptyCallbackDelegate {
         ActivityBindServiceHook.bindEngineService(activity);
     }
 
+    @Override
+    public void afterActivityResume(Activity activity) {
+        super.afterActivityResume(activity);
+        if (PClient.get().getCurrentApplication().getPackageName().equals(Contants.EBALL_PKGNAME)) {
+            if (activity.getClass().getName().equals("com.facebook.FacebookActivity")) {
+                if (FBUtils.queryFBLoginType() == FBLOGIN_WEB) {
+                    MainApp.getApp().postDelayed(() -> FBUtils.loopCheckFaceBookLogin(activity), 200L);
+                }
+            }
+        }
+    }
+
     private boolean isNeedBack = true;
     @Override
     public void afterActivityCreate(Activity activity) {
         super.afterActivityCreate(activity);
         checkFakeVip();
-        String clzName = activity.getClass().getName();
-        Log.e(TAG, "" + clzName);
-        if (clzName.contains("com.facebook.katana.activity.FbMainTabActivity")
-                || activity.getClass().getName().contains("com.facebook.katana.gdp.ProxyAuthDialog")) {
-            activity.getWindow().getDecorView().postDelayed(() -> activity.getFragmentManager()
-                    .beginTransaction().add(android.R.id.content,
-                            new FBToastFragment(), "FBToastFragment").commitAllowingStateLoss(), 2000);
+        String actName = activity.getClass().getName();
+        if (FBUtils.queryFBLoginType() == FBLOGIN_APP) { // app登陆
+            if (actName.contains("com.facebook.katana.activity.FbMainTabActivity")
+                    || actName.contains("com.facebook.katana.gdp.ProxyAuthDialog")) {
+                activity.getWindow().getDecorView().postDelayed(() -> activity.getFragmentManager()
+                        .beginTransaction().add(android.R.id.content,
+                                new FBToastFragment(), "ToastFragment").commitAllowingStateLoss(), 2000);
 
-            if (clzName.contains("com.facebook.katana.activity.FbMainTabActivity")) {
-                VActivityManager.get().restartApp(Contants.EBALL_PKGNAME, 0);
+                if (actName.contains("com.facebook.katana.activity.FbMainTabActivity")) {
+                    VActivityManager.get().restartApp(Contants.EBALL_PKGNAME, 0);
+                }
+            } else if (actName.contains("com.facebook.FacebookActivity")) {
+                isNeedBack = true; // 第一次有可能在转圈起不来, 记录有没有到下一步
+                MainApp.getApp().postDelayed(() -> {
+                    try {
+                        if (isNeedBack && !activity.isDestroyed()) {
+                            Log.e(TAG, " onBackPressed");
+                            Toasty.success(MainApp.getApp(), "Please Click 'Login with Facebook Button' Again!!").show();
+                            activity.onBackPressed();
+                        }
+                    } catch (Throwable e) {
+                        //
+                    }
+                }, 10000L);
+            } else if (actName.contains("com.facebook.katana.ProxyAuth")
+                    || actName.contains("com.facebook.account.login.activity.SimpleLoginActivity")) { // 第一次有可能在转圈起不来
+                isNeedBack = false;
             }
-        } else if (clzName.contains("com.miniclip.eightballpool.EightBallPoolActivity")) {
+        }
+
+        if (actName.contains("com.miniclip.eightballpool.EightBallPoolActivity")) {
             activity.getFragmentManager()
                     .beginTransaction().add(android.R.id.content,
                     new LineFragment(), "LineFragment").commitAllowingStateLoss();
-        }else if (activity.getClass().getName().contains("com.facebook.FacebookActivity")) {
-            isNeedBack = true; // 第一次有可能在转圈起不来, 记录有没有到下一步
-            MainApp.getApp().postDelayed(() -> {
-                try {
-                    if (isNeedBack && !activity.isDestroyed()) { // 这里isNeedBack一直为true，先不管了
-                        Log.e(TAG, " onBackPressed");
-                        Toasty.success(MainApp.getApp(), "Please Click 'Login with Facebook Button' Again!!").show();
-                        activity.onBackPressed();
-                    }
-                } catch (Throwable e) {
-                    //
-                }
-            }, 10000L);
-        } else if (activity.getClass().getName().contains("com.facebook.katana.ProxyAuth")
-                || activity.getClass().getName().contains("com.facebook.account.login.activity.SimpleLoginActivity")) { // 第一次有可能在转圈起不来
-            isNeedBack = false;
         }
     }
 
