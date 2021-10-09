@@ -177,6 +177,9 @@
 
     <string name="facebook_install_tips">facebook has closed the web login method,To support facebook login, please click &lt;font color=#165ae5&gt;CONTINUE&lt;/font&gt; Install facebook first</string>
 
-    <string name="facebooklogin_web">FaceBook Login(Web Method)</string>
-    <string name="facebooklogin_app">FaceBook Login(App Method)</string>
+    <string name="facebooklogin_quest">Facebook Login(App Method) is more stable and is not limited</string>
+    <string name="facebooklogin_quest1">1.You may need click \"Login with Facebook\" multiple times to display Facebook login interface</string>
+    <string name="facebooklogin_quest2">2.How to solve \"You Can\'t Use This Feature Right Now\"?</string>
+    <string name="facebooklogin_web">Facebook Login(Web Method)</string>
+    <string name="facebooklogin_app">Facebook Login(App Method)</string>
 </resources>

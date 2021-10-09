@@ -236,7 +236,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         switch (v.getId()) {
             case R.id.ivFacebookLoginQuestion:{
                 try {
-                    //
+                    DlgCtrlUtils.tryShowFBLoginQustion(this);
                 } catch (Throwable e) {
                     //
                 }

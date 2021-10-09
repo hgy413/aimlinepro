@@ -48,6 +48,19 @@ public class DlgCtrlUtils {
         showToast(text, 80, 1);
     }
 
+    public static void tryShowFBLoginQustion(Activity activity) {
+        try {
+            DlgCtrlUtils.showMiddleDialog(activity, R.layout.dialog_fblogin_question, (dialog, view) -> {
+                Button buttonLeft = view.findViewById(R.id.buttonLeft);
+                buttonLeft.setOnClickListener(view12 -> {
+                    dialog.dismiss();
+                });
+            });
+        } catch (Throwable e) {
+            //
+        }
+    }
+
     public static void tryShowGPlayQustion(Activity activity) {
         try {
             DlgCtrlUtils.showMiddleDialog(activity, R.layout.dialog_gplay_question, (dialog, view) -> {
