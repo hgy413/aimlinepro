@@ -222,6 +222,21 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
         boolean multipleTask = newTask && containFlags(intent, Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
         boolean reorderToFront = containFlags(intent, Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
         boolean singleTop = containFlags(intent, Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        boolean forwardResult = containFlags(intent, Intent.FLAG_ACTIVITY_FORWARD_RESULT);
+
+        if (forwardResult) { // myfb
+            if (sourceRecord != null && sourceRecord.resultTo != null) {
+                ActivityRecord forwardTo = findActivityByToken(userId, sourceRecord.resultTo);
+                if (forwardTo != null) {
+                    mLauncherFlags |= Intent.FLAG_ACTIVITY_FORWARD_RESULT; // https://juejin.cn/post/6844903660661522445
+                    resultTo = forwardTo.token;
+                } else {
+                    VLog.e(TAG, "forwardResult failed: " + intent);
+                }
+            } else {
+                VLog.e(TAG, "forwardResult failed: " + intent);
+            }
+        }
 
         if ((info.flags & ActivityInfo.FLAG_EXCLUDE_FROM_RECENTS) != 0
                 || containFlags(intent, Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)) {
@@ -743,24 +758,23 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
         }
     }
 
-    ComponentName getCallingActivity(int userId, IBinder token) {
-        synchronized (mHistory) {
-            ActivityRecord r = findActivityByToken(userId, token);
-            if (r != null) {
-                return r.caller != null ? r.caller : r.component;
-            }
+    // myfb
+    private ActivityRecord getCallingRecordLocked(int userId, IBinder token) {
+        ActivityRecord r = findActivityByToken(userId, token);
+        if (r == null) {
             return null;
         }
+        return findActivityByToken(userId, r.resultTo);
     }
 
-    public String getCallingPackage(int userId, IBinder token) {
-        synchronized (mHistory) {
-            ActivityRecord r = findActivityByToken(userId, token);
-            if (r != null) {
-                return r.caller != null ? r.caller.getPackageName() : "android";
-            }
-            return "android";
-        }
+    ComponentName getCallingActivity(int userId, IBinder token) {
+        ActivityRecord r = getCallingRecordLocked(userId, token);
+        return r != null ? r.component : null;
+    }
+
+    String getCallingPackage(int userId, IBinder token) {
+        ActivityRecord r = getCallingRecordLocked(userId, token);
+        return r != null ? r.info.packageName : null;
     }
 
     AppTaskInfo getTaskInfo(int taskId) {

@@ -61,6 +61,8 @@ import mirror.android.content.pm.ParceledListSlice;
  */
 @SuppressWarnings("unused")
 class MethodProxies {
+    private static final int MATCH_FACTORY_ONLY = 0x00200000;
+    private static final int MATCH_ANY_USER = 0x00400000;
 
     static class FreeStorage extends MethodProxy {
 
@@ -1592,33 +1594,30 @@ class MethodProxies {
 
     // lds
     @TargetApi(26)
-    static class GetSharedLibraries extends MethodProxy {
-        private static final String TAG = "VPM";
-
-        @Override
-        public Object call(Object who, Method method, Object[] args) throws Throwable {
-            int v0 = ArrayUtils.indexOf(args, String.class, 0);
-            if (v0 >= 0) {
-                String v3 = (String) args[v0];
-                args[v0] = PCore.get().getHostPkg();
-                VLog.v(TAG, "getSharedLibraries callingPackage " + v3, new Object[0]);
-            }
-
-            int v0_1 = ArrayUtils.indexOf(args, Integer.class, 0);
-            if (v0_1 >= 0) {
-                VLog.v(TAG, " getSharedLibraries flags 0x%x", (Integer) args[v0_1]);
-                args[v0_1] = (int) (0xFFBFFFFF & ((Integer) args[v0_1]));
-            }
-
-            return method.invoke(who, args);
-        }
+    static class GetSharedLibraries extends MethodProxy { // myfb
 
         @Override
         public String getMethodName() {
             return "getSharedLibraries";
         }
-    }
 
+        @Override
+        public Object call(Object who, Method method, Object... args) throws Throwable {
+            int flags = (int) args[1];
+            if ((flags & MATCH_ANY_USER) != 0) {
+                flags &= ~MATCH_ANY_USER;
+                args[1] = flags;
+            }
+            args[0] = getHostPkg();
+
+            return method.invoke(who, args);
+        }
+
+        @Override
+        public boolean isEnable() {
+            return isAppProcess();
+        }
+    }
     // 4.0.2
     static class DeletePackageAsUser extends DeletePackage {
         @Override

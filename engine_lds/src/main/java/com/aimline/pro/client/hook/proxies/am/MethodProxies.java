@@ -555,6 +555,9 @@ public class MethodProxies {
             String pkg = intent.getPackage();
             if (pkg != null && !isAppPkg(pkg)) {
                 ProxyFCPUriCompat.get().fakeFileUri(intent); // 4.0.2
+                if (BuildCompat.isR() && "android.content.pm.action.REQUEST_PERMISSIONS".equals(intent.getAction())) { // myfb
+                    args[intentIndex - 2] = getHostPkg();
+                }
                 return method.invoke(who, args);
             }
 
