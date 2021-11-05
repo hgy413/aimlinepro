@@ -71,16 +71,7 @@ public class ALCallback extends AppCallback.EmptyCallbackDelegate {
         checkFakeVip();
         String actName = activity.getClass().getName();
         if (FBUtils.queryFBLoginType() == FBLOGIN_APP) { // app登陆
-            if (actName.contains("com.facebook.katana.activity.FbMainTabActivity")
-                    || actName.contains("com.facebook.katana.gdp.ProxyAuthDialog")) {
-                activity.getWindow().getDecorView().postDelayed(() -> activity.getFragmentManager()
-                        .beginTransaction().add(android.R.id.content,
-                                new FBToastFragment(), "ToastFragment").commitAllowingStateLoss(), 2000);
-
-                if (actName.contains("com.facebook.katana.activity.FbMainTabActivity")) {
-                    VActivityManager.get().restartApp(Contants.EBALL_PKGNAME, 0);
-                }
-            } else if (actName.contains("com.facebook.FacebookActivity")) {
+            if (actName.contains("com.facebook.FacebookActivity")) {
                 isNeedBack = true; // 第一次有可能在转圈起不来, 记录有没有到下一步
                 MainApp.getApp().postDelayed(() -> {
                     try {

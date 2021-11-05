@@ -117,7 +117,6 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         StatusBarUtil.setTranslucent(this);
         setContentView(R.layout.activity_main);
         MainApp.getApp().mMainActivity = this;
-        FBUtils.initFBook();
         initView();
         PadManager.get().initPad();
         reflashUI();
@@ -702,6 +701,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         } else if (view == mSwithFaceBookLoginType) {
             if (isChecked) {
                 Log.e(TAG, "fb type:1");
+                FBUtils.initFBook();
                 MMKVUtils.putInt(Contants.facebooklogin_type, FBLOGIN_APP);
                 mFacebookLoginQuestion.setVisibility(View.VISIBLE);
                 mTvFaceBookLogin.setText(getString(R.string.facebooklogin_app));
