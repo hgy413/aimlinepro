@@ -16,6 +16,7 @@ public class AppState extends BaseObservable {
     public boolean mIsDrawGuideLineOk;
     public boolean mIsRemoteLoad;
     public boolean mIsUseAI; // 是否使用AI识别，在虚拟化，并开了fullmode时不使用AI识别
+    public boolean mIsDisableAI; // 是否禁用AI识别，在虚拟化时，如果禁用AI识别，就不需要申请录屏权限了
     public int miCurrentStartType; // 当前正在使用的启动方式
 
     public AppState() {
@@ -29,6 +30,7 @@ public class AppState extends BaseObservable {
         mIsDrawGuideLineOk = false;
         mIsRemoteLoad = false;
         mIsUseAI = true;
+        mIsDisableAI = false;
         miCurrentStartType = 0;
     }
 

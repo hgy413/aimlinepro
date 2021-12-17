@@ -1,0 +1,11 @@
+class com.hj.assistpro.RemoteConfig
+class com.hj.assistpro.cmd.proxy.RBillProxy
+class com.hj.assistpro.config.RBeanParse
+class com.hj.assistpro.data.APDataBase
+class com.hj.assistpro.norecord.calcLineHelper
+class com.hj.assistpro.norecord.CarromcalcLineHelper
+class com.hj.assistpro.norecord.StrikerCollision
+class com.hj.assistpro.utils.LinkUtil
+class com.hj.assistpro.utils.MtCheck
+class com.hj.assistpro.utils.SignCheck
+class com.hj.assistpro.utils.VipUtil

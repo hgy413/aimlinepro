@@ -70,7 +70,7 @@ public class RemoteConfig {
                 checkFakeVip();
                 checkSign();
             } else {
-                MainApp.getApp().setVipState(true);// 强制设置vip为true
+                VipUtil.setVipState(true);// 强制设置vip为true
                 ALDataBase.getInstance().init(); // rp在远程配置拉取成功后，开始初始化
             }
             try {

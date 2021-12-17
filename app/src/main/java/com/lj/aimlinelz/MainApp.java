@@ -32,9 +32,11 @@ import java.util.HashMap;
 import jonathanfinerty.once.Once;
 import np.annotation.NPVMP;
 
+import static com.lj.aimlinelz.utils.VipUtil.setVipState;
+
 public class MainApp extends MultiDexApplication {
     private static volatile MainApp sApp;
-    private volatile AppState mAppState;
+    public volatile AppState mAppState;
     private Handler mHandler;
     public  Handler mGameLoopHandler;
     public ALMainActivity mMainActivity;
@@ -49,36 +51,7 @@ public class MainApp extends MultiDexApplication {
         return mAppState;
     }
 
-    @NPVMP
-    public void setVipState(boolean isVip) {
-        if (!isMainApp()) {
-            isVip = true;
-            MLog.e("rp", "setVipState force is true");
-        }
-        VipUtil.setPay(isVip);
-        MMKVUtils.putBoolean(Contants.bank_shot, isVip);
-        mAppState.mIsVip = isVip;
-        mAppState.mIsSupportRefect = isVip;
-        MMKVUtils.putBoolean(Contants.lengthen_trackline, true);
-        mAppState.mIsEnableTraceline = true;
-        mAppState.mIsSupportThreeLines = CustomUtils.isEnableThreeLines(); // 原来开启就开启，不受vip强设置
-        if (isVip) {
-            CustomUtils.setGuideLineStyle(Contants.normal);
-        } else {
-            CustomUtils.setGuideLineStyle(Contants.thin);
-        }
-        CustomUtils.updateGuideLineStyleAndState(isVip);
-        if (isVip) { // 仅在VIP时，才尝试拉取数据库内容
-            ALDataBase.getInstance().init();
-        }
-        try {
-            if (mMainActivity != null) {
-                mMainActivity.reflashUI();
-            }
-        } catch (Throwable e) {
-            //
-        }
-    }
+
 
     public void post(Runnable runable) {
         synchronized (this) {

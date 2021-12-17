@@ -206,7 +206,7 @@ public class ALManager {
             //
         }
         Result result = new Result();
-        Set<String> abiList = NativeLibraryHelperCompat.getSupportAbiList(apkPath);
+        Set<String> abiList = NativeLibraryHelperCompat.getPackageAbiList(apkPath);
         if (abiList.isEmpty()) {
             result.support64bit = true;
             result.support32bit = true;

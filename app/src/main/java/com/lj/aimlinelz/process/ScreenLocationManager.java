@@ -5,6 +5,7 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.Point;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Message;
 import android.text.TextUtils;
@@ -520,6 +521,9 @@ public class ScreenLocationManager {
         mLayoutParams.flags = 312;
         mLayoutParams.type = WindowManagerUtils.getType();
         mLayoutParams.gravity = 0x800033;
+        if (Build.VERSION.SDK_INT >= 31) {
+            mLayoutParams.alpha = 0.55f;
+        }
         mLayoutParams.x = 0;
         mLayoutParams.y = 0;
         mLayoutParams.width = InspectionWindowRender.size;

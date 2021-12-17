@@ -363,7 +363,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
                         if (BuildConfig.DEBUG) {
                             DlgCtrlUtils.showToast("永久VIP消耗：isVip：" + isVip);
                         }
-                        MainApp.getApp().setVipState(isVip);
+                        VipUtil.setVipState(isVip);
                         reflashUI();
                     }
                 });

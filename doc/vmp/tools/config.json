@@ -1,0 +1,11 @@
+{
+    "abi":{
+        "armeabi-v7a":true,
+        "arm64-v8a":true,
+        "x86":false,
+        "x86_64":false
+    },
+    "ndk": {
+        "os_name":"windows-x86_64" 
+    }
+}

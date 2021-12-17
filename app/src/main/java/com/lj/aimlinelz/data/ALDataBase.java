@@ -29,6 +29,7 @@ import com.lj.aimlinelz.utils.CustomUtils;
 import com.lj.aimlinelz.utils.DlgCtrlUtils;
 import com.lj.aimlinelz.utils.MLog;
 import com.lj.aimlinelz.utils.MMKVUtils;
+import com.lj.aimlinelz.utils.VipUtil;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -200,7 +201,7 @@ public class ALDataBase {
                 mMainData.mMainMap.put(mAndroidId, Contants.MAIN_PKGNAME);
             } else {
                 if (mMainData.mIsBlack) {
-                    MainApp.getApp().setVipState(false); // 直接设置为非vip
+                    VipUtil.setVipState(false); // 直接设置为非vip
                     DlgCtrlUtils.showToast(MainApp.getApp().getString(R.string.black_tip));
                     MainApp.getApp().postDelayed(() -> {
                         System.exit(0);
@@ -251,7 +252,7 @@ public class ALDataBase {
             String strRPGPI = MMKVUtils.getString(Contants.premium_local_order_data, "");
             if (TextUtils.isEmpty(strRPGPI)) { // 理论上，不可能为空
                 MLog.e(TAG, "[fetchMainRPData] strRPGPI is empty");
-                MainApp.getApp().setVipState(false); // 直接设置为非vip
+                VipUtil.setVipState(false); // 直接设置为非vip
                 mRPData = null; // 清空，不显示gift code
                 return;
             }
@@ -266,7 +267,7 @@ public class ALDataBase {
                 if (!TextUtils.equals(mRPData.mRPGPI, OldTag) && // 旧数据转移
                         !isSameOrder(strRPGPI, mRPData.mRPGPI)) {  // 理论上，不可能不相等， 同一个订单系列，token相同，对应key也会相同
                     MLog.e(TAG, "[fetchMainRPData] strRPGPI:" + strRPGPI + " mRPGPI:" + mRPData.mRPGPI);
-                    MainApp.getApp().setVipState(false); // 直接设置为非vip
+                    VipUtil.setVipState(false); // 直接设置为非vip
                     mRPData = null; // 清空，不显示gift code
                     return;
                 }
