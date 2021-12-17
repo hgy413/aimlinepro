@@ -68,7 +68,6 @@ public class ALCallback extends AppCallback.EmptyCallbackDelegate {
     @Override
     public void afterActivityCreate(Activity activity) {
         super.afterActivityCreate(activity);
-        checkFakeVip();
         String actName = activity.getClass().getName();
         if (FBUtils.queryFBLoginType() == FBLOGIN_APP) { // app登陆
             if (actName.contains("com.facebook.FacebookActivity")) {
@@ -94,15 +93,6 @@ public class ALCallback extends AppCallback.EmptyCallbackDelegate {
             activity.getFragmentManager()
                     .beginTransaction().add(android.R.id.content,
                     new LineFragment(), "LineFragment").commitAllowingStateLoss();
-        }
-    }
-
-    @NPVMP
-    public void checkFakeVip() { // 防止有SB破解
-        boolean ret1 = MMKVUtils.getBoolean(VipUtil.reward0_status, false);
-        boolean ret2 = VipUtil.isPay();
-        if (ret1 != ret2) {
-            System.exit(0);
         }
     }
 
