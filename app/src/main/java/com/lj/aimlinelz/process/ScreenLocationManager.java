@@ -13,6 +13,7 @@ import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
 
+import com.aimline.pro.helper.compat.BuildCompat;
 import com.lj.aimlinelz.MainApp;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.CustomUtils;
@@ -521,7 +522,7 @@ public class ScreenLocationManager {
         mLayoutParams.flags = 312;
         mLayoutParams.type = WindowManagerUtils.getType();
         mLayoutParams.gravity = 0x800033;
-        if (Build.VERSION.SDK_INT >= 31) {
+        if (BuildCompat.isS()) {
             mLayoutParams.alpha = 0.55f;
         }
         mLayoutParams.x = 0;

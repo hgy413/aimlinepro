@@ -15,6 +15,7 @@ import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.WindowManager;
 
+import com.aimline.pro.helper.compat.BuildCompat;
 import com.google.gson.Gson;
 import com.lj.aimlinelz.AppState;
 import com.lj.aimlinelz.MainApp;
@@ -120,7 +121,7 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
         mLayoutParams.type = WindowManagerUtils.getType();
         mLayoutParams.format = PixelFormat.RGBA_8888;
         mLayoutParams.gravity = 0x800033;
-        if (Build.VERSION.SDK_INT >= 31) {
+        if (BuildCompat.isS()) {
             mLayoutParams.alpha = 0.55f;
         }
         mLayoutParams.width = mWidthPixels - mBallSize * 2;
@@ -1250,11 +1251,11 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
 
     private void setLineWidth(String lineType) {
         if (lineType.equalsIgnoreCase(Contants.thick)) {
-            mLinePaint.setStrokeWidth(getResources().getDisplayMetrics().density * (float) RemoteConfig.getInstance().getLong(Contants.line_width));
+            mLinePaint.setStrokeWidth(getResources().getDisplayMetrics().density * (float) RemoteConfig.getInstance().getLong(Contants.line_width) * (BuildCompat.isS() ? 1.5f : 1.0f));
         } else if (lineType.equalsIgnoreCase(Contants.normal)) {
-            mLinePaint.setStrokeWidth(getResources().getDisplayMetrics().density * 1.0f);
+            mLinePaint.setStrokeWidth(getResources().getDisplayMetrics().density * 1.0f * (BuildCompat.isS() ? 1.5f : 1.0f));
         } else {
-            mLinePaint.setStrokeWidth(1f);
+            mLinePaint.setStrokeWidth(1f * (BuildCompat.isS() ? 1.5f : 1.0f));
         }
     }
 
