@@ -30,7 +30,8 @@ import com.lj.aimlinelz.utils.VipUtil;
 import java.util.HashMap;
 
 import jonathanfinerty.once.Once;
-import np.annotation.NPVMP;
+
+
 
 import static com.lj.aimlinelz.utils.VipUtil.setVipState;
 
@@ -50,7 +51,6 @@ public class MainApp extends MultiDexApplication {
     public AppState getAppState() {
         return mAppState;
     }
-
 
 
     public void post(Runnable runable) {
@@ -171,27 +171,6 @@ public class MainApp extends MultiDexApplication {
         ALinely.start(this);
         Once.initialise(this);
         LooperCrashCatcher.start();
-    }
-
-    @NPVMP
-    public synchronized void InitBilling() {
-        RBillHelper.IBillingListener listener = new RBillHelper.IBillingListener() {
-            @Override
-            public void onPurchaseSuccessed(String productId) {
-                String skuName = productId;
-                if (BuildConfig.DEBUG) {
-                    DlgCtrlUtils.showToast("购买回调：" + skuName);
-                }
-                setVipState(true);
-            }
-
-            @Override
-            public void onVipCheck(boolean isVip) {
-                setVipState(isVip);
-            }
-        };
-        RBillHelper.getBill().setBillingListener(listener);
-        RBillHelper.getBill().initBill();
     }
 
     public boolean isMainApp() {

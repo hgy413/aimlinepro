@@ -186,7 +186,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         tryShowPayInfo();
         if (MainApp.getApp().mIsNeedBillInit) {
             MainApp.getApp().mIsNeedBillInit = false;
-            MainApp.getApp().InitBilling();
+            VipUtil.InitBilling();
         }
         super.onResume();
         if (mIsTryPremium) {

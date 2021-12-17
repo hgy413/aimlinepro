@@ -21,9 +21,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-import np.annotation.NPVMP;
-
-@NPVMP
 public class RemoteConfig {
     private static final String TAG = "AARC";
     private static volatile RemoteConfig instance;
@@ -67,7 +64,7 @@ public class RemoteConfig {
             if (MainApp.getApp().isMainApp()) {
                 CustomUtils.tryForceCheckVip();
                 if (MainApp.getApp().mMainActivity != null) {
-                    MainApp.getApp().InitBilling();
+                    VipUtil.InitBilling();
                 } else {
                     MainApp.getApp().mIsNeedBillInit = true;
                 }

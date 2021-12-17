@@ -34,8 +34,6 @@ import com.lj.aimlinelz.utils.ReportUtils;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import np.annotation.NPVMP;
-
 import static com.aimline.pro.server.pm.PackageSetting.FLAG_RUN_32BIT;
 import static com.aimline.pro.server.pm.PackageSetting.FLAG_RUN_64BIT;
 import static com.aimline.pro.server.pm.PackageSetting.FLAG_RUN_BOTH_32BIT_64BIT;
@@ -54,7 +52,6 @@ public class ALManager {
         return instance;
     }
 
-    @NPVMP
     public boolean startGameInVbox(ALMainActivity activity) {
         if (!CustomUtils.checkFacebookEnv(activity)) {
             return false;

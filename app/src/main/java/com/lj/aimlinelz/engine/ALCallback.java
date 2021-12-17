@@ -22,7 +22,6 @@ import com.lj.aimlinelz.utils.MMKVUtils;
 import com.lj.aimlinelz.utils.VipUtil;
 
 import es.dmoral.toasty.Toasty;
-import np.annotation.NPVMP;
 
 import static com.lj.aimlinelz.utils.FBUtils.FBLOGIN_APP;
 import static com.lj.aimlinelz.utils.FBUtils.FBLOGIN_WEB;

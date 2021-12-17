@@ -24,14 +24,9 @@ import java.lang.reflect.Method;
 import java.security.MessageDigest;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 
-import np.annotation.NPVMP;
 
 // https://www.cnblogs.com/lucktian/p/10221266.html
-@NPVMP
 public class MtCheck {
     private static final String TAG = "xxx@";
 

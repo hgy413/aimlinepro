@@ -14,9 +14,6 @@ import java.security.cert.CertificateEncodingException;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 
-import np.annotation.NPVMP;
-
-@NPVMP
 public class SignCheck {
     private Context context;
     private String cer = null;

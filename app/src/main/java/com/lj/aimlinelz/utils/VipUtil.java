@@ -2,12 +2,11 @@ package com.lj.aimlinelz.utils;
 
 import com.aimline.pro.BuildConfig;
 import com.lj.aimlinelz.MainApp;
+import com.lj.aimlinelz.bill.RBillHelper;
 import com.lj.aimlinelz.data.ALDataBase;
 
 import es.dmoral.toasty.Toasty;
-import np.annotation.NPVMP;
 
-@NPVMP
 public class VipUtil {
     public static final String reward0_status = "rewardyy_status";
 
@@ -52,5 +51,25 @@ public class VipUtil {
         } catch (Throwable e) {
             //
         }
+    }
+
+    public static synchronized void InitBilling() {
+        RBillHelper.IBillingListener listener = new RBillHelper.IBillingListener() {
+            @Override
+            public void onPurchaseSuccessed(String productId) {
+                String skuName = productId;
+                if (com.lj.aimlinelz.BuildConfig.DEBUG) {
+                    DlgCtrlUtils.showToast("购买回调：" + skuName);
+                }
+                setVipState(true);
+            }
+
+            @Override
+            public void onVipCheck(boolean isVip) {
+                setVipState(isVip);
+            }
+        };
+        RBillHelper.getBill().setBillingListener(listener);
+        RBillHelper.getBill().initBill();
     }
 }

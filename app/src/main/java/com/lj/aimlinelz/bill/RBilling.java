@@ -27,10 +27,8 @@ import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.List;
 
-import np.annotation.NPVMP;
 
 // v3支付 https://github.com/anjlab/android-inapp-billing-v3
-@NPVMP
 public class RBilling implements RBillHelper.IBilling {
     private static final String TAG = "APRBilling";
 
