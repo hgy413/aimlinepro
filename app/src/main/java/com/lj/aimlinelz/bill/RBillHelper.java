@@ -25,6 +25,5 @@ public class RBillHelper {
         void payVip(Activity activity, RBillHelper.IBillingListener listener);
         void payOneTime(Activity activity, RBillHelper.IBillingListener listener);
         void consumeOneTime(Activity activity, RBillHelper.IBillingListener listener); // 仅用于debug测试消耗永久VIP
-        boolean handleActivityResult(int requestCode, int resultCode, Intent data);
     }
 }

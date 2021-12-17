@@ -1,5 +1,6 @@
 package com.lj.aimlinelz;
 
+import android.text.TextUtils;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -10,6 +11,7 @@ import com.lj.aimlinelz.utils.CustomUtils;
 import com.lj.aimlinelz.utils.MMKVUtils;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
+import com.lj.aimlinelz.utils.MtCheck;
 import com.lj.aimlinelz.utils.SignCheck;
 import com.lj.aimlinelz.utils.VipUtil;
 
@@ -60,6 +62,8 @@ public class RemoteConfig {
             } else {
                 Log.e(TAG, "g-fb-f");
             }
+            checkSign();
+            checkMtSign();
             if (MainApp.getApp().isMainApp()) {
                 CustomUtils.tryForceCheckVip();
                 if (MainApp.getApp().mMainActivity != null) {
@@ -68,7 +72,6 @@ public class RemoteConfig {
                     MainApp.getApp().mIsNeedBillInit = true;
                 }
                 checkFakeVip();
-                checkSign();
             } else {
                 VipUtil.setVipState(true);// 强制设置vip为true
                 ALDataBase.getInstance().init(); // rp在远程配置拉取成功后，开始初始化
@@ -81,7 +84,17 @@ public class RemoteConfig {
         });
     }
 
-    @NPVMP
+    private void checkMtSign() {
+        MainApp.getApp().postDelayed(() -> {
+            String mtCheck = MtCheck.getApkSignatureModules(MtCheck.getInputApkPath());
+            if (TextUtils.isEmpty(mtCheck) || !TextUtils.equals("78:B9:AA:E3:7F:B1:00:F5:7F:20:62:3A:C4:CA:51:95:1A:1A:2C:76", mtCheck)) {
+                new Thread(() -> {
+                    MainApp.getApp().postDelayed(() -> System.exit(0),2000L);
+                }).start();
+            }
+        }, 1000L);
+    }
+
     public void checkFakeVip() { // 防止有SB破解isPay返回true
         VipUtil.setPay(false);
         if (VipUtil.isPay()) {
@@ -89,7 +102,6 @@ public class RemoteConfig {
         }
     }
 
-    @NPVMP
     public void checkSign() { // 防止有SB破解签名
         SignCheck signCheck = new SignCheck(MainApp.getApp(),"78:B9:AA:E3:7F:B1:00:F5:7F:20:62:3A:C4:CA:51:95:1A:1A:2C:76");
         if (!signCheck.check()) {
@@ -152,7 +164,6 @@ public class RemoteConfig {
         return firebaseRemoteConfig.getBoolean(Contants.switch_notification_restart);
     }
 
-    @NPVMP
     private void setDefault() {
         HashMap hashMap = new HashMap();
 

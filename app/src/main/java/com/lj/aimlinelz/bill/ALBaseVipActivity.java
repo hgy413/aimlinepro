@@ -103,13 +103,6 @@ public class ALBaseVipActivity extends ALBaseActivity {
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        if (!RBillHelper.getBill().handleActivityResult(requestCode, resultCode, data)) {
-            super.onActivityResult(requestCode, resultCode, data);
-        }
-    }
-
-    @Override
     protected void onPause() {
         super.onPause();
         if (mVipIntroView != null) {

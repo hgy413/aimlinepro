@@ -210,9 +210,8 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
             mRepackSigner.onActivityResult(this, requestCode, resultCode, data);
             return;
         }
-        if (!RBillHelper.getBill().handleActivityResult(requestCode, resultCode, data)) { // bill2是远程的，不需要
-            super.onActivityResult(requestCode, resultCode, data);
-        }
+
+        super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQUEST_TRYPAY_CODE) {
             reflashUI();
         }

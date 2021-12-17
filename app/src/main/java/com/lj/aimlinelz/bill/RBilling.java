@@ -6,7 +6,7 @@ import android.os.ConditionVariable;
 import android.text.TextUtils;
 
 import com.anjlab.android.iab.v3.BillingProcessor;
-import com.anjlab.android.iab.v3.TransactionDetails;
+import com.anjlab.android.iab.v3.PurchaseInfo;
 import com.google.firebase.functions.FirebaseFunctions;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -46,7 +46,7 @@ public class RBilling implements RBillHelper.IBilling {
     private RBillHelper.IBillingListener appbillingListener = null;
     private RBillHelper.IBillingListener tempbillingListener = null;
     private ConditionVariable mCondition = new ConditionVariable();
-    private static TransactionDetails mDetails = null; // 模拟一个
+    private static PurchaseInfo mDetails = null; // 模拟一个
 
     public static RBilling getInstance() {
         if (INSTANCE == null) {
@@ -98,7 +98,7 @@ public class RBilling implements RBillHelper.IBilling {
         if (bp == null) {
             bp = new BillingProcessor(MainApp.getApp(), LICENSE_KEY, null, new BillingProcessor.IBillingHandler() {
                 @Override
-                public void onProductPurchased(String productId, TransactionDetails details) {
+                public void onProductPurchased(String productId, PurchaseInfo details) {
                     checkVipByGAPI();
                 }
 
@@ -221,17 +221,9 @@ public class RBilling implements RBillHelper.IBilling {
     public void consumeOneTime(Activity activity, RBillHelper.IBillingListener listener) {
         if (true == readyToPurchase) {
             appbillingListener = listener;
-            bp.consumePurchase(RemoteConfig.getInstance().getString(Contants.premium_onetime_id));
+            bp.consumePurchaseAsync(RemoteConfig.getInstance().getString(Contants.premium_onetime_id), null);
             checkVipByGAPI();
         }
-    }
-
-    @Override
-    public boolean handleActivityResult(int requestCode, int resultCode, Intent data) {
-        if (bp != null && bp.isInitialized()) {
-            return bp.handleActivityResult(requestCode, resultCode, data);
-        }
-        return false;
     }
 
     private void payVipInner(Activity activity) {
@@ -261,19 +253,19 @@ public class RBilling implements RBillHelper.IBilling {
 
     // 订阅状态 ： https://developer.android.google.cn/google/play/billing/subscriptions?hl=zh-cn
     // https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.subscriptions
-    public static void verifyProduct(TransactionDetails details, RBillHelper.IBillingListener tempbillingListener, RBillHelper.IBillingListener appbillingListener) {
+    public static void verifyProduct(PurchaseInfo details, RBillHelper.IBillingListener tempbillingListener, RBillHelper.IBillingListener appbillingListener) {
         try {
             mDetails = details;
             if (mDetails != null) {
                 boolean isSub = true;
-                if (mDetails.productId.equalsIgnoreCase(RemoteConfig.getInstance().getString(Contants.premium_onetime_id))) {
+                if (mDetails.purchaseData.productId.equalsIgnoreCase(RemoteConfig.getInstance().getString(Contants.premium_onetime_id))) {
                     MLog.e(TAG, "isSub = false");
                     isSub = false;
                 }
 
                 HashMap<String, String> requestData = new HashMap<>();
-                requestData.put("sku_id", mDetails.productId);
-                requestData.put("purchase_token", mDetails.purchaseToken);
+                requestData.put("sku_id", mDetails.purchaseData.productId);
+                requestData.put("purchase_token", mDetails.purchaseData.purchaseToken);
                 requestData.put("package_name", Contants.MAIN_PKGNAME); // 这里使用主包名字，不是代理包了
                 requestData.put("is_sub", isSub ? "true" : "false");
                 verifyProduct(requestData, tempbillingListener, appbillingListener);
@@ -420,20 +412,20 @@ public class RBilling implements RBillHelper.IBilling {
         }
     }
 
-    private TransactionDetails getVipInfo() {
+    private PurchaseInfo getVipInfo() {
         try {
             if (bp != null) {
-                bp.loadOwnedPurchasesFromGoogle();
+                bp.loadOwnedPurchasesFromGoogleAsync(null); // 本来是同步的，被改成异步，不过不影响，相当于取上次的缓存
                 List<String> onetimeList = bp.listOwnedProducts();
                 for (String onetime : onetimeList) {
                     if (bp.isPurchased(onetime)) {
-                        return bp.getPurchaseTransactionDetails(onetime);
+                        return bp.getPurchaseInfo(onetime);
                     }
                 }
                 List<String> subsList = bp.listOwnedSubscriptions();
                 for (String subName : subsList) {
                     if (bp.isSubscribed(subName)) {
-                        return bp.getSubscriptionTransactionDetails(subName);
+                        return bp.getPurchaseInfo(subName);
                     }
                 }
             }

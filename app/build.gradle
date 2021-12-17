@@ -166,7 +166,8 @@ dependencies {
     implementation 'com.github.ChickenHook:RestrictionBypass:2.2'
 
     // 支付
-    implementation 'com.anjlab.android.iab.v3:library:1.1.0'
+    // https://github.com/anjlab/android-inapp-billing-v3/blob/master/UPGRADING.md
+    implementation 'com.anjlab.android.iab.v3:library:2.0.3'
     //implementation 'com.android.billingclient:billing:3.0.0'
 
     // 加密算法
