@@ -1,4 +1,4 @@
-rootProject.name='AimLinePro'
+rootProject.name='ELine'
 include ':libSwipeBack'
 include ':app'
 include ':engine'

@@ -8,6 +8,7 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.util.Pair;
 
+import com.aimline.pro.GmsSupport;
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.client.ipc.VActivityManager;
@@ -24,6 +25,9 @@ import org.chickenhook.restrictionbypass.Unseal;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Member;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
@@ -85,7 +89,7 @@ public class ProNEngine {
         return origPath;
     }
 
-    public static String resverseRedirectedPath(String origPath) {
+    public static String reverseRedirectedPath(String origPath) {
         try {
             return nativeReverseRedirectedPath(origPath);
         } catch (Throwable e) {
@@ -218,7 +222,9 @@ public class ProNEngine {
             String soPath64 = new File(nativeLibraryDir, "lib" + PCore.getConfig().getLibName(true) + ".so").getAbsolutePath();
             String nativePath = VEnvironment.getNativeCacheDir(PCore.get().is32BitEngine()).getPath();
             // todo 最后两个参数为原代码新加
-            nativeEnableIORedirect(soPath, soPath64, nativePath, Build.VERSION.SDK_INT, BuildCompat.getPreviewSDKInt(), canHookDlopen(appInfo), needSkipKill(appInfo));
+            nativeEnableIORedirect(soPath, soPath64, nativePath, Build.VERSION.SDK_INT,
+                    appInfo.packageName,
+                    PCore.get().getHostPkg());
         } catch (Throwable e) {
             VLog.e(TAG, VLog.getStackTraceString(e));
         }
@@ -229,14 +235,15 @@ public class ProNEngine {
         if (sFlag) {
             return;
         }
-        Object[] methods = {NativeMethods.gOpenDexFileNative, NativeMethods.gCameraNativeSetup, NativeMethods.gAudioRecordNativeCheckPermission,
-                NativeMethods.gMediaRecorderNativeSetup, NativeMethods.gAudioRecordNativeSetup};
+        Object[] methods = {NativeMethods.gNativeMask, NativeMethods.gOpenDexFileNative, NativeMethods.gCameraNativeSetup, NativeMethods.gAudioRecordNativeCheckPermission,
+                NativeMethods.gMediaRecorderNativeSetup, NativeMethods.gAudioRecordNativeSetup, NativeMethods.gNativeLoad};
         try {
-            nativeLaunchEngine(methods, PCore.get().getContext(),PCore.get().getHostPkg(), packageName, VirtualRuntime.isArt(), Build.VERSION.SDK_INT, NativeMethods.gCameraMethodType, NativeMethods.gAudioRecordMethodType);
+            nativeLaunchEngine(methods, PCore.get().getContext(), PCore.get().getHostPkg(), packageName, PCore.get().getGoogleToolsState() == GmsSupport.GmsState.ENABLE_GMS_ALLUSER, VirtualRuntime.isArt(), Build.VERSION.SDK_INT, NativeMethods.gCameraMethodType, NativeMethods.gAudioRecordMethodType);
         } catch (Throwable e) {
             VLog.e(TAG, VLog.getStackTraceString(e));
         }
-        if ((BuildCompat.isQ()) && !PCore.get().is32BitEngine()) { // lds 新增
+        boolean isNotHook = !BuildCompat.isQ() || (BuildCompat.isS()) || (PCore.get().is32BitEngine());
+        if (!isNotHook) { // 4.1.2
             XposedHelpers.findAndHookMethod(Binder.class, "getCallingUid", new XC_MethodHook() {
                 @Override
                 protected void afterHookedMethod(MethodHookParam param) {
@@ -255,15 +262,60 @@ public class ProNEngine {
         return true;
     }
 
-    public static int onGetCallingUid(int originUid) {
+    public static int onGetCallingUid(int originUid) { // 4.1.2
         if (!PClient.get().isAppRunning()) {
             return originUid;
         }
+
         int callingPid = Binder.getCallingPid();
         if (callingPid == Process.myUid()) {
             return PClient.get().getVUid();
         }
-        return VActivityManager.get().getUidByPid(callingPid);
+
+        if (callingPid == 0 && originUid == PCore.get().myUid()) {
+            return PClient.get().getBaseVUid();
+        }
+
+        if (originUid != PCore.get().myUid() && callingPid == Process.myPid() && (TextUtils.equals("com.android.vending", PClient.get().getCurrentPackage()))) {
+            VLog.d(TAG, "onGetCallingUid originUid " + originUid + ", callingPid " + callingPid);
+            return originUid;
+        }
+
+        int uid = VActivityManager.get().getAppIdByPid(callingPid);
+        VLog.d(TAG, "onGetCallingUid uid " + uid + ", callingPid " + callingPid + ", originUid " + originUid);
+
+        return uid;
+    }
+
+    private static Field getField(Class topClass, String fieldName) throws NoSuchFieldException {
+        while (topClass != null && topClass != Object.class) {
+            try {
+                Field field = topClass.getDeclaredField(fieldName);
+                field.setAccessible(true);
+                return field;
+            } catch (Exception e) {
+            }
+            topClass = topClass.getSuperclass();
+        }
+        throw new NoSuchFieldException(fieldName);
+    }
+
+    public static Field artMethodField;
+
+    public static long getArtMethod(Member member) {
+        if (artMethodField == null) {
+            try {
+                artMethodField = getField(Method.class, "artMethod");
+            } catch (NoSuchFieldException e) {
+            }
+        }
+        if (artMethodField == null)
+            return 0;
+        try {
+            return (long) artMethodField.get(member);
+        } catch (IllegalAccessException e) {
+            return 0;
+        }
     }
 
     private static DexOverride findDexOverride(String originDexPath) {
@@ -309,7 +361,7 @@ public class ProNEngine {
         return file.getAbsolutePath();
     }
 
-    private static native void nativeLaunchEngine(Object[] method, Context context, String hostPackageName, String appPackageName, boolean isArt, int apiLevel, int cameraMethodType, int audioRecordMethodType);
+    private static native void nativeLaunchEngine(Object[] method, Context context, String hostPackageName, String appPackageName, boolean isGmsInstalled,  boolean isArt, int apiLevel, int cameraMethodType, int audioRecordMethodType);
 
     private static native void nativeMark();
 
@@ -325,12 +377,13 @@ public class ProNEngine {
 
     private static native void nativeIOReadOnly(String path);
 
-    private static native void nativeEnableIORedirect(String soPath, String soPath64, String cachePath, int apiLevel, int previewApiLevel, boolean hookDlopen, boolean skipKill);
+    private static native void nativeEnableIORedirect(String soPath, String soPath64, String cachePath, int apiLevel, String packageName, String hostPackageName);
 
     // AES解密
     public static native String abc(String str);
     // AES加密
     // public static native String cba(String str);
+
 
     public static int onGetUid(int uid) {
         if (!PClient.get().isAppRunning()) {

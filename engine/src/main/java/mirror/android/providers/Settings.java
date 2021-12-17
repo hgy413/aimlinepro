@@ -12,7 +12,7 @@ import mirror.RefObject;
 import mirror.RefStaticObject;
 
 /**
- *
+ * @author Lody
  */
 public class Settings {
     public static Class<?> TYPE = RefClass.load(Settings.class, android.provider.Settings.class);

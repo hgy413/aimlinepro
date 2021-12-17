@@ -1,7 +1,7 @@
 package com.aimline.pro.server.interfaces;
 
 import android.graphics.Bitmap;
-import android.os.RemoteException;
+
 
 import com.aimline.pro.os.VUserInfo;
 

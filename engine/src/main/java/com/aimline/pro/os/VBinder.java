@@ -5,7 +5,7 @@ import android.os.Binder;
 import com.aimline.pro.client.ipc.VActivityManager;
 
 /**
- *
+ * @author Lody
  */
 
 public class VBinder {

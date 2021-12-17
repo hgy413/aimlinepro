@@ -22,6 +22,7 @@ import com.aimline.pro.client.hook.proxies.os.UpdateEngineStub;
 import com.aimline.pro.client.hook.proxies.print.PrintManagerStub;
 import com.aimline.pro.client.hook.proxies.role.RoleManagerStub;
 import com.aimline.pro.client.hook.proxies.slice.SliceManagerStub;
+import com.aimline.pro.client.hook.proxies.system.NetworkScoreStub;
 import com.aimline.pro.client.hook.proxies.task.ActivityTaskManagerStub;
 import com.aimline.pro.client.hook.proxies.audio.AudioManagerStub;
 import com.aimline.pro.client.hook.proxies.backup.BackupManagerStub;
@@ -74,6 +75,7 @@ import com.aimline.pro.client.hook.proxies.user.UserManagerStub;
 import com.aimline.pro.client.hook.proxies.vibrator.VibratorStub;
 import com.aimline.pro.client.hook.proxies.view.AutoFillManagerStub;
 import com.aimline.pro.client.hook.proxies.vivo.VPerfManagerStub;
+import com.aimline.pro.client.hook.proxies.wallpaper.WallpaperManagerStub;
 import com.aimline.pro.client.hook.proxies.wifi.WifiManagerStub;
 import com.aimline.pro.client.hook.proxies.window.WindowManagerStub;
 import com.aimline.pro.client.interfaces.IInjector;
@@ -189,13 +191,18 @@ public final class InvocationStubManager {
             addInjector(new BluetoothStub());
 
             if (Build.VERSION.SDK_INT >= JELLY_BEAN_MR2) {
-                addInjector(new VibratorStub());
+                if (BuildCompat.isS()) { // 4.1.2
+                    addInjector(new VibratorStub(true));
+                } else {
+                    addInjector(new VibratorStub());
+                }
                 addInjector(new WifiManagerStub());
                 addInjector(new ContextHubServiceStub());
             }
 
             if (Build.VERSION.SDK_INT >= JELLY_BEAN_MR1) {
                 addInjector(new UserManagerStub());
+                addInjector(new WallpaperManagerStub()); // ova
             }
 
             if (Build.VERSION.SDK_INT >= JELLY_BEAN_MR1) {
@@ -241,6 +248,7 @@ public final class InvocationStubManager {
             if (BuildCompat.isOreo()) {
                 addInjector(new AutoFillManagerStub());
                 addInjector(new StorageStatsStub());
+                addInjector(new NetworkScoreStub()); // 4.1.2
             }
             if (BuildCompat.isPie()) {
                 addInjector(new SystemUpdateStub());

@@ -32,7 +32,6 @@ import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.SpecialComponentList;
 import com.aimline.pro.client.hook.base.MethodProxy;
 import com.aimline.pro.client.hook.utils.MethodParameterUtils;
-import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.client.ipc.VPackageManager;
 import com.aimline.pro.helper.compat.ParceledListSliceCompat;
 import com.aimline.pro.helper.utils.ArrayUtils;
@@ -61,8 +60,6 @@ import mirror.android.content.pm.ParceledListSlice;
  */
 @SuppressWarnings("unused")
 class MethodProxies {
-    private static final int MATCH_FACTORY_ONLY = 0x00200000;
-    private static final int MATCH_ANY_USER = 0x00400000;
 
     static class FreeStorage extends MethodProxy {
 
@@ -820,17 +817,6 @@ class MethodProxies {
             }
             if ((flags & MATCH_FACTORY_ONLY) != 0) {
                 return method.invoke(who, args);
-            }
-
-            // 4.0.2
-            if ((TextUtils.equals(pkg, "com.google.android.gms")) && ((TextUtils.equals(currentPkg, "com.whatsapp")) || (TextUtils.equals(currentPkg, "com.whatsapp.w4b")))) {
-                ComponentName topActivity = VActivityManager.get().getTopActivity();
-                if (topActivity != null) {
-                    String className = topActivity.getClassName();
-                    if ((TextUtils.equals(className, "com.whatsapp.Conversation")) || (TextUtils.equals(className, "com.whatsapp.location.LocationPicker"))) {
-                        return null;
-                    }
-                }
             }
 
             PackageInfo packageInfo = VPackageManager.get().getPackageInfo(pkg, flags, userId);
@@ -1594,7 +1580,42 @@ class MethodProxies {
 
     // lds
     @TargetApi(26)
-    static class GetSharedLibraries extends MethodProxy { // myfb
+    static class GetSharedLibraries extends MethodProxy {
+        private static final String TAG = "VPM";
+
+        @Override
+        public Object afterCall(Object who, Method method, Object[] args, Object result) throws Throwable {
+            if (result != null && Build.VERSION.SDK_INT >= 26 && (ParceledListSliceCompat.isReturnParceledListSlice(method))) { // 4.1.2
+                List v0 = (List) ParceledListSlice.getList.call(result, new Object[0]);
+                List v1 = VPackageManager.get().getSharedLibraryInfos(PClient.get().getCurrentPackage(), 0, 0);
+                if (v1 != null && !v1.isEmpty()) {
+                    if (v0 != null && !v0.isEmpty()) {
+                        v1.addAll(v0);
+                    }
+
+                    return ParceledListSliceCompat.create(v1);
+                }
+            }
+            return super.afterCall(who, method, args, result);
+        }
+
+        @Override
+        public Object call(Object who, Method method, Object[] args) throws Throwable {
+            int v0 = ArrayUtils.indexOf(args, String.class, 0);
+            if (v0 >= 0) {
+                String v3 = (String) args[v0];
+                args[v0] = PCore.get().getHostPkg();
+                VLog.v(TAG, "getSharedLibraries callingPackage " + v3, new Object[0]);
+            }
+
+            int v0_1 = ArrayUtils.indexOf(args, Integer.class, 0);
+            if (v0_1 >= 0) {
+                VLog.v(TAG, " getSharedLibraries flags 0x%x", (Integer) args[v0_1]);
+                args[v0_1] = (int) (0xFFBFFFFF & ((Integer) args[v0_1]));
+            }
+
+            return method.invoke(who, args);
+        }
 
         @Override
         public String getMethodName() {
@@ -1602,22 +1623,11 @@ class MethodProxies {
         }
 
         @Override
-        public Object call(Object who, Method method, Object... args) throws Throwable {
-            int flags = (int) args[1];
-            if ((flags & MATCH_ANY_USER) != 0) {
-                flags &= ~MATCH_ANY_USER;
-                args[1] = flags;
-            }
-            args[0] = getHostPkg();
-
-            return method.invoke(who, args);
-        }
-
-        @Override
-        public boolean isEnable() {
+        public boolean isEnable() { // 4.1.2
             return isAppProcess();
         }
     }
+
     // 4.0.2
     static class DeletePackageAsUser extends DeletePackage {
         @Override
@@ -1657,6 +1667,26 @@ class MethodProxies {
         @Override
         public String getMethodName() {
             return "setApplicationCategoryHint";
+        }
+    }
+
+
+    static class InstallExistingPackageAsUser extends MethodProxy { // 4.1.2
+        @Override
+        public String getMethodName() {
+            return "installExistingPackageAsUser";
+        }
+
+        @Override
+        public Object call(Object who, Method method, Object... args) throws Throwable {
+            if (ArrayUtils.indexOfLast(args, String.class, 0) >= 0) {
+                String v3 = (String) args[0];
+                VLog.d("VPM", "installExistingPackageAsUser " + v3, new Object[0]);
+
+                return (int) 1;
+            }
+
+            return super.call(who, method, args);
         }
     }
 }

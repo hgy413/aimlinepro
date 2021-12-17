@@ -6,7 +6,11 @@ import mirror.MethodParams;
 import mirror.RefClass;
 import mirror.RefConstructor;
 
-public class SigningInfo { // 4.0.2
+/**
+ * @author SwiftGan
+ */
+
+public class SigningInfo {
     public static Class<?> TYPE = RefClass.load(SigningInfo.class, "android.content.pm.SigningInfo");
     @MethodParams({PackageParser.SigningDetails.class})
     public static RefConstructor<Object> ctor;

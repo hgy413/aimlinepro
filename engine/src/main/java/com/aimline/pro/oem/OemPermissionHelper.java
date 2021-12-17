@@ -11,7 +11,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- *
+ * @author Lody
  */
 public class OemPermissionHelper {
     private static List<ComponentName> EMUI_AUTO_START_COMPONENTS = Arrays.asList(

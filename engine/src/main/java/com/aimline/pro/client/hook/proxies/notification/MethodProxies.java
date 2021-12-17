@@ -106,24 +106,33 @@ class MethodProxies {
 
         @Override
         public Object call(Object who, Method method, Object... args) throws Throwable {
-            // lds
+            // 4.1.2
             String pkg = MethodParameterUtils.replaceFirstAppPkg(args);
-            int v2 = 2;
-            int v1 = BuildCompat.isR() ? 2 : 1;
-            int v4 = 3;
-            int v3 = BuildCompat.isR() ? 3 : 2;
-            if (Build.VERSION.SDK_INT < 30) {
-                v2 = v1;
-                v4 = v3;
+            int v2 = 1;
+            if (BuildCompat.isS()) {
+                args[1] = PCore.get().getHostPkg();
             }
 
-            if (getHostPkg().equals(pkg)) {
+            int v3 = 2;
+            if (BuildCompat.isR()) {
+                v2 = 2;
+            }
+
+            int v4 = 3;
+            int v1 = BuildCompat.isR() ? 3 : 2;
+            if (Build.VERSION.SDK_INT < 30) {
+                v4 = v1;
+                v3 = v2;
+            }
+
+            if (MethodProxy.getHostPkg().equals(pkg)) {
                 return method.invoke(who, args);
             }
-            String tag = (String) args[v2];
-            int v3_1 = VNotificationManager.get().dealNotificationId(((Integer) args[v4]).intValue(), pkg, tag, MethodProxy.getAppUserId());
-            args[v2] = VNotificationManager.get().dealNotificationTag(v3_1, pkg, tag, MethodProxy.getAppUserId());
-            args[v4] = (int) v3_1;
+
+            String tag = (String) args[v3];
+            int v2_1 = VNotificationManager.get().dealNotificationId(((Integer) args[v4]).intValue(), pkg, tag, MethodProxy.getAppUserId());
+            args[v3] = VNotificationManager.get().dealNotificationTag(v2_1, pkg, tag, MethodProxy.getAppUserId());
+            args[v4] = (int) v2_1;
             return method.invoke(who, args);
         }
     }

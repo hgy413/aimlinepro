@@ -44,9 +44,10 @@ public final class SpecialComponentList {
     private static final List<String> SUPPORT_GMS_APP_LIST = new ArrayList<String>(1);
     private static final Map<String, List<Integer>> WHATSAPP_MAP = new HashMap<>();
     public static final List<String> FACEBOOK_APP_LIST = new ArrayList(2);
+    public static  final Set<String> GMAIL_LIST = new HashSet<>(2);
     private static final String PROTECT_ACTION_PREFIX = "_VA_protected_";
 
-    private static final Set<String> INSTAGRAM_APP_SET = new HashSet(2); // 4.0.2
+    public static final Set<String> INSTAGRAM_APP_SET = new HashSet(2); // 4.0.2
     private static final Set<String> TENECNENT_APP_SET = new HashSet();
     private static final Set<String> WHATSAPP_OR_DOC = new HashSet(1);
     private static final Set<String> SINA_ACTIVITY = new HashSet(1);
@@ -153,6 +154,9 @@ public final class SpecialComponentList {
         SINA_ACTIVITY.add("com.sina.weibo.sdk.share.WbShareTransActivity");
         APP_PERMISSION_MAP.put("com.android.chrome", new String[]{"android.permission.GET_ACCOUNTS"});
         APP_PERMISSION_MAP.put("com.igg.android.lordsmobile", new String[]{"android.permission.WRITE_EXTERNAL_STORAGE"});
+
+        GMAIL_LIST.add("com.google.android.apps.meetings");
+        GMAIL_LIST.add("com.google.android.gm");
     }
 
     public static Set<String> getPreInstallPackages() {
@@ -303,6 +307,10 @@ public final class SpecialComponentList {
     // 4.0.2
     public static void addTencentApp(String pkgName) {
         TENECNENT_APP_SET.add(pkgName);
+    }
+
+    public static boolean isAtGMailList(String packageName) { // 4.1.2
+        return GMAIL_LIST.contains(packageName);
     }
 
     public static boolean isTenecentApp(String pkgName) {

@@ -16,6 +16,7 @@ import android.text.TextUtils;
 
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.Constants;
+import com.aimline.pro.client.env.SpecialComponentList;
 import com.aimline.pro.client.stub.StubManifest;
 import com.aimline.pro.helper.collection.SparseArray;
 import com.aimline.pro.helper.compat.BuildCompat;
@@ -222,21 +223,6 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
         boolean multipleTask = newTask && containFlags(intent, Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
         boolean reorderToFront = containFlags(intent, Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
         boolean singleTop = containFlags(intent, Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        boolean forwardResult = containFlags(intent, Intent.FLAG_ACTIVITY_FORWARD_RESULT);
-
-        if (forwardResult) { // myfb
-            if (sourceRecord != null && sourceRecord.resultTo != null) {
-                ActivityRecord forwardTo = findActivityByToken(userId, sourceRecord.resultTo);
-                if (forwardTo != null) {
-                    mLauncherFlags |= Intent.FLAG_ACTIVITY_FORWARD_RESULT; // https://juejin.cn/post/6844903660661522445
-                    resultTo = forwardTo.token;
-                } else {
-                    VLog.e(TAG, "forwardResult failed: " + intent);
-                }
-            } else {
-                VLog.e(TAG, "forwardResult failed: " + intent);
-            }
-        }
 
         if ((info.flags & ActivityInfo.FLAG_EXCLUDE_FROM_RECENTS) != 0
                 || containFlags(intent, Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)) {
@@ -310,7 +296,7 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
         }
         ActivityRecord notifyNewIntentActivityRecord = null;
         boolean marked = false;
-        ComponentName component = ComponentUtils.isSameComponent(info);
+        ComponentName component = ComponentUtils.toComponentName(info);
         if (info.launchMode == LAUNCH_SINGLE_INSTANCE) {
             synchronized (reuseTask.activities) {
                 for (ActivityRecord r : reuseTask.activities) {
@@ -331,10 +317,25 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
                 int N = reuseTask.activities.size();
                 while (N-- > 0) {
                     ActivityRecord r = reuseTask.activities.get(N);
-                    if (!r.marked && r.component.equals(component)) {
-                        notifyNewIntentActivityRecord = r;
-                        marked = true;
-                        break;
+                    if (!r.marked) {
+                        if (r.component.equals(component)) {
+                            notifyNewIntentActivityRecord = r;
+                            marked = true;
+                            break;
+                        } else { // 4.1.2
+                            if (info.targetActivity == null || r.info == null || r.info.targetActivity == null) {
+                                continue;
+                            } else {
+                                if (!TextUtils.equals(info.targetActivity, r.info.targetActivity) || !TextUtils.equals(info.packageName, r.info.packageName)) {
+                                    continue;
+                                } else {
+                                    notifyNewIntentActivityRecord = r;
+                                    marked = true;
+                                    break;
+                                }
+                            }
+                        }
+
                     }
                 }
 
@@ -346,7 +347,8 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
                      *  处理 ClearTop:
                      * （2）如果这个Activity是standard模式，这个Activity也出栈，并且重新实例化到达栈顶。
                      */
-                    if (clearTop && info.launchMode == LAUNCH_MULTIPLE) {
+                    boolean isNo = !ActivityStack.containFlags(intent, Intent.FLAG_ACTIVITY_CLEAR_TASK) || (info.launchMode != LAUNCH_SINGLE_TASK ? false : true);
+                    if (clearTop && info.launchMode == LAUNCH_MULTIPLE || isNo) { // 4.1.2
                         notifyNewIntentActivityRecord.marked = true;
                         notifyNewIntentActivityRecord = null;
                     }
@@ -379,7 +381,7 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
                     while (N-- > 0) {
                         ActivityRecord r = reuseTask.activities.get(N);
                         if (r.component.equals(component)) {
-                            if (notReorderToFront) {
+                            if (SpecialComponentList.isSinaActivity(component.getClassName())) { // 4.1.2
                                 notifyNewIntentActivityRecord = r;
                             } else {
                                 r.marked = true;
@@ -437,7 +439,7 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
                         fillIn(destIntent, newIntent);
                         return 0;
                     }
-                    if (startFrom != null && (startFrom.process != null && (startFrom.process.is32bit) && !is32Bit)) {
+                    if (startFrom != null && (startFrom.process != null && (startFrom.process.isExt) && !is32Bit)) {
                         fillIn(destIntent, newIntent);
                         return 0;
                     }
@@ -490,12 +492,12 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
             } catch (Throwable e) {
                 // ignore
             }
+            if (noAnimation) {
+                destIntent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+            }
             if (newIntent != null) { // 4.0.2
                 this.fillIn(destIntent, newIntent);
                 return 0;
-            }
-            if (noAnimation) {
-                destIntent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
             }
             if (options != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
                 PCore.get().getContext().startActivity(destIntent, options);
@@ -631,29 +633,29 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
         }
     }
 
-    private Intent startActivityProcess(int userId, ActivityRecord sourceRecord,
+    private Intent startActivityProcess(int userId, ActivityRecord sourceRecord,// my
                                         ActivityRecord targetRecord, Intent intent, ActivityInfo info, int callingUid) {
         ProcessRecord targetApp = mService.startProcessIfNeedLocked(info.processName, userId, info.packageName, -1, callingUid);
         if (targetApp == null) {
             return null;
         }
-        return getStartStubActivityIntentInner(intent, sourceRecord, targetApp.is32bit,
+        return getStartStubActivityIntentInner(intent, sourceRecord, targetApp.isExt,
                 targetApp.vpid, userId
                 , targetRecord, info);
     }
 
     private Intent getStartStubActivityIntentInner(Intent intent, ActivityRecord sourceRecord,
                                                    boolean is32bit, int vpid, int userId, ActivityRecord targetRecord, ActivityInfo info) {
-        intent = new Intent(intent);
+        Intent newIntent = new Intent(intent);
         Intent targetIntent = new Intent();
         targetIntent.setClassName(StubManifest.getStubPackageName(is32bit), fetchStubActivity(vpid, info));
-        ComponentName component = intent.getComponent();
+        ComponentName component = newIntent.getComponent();
         if (component == null) {
-            component = ComponentUtils.isSameComponent(info);
+            component = ComponentUtils.toComponentName(info);
         }
         targetIntent.setType(component.flattenToString());
         ComponentName caller = sourceRecord != null ? sourceRecord.component : null;
-        StubActivityRecord saveInstance = new StubActivityRecord(intent, info, userId,
+        StubActivityRecord saveInstance = new StubActivityRecord(newIntent, info, userId,
                 targetRecord, caller);
         saveInstance.saveToIntent(targetIntent);
         return targetIntent;
@@ -758,23 +760,14 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
         }
     }
 
-    // myfb
-    private ActivityRecord getCallingRecordLocked(int userId, IBinder token) {
-        ActivityRecord r = findActivityByToken(userId, token);
-        if (r == null) {
-            return null;
-        }
-        return findActivityByToken(userId, r.resultTo);
+    ComponentName getCallingActivity(int userId, IBinder token) { // 4.1.2
+        ActivityRecord r = this.getCallingRecordLocked(userId, token);
+        return r == null ? null : r.intent.getComponent();
     }
 
-    ComponentName getCallingActivity(int userId, IBinder token) {
-        ActivityRecord r = getCallingRecordLocked(userId, token);
-        return r != null ? r.component : null;
-    }
-
-    String getCallingPackage(int userId, IBinder token) {
-        ActivityRecord r = getCallingRecordLocked(userId, token);
-        return r != null ? r.info.packageName : null;
+    public String getCallingPackage(int userId, IBinder token) { // 4.1.2
+        ActivityRecord r = this.getCallingRecordLocked(userId, token);
+        return r == null ? null : r.info.packageName;
     }
 
     AppTaskInfo getTaskInfo(int taskId) {
@@ -912,5 +905,38 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TOP;
         }
 
         return false;
+    }
+
+    public boolean isAppTask(int userId, int taskId, String callingPackage) { // 4.1.2
+        synchronized (mHistory) {
+            TaskRecord taskRecord = mHistory.get(taskId);
+            Object tasktargetBase = null;
+            if (taskRecord != null && taskRecord.userId == userId && taskRecord.taskRoot != null) {
+                tasktargetBase = taskRecord.taskRoot.getComponent();
+            }
+
+            boolean isRet = false;
+            VLog.i("ActivityStack", "isAppTask " + userId + " taskId " + taskId + " taskRecord " + taskRecord + " tasktargetBase " + tasktargetBase + " callingPackage " + callingPackage);
+            if (tasktargetBase != null && (TextUtils.equals(((ComponentName) tasktargetBase).getPackageName(), callingPackage))) {
+                isRet = true;
+            }
+
+            return isRet;
+        }
+    }
+
+    private ActivityRecord getCallingRecordLocked(int userId, IBinder token) { // 4.1.2
+        ActivityRecord r = this.findActivityByToken(userId, token);
+        if (r == null) {
+            return null;
+        }
+
+        ActivityRecord rTo = this.findActivityByToken(userId, r.resultTo);
+        if (rTo != null && rTo.resultTo != null && (r.hasForwardResultFlag())) {
+            ActivityRecord rNew = this.findActivityByToken(userId, rTo.resultTo);
+            return rNew == null ? rTo : rNew;
+        }
+
+        return rTo;
     }
 }

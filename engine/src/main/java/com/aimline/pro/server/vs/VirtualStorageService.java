@@ -5,15 +5,17 @@ import android.util.SparseArray;
 import com.aimline.pro.server.interfaces.IVirtualStorageService;
 import com.aimline.pro.server.pm.VUserManagerService;
 
+import java.io.File;
 import java.util.HashMap;
 
 /**
- *
+ * @author Lody
  */
 
 public class VirtualStorageService extends IVirtualStorageService.Stub {
 
     private static final VirtualStorageService sService = new VirtualStorageService();
+    private static final String[] sPublicDirs = {"DCIM", "Music", "Pictures"};
     private final VSPersistenceLayer mLayer = new VSPersistenceLayer(this);
     private final SparseArray<HashMap<String, VSConfig>> mConfigs = new SparseArray<>();
 
@@ -36,6 +38,17 @@ public class VirtualStorageService extends IVirtualStorageService.Stub {
             VSConfig config = getOrCreateVSConfigLocked(packageName, userId);
             config.vsPath = vsPath;
             mLayer.save();
+        }
+        preInitPublicPath(vsPath);
+    }
+
+    private void preInitPublicPath(String vsPath) {
+        new File(vsPath, "DCIM");
+        for (String dir : sPublicDirs) {
+            File file = new File(vsPath, dir);
+            if (!file.exists()) {
+                file.mkdirs();
+            }
         }
     }
 

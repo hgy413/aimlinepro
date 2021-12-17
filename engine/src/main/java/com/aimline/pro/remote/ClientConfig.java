@@ -8,7 +8,7 @@ import android.os.Parcelable;
  *
  */
 public class ClientConfig implements Parcelable {
-    public boolean is32Bit;
+    public boolean isExt;
     public int vpid;
     public int vuid;
     public String processName;
@@ -26,7 +26,7 @@ public class ClientConfig implements Parcelable {
 
     @Override
     public void writeToParcel(Parcel dest, int flags) {
-        dest.writeByte(is32Bit ? (byte) 1 : (byte) 0);
+        dest.writeByte(isExt ? (byte) 1 : (byte) 0);
         dest.writeInt(vpid);
         dest.writeInt(vuid);
         dest.writeString(processName);
@@ -36,7 +36,7 @@ public class ClientConfig implements Parcelable {
     }
 
     protected ClientConfig(Parcel in) {
-        is32Bit = in.readByte() != 0;
+        isExt = in.readByte() != 0;
         vpid = in.readInt();
         vuid = in.readInt();
         processName = in.readString();

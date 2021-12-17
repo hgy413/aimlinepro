@@ -23,6 +23,7 @@ public class SessionInfo implements Parcelable {
     public String appPackageName;
     public Bitmap appIcon;
     public CharSequence appLabel;
+    public int parentSessionId; // 4.1.2
 
 
     public android.content.pm.PackageInstaller.SessionInfo alloc() {
@@ -38,6 +39,7 @@ public class SessionInfo implements Parcelable {
         PackageInstaller.SessionInfo.appPackageName.set(sessionInfo, appPackageName);
         PackageInstaller.SessionInfo.appIcon.set(sessionInfo, appIcon);
         PackageInstaller.SessionInfo.appLabel.set(sessionInfo, appLabel);
+        PackageInstaller.SessionInfo.parentSessionId(sessionInfo, parentSessionId); // 4.1.2
         return sessionInfo;
     }
 
@@ -54,6 +56,7 @@ public class SessionInfo implements Parcelable {
         info.appPackageName = PackageInstaller.SessionInfo.appPackageName.get(sessionInfo);
         info.appIcon = PackageInstaller.SessionInfo.appIcon.get(sessionInfo);
         info.appLabel = PackageInstaller.SessionInfo.appLabel.get(sessionInfo);
+        info.parentSessionId = PackageInstaller.SessionInfo.parentSessionId(sessionInfo); // 4.1.2
         return info;
     }
 
@@ -74,9 +77,13 @@ public class SessionInfo implements Parcelable {
         dest.writeLong(this.sizeBytes);
         dest.writeString(this.appPackageName);
         dest.writeParcelable(this.appIcon, flags);
-        if (appLabel != null) {
-            dest.writeString(appLabel.toString());
+        if (this.appLabel == null) { // 4.1.2
+            dest.writeInt(0);
+        } else {
+            dest.writeInt(1);
+            dest.writeString(this.appLabel.toString());
         }
+        dest.writeInt(this.parentSessionId);
     }
 
     public SessionInfo() {
@@ -93,7 +100,10 @@ public class SessionInfo implements Parcelable {
         this.sizeBytes = in.readLong();
         this.appPackageName = in.readString();
         this.appIcon = in.readParcelable(Bitmap.class.getClassLoader());
-        this.appLabel = in.readString();
+        if (in.readInt() == 1) { // 4.1.2
+            this.appLabel = in.readString();
+        }
+        this.parentSessionId = in.readInt();
     }
 
     public static final Parcelable.Creator<SessionInfo> CREATOR = new Parcelable.Creator<SessionInfo>() {

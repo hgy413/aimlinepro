@@ -36,7 +36,6 @@ import com.aimline.pro.BuildConfig;
 import com.aimline.pro.R;
 import com.aimline.pro.SandXposed;
 import com.aimline.pro.client.PClient;
-import com.aimline.pro.client.ProNEngine;
 import com.aimline.pro.client.env.Constants;
 import com.aimline.pro.client.env.SpecialComponentList;
 import com.aimline.pro.client.env.VirtualRuntime;
@@ -57,12 +56,11 @@ import com.aimline.pro.os.VUserHandle;
 import com.aimline.pro.remote.BroadcastIntentData;
 import com.aimline.pro.remote.InstallResult;
 import com.aimline.pro.remote.InstalledAppInfo;
-import com.aimline.pro.server.bit32.V32BitPluginHelper;
+import com.aimline.pro.server.bit32.VExtPackageAccessor;
 import com.aimline.pro.server.interfaces.IAppManager;
 import com.aimline.pro.server.interfaces.IAppRequestListener;
 import com.aimline.pro.server.interfaces.IPackageObserver;
 import com.aimline.pro.server.pm.PackageSetting;
-import com.swift.sandhook.utils.ReflectionUtils;
 
 import java.io.File;
 import java.io.IOException;
@@ -72,6 +70,8 @@ import java.util.HashSet;
 import java.util.List;
 
 import mirror.android.app.ActivityThread;
+
+import static com.aimline.pro.client.ProNEngine.bypassHiddenAPIEnforcementPolicyIfNeeded;
 
 /**
  *
@@ -325,7 +325,7 @@ public final class PCore extends BaseVManager<IAppManager> {
             mHostPkgInfo = unHookPackageManager.getPackageInfo(packageName, PackageManager.GET_GIDS);
             detectProcessType();
             if (isServerProcess() || isVAppProcess()) {
-                ProNEngine.bypassHiddenAPIEnforcementPolicyIfNeeded();
+                bypassHiddenAPIEnforcementPolicyIfNeeded();
                 mainThread = ActivityThread.currentActivityThread.call();
             }
             if (is32BitEngine()) {
@@ -388,7 +388,7 @@ public final class PCore extends BaseVManager<IAppManager> {
     public List<ActivityManager.RunningAppProcessInfo> getRunningAppProcessesEx() {
         ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
         List<ActivityManager.RunningAppProcessInfo> list = new ArrayList<>(am.getRunningAppProcesses());
-        List<ActivityManager.RunningAppProcessInfo> list32 = V32BitPluginHelper.getRunningAppProcess32();
+        List<ActivityManager.RunningAppProcessInfo> list32 = VExtPackageAccessor.getRunningAppProcess32();
         if (list32 != null) {
             list.addAll(list32);
         }
@@ -398,9 +398,9 @@ public final class PCore extends BaseVManager<IAppManager> {
     public List<ActivityManager.RunningTaskInfo> getRunningTasksEx(int maxNum) {
         ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
         List<ActivityManager.RunningTaskInfo> list = new ArrayList<>(am.getRunningTasks(maxNum));
-        List<ActivityManager.RunningTaskInfo> list64 = V32BitPluginHelper.getRunningTasks32(maxNum);
-        if (list64 != null) {
-            list.addAll(list64);
+        List<ActivityManager.RunningTaskInfo> list32 = VExtPackageAccessor.getRunningTasks32(maxNum);
+        if (list32 != null) {
+            list.addAll(list32);
         }
         return list;
     }
@@ -409,7 +409,7 @@ public final class PCore extends BaseVManager<IAppManager> {
     public List<ActivityManager.RecentTaskInfo> getRecentTasksEx(int maxNum, int flags) {
         ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
         List<ActivityManager.RecentTaskInfo> list = new ArrayList<>(am.getRecentTasks(maxNum, flags));
-        List<ActivityManager.RecentTaskInfo> list32 = V32BitPluginHelper.getRecentTasks32(maxNum, flags);
+        List<ActivityManager.RecentTaskInfo> list32 = VExtPackageAccessor.getRecentTasks32(maxNum, flags);
         if (list32 != null) {
             list.addAll(list32);
         }
@@ -437,7 +437,7 @@ public final class PCore extends BaseVManager<IAppManager> {
                 initializer.onMainProcess();
                 break;
             case VAppClient:
-                if ((BuildCompat.isQ()) && !is32BitEngine()) {
+                if ((BuildCompat.isQ()) && !BuildCompat.isS() && !is32BitEngine()) { // 4.1.2
                     SandXposed.init();
                 }
                 initializer.onVirtualProcess();
@@ -561,6 +561,20 @@ public final class PCore extends BaseVManager<IAppManager> {
         return VActivityManager.get().isAppRunning(packageName, userId, foreground);
     }
 
+    public InstallResult installPackageSync(int userId, String path, int options, String packageName) { // 4.1.2
+        final ConditionVariable lock = new ConditionVariable();
+        final InstallResult[] out = new InstallResult[1];
+        installPackage(userId, path, options, packageName, new InstallCallback() {
+            @Override
+            public void onFinish(InstallResult result) {
+                out[0] = result;
+                lock.open();
+            }
+        });
+        lock.block();
+        return out[0];
+    }
+
     public InstallResult installPackageSync(String apkPath, int options) {
         final ConditionVariable lock = new ConditionVariable();
         final InstallResult[] out = new InstallResult[1];
@@ -584,7 +598,11 @@ public final class PCore extends BaseVManager<IAppManager> {
         void onFinish(InstallResult result);
     }
 
-    public void installPackage(String apkPath, int options, final InstallCallback callback) {
+    public void installPackage(String path, int options, InstallCallback callback) { // 4.1.2
+        installPackage(-1, path, options, null, callback);
+    }
+
+    public void installPackage(int userId, String path, int options, String packageName, final InstallCallback callback) { // 4.1.2
         ResultReceiver receiver = new ResultReceiver(null) {
             @Override
             protected void onReceiveResult(int resultCode, Bundle resultData) {
@@ -596,7 +614,7 @@ public final class PCore extends BaseVManager<IAppManager> {
             }
         };
         try {
-            getService().installPackage(apkPath, options, receiver);
+            getService().installPackage(userId, path, options, packageName, receiver);
         } catch (RemoteException e) {
             VirtualRuntime.crash(e);
         }
@@ -1301,6 +1319,33 @@ public final class PCore extends BaseVManager<IAppManager> {
         } catch (RemoteException e) {
             VirtualRuntime.crash(e);
             return 0;
+        }
+    }
+
+    public boolean setInstallGoogleToolsMode(int iGmsState) { // 4.1.2
+        try {
+            return ((IAppManager) ((BaseVManager) this).getService()).setInstallGoogleToolsMode(iGmsState);
+        } catch (RemoteException v2) {
+            VirtualRuntime.crash(v2);
+            return false;
+        }
+    }
+
+    public int getInstallGoogleToolsMod() { // 4.1.2
+        try {
+            return ((IAppManager) ((BaseVManager) this).getService()).getInstallGoogleToolsMod();
+        } catch (RemoteException v2) {
+            VirtualRuntime.crash(v2);
+            return 0;
+        }
+    }
+
+    public boolean hasObbFile(String packageName, int userId) { // 4.1.2
+        try {
+            return ((IAppManager) ((BaseVManager) this).getService()).hasObbFile(packageName, userId);
+        } catch (RemoteException v2) {
+            VirtualRuntime.crash(v2);
+            return false;
         }
     }
 }

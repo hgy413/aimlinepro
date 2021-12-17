@@ -59,7 +59,7 @@ public class ShadowPendingService extends Service {
             flagsValues &= flagsMask;
             finalIntent.setFlags((finalIntent.getFlags() & ~flagsMask) | flagsValues);
         }
-        VActivityManager.get().startService(finalIntent, null, userId);
+        VActivityManager.get().startService(finalIntent, null, userId, 0);
         stopSelf();
         return START_NOT_STICKY;
     }

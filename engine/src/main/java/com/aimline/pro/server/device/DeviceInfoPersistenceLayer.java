@@ -8,7 +8,7 @@ import com.aimline.pro.os.VEnvironment;
 import com.aimline.pro.remote.VDeviceConfig;
 
 /**
- *
+ * @author Lody
  */
 
 public class DeviceInfoPersistenceLayer extends PersistenceLayer {

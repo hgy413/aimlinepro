@@ -13,6 +13,8 @@ import android.content.pm.PermissionInfo;
 import android.content.pm.ProviderInfo;
 import android.content.pm.ResolveInfo;
 import android.content.pm.ServiceInfo;
+import android.content.pm.SharedLibraryInfo;
+import android.content.pm.VersionedPackage;
 import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -27,6 +29,7 @@ import com.aimline.pro.client.env.VirtualRuntime;
 import com.aimline.pro.client.fixer.ComponentFixer;
 import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.client.stub.StubManifest;
+import com.aimline.pro.helper.compat.BuildCompat;
 import com.aimline.pro.helper.compat.ObjectsCompat;
 import com.aimline.pro.helper.compat.PermissionCompat;
 import com.aimline.pro.helper.utils.ComponentUtils;
@@ -45,6 +48,7 @@ import com.aimline.pro.server.pm.parser.VPackage;
 import java.io.File;
 import java.io.PrintWriter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -52,6 +56,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
+import mirror.android.content.pm.SharedLibraryInfo26;
 
 
 /**
@@ -118,16 +124,7 @@ public class VPackageManagerService extends IPackageManager.Stub {
     private Handler mHandler;
 
     private VPackageManagerService() {
-        mHandlerThread  = new HandlerThread("VPMS");
         this.loadHostRequestedPermission();
-        mHandlerThread.start();
-        mHandler = new Handler(this.mHandlerThread.getLooper());
-        mHandler.post(new Runnable() {
-            @Override
-            public void run() {
-                tryAutoStartAssistant();
-            }
-        });
     }
 
     private void tryAutoStartAssistant() { // 4.0.2
@@ -226,13 +223,13 @@ public class VPackageManagerService extends IPackageManager.Stub {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
                 mProviders.addProvider(p);
             }
-            String names[] = p.info.authority.split(";");
+            String[] names = p.info.authority.split(";");
             synchronized (mProvidersByAuthority) {
                 for (String name : names) {
-                    if (SpecialComponentList.FACEBOOK_APP_LIST.contains(pkg.packageName)) { // lds
-                        p.info.enabled = true;
-                    }
                     if (!mProvidersByAuthority.containsKey(name)) {
+                        if (SpecialComponentList.INSTAGRAM_APP_SET.contains(pkg.packageName)) { // 4.1.2
+                            p.info.enabled = true;
+                        }
                         mProvidersByAuthority.put(name, p);
                     }
                 }
@@ -291,7 +288,7 @@ public class VPackageManagerService extends IPackageManager.Stub {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
                 mProviders.removeProvider(p);
             }
-            String names[] = p.info.authority.split(";");
+            String[] names = p.info.authority.split(";");
             synchronized (mProvidersByAuthority) {
                 for (String name : names) {
                     mProvidersByAuthority.remove(name);
@@ -398,7 +395,7 @@ public class VPackageManagerService extends IPackageManager.Stub {
                 if (a != null) {
                     ActivityInfo activityInfo =
                             PackageParserEx.generateActivityInfo(a, flags, ps.readUserState(userId), userId);
-                    ComponentFixer.fixComponentInfo(activityInfo);
+                    ComponentFixer.fixComponentInfo(ps, activityInfo, userId);
                     return activityInfo;
                 }
             }
@@ -426,8 +423,8 @@ public class VPackageManagerService extends IPackageManager.Stub {
 
 	// lds
     public static boolean isEnabledLPr(ComponentInfo componentInfo, int flags, int userId) {
-        ComponentName component = ComponentUtils.isSameComponent(componentInfo);
-        int state = ComponentStateManager.get(userId).get(component);
+        ComponentName component = ComponentUtils.toComponentName(componentInfo);
+        int state = ComponentStateManager.user(userId).get(component);
         if (state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT) { 
             return (VirtualRuntime.is64bit()) || !"com.facebook.orca".equals(component.getPackageName())
                     || !ComponentStateConstant.COMPONENT_NAME_LIST.contains(component) ? componentInfo.enabled : true;
@@ -459,7 +456,7 @@ public class VPackageManagerService extends IPackageManager.Stub {
                 if (a != null && isEnabledLPr(a.info, flags, userId)) {
                     ActivityInfo receiverInfo =
                             PackageParserEx.generateActivityInfo(a, flags, ps.readUserState(userId), userId);
-                    ComponentFixer.fixComponentInfo(receiverInfo);
+                    ComponentFixer.fixComponentInfo(ps, receiverInfo, userId);
                     return receiverInfo;
                 }
             }
@@ -482,7 +479,7 @@ public class VPackageManagerService extends IPackageManager.Stub {
                 if (s != null) {
                     ServiceInfo serviceInfo =
                             PackageParserEx.generateServiceInfo(s, flags, ps.readUserState(userId), userId);
-                    ComponentFixer.fixComponentInfo(serviceInfo);
+                    ComponentFixer.fixComponentInfo(ps, serviceInfo, userId);
                     return serviceInfo;
                 }
             }
@@ -505,7 +502,7 @@ public class VPackageManagerService extends IPackageManager.Stub {
                 if (provider != null && isEnabledLPr(provider.info, flags, userId)) {
                     ProviderInfo providerInfo =
                             PackageParserEx.generateProviderInfo(provider, flags, ps.readUserState(userId), userId);
-                    ComponentFixer.fixComponentInfo(providerInfo);
+                    ComponentFixer.fixComponentInfo(ps, providerInfo, userId);
                     return providerInfo;
                 }
             }
@@ -872,7 +869,7 @@ public class VPackageManagerService extends IPackageManager.Stub {
             ProviderInfo providerInfo =
                     PackageParserEx.generateProviderInfo(provider, flags, ps.readUserState(userId), userId);
             if (providerInfo != null) {
-                ComponentFixer.fixComponentInfo(providerInfo);
+                ComponentFixer.fixComponentInfo(getPackageSettingLocked(providerInfo.packageName), providerInfo, userId); // 4.2.1
                 return providerInfo;
             }
         }
@@ -914,7 +911,7 @@ public class VPackageManagerService extends IPackageManager.Stub {
             }
             if (pkgList.isEmpty()) {
                 VLog.e(TAG, "getPackagesForUid return an empty result.");
-                return null;
+                return PCore.get().getUnHookPackageManager().getPackagesForUid(uid); // 4.1.2
             }
             return pkgList.toArray(new String[0]);
         }
@@ -994,7 +991,7 @@ public class VPackageManagerService extends IPackageManager.Stub {
             return;
         }
         checkUserId(userId);
-        ComponentStateManager.get(userId).set(component, newState); // lds
+        ComponentStateManager.user(userId).set(component, newState); // lds
     }
 
     @Override
@@ -1004,7 +1001,7 @@ public class VPackageManagerService extends IPackageManager.Stub {
         }
         checkUserId(userId);
         synchronized (mPackages) {
-            return ComponentStateManager.get(userId).get(component); // lds
+            return ComponentStateManager.user(userId).get(component); // lds
         }
     }
 
@@ -1053,6 +1050,84 @@ public class VPackageManagerService extends IPackageManager.Stub {
         }
     }
 
+    @TargetApi(21)
+    private List<String> getPathList(VPackage pkg) { // 4.1.2
+        ArrayList<String> retList = new ArrayList();
+        PackageSetting ps = (PackageSetting) pkg.mExtras;
+        if (ps != null) {
+            retList.add(ps.getPackagePath(ps.is32Bit));
+        }
+
+        String[] splitSourceDirs = pkg.applicationInfo.splitSourceDirs;
+        if (!(splitSourceDirs == null || splitSourceDirs.length == 0)) {
+            if (ps.is32Bit) {
+                String[] dirs = ps.getSplitSourceDirs32(splitSourceDirs);
+                if (!(dirs == null || dirs.length == 0)) {
+                    Collections.addAll(retList, dirs);
+                    return retList;
+                }
+
+                Collections.addAll(retList, splitSourceDirs);
+                return retList;
+            }
+
+            Collections.addAll(retList, splitSourceDirs);
+        }
+
+        return retList;
+    }
+
+    @Override
+    public List<SharedLibraryInfo> getSharedLibraryInfos(String packageName, int argInt1, int argInt2) { // 4.1.2
+        ArrayList retList = new ArrayList();
+        if (Build.VERSION.SDK_INT < 26) {
+            return retList;
+        }
+        synchronized (mPackages) {
+            for (VPackage vpkg : this.mPackages.values()) {
+                if (vpkg.staticSharedLibName == null) {
+                    continue;
+                }
+
+                if (vpkg.staticSharedLibVersion <= 0L) {
+                    continue;
+                }
+
+                PackageSetting ps = (PackageSetting) vpkg.mExtras;
+                if (ps == null) {
+                    continue;
+                }
+
+                if (ps.appMode == 1) {
+                    continue;
+                }
+
+                PackageInfo pif = generatePackageInfo(vpkg, ps, 0, 0);
+                try {
+                    SharedLibraryInfo sli = null;
+                    if (Build.VERSION.SDK_INT >= 29) {
+                        sli = (SharedLibraryInfo) mirror.android.content.pm.SharedLibraryInfo.ctor.
+                                newInstance(new Object[]{null, vpkg.packageName, getPathList(vpkg), vpkg.packageName,
+                                        pif.getLongVersionCode(), 2, new VersionedPackage(pif.packageName, pif.getLongVersionCode()), null, null});
+                    } else if (Build.VERSION.SDK_INT >= 26) {
+                        sli = (SharedLibraryInfo) SharedLibraryInfo26.ctor.newInstance(new Object[]{vpkg.packageName, pif.getLongVersionCode(),
+                                2, new VersionedPackage(pif.packageName, pif.getLongVersionCode()), null});
+                    }
+
+                    if (sli == null) {
+                        continue;
+                    }
+
+                    retList.add(sli);
+                    continue;
+                } catch (Exception v1_2) {
+                }
+            }
+            VLog.e(TAG, "getSharedLibraryInfos " + Arrays.toString(retList.toArray()));
+            return retList;
+        }
+    }
+
     void createNewUser(int userId, File userPath) {
         for (VPackage p : mPackages.values()) {
             PackageSetting setting = (PackageSetting) p.mExtras;
@@ -1066,7 +1141,7 @@ public class VPackageManagerService extends IPackageManager.Stub {
             ps.removeUser(userId);
         }
         //clear component states
-        ComponentStateManager.get(userId).clearAll(); // lds
+        ComponentStateManager.user(userId).clearAll(); // lds
     }
 
 
@@ -1100,12 +1175,12 @@ public class VPackageManagerService extends IPackageManager.Stub {
 
 
     @Override
-    public int checkPermission(boolean is32bit, String permission, String pkgName, int userId) {
+    public int checkPermission(boolean isExt, String permission, String pkgName, int userId) {
         if ("android.permission.INTERACT_ACROSS_USERS".equals(permission)
                 || "android.permission.INTERACT_ACROSS_USERS_FULL".equals(permission)) {
             return PackageManager.PERMISSION_DENIED;
         }
-        return checkUidPermission(is32bit, permission, pkgName, 0); // 4.0.2
+        return checkUidPermission(isExt, permission, pkgName, 0); // 4.0.2
     }
 
     @Override
@@ -1119,24 +1194,25 @@ public class VPackageManagerService extends IPackageManager.Stub {
         pkgTwo = getPackageInfo(pkg2, PackageManager.GET_SIGNATURES, 0);
 
         if (pkgOne == null) {
-            try {
-                pkgOne = PCore.get().getUnHookPackageManager().getPackageInfo(pkg1, PackageManager.GET_SIGNATURES);
-            } catch (PackageManager.NameNotFoundException e) {
-                return PackageManager.SIGNATURE_UNKNOWN_PACKAGE;
-            }
+            pkgOne = PCore.get().getOutsidePackageInfo(pkg1, PackageManager.GET_SIGNATURES);
         }
         if (pkgTwo == null) {
+            pkgTwo = PCore.get().getOutsidePackageInfo(pkg2, PackageManager.GET_SIGNATURES);
             try {
                 pkgTwo = PCore.get().getUnHookPackageManager().getPackageInfo(pkg2, PackageManager.GET_SIGNATURES);
             } catch (PackageManager.NameNotFoundException e) {
                 return PackageManager.SIGNATURE_UNKNOWN_PACKAGE;
             }
         }
-        return SignaturesUtils.compareSignatures(pkgOne.signatures, pkgTwo.signatures);
+        return pkgOne == null || pkgTwo == null ? PackageManager.SIGNATURE_UNKNOWN_PACKAGE : SignaturesUtils.compareSignatures(pkgOne.signatures, pkgTwo.signatures);
     }
 
-    public int checkUidPermission(boolean is32bit, String permission, String appPkgName, int uid) { // 4.0.2
-        if (SpecialComponentList.isAtPermissionList(permission) && !this.mHostRequestedPermissionSet.contains(permission)) {
+    public int checkUidPermission(boolean isExt, String permission, String appPkgName, int uid) { // 4.1.2
+        if (SpecialComponentList.isAtPermissionList(permission) && !this.mHostRequestedPermissionSet.contains(permission) && !TextUtils.equals("com.facebook.katana", appPkgName)) {
+            return 0;
+        }
+
+        if ((BuildCompat.isS()) && (TextUtils.equals("android.permission.READ_DEVICE_CONFIG", permission))) {
             return 0;
         }
 
@@ -1159,7 +1235,7 @@ public class VPackageManagerService extends IPackageManager.Stub {
                 return 0;
             }
         }
-        int ret = PCore.getPM().checkPermission(permission, StubManifest.getStubPackageName(is32bit));
+        int ret = PCore.getPM().checkPermission(permission, StubManifest.getStubPackageName(isExt));
         if ((TextUtils.equals(appPkgName, "com.google.android.gms"))
                 && ((TextUtils.equals(permission, "android.permission.READ_PHONE_STATE"))
                 && !this.mHostRequestedPermissionSet.contains("android.permission.SEND_SMS") && (VActivityManagerService.get().topActivityIsLoging()))) {
@@ -1191,7 +1267,7 @@ public class VPackageManagerService extends IPackageManager.Stub {
             mFlags = flags;
             final boolean defaultOnly = (flags & PackageManager.MATCH_DEFAULT_ONLY) != 0;
             final int N = packageActivities.size();
-            ArrayList<VPackage.ActivityIntentInfo[]> listCut = new ArrayList<VPackage.ActivityIntentInfo[]>(
+            ArrayList<VPackage.ActivityIntentInfo[]> listCut = new ArrayList<>(
                     N);
 
             ArrayList<VPackage.ActivityIntentInfo> intentFilters;

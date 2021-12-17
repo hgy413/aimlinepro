@@ -7,7 +7,7 @@ import mirror.RefClass;
 import mirror.RefStaticMethod;
 
 /**
- *
+ * @author Lody
  */
 
 public class SurfaceControl {

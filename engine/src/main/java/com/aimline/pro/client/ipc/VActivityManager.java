@@ -31,7 +31,7 @@ import com.aimline.pro.remote.BadgerInfo;
 import com.aimline.pro.remote.ClientConfig;
 import com.aimline.pro.remote.IntentSenderData;
 import com.aimline.pro.remote.VParceledListSlice;
-import com.aimline.pro.server.bit32.V32BitPluginHelper;
+import com.aimline.pro.server.bit32.VExtPackageAccessor;
 import com.aimline.pro.server.interfaces.IActivityManager;
 
 import java.util.List;
@@ -226,15 +226,6 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
         }
     }
 
-    public void restartApp(String pkg, int userId) {
-        try {
-            //Log.e("VActivityManager", "restartApp:" + pkg, new Exception());
-            getService().restartApp(pkg, userId);
-        } catch (RemoteException e) {
-            e.printStackTrace();
-        }
-    }
-
     public void killAppByPkg(String pkg, int userId) {
         try {
             getService().killAppByPkg(pkg, userId);
@@ -372,7 +363,7 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
     }
 
     public void sendBroadcast(Intent intent, int userId) {
-        Intent newIntent = ComponentUtils.redirectBroadcastIntent(intent, userId);
+        Intent newIntent = ComponentUtils.proxyBroadcastIntent(intent, userId);
         if (newIntent != null) {
             PCore.get().getContext().sendBroadcast(newIntent);
         }
@@ -421,7 +412,7 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
 
     public boolean launchApp(final int userId, String packageName, boolean preview) {
         if (PCore.get().isRun32BitPlugin(packageName)) {
-            if (!V32BitPluginHelper.has32BitEngineStartPermission()) {
+            if (!VExtPackageAccessor.has32BitEngineStartPermission()) {
                 if (!tryStartAndCheck32BitStartPermission()) { // lds
                     return false;
                 }
@@ -496,9 +487,9 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
         }
     }
 
-    public ComponentName startService(Intent service, String resolvedType, int userId) {
+    public ComponentName startService(Intent service, String resolvedType, int userId, int foregroundServiceType) {
         try {
-            return getService().startService(service, resolvedType, userId);
+            return getService().startService(service, resolvedType, userId, foregroundServiceType);
         } catch (RemoteException e) {
             return VirtualRuntime.crash(e);
         }
@@ -635,7 +626,7 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
         PCore.get().getContext().startActivity(intent); // 尝试启动32位的壳
 
         for (int i = 0; i < 6; i++) {
-            if (V32BitPluginHelper.has32BitEngineStartPermission()) {
+            if (VExtPackageAccessor.has32BitEngineStartPermission()) {
                 return true;
             }
 
@@ -698,5 +689,13 @@ public class VActivityManager extends BaseVManager<IActivityManager> {
 
     private int getUserId() { // 4.0.2
         return VUserHandle.getUserId(PClient.get().getVUid());
+    }
+
+    public boolean isAppTask(int userId, int taskId, String packageName) { // 4.1.2
+        try {
+            return getService().isAppTask(userId, taskId, packageName);
+        } catch (RemoteException e) {
+            return VirtualRuntime.crash(e);
+        }
     }
 }

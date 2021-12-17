@@ -11,7 +11,7 @@ import android.os.Build;
 import android.os.Parcel;
 import android.os.Parcelable;
 
-import com.aimline.pro.server.pm.DataLoaderParams;
+import android.content.pm.DataLoaderParams;
 
 import mirror.android.content.pm.PackageInstaller.SessionParamsLOLLIPOP;
 import mirror.android.content.pm.PackageInstaller.SessionParamsMarshmallow;

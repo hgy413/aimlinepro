@@ -11,4 +11,8 @@ public class LocationRequestL {
     public static RefObject<Object> mWorkSource;
     public static RefObject<String> mProvider;
     public static RefMethod<String> getProvider;
+
+    public static Object mWorkSource(Object arg1) {
+        return LocationRequestL.mWorkSource == null ? null : LocationRequestL.mWorkSource.get(arg1);
+    }
 }

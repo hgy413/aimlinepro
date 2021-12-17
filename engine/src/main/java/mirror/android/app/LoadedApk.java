@@ -29,8 +29,9 @@ public class LoadedApk {
     @MethodParams({Context.class, ServiceConnection.class})
     public static RefMethod<IServiceConnection> forgetServiceDispatcher;
     public static RefMethod<ClassLoader> getClassLoader;
-
     public static RefBoolean mSecurityViolation;
+    public static RefObject<ClassLoader> mClassLoader;
+    public static RefObject<Application> mApplication;
 
     public static class ReceiverDispatcher {
         public static Class Class = RefClass.load(ReceiverDispatcher.class, "android.app.LoadedApk$ReceiverDispatcher");

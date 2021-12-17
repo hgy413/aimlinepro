@@ -1,6 +1,6 @@
 package com.aimline.pro.server.interfaces;
 
-import android.os.RemoteException;
+
 
 import com.aimline.pro.remote.vloc.VCell;
 import com.aimline.pro.remote.vloc.VLocation;

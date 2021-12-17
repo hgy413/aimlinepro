@@ -1,7 +1,7 @@
 package com.aimline.pro.server.memory;
 
 /**
- *
+ * @author Lody
  */
 public class MappedMemoryRegion {
 

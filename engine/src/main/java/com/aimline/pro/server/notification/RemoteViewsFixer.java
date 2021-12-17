@@ -18,7 +18,6 @@ import com.aimline.pro.helper.utils.Reflect;
 import com.aimline.pro.helper.utils.VLog;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 
 
 /* package */ class RemoteViewsFixer {
@@ -30,7 +29,6 @@ import java.util.HashMap;
     private int notification_side_padding;
     private int notification_padding;
 
-    private final HashMap<String, Bitmap> mImages = new HashMap<>();
     private NotificationCompat mNotificationCompat;
 
     RemoteViewsFixer(NotificationCompat notificationCompat) {
@@ -183,7 +181,12 @@ import java.util.HashMap;
             VLog.v(TAG, "createviews id = " + layoutId);
         }
         //make a remoteViews
-        RemoteViews remoteViews = new RemoteViews(mNotificationCompat.getHostContext().getPackageName(), layoutId);
+        RemoteViews remoteViews;
+        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.KITKAT && mirror.android.widget.RemoteViews.ctor != null) {
+            remoteViews = mirror.android.widget.RemoteViews.ctor.newInstance(mNotificationCompat.getHostContext().getApplicationInfo(), layoutId);
+        } else {
+            remoteViews = new RemoteViews(mNotificationCompat.getHostContext().getPackageName(), layoutId);
+        }
         if(DEBUG){
             VLog.v(TAG, "remoteViews to view");
         }
@@ -201,22 +204,9 @@ import java.util.HashMap;
                 VLog.v(TAG, "bmp w=" + bmp.getWidth() + ",h=" + bmp.getHeight());
             }
         }
-        Bitmap old;
-        synchronized (mImages) {
-            old = mImages.get(key);
-        }
-        if (old != null && !old.isRecycled()) {
-            if(DEBUG){
-                VLog.v(TAG, "recycle " + key);
-            }
-            old.recycle();
-        }
         remoteViews.setImageViewBitmap(R.id.im_main, bmp);
         if(DEBUG){
             VLog.v(TAG, "createview " + key);
-        }
-        synchronized (mImages) {
-            mImages.put(key, bmp);
         }
         //notification's click
         if (click) {

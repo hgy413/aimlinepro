@@ -192,7 +192,7 @@ public final class VUserHandle implements Parcelable {
 
     /** @hide */
     public static int getCallingUserId() {
-        return getUserId(PClient.get().getCallingVUid());
+        return getUserId(VBinder.getCallingUid());
     }
 
     /**

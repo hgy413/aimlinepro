@@ -1,6 +1,6 @@
 package com.aimline.pro.server.interfaces;
 
-import android.os.RemoteException;
+
 import java.util.List;
 import com.aimline.pro.remote.VDeviceConfig;
 

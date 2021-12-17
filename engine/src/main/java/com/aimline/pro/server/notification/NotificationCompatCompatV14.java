@@ -30,7 +30,7 @@ class NotificationCompatCompatV14 extends NotificationCompat {
         if (appContext == null) {
             return false;
         }
-        if (PClient.get().isAppUseOutsideAPK() && PCore.get().isOutsideInstalled(packageName)) {
+        if (PClient.get().isDynamicApp() && PCore.get().isOutsideInstalled(packageName)) {
             if(notification.icon != 0) {
                 getNotificationFixer().fixIconImage(appContext.getResources(), notification.contentView, false, notification);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {

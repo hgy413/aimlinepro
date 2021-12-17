@@ -1,11 +1,11 @@
 // IFbProxyListener.aidl
 package com.aimline.pro.client.ad;
 
-import android.os.Binder;
+
 import android.os.IBinder;
 import android.os.IInterface;
 import android.os.Parcel;
-import android.os.RemoteException;
+
 
 interface IFbProxyListener {
     

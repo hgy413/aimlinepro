@@ -98,6 +98,22 @@ public class PackageParserCompat {
         }
     }
 
+    public static Object parsePackageLite(File packageFile, int flags) throws Throwable { // 4.1.2
+        if (API_LEVEL >= 23) {
+            return PackageParserMarshmallow.parsePackageLite(packageFile, flags);
+        }
+
+        if (API_LEVEL >= 22) {
+            return PackageParserLollipop22.parsePackageLite(packageFile, flags);
+        }
+
+        if (API_LEVEL >= 21) {
+            return PackageParserLollipop.parsePackageLite(packageFile, flags);
+        }
+
+        return packageFile == null || packageFile.getCanonicalPath() == null ? null : PackageParserJellyBean17.parsePackageLite(packageFile.getCanonicalPath(), flags);
+    }
+
     public static ApplicationInfo generateApplicationInfo(Package p, int flags) {
         if (API_LEVEL >= M) {
             return PackageParserMarshmallow.generateApplicationInfo.call(p, flags, sUserState);

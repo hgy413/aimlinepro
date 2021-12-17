@@ -6,10 +6,14 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.IBinder;
 import android.os.IInterface;
 import android.os.ParcelFileDescriptor;
+import android.os.Parcelable;
 
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.base.MethodBox;
+import com.aimline.pro.client.hook.utils.MethodParameterUtils;
 import com.aimline.pro.helper.compat.BuildCompat;
 import com.aimline.pro.helper.utils.VLog;
 
@@ -21,6 +25,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
+import mirror.android.content.AttributionSource;
 import mirror.android.content.IContentProvider;
 
 /**
@@ -28,6 +33,7 @@ import mirror.android.content.IContentProvider;
  */
 
 public class ProviderHook implements InvocationHandler {
+    private static final String TAG = "ProviderHook";
 
     public static final String QUERY_ARG_SQL_SELECTION = "android:query-arg-sql-selection";
 
@@ -37,6 +43,8 @@ public class ProviderHook implements InvocationHandler {
 
 
     private static final Map<String, HookFetcher> PROVIDER_MAP = new HashMap<>();
+    private static Map<Integer, Parcelable> PARCE_MAP = new HashMap<>(); // 4.1.2
+    protected boolean mIsInternal;  // 4.1.2
 
     static {
         PROVIDER_MAP.put("settings", new HookFetcher() {
@@ -71,6 +79,12 @@ public class ProviderHook implements InvocationHandler {
         this.mBase = base;
     }
 
+    public ProviderHook(Object base, boolean isInternal) {
+        this.mIsInternal = false;
+        this.mBase = base;
+        this.mIsInternal = isInternal;
+    }
+
     private static HookFetcher fetchHook(String authority) {
         HookFetcher fetcher = PROVIDER_MAP.get(authority);
         if (fetcher == null) {
@@ -80,7 +94,7 @@ public class ProviderHook implements InvocationHandler {
                     if (external) {
                         return new ExternalProviderHook(provider);
                     }
-                    return new InternalProviderHook(provider);
+                    return new InternalProviderHook(provider, true);
                 }
             };
         }
@@ -163,7 +177,9 @@ public class ProviderHook implements InvocationHandler {
         try {
             String name = method.getName();
             if ("call".equals(name)) {
-                if (BuildCompat.isR()) {
+                if (BuildCompat.isS()) { // 4.1.2
+                    ++start;
+                } else if (BuildCompat.isR()) {
                     start += 2;
                 } else if (BuildCompat.isQ()) {
                     ++start;
@@ -178,8 +194,9 @@ public class ProviderHook implements InvocationHandler {
                 }
                 return call(methodBox, methodName, arg, extras);
             } else if ("insert".equals(name)) {
-                if (BuildCompat.isR()) {
-                    ++start;
+                int newStart = BuildCompat.isR() ? start + 1 : start;
+                if (!BuildCompat.isS()) { // 4.1.2
+                    start = newStart;
                 }
                 Uri url = (Uri) args[start];
                 ContentValues initialValues = (ContentValues) args[start + 1];
@@ -187,42 +204,50 @@ public class ProviderHook implements InvocationHandler {
             } else if ("getType".equals(name)) {
                 return getType(methodBox, (Uri) args[0]);
             } else if ("delete".equals(name)) {
-                if (BuildCompat.isR()) {
-                    ++start;
+                int newStart = BuildCompat.isR() ? start + 1 : start;
+                if (!BuildCompat.isS()) { //4.1.2
+                    start = newStart;
                 }
                 return BuildCompat.isR() ? deleteAboveR(methodBox, ((Uri) args[start]), ((Bundle) args[start + 1]))
                         : delete(methodBox, ((Uri) args[start]), ((String) args[start + 1]), ((String[]) args[start + 2]));
             } else if ("bulkInsert".equals(name)) {
-                if (BuildCompat.isR()) {
-                    ++start;
+                int newStart = BuildCompat.isR() ? start + 1 : start;
+                if (!BuildCompat.isS()) { // 4.1.2
+                    start = newStart;
                 }
                 Uri url = (Uri) args[start];
                 ContentValues[] initialValues = (ContentValues[]) args[start + 1];
                 return bulkInsert(methodBox, url, initialValues);
             } else if ("update".equals(name)) {
-                if (BuildCompat.isR()) {
-                    ++start;
+                int newStart = BuildCompat.isR() ? start + 1 : start;
+                if (!BuildCompat.isS()) { // 4.1.2
+                    start = newStart;
                 }
                 Uri url = (Uri) args[start];
                 ContentValues values = (ContentValues) args[start + 1];
                 return Build.VERSION.SDK_INT < 30 ? update(methodBox, url, values, ((String) args[start + 2]), ((String[]) args[start + 3]))
                         : updateAboveR(methodBox, url, values, ((Bundle) args[start + 2]));
             } else if ("openFile".equals(name)) {
-                if (BuildCompat.isR()) {
-                    ++start;
+                int newStart = BuildCompat.isR() ? start + 1 : start;
+                if (!BuildCompat.isS()) { // 4.1.2
+                    start = newStart;
                 }
                 Uri url = (Uri) args[start];
                 String mode = (String) args[start + 1];
                 return openFile(methodBox, url, mode);
             } else if ("openAssetFile".equals(name)) {
-                if (BuildCompat.isR()) {
-                    ++start;
+                int newStart = BuildCompat.isR() ? start + 1 : start;
+                if (!BuildCompat.isS()) { // 4.1.2
+                    start = newStart;
                 }
                 Uri url = (Uri) args[start];
                 String mode = (String) args[start + 1];
                 return openAssetFile(methodBox, url, mode);
             } else if ("query".equals(name)) {
                 int newStart = BuildCompat.isR() ? start + 1 : start;
+                if (BuildCompat.isS()) { // 4.1.2
+                    newStart = start;
+                }
                 Uri url = (Uri) args[newStart];
                 String[] projection = (String[]) args[newStart + 1];
                 String selection = null;
@@ -271,4 +296,38 @@ public class ProviderHook implements InvocationHandler {
         return (int) methodBox.call();
     }
 
+    protected static int myUid() { // 4.1.2
+        return PCore.get().myUid();
+    }
+
+    private int pracelKey(IBinder token, int uid) { // 4.1.2
+        return (token + "|" + uid).hashCode();
+    }
+
+    protected Object getParceMapObj(Object token, int uid) { // 4.1.2
+        if (token == null) {
+            return null;
+        }
+
+        if (uid <= 0) {
+            uid = ProviderHook.myUid();
+        }
+
+        IBinder iToken = AttributionSource.getToken(token);
+        Object obj = ProviderHook.PARCE_MAP.get(Integer.valueOf(this.pracelKey(iToken, uid)));
+        if (obj != null) {
+            return obj;
+        }
+
+        Parcelable v5 = MethodParameterUtils.newInstance(token, uid, this.mIsInternal, TAG);
+        if (v5 != null) {
+            Map PARCE_MAP = ProviderHook.PARCE_MAP;
+            synchronized (PARCE_MAP) {
+                ProviderHook.PARCE_MAP.put(Integer.valueOf(this.pracelKey(iToken, uid)), v5);
+                return v5;
+            }
+        }
+
+        return null;
+    }
 }

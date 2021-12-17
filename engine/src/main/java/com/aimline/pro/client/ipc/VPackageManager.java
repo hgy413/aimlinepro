@@ -10,6 +10,7 @@ import android.content.pm.PermissionInfo;
 import android.content.pm.ProviderInfo;
 import android.content.pm.ResolveInfo;
 import android.content.pm.ServiceInfo;
+import android.content.pm.SharedLibraryInfo;
 import android.os.IInterface;
 import android.os.RemoteException;
 
@@ -121,6 +122,14 @@ public class VPackageManager extends BaseVManager<IPackageManager> {
     public List<PermissionInfo> queryPermissionsByGroup(String group, int flags) {
         try {
             return getService().queryPermissionsByGroup(group, flags);
+        } catch (RemoteException e) {
+            return VirtualRuntime.crash(e);
+        }
+    }
+
+    public List<SharedLibraryInfo> getSharedLibraryInfos(String packageName, int argInt1, int argInt2) { // 4.1.2
+        try {
+            return getService().getSharedLibraryInfos(packageName, argInt1, argInt2);
         } catch (RemoteException e) {
             return VirtualRuntime.crash(e);
         }

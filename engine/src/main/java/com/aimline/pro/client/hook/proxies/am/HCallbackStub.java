@@ -2,13 +2,20 @@ package com.aimline.pro.client.hook.proxies.am;
 
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
+import android.os.IInterface;
 import android.os.Message;
 import android.os.RemoteException;
+import android.text.TextUtils;
 
+import com.aimline.pro.client.RuntimeEnv;
+import com.aimline.pro.client.RuntimeEnv.RecordItem;
 import com.aimline.pro.client.PClient;
+import com.aimline.pro.client.core.InvocationStubManager;
 import com.aimline.pro.client.core.PCore;
+import com.aimline.pro.client.hook.delegate.AppInstrumentation;
 import com.aimline.pro.client.interfaces.IInjector;
 import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.helper.AvoidRecursive;
@@ -19,12 +26,15 @@ import com.aimline.pro.remote.StubActivityRecord;
 
 import java.util.List;
 
+import mirror.android.app.ActivityClient;
 import mirror.android.app.ActivityManagerNative;
 import mirror.android.app.ActivityThread;
 import mirror.android.app.ActivityThreadQ;
+import mirror.android.app.ActivityThreadSnow;
 import mirror.android.app.ClientTransactionHandler;
 import mirror.android.app.IActivityManager;
 import mirror.android.app.servertransaction.ClientTransaction;
+import mirror.android.app.servertransaction.DestroyActivityItem;
 import mirror.android.app.servertransaction.LaunchActivityItem;
 import mirror.android.app.servertransaction.TopResumedActivityChangeItem;
 
@@ -74,21 +84,26 @@ public class HCallbackStub implements Handler.Callback, IInjector {
     }
 
     @Override
-    public boolean handleMessage(Message msg) {
+    public boolean handleMessage(Message msg) { // 4.1.2
         if (mAvoidRecurisve.beginCall()) {
             try {
-                if (LAUNCH_ACTIVITY == msg.what) {
+                if (false) { // 打印消息
+                    VLog.i("HCallback", "handleMessage(%d,%s)", msg.what, msgCodeConvert(msg.what));
+                }
+                if (100 == msg.what) { // LAUNCH_ACTIVITY
                     if (!handleLaunchActivity(msg, msg.obj)) {
                         return true;
                     }
-                } else if (BuildCompat.isPie() && EXECUTE_TRANSACTION == msg.what) {
+                } else if (BuildCompat.isPie() && 159 == msg.what) { // EXECUTE_TRANSACTION
                     if (!handleExecuteTransaction(msg)) {
                         return true;
                     }
-                } else if (SCHEDULE_CRASH == msg.what) {
+                } else if (134 == msg.what) { // SCHEDULE_CRASH
                     String crashReason = (String) msg.obj;
                     new RemoteException(crashReason).printStackTrace();
                     return true;
+                } else if (109 == msg.what) { // DESTROY_ACTIVITY
+                    handleDestroyActivity(msg);
                 }
                 if (otherCallback != null) {
                     return otherCallback.handleMessage(msg);
@@ -116,6 +131,9 @@ public class HCallbackStub implements Handler.Callback, IInjector {
                     ActivityThreadQ.ActivityClientRecord.isTopResumedActivity.get(activityClientRecord)) {
                 return false;
             }
+        } else if (item.getClass() == DestroyActivityItem.TYPE) { // 4.1.2
+            handleDestroyActivity(token);
+            return false;
         }
 
         if (ClientTransactionHandler.getActivityClient.call(PCore.mainThread(), token) != null) {
@@ -134,6 +152,17 @@ public class HCallbackStub implements Handler.Callback, IInjector {
             stubIntent = LaunchActivityItem.mIntent.get(r);
         } else {
             stubIntent = ActivityThread.ActivityClientRecord.intent.get(r);
+        }
+        if (BuildCompat.isS()) { // 4.1.2
+            try {
+                IInterface in = ActivityClient.getmKnownInstance();
+                VLog.e(TAG, "[snow]in:" + in.toString());
+                if (in != null && (ActivityClientStub.getInstance(in).isEnvBad())) {
+                    ActivityClientStub.getInstance(in).inject();
+                }
+            } catch (Throwable v1) {
+                v1.printStackTrace();
+            }
         }
         StubActivityRecord saveInstance = new StubActivityRecord(stubIntent);
         if (saveInstance.intent == null) {
@@ -159,6 +188,7 @@ public class HCallbackStub implements Handler.Callback, IInjector {
             getH().sendMessageAtFrontOfQueue(Message.obtain(msg));
             return false;
         }
+        RuntimeEnv.putRecord(token, saveInstance, null); // 4.1.2
         if (!PClient.get().isAppRunning()) {
             PClient.get().bindApplication(info.packageName, info.processName);
             getH().sendMessageAtFrontOfQueue(Message.obtain(msg));
@@ -177,15 +207,29 @@ public class HCallbackStub implements Handler.Callback, IInjector {
                 e.printStackTrace();
             }
         }
+        if ((TextUtils.equals(PClient.get().getCurrentPackage(), "com.zhiliaoapp.musically")) && Build.VERSION.SDK_INT == 26) { // 4.1.2
+            InvocationStubManager.getInstance().checkEnv(AppInstrumentation.class);
+        }
+
         VActivityManager.get().onActivityCreate(saveInstance.virtualToken, token, taskId);
         ClassLoader appClassLoader = PClient.get().getClassLoader(info.applicationInfo);
         intent.setExtrasClassLoader(appClassLoader);
-        if (BuildCompat.isPie()) {
-            LaunchActivityItem.mIntent.set(r, intent);
-            LaunchActivityItem.mInfo.set(r, info);
+        if(BuildCompat.isS()) { // 4.1.2
+            Object launchActivity = ActivityThreadSnow.getLaunchingActivity(token);
+            if (launchActivity != null) {
+                VLog.e(TAG, "[snow]launchActivity:" + launchActivity);
+                ActivityThreadSnow.ActivityClientRecord.intent(launchActivity, intent);
+                ActivityThreadSnow.ActivityClientRecord.activityInfo(launchActivity, info);
+                ActivityThreadSnow.ActivityClientRecord.packageInfo(launchActivity, null);
+            }
         } else {
-            ActivityThread.ActivityClientRecord.intent.set(r, intent);
-            ActivityThread.ActivityClientRecord.activityInfo.set(r, info);
+            if (BuildCompat.isPie()) {
+                LaunchActivityItem.mIntent.set(r, intent);
+                LaunchActivityItem.mInfo.set(r, info);
+            } else {
+                ActivityThread.ActivityClientRecord.intent.set(r, intent);
+                ActivityThread.ActivityClientRecord.activityInfo.set(r, info);
+            }
         }
         return true;
     }
@@ -204,6 +248,179 @@ public class HCallbackStub implements Handler.Callback, IInjector {
             VLog.d(TAG, "HCallback has bad, other callback = " + callback);
         }
         return envBad;
+    }
+
+    private void handleDestroyActivity(IBinder token) { // 4.1.2
+        RecordItem rItem = RuntimeEnv.getRecord(token);
+        if (rItem != null) {
+            RuntimeEnv.removeRecord(token);
+        }
+    }
+
+    private void handleDestroyActivity(Message msg) { // 4.1.2
+        handleDestroyActivity(((IBinder) msg.obj));
+    }
+
+    String msgCodeConvert(int what) { // 4.1.2
+        if (what != 0x9F) {
+            switch (what) {
+                case 100: {
+                    return "LAUNCH_ACTIVITY";
+                }
+                case 101: {
+                    return "PAUSE_ACTIVITY";
+                }
+                case 102: {
+                    return "PAUSE_ACTIVITY_FINISHING";
+                }
+                case 103: {
+                    return "STOP_ACTIVITY_SHOW";
+                }
+                case 104: {
+                    return "STOP_ACTIVITY_HIDE";
+                }
+                case 105: {
+                    return "SHOW_WINDOW";
+                }
+                case 106: {
+                    return "HIDE_WINDOW";
+                }
+                case 107: {
+                    return "RESUME_ACTIVITY";
+                }
+                case 108: {
+                    return "SEND_RESULT";
+                }
+                case 109: {
+                    return "DESTROY_ACTIVITY";
+                }
+                case 110: {
+                    return "BIND_APPLICATION";
+                }
+                case 111: {
+                    return "EXIT_APPLICATION";
+                }
+                case 112: {
+                    return "NEW_INTENT";
+                }
+                case 113: {
+                    return "RECEIVER";
+                }
+                case 114: {
+                    return "CREATE_SERVICE";
+                }
+                case 115: {
+                    return "SERVICE_ARGS";
+                }
+                case 116: {
+                    return "STOP_SERVICE";
+                }
+                default: {
+                    switch (what) {
+                        case 118: {
+                            return "CONFIGURATION_CHANGED";
+                        }
+                        case 119: {
+                            return "CLEAN_UP_CONTEXT";
+                        }
+                        case 120: {
+                            return "GC_WHEN_IDLE";
+                        }
+                        case 121: {
+                            return "BIND_SERVICE";
+                        }
+                        case 122: {
+                            return "UNBIND_SERVICE";
+                        }
+                        case 123: {
+                            return "DUMP_SERVICE";
+                        }
+                        case 124: {
+                            return "LOW_MEMORY";
+                        }
+                        case 125: {
+                            return "ACTIVITY_CONFIGURATION_CHANGED";
+                        }
+                        case 126: {
+                            return "RELAUNCH_ACTIVITY";
+                        }
+                        case 127: {
+                            return "PROFILER_CONTROL";
+                        }
+                        case 128: {
+                            return "CREATE_BACKUP_AGENT";
+                        }
+                        case 129: {
+                            return "DESTROY_BACKUP_AGENT";
+                        }
+                        case 130: {
+                            return "SUICIDE";
+                        }
+                        case 131: {
+                            return "REMOVE_PROVIDER";
+                        }
+                        case 132: {
+                            return "ENABLE_JIT";
+                        }
+                        case 133: {
+                            return "DISPATCH_PACKAGE_BROADCAST";
+                        }
+                        case 134: {
+                            return "SCHEDULE_CRASH";
+                        }
+                        case 135: {
+                            return "DUMP_HEAP";
+                        }
+                        case 136: {
+                            return "DUMP_ACTIVITY";
+                        }
+                        case 137: {
+                            return "SLEEPING";
+                        }
+                        case 138: {
+                            return "SET_CORE_SETTINGS";
+                        }
+                        case 139: {
+                            return "UPDATE_PACKAGE_COMPATIBILITY_INFO";
+                        }
+                        case 140: {
+                            return "TRIM_MEMORY";
+                        }
+                        case 141: {
+                            return "DUMP_PROVIDER";
+                        }
+                        case 142: {
+                            return "UNSTABLE_PROVIDER_DIED";
+                        }
+                        case 143: {
+                            return "REQUEST_ASSIST_CONTEXT_EXTRAS";
+                        }
+                        case 144: {
+                            return "TRANSLUCENT_CONVERSION_COMPLETE";
+                        }
+                        case 145: {
+                            return "INSTALL_PROVIDER";
+                        }
+                        case 146: {
+                            return "ON_NEW_ACTIVITY_OPTIONS";
+                        }
+                        case 147: {
+                            return "CANCEL_VISIBLE_BEHIND";
+                        }
+                        case 148: {
+                            return "BACKGROUND_VISIBLE_BEHIND_CHANGED";
+                        }
+                        case 149: {
+                            return "ENTER_ANIMATION_COMPLETE";
+                        }
+                    }
+
+                    return Integer.toString(what);
+                }
+            }
+        }
+
+        return "EXECUTE_TRANSACTION";
     }
 
 }

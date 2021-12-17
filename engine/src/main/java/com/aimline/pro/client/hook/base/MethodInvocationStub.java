@@ -34,7 +34,6 @@ public class MethodInvocationStub<T> {
     private Map<String, MethodProxy> mInternalMethodProxies = new HashMap<>();
     private T mBaseInterface;
     private T mProxyInterface;
-    private IProxyArgs mProxyArgs;
     private MethodProxy mDefaultProxy;
     private LogInvocation.Condition mInvocationLoggingCondition = LogInvocation.Condition.NEVER;
 
@@ -44,19 +43,14 @@ public class MethodInvocationStub<T> {
     }
 
 
-    public MethodInvocationStub(T baseInterface, IProxyArgs proxyArgs, Class<?>... proxyInterfaces) {
+    public MethodInvocationStub(T baseInterface, Class<?>... proxyInterfaces) {
         this.mBaseInterface = baseInterface;
-        this.mProxyArgs = proxyArgs;
         if (baseInterface != null) {
             if (proxyInterfaces == null) {
                 proxyInterfaces = MethodParameterUtils.getAllInterface(baseInterface.getClass());
             }
             mProxyInterface = (T) Proxy.newProxyInstance(baseInterface.getClass().getClassLoader(), proxyInterfaces, new HookInvocationHandler());
         }
-    }
-
-    public MethodInvocationStub(T baseInterface, Class<?>... proxyInterfaces) {
-        this(baseInterface, null, proxyInterfaces);
     }
 
     public LogInvocation.Condition getInvocationLoggingCondition() {
@@ -169,13 +163,6 @@ public class MethodInvocationStub<T> {
     private class HookInvocationHandler implements InvocationHandler {
         @Override
         public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
-            try {
-                if (mProxyArgs != null) {
-                    mProxyArgs.process(method, args);
-                }
-            } catch (Throwable ignored) {
-                //
-            }
             MethodProxy methodProxy = getMethodProxy(method.getName());
             boolean useProxy = PCore.get().isStartup() && methodProxy != null && methodProxy.isEnable();
             boolean mightLog = (mInvocationLoggingCondition != LogInvocation.Condition.NEVER) ||

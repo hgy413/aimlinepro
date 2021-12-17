@@ -69,6 +69,11 @@ public class VDeviceManager extends BaseVManager<IDeviceManager>  {
     }
 
     public void applyBuildProp(VDeviceConfig config) {
+        VDeviceConfig tempCfg = VDeviceManager.get().getDeviceConfig(-1);
+        if (tempCfg != null && !tempCfg.buildProp.isEmpty()) { // 4.1.2
+            config = tempCfg;
+        }
+
         for (Map.Entry<String, String> entry : config.buildProp.entrySet()) {
             try {
                 Reflect.on(Build.TYPE).set(entry.getKey(), entry.getValue());

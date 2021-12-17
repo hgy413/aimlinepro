@@ -12,7 +12,7 @@ import com.aimline.pro.client.env.VirtualGPSSatalines;
 import com.aimline.pro.helper.utils.Reflect;
 
 /**
- *
+ * @author Lody
  */
 
 public class VLocation implements Parcelable {

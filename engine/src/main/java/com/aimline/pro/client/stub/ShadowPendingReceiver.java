@@ -52,7 +52,7 @@ public class ShadowPendingReceiver extends BroadcastReceiver {
             flagsValues &= flagsMask;
             finalIntent.setFlags((finalIntent.getFlags() & ~flagsMask) | flagsValues);
         }
-        Intent redirectIntent = ComponentUtils.redirectBroadcastIntent(finalIntent, userId);
+        Intent redirectIntent = ComponentUtils.proxyBroadcastIntent(finalIntent, userId);
         context.sendBroadcast(redirectIntent);
     }
 }

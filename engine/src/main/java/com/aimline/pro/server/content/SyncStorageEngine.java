@@ -42,6 +42,7 @@ import com.aimline.pro.helper.compat.ContentResolverCompat;
 import com.aimline.pro.helper.utils.ArrayUtils;
 import com.aimline.pro.helper.utils.AtomicFile;
 import com.aimline.pro.helper.utils.FastXmlSerializer;
+import com.aimline.pro.helper.utils.FileUtils;
 import com.aimline.pro.os.VEnvironment;
 import com.aimline.pro.server.accounts.AccountAndUser;
 
@@ -470,6 +471,7 @@ public class SyncStorageEngine extends Handler {
         // This call will return the correct directory whether Encrypted File Systems is
         // enabled or not.
         File dataDir = VEnvironment.getSyncDirectory();
+        FileUtils.ensureDirCreate(dataDir);
         sSyncStorageEngine = new SyncStorageEngine(context, dataDir);
     }
 

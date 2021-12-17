@@ -2,7 +2,6 @@
 // Created by hgy413 on 2020-09-17.
 //
 
-#include <Foundation/Log.h>
 #include <string>
 #include <Substrate/SubstrateHook.h>
 #include <set>
@@ -14,10 +13,9 @@
 #include <asm/mman.h>
 #include <sys/mman.h>
 #include <jni.h>
-#include <Foundation/SandboxFs.h>
 #include "Aim.h"
 #include "AimInfo.h"
-#include "VAJni.h"
+#include "jni.h"
 #include "Sig.h"
 #include "SigSha1.h"
 #include "EBallHelper.h"
@@ -25,6 +23,7 @@
 
 AimInfo *plug = 0;
 EBallHelper * help = 0;
+
 HOOK_DEF(jmethodID, GetMethodID_xx, JNIEnv * env , jclass java_class, const char *funcName, const char * signature)
 {
     jmethodID ret = orig_GetMethodID_xx(env,java_class,funcName,signature);
@@ -276,6 +275,9 @@ HOOK_DEF(u_long ,dladdr,const void* __addr, Dl_info* __info)
 #endif
 
 bool HookEnv(JNIEnv *env) {
+    if(plug == 0) {
+        plug = new AimInfo();
+    }
     plug->NativeHelperClass = (jclass) env->NewGlobalRef(env->FindClass(JNI_VBOXHELPER_CLASS_NAME));
     if (plug->NativeHelperClass == NULL) {
         return false;
@@ -404,7 +406,7 @@ jint AimInit(JNIEnv* env, void* reserved) {
     }
 
     JNINativeMethod getMethods[] = {{"setEBallData","(Landroid/content/Context;Ljava/lang/String;)I",(void*)(jni_setEBallData)},
-                                    {"getEBallPos","(FF)Ljava/lang/String;",(void*)(jni_getEBallPos)},};
+                                    {"getEBallPos","(FF)Ljava/lang/String;",(void*)(jni_getEBallPos)}};
     jclass nativeEngineClass1 = (jclass) env->NewGlobalRef(env->FindClass(JNI_EHLPER_CLASS_NAME));
     if (env->RegisterNatives(nativeEngineClass1, getMethods, 2) < 0) {
         return JNI_ERR;
@@ -414,7 +416,7 @@ jint AimInit(JNIEnv* env, void* reserved) {
     return JNI_VERSION_1_6;
 }
 
-void AimHook() {
+void AimHook(int apiLevel) {
     JNIEnv * env = getEnv();
     if (env != nullptr) {
         ALOGE("AimHook start");
@@ -454,8 +456,5 @@ void AimCheck(JNIEnv *env, jobject context) {
         pthread_create(&th[0], 0, worker_123456, (void *) nullptr);
     }
 }
-
-
-
 
 

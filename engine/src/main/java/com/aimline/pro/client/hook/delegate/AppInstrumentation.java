@@ -8,8 +8,11 @@ import android.content.res.Configuration;
 import android.content.res.TypedArray;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.IBinder;
+import android.text.TextUtils;
 
 import com.aimline.pro.client.ExternalStorageHook;
+import com.aimline.pro.client.RuntimeEnv;
 import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.core.InvocationStubManager;
 import com.aimline.pro.client.core.PCore;
@@ -99,6 +102,9 @@ public final class AppInstrumentation extends InstrumentationDelegate implements
         if (Instrumentation.class.equals(clazz)) {
             return false;
         }
+        if ((TextUtils.equals(PClient.get().getCurrentPackage(), "com.zhiliaoapp.musically")) && Build.VERSION.SDK_INT == 26) { // 4.1.2
+            return false;
+        }
         do {
             Field[] fields = clazz.getDeclaredFields();
             if (fields != null) {
@@ -142,6 +148,17 @@ public final class AppInstrumentation extends InstrumentationDelegate implements
             }
         }
         PCore.get().getAppCallback().beforeActivityCreate(activity); // my
+        IBinder iToken = mirror.android.app.Activity.getToken(activity);
+        if (iToken != null) { // 4.1.2
+            RuntimeEnv.RecordItem record = RuntimeEnv.getRecord(iToken);
+            if (record != null) {
+                record.activity = activity;
+                if (Build.VERSION.SDK_INT > 27) {
+                    record.getActivityClientRecord();
+                    VLog.e(TAG, record.toString());
+                }
+            }
+        }
         checkActivityCallback();
         ContextFixer.fixContext(activity);
         ActivityFixer.fixActivity(activity);

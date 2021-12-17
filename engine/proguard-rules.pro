@@ -44,7 +44,7 @@
     public <methods>;
 }
 
-# 在interface上加@KeepAllPublic则保留全部public Field
+# 鍦╥nterface涓婂姞@KeepAllPublic鍒欎繚鐣欏叏閮╬ublic Field
 -keepclassmembers @com.aimline.pro.helper.KeepPublicFields class *{ public <fields>;}
 
 -keep class com.swift.sandhook.** {*;}

@@ -7,7 +7,7 @@ import mirror.android.content.pm.ParceledListSlice;
 import mirror.android.content.pm.ParceledListSliceJBMR2;
 
 /**
- *
+ * @author Lody
  *
  */
 public class ParceledListSliceCompat {

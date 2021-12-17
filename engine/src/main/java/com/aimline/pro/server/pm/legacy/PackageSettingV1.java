@@ -5,10 +5,10 @@ import android.util.SparseArray;
 
 import com.aimline.pro.server.pm.PackageUserState;
 
-
 /**
- *
+ * @author Lody
  */
+@Deprecated
 public class PackageSettingV1 {
     public String packageName;
     public boolean notCopyApk;

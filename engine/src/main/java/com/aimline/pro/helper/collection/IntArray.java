@@ -18,7 +18,7 @@ package com.aimline.pro.helper.collection;
 import java.util.Arrays;
 
 /**
- *
+ * @author Lody
  */
 public class IntArray {
     private static final int[] EMPTY_ARRAY = new int[0];

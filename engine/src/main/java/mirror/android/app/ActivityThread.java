@@ -15,6 +15,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.IInterface;
+import android.os.Looper;
 
 import java.lang.ref.WeakReference;
 import java.util.List;
@@ -32,7 +33,7 @@ import mirror.RefStaticObject;
 
 public class ActivityThread {
     public static Class<?> TYPE = RefClass.load(ActivityThread.class, "android.app.ActivityThread");
-    public static RefStaticMethod currentActivityThread;
+    public static RefStaticMethod<Object> currentActivityThread;
     public static RefMethod<String> getProcessName;
     public static RefMethod<Handler> getHandler;
     public static RefMethod<Object> installProvider;
@@ -52,10 +53,53 @@ public class ActivityThread {
     public static RefMethod<IBinder> getApplicationThread;
     public static RefStaticObject<Boolean> USE_CACHE;
 
+    private static Object mainThread = null; // 4.1.2
+
     public static void USE_CACHE(boolean isEnable) { // 4.0.2
         if (USE_CACHE != null) {
             USE_CACHE.set(isEnable);
         }
+    }
+
+    public static Object currentActivityThread() {
+        synchronized (ActivityThread.class) {
+            if (mainThread == null) {
+                mainThread = currentActivityThread.call();
+                if (mainThread == null) {
+                    mainThread = getMainThreadInner();
+                }
+            }
+        }
+        return mainThread;
+    }
+
+    private static Object getMainThreadInner() {
+        Handler mainHandler = new Handler(Looper.getMainLooper());
+        final Object notifyObj = new Object();
+        mainHandler.post(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    mainThread = currentActivityThread.call();
+                } catch (Throwable e) {
+                    e.printStackTrace();
+                } finally {
+                    synchronized (notifyObj) {
+                        notifyObj.notify();
+                    }
+                }
+            }
+        });
+        if (ActivityThread.mainThread == null && Looper.getMainLooper() != Looper.myLooper()) {
+            synchronized (notifyObj) {
+                try {
+                    notifyObj.wait(300L);
+                } catch (Throwable e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+        return mainThread;
     }
 
     public static Object installProvider(Object mainThread, Context context, ProviderInfo providerInfo, Object holder) throws Throwable {
@@ -71,6 +115,7 @@ public class ActivityThread {
         public static RefObject<ActivityInfo> activityInfo;
         public static RefObject<Intent> intent;
         public static RefObject<IBinder> token;
+        public static RefObject<Boolean> isTopResumedActivity;
     }
 
     public static class ProviderClientRecord {

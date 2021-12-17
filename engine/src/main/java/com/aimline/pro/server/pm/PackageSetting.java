@@ -2,6 +2,7 @@ package com.aimline.pro.server.pm;
 
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.util.SparseArray;
@@ -28,7 +29,7 @@ public class PackageSetting implements Parcelable {
 
     public static final int FIRST_V2_VERSION = 5;
 
-    public static final int CURRENT_VERSION = 8;  // lds
+    public static final int CURRENT_VERSION = 10;  // lds
 
     private static final PackageUserState DEFAULT_USER_STATE = new PackageUserState();
 
@@ -45,6 +46,7 @@ public class PackageSetting implements Parcelable {
 
     public int gms_state; //  // 4.0.2 gms状态 0为不安装gms
     public int installSdkVersion;
+    public String supportedAbis; // 4.1.2
 
     public PackageSetting() {
         this.is32Bit = false;
@@ -53,7 +55,7 @@ public class PackageSetting implements Parcelable {
     }
 
 
-    public String getApkPath(boolean is32bit) {
+    public String getPackagePath(boolean is32bit) {
         if (appMode == MODE_APP_USE_OUTSIDE_APK) {
             try {
                 ApplicationInfo info = PCore.get().getUnHookPackageManager().getApplicationInfo(packageName, 0);
@@ -118,6 +120,10 @@ public class PackageSetting implements Parcelable {
         modifyUserState(userId).launched = launched;
     }
 
+    public boolean belowSDKINT() {
+        return this.installSdkVersion < Build.VERSION.SDK_INT;
+    }
+
     public void setHidden(int userId, boolean hidden) {
         modifyUserState(userId).hidden = hidden;
     }
@@ -167,6 +173,7 @@ public class PackageSetting implements Parcelable {
         // 4.0.2
         dest.writeInt(this.gms_state);
         dest.writeInt(this.installSdkVersion);
+        dest.writeString(this.supportedAbis); // 4.1.2
     }
 
     PackageSetting(int version, Parcel in) {
@@ -188,6 +195,10 @@ public class PackageSetting implements Parcelable {
 
         if (version >= 8) {
             this.installSdkVersion = in.readInt();
+        }
+
+        if (version >= 9) { // 4.1.2
+            this.supportedAbis = in.readString();
         }
     }
 

@@ -93,7 +93,7 @@ public class ComponentUtils {
         return false;
     }
 
-    public static ComponentName isSameComponent(ComponentInfo componentInfo) { // 4.0.2
+    public static ComponentName toComponentName(ComponentInfo componentInfo) { // 4.0.2
         return new ComponentName(componentInfo.packageName, componentInfo.name);
     }
 
@@ -121,7 +121,7 @@ public class ComponentUtils {
         return String.format("_VA_%s_%s", packageName, name);
     }
 
-    public static Intent redirectBroadcastIntent(Intent intent, int userId) {
+    public static Intent proxyBroadcastIntent(Intent intent, int userId) {
         Intent newIntent = new Intent();
         newIntent.setDataAndType(intent.getData(), intent.getType());
         Set<String> categories = intent.getCategories();
@@ -144,6 +144,7 @@ public class ComponentUtils {
         }
         BroadcastIntentData data = new BroadcastIntentData(userId, intent, targetPackage);
         newIntent.putExtra("_MS_|_data_", data);
+        newIntent.setFlags(intent.getFlags()); // 4.1.2
         return newIntent;
     }
 

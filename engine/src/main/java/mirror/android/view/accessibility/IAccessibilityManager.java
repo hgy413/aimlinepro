@@ -8,7 +8,7 @@ import mirror.RefClass;
 import mirror.RefStaticMethod;
 
 /**
- *
+ * @author Lody
  */
 public class IAccessibilityManager {
     public static Class<?> TYPE = RefClass.load(IAccessibilityManager.class, "android.view.accessibility.IAccessibilityManager");

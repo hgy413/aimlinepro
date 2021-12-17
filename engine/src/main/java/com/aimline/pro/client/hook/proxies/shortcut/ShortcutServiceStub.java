@@ -16,6 +16,7 @@ import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.base.BinderInvocationProxy;
 import com.aimline.pro.client.hook.base.ReplaceCallingPkgMethodProxy;
+import com.aimline.pro.helper.compat.BuildCompat;
 import com.aimline.pro.helper.compat.ParceledListSliceCompat;
 import com.aimline.pro.helper.utils.BitmapUtils;
 import com.aimline.pro.helper.utils.Reflect;
@@ -96,8 +97,8 @@ public class ShortcutServiceStub extends BinderInvocationProxy {
         });
         addMethodProxy(new ReplaceCallingPkgMethodProxy("getShortcuts") { // lds
             @Override
-            public Object call(Object who, Method method, Object... args){
-                return ParceledListSliceCompat.create(new ArrayList<ShortcutInfo>());
+            public Object call(Object who, Method method, Object... args) throws Throwable { // 4.1.2
+                return BuildCompat.isS() ? super.call(who, method, args) : ParceledListSliceCompat.create(new ArrayList<ShortcutInfo>());
             }
         });
         addMethodProxy(new ReplaceCallingPkgMethodProxy("pushDynamicShortcut") {  // lds

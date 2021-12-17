@@ -7,7 +7,7 @@ import mirror.RefStaticMethod;
 import mirror.RefStaticObject;
 
 /**
- *
+ * @author Lody
  */
 
 public class ActivityManagerOreo {

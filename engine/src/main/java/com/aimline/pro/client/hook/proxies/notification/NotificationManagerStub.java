@@ -7,13 +7,16 @@ import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.hook.annotations.Inject;
 import com.aimline.pro.client.hook.base.MethodInvocationProxy;
 import com.aimline.pro.client.hook.base.MethodInvocationStub;
+import com.aimline.pro.client.hook.base.MethodProxy;
 import com.aimline.pro.client.hook.base.ReplaceCallingPkgMethodProxy;
+import com.aimline.pro.client.hook.base.ReplaceLastPkgMethodProxy;
 import com.aimline.pro.client.hook.base.ResultStaticMethodProxy;
 import com.aimline.pro.client.hook.base.StaticMethodProxy;
 import com.aimline.pro.client.hook.utils.MethodParameterUtils;
 import com.aimline.pro.helper.compat.BuildCompat;
 import com.aimline.pro.helper.compat.NotificationChannelCompat;
 import com.aimline.pro.helper.compat.ParceledListSliceCompat;
+import com.aimline.pro.helper.utils.ArrayUtils;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -52,6 +55,9 @@ public class NotificationManagerStub extends MethodInvocationProxy<MethodInvocat
         }
         if ("samsung".equalsIgnoreCase(Build.BRAND) || "samsung".equalsIgnoreCase(Build.MANUFACTURER)) {
             addMethodProxy(new ReplaceCallingPkgMethodProxy("removeEdgeNotification"));
+            if (BuildCompat.isPie()) { // dk
+                addMethodProxy(new ResultStaticMethodProxy("enqueueToastLog", null));
+            }
         }
 
         if(BuildCompat.isOreo()) {
@@ -124,7 +130,9 @@ public class NotificationManagerStub extends MethodInvocationProxy<MethodInvocat
         addMethodProxy(new ReplaceCallingPkgMethodProxy("areBubblesAllowed"));
         if (Build.VERSION.SDK_INT >= 29) {
             addMethodProxy(new ReplaceCallingPkgMethodProxy("shouldHideSilentStatusIcons"));
+            addMethodProxy(new ReplaceLastPkgMethodProxy("isPackagePaused")); // dk
             addMethodProxy(new ReplaceCallingPkgMethodProxy("canNotifyAsPackage"));
+            addMethodProxy(new ResultStaticMethodProxy("shouldGroupPkg", Boolean.valueOf(false))); // dk
         }
      	// 4.0.2
         if (Build.VERSION.SDK_INT >= 28) {
@@ -132,6 +140,7 @@ public class NotificationManagerStub extends MethodInvocationProxy<MethodInvocat
         }
 
         if (Build.VERSION.SDK_INT >= 30) {
+            addMethodProxy(new ResultStaticMethodProxy("enqueueToastForDex", null)); // dk
             addMethodProxy(new StaticMethodProxy("getConversationNotificationChannel") {
                 @Override
                 public Object call(Object who, Method method, Object... args) throws Throwable {
@@ -143,6 +152,19 @@ public class NotificationManagerStub extends MethodInvocationProxy<MethodInvocat
                     } catch (Exception unused) {
                         return null;
                     }
+                }
+            });
+        }
+
+        if (Build.VERSION.SDK_INT >= 31) { // 4.1.2
+            addMethodProxy(new ReplaceCallingPkgMethodProxy("getBubblePreferenceForPackage") {
+                @Override
+                public boolean beforeCall(Object who, Method method, Object... args) {
+                    int v0 = ArrayUtils.indexOf(args, Integer.class, 0);
+                    if(v0 >= 0) {
+                        args[v0] = (int) MethodProxy.getRealUid();
+                    }
+                    return super.beforeCall(who, method, args);
                 }
             });
         }

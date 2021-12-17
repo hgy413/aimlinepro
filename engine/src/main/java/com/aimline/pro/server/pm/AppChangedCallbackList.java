@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- *
+ * @author Lody
  */
 public class AppChangedCallbackList {
     private static final AppChangedCallbackList sInstance = new AppChangedCallbackList();

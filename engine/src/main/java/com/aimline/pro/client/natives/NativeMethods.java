@@ -5,8 +5,11 @@ import android.hardware.Camera;
 import android.media.AudioRecord;
 import android.media.MediaRecorder;
 import android.os.Build;
+import android.os.Parcel;
 
+import com.aimline.pro.client.ProNEngine;
 import com.aimline.pro.client.hook.utils.MethodParameterUtils;
+import com.aimline.pro.helper.compat.BuildCompat;
 
 import java.lang.reflect.Method;
 
@@ -19,6 +22,8 @@ public class NativeMethods {
 
     public static int gCameraMethodType;
 
+    public static Method gNativeMask;
+
     public static Method gCameraNativeSetup;
 
     public static Method gOpenDexFileNative;
@@ -30,6 +35,8 @@ public class NativeMethods {
 
     public static Method gAudioRecordNativeSetup;
 
+    public static Method gNativeLoad;
+
     public static int gAudioRecordMethodType;
 
     static {
@@ -40,8 +47,22 @@ public class NativeMethods {
         }
     }
 
-    @SuppressLint("PrivateApi")
+    @SuppressLint({"PrivateApi", "BlockedPrivateApi"})
     private static void init() {
+
+        try {
+            gNativeMask = ProNEngine.class.getDeclaredMethod("nativeMark");
+        } catch (NoSuchMethodException e) {
+            e.printStackTrace();
+        }
+
+        if (BuildCompat.isR()) {
+            try {
+                gNativeLoad = Runtime.class.getDeclaredMethod("nativeLoad", String.class, ClassLoader.class, Class.class);
+            } catch (NoSuchMethodException e) {
+                e.printStackTrace();
+            }
+        }
 
         gMediaRecorderNativeSetup = getMediaRecorderNativeSetup();
 
@@ -101,6 +122,13 @@ public class NativeMethods {
     @SuppressLint("PrivateApi")
     private static Method getMediaRecorderNativeSetup(){
         Method native_setup = null;
+        if (BuildCompat.isS()) { // 4.1.2
+            try {
+                native_setup = MediaRecorder.class.getDeclaredMethod("native_setup", Object.class, String.class, Parcel.class);
+            } catch (NoSuchMethodException e) {
+                //ignore
+            }
+        }
         try {
             native_setup = MediaRecorder.class.getDeclaredMethod("native_setup",
                     Object.class, String.class, String.class);

@@ -3,7 +3,7 @@ package com.aimline.pro.helper.utils;
 import android.os.Handler;
 
 /**
- *
+ * @author Lody
  */
 
 public abstract class SchedulerTask implements Runnable {

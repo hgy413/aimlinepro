@@ -1,5 +1,6 @@
 package com.aimline.pro.server.am;
 
+import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.utils.FileUtils;
 import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.os.VEnvironment;
@@ -17,7 +18,7 @@ import java.util.Map;
 import static android.os.Process.FIRST_APPLICATION_UID;
 
 /**
- *
+ * @author Lody
  */
 
 public class UidSystem {
@@ -88,6 +89,9 @@ public class UidSystem {
                 return uid;
             }
             int newUid = ++mFreeUid;
+            if (newUid == PCore.get().myUid()) { // ova
+                newUid =  ++mFreeUid;
+            }
             mSharedUserIdMap.put(sharedUserId, newUid);
             save();
             return newUid;

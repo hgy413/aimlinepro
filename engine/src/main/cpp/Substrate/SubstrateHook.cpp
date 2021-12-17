@@ -40,6 +40,7 @@
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
+#include <core/log.h>
 
 #ifdef __arm__
 /* WebCore (ARM) PC-Relative:
@@ -948,6 +949,10 @@ static void SubstrateHookFunction(SubstrateProcessRef process, void *symbol, voi
 #endif
 
 _extern void MSHookFunction(void *symbol, void *replace, void **result) {
+    if (*result != nullptr) {
+        return;
+    }
+    // ALOGE("[MSHookFunction] symbol(%p) replace(%p) result(%p)", symbol, replace, *result);
 #ifdef __aarch64__
     A64HookFunction(symbol, replace, result);
 #else

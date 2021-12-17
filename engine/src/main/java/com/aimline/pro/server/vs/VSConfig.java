@@ -4,7 +4,7 @@ import android.os.Parcel;
 import android.os.Parcelable;
 
 /**
- *
+ * @author Lody
  *
  * Config of virtual storage.
  *

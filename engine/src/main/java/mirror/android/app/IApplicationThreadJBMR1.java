@@ -5,7 +5,7 @@ import mirror.RefMethod;
 import mirror.MethodReflectParams;
 
 /**
- *
+ * @author Lody
  */
 
 public class IApplicationThreadJBMR1 {

@@ -7,7 +7,6 @@ import mirror.MethodParams;
 import mirror.RefClass;
 import mirror.RefStaticMethod;
 
-// 4.0.2
 public class ICrossProfileApps {
     public static Class<?> TYPE = RefClass.load(ICrossProfileApps.class, "android.content.pm.ICrossProfileApps");
 

@@ -13,7 +13,7 @@ import mirror.android.app.IActivityManagerL;
 import mirror.android.app.IActivityManagerN;
 
 /**
- *
+ * @author Lody
  */
 
 public class ActivityManagerCompat {

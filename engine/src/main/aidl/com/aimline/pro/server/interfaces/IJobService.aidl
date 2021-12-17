@@ -3,7 +3,7 @@ package com.aimline.pro.server.interfaces;
 import android.app.job.JobInfo;
 import com.aimline.pro.remote.VJobWorkItem;
 import android.os.Parcelable;
-import android.os.RemoteException;
+
 
 import java.util.List;
 

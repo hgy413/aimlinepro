@@ -29,7 +29,7 @@ public class VPackage implements Parcelable {
     public static final Creator<VPackage> CREATOR = new Creator<VPackage>() {
         @Override
         public VPackage createFromParcel(Parcel source) {
-            return new VPackage(source);
+            return new VPackage(source,5);
         }
 
         @Override
@@ -60,12 +60,17 @@ public class VPackage implements Parcelable {
     public ArrayList<ConfigurationInfo> configPreferences = null;
     // Applications requested features
     public ArrayList<FeatureInfo> reqFeatures = null;
+    public ArrayList<String> sharedLibraryFiles; // 4.1.2
+    public ArrayList<String> usesStaticLibraries;// 4.1.2
+    public long[] usesStaticLibrariesVersions; // 4.1.2
+    public String staticSharedLibName; // 4.1.2
+    public long staticSharedLibVersion; // 4.1.2
     public Object mExtras;
 
     public VPackage() {
     }
 
-    protected VPackage(Parcel in) {
+    protected VPackage(Parcel in, int version) {
         int N = in.readInt();
         this.activities = new ArrayList<>(N);
         while (N-- > 0) {
@@ -114,6 +119,13 @@ public class VPackage implements Parcelable {
         this.mSharedUserLabel = in.readInt();
         this.configPreferences = in.createTypedArrayList(ConfigurationInfo.CREATOR);
         this.reqFeatures = in.createTypedArrayList(FeatureInfo.CREATOR);
+        if (version >= 5) { // 4.1.2
+            this.sharedLibraryFiles = in.createStringArrayList();
+            this.usesStaticLibraries = in.createStringArrayList();
+            this.usesStaticLibrariesVersions = in.createLongArray();
+            this.staticSharedLibName = in.readString();
+            this.staticSharedLibVersion = in.readLong();
+        }
     }
 
     @Override
@@ -220,6 +232,12 @@ public class VPackage implements Parcelable {
         dest.writeInt(this.mSharedUserLabel);
         dest.writeTypedList(this.configPreferences);
         dest.writeTypedList(this.reqFeatures);
+        //4.1.2
+        dest.writeStringList(this.sharedLibraryFiles);
+        dest.writeStringList(this.usesStaticLibraries);
+        dest.writeLongArray(this.usesStaticLibrariesVersions);
+        dest.writeString(this.staticSharedLibName);
+        dest.writeLong(this.staticSharedLibVersion);
     }
 
     public static class ActivityIntentInfo extends IntentInfo {

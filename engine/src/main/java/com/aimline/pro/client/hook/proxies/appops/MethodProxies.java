@@ -1,14 +1,20 @@
 package com.aimline.pro.client.hook.proxies.appops;
 
 import android.annotation.TargetApi;
+import android.app.SyncNotedAppOp;
 import android.app.AppOpsManager;
 import android.os.Build;
 
 import com.aimline.pro.GmsSupport;
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.Keep;
+import com.aimline.pro.helper.compat.BuildCompat;
+import com.aimline.pro.helper.utils.ArrayUtils;
+
 
 import java.lang.reflect.Method;
+
+import mirror.android.content.AttributionSource;
 
 /**
  *
@@ -63,8 +69,11 @@ public class MethodProxies {
         }
     }
 
-
     public static Object noteProxyOperation(Object who, Method method, Object[] args) throws Throwable {
+        if (BuildCompat.isS()) { // 4.1.2
+            int index = ArrayUtils.indexOfLast(args, AttributionSource.TYPE, 0);
+            return index < 0 ? 0 : new SyncNotedAppOp(0, AttributionSource.getAttributionTag(args[index]));
+        }
         return 0;
     }
 

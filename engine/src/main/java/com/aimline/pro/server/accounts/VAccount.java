@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- *
+ * @author Lody
  */
 
 public class VAccount implements Parcelable {

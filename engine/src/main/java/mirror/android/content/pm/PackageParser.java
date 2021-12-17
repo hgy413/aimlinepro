@@ -25,7 +25,7 @@ import mirror.MethodReflectParams;
 import mirror.RefStaticMethod;
 
 /**
- *
+ * @author Lody
  */
 
 public class PackageParser {
@@ -54,6 +54,7 @@ public class PackageParser {
         public static RefObject<Bundle> mAppMetaData;
         public static RefObject<String> mSharedUserId;
         public static RefObject<Signature[]> mSignatures;
+        public static RefObject<Object> mSigningDetails; // lds
         public static RefObject<Integer> mVersionCode;
         public static RefObject<String> packageName;
         public static RefObject<List> permissionGroups;
@@ -63,7 +64,14 @@ public class PackageParser {
         public static RefObject<List> receivers;
         public static RefObject<List<String>> requestedPermissions;
         public static RefObject<List> services;
-        public static RefObject<Object> mSigningDetails; // lds
+        public static RefObject<Integer> staticSharedLibVersion;
+
+        public static int staticSharedLibVersion(Object obj) {
+            if (staticSharedLibVersion != null) {
+                return staticSharedLibVersion.get(obj).intValue();
+            }
+            return 0;
+        }
     }
 
     public static class Activity {

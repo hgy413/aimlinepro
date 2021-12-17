@@ -32,5 +32,6 @@ public class DropBoxManagerStub extends BinderInvocationProxy {
     protected void onBindMethods() {
         super.onBindMethods();
         addMethodProxy(new ResultStaticMethodProxy("getNextEntry", null));
+        addMethodProxy(new ResultStaticMethodProxy("getNextEntryWithAttribution", null)); // 4.1.2
     }
 }

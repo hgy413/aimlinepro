@@ -3,7 +3,7 @@ package com.aimline.pro.helper;
 import android.util.SparseBooleanArray;
 
 /**
- *
+ * @author Lody
  */
 public class MultiAvoidRecursive {
 
@@ -18,15 +18,19 @@ public class MultiAvoidRecursive {
     }
 
     public boolean beginCall(int id) {
-        if (mCallings.get(id)) {
-            return false;
+        synchronized (mCallings) {
+            if (mCallings.get(id)) {
+                return false;
+            }
+            mCallings.put(id, true);
+            return true;
         }
-        mCallings.put(id, true);
-        return true;
     }
 
     public void finishCall(int id) {
-        mCallings.put(id, false);
+        synchronized (mCallings) {
+            mCallings.put(id, false);
+        }
     }
 
 

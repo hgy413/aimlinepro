@@ -1,16 +1,25 @@
 package com.aimline.pro.client.hook.utils;
 
+import android.os.Parcelable;
+import android.text.TextUtils;
+
+import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.helper.utils.ArrayUtils;
+import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.os.VUserHandle;
 
 import java.util.Arrays;
 import java.util.HashSet;
 
+import mirror.android.content.AttributionSource;
+import mirror.android.content.AttributionSourceState;
+
 /**
  *
  */
 public class MethodParameterUtils {
+    private static final String TAG = "MethodParameterUtils";
 
     public static <T> T getFirstParam(Object[] args, Class<T> tClass) {
         if (args == null) {
@@ -110,5 +119,36 @@ public class MethodParameterUtils {
         }
     }
 
+    public static Parcelable newInstance(Object token, int uid, boolean isInternal, String tag) { // 4.1.2
+        Parcelable v0 = AttributionSource.newInstance(token);
+        if (v0 == null) {
+            VLog.e(TAG, "newInstance source null");
+            return null;
+        }
+
+        Object v2 = AttributionSource.mAttributionSourceState(v0);
+        if (v2 != null) {
+            int v1 = AttributionSourceState.uid(v2);
+            String pkgName = AttributionSource.getPackageName(v0);
+            String hostPkg = PCore.get().getHostPkg();
+            if (isInternal) {
+                hostPkg = PClient.get().getCurrentPackage();
+            }
+
+            if (!TextUtils.equals(pkgName, hostPkg)) {
+                AttributionSourceState.packageName(v2, hostPkg);
+            }
+
+            if (v1 != uid) {
+                AttributionSourceState.uid(v2, uid);
+            }
+
+            int v8 = AttributionSourceState.uid(v2);
+            VLog.e(TAG, tag + " " + uid + " processArgs " + pkgName + "->" + AttributionSource.getPackageName(v0) + ", " + v1 + "->" + v8 + ", equals " + AttributionSource.equals(token, v0));
+            return v0;
+        }
+
+        return null;
+    }
 
 }

@@ -7,7 +7,7 @@ import mirror.RefClass;
 import mirror.RefObject;
 
 /**
- *
+ * @author Lody
  */
 public class ThreadGroup {
     public static Class<?> TYPE = RefClass.load(ThreadGroup.class, java.lang.ThreadGroup.class);

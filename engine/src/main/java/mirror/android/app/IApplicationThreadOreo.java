@@ -10,7 +10,7 @@ import mirror.RefMethod;
 import mirror.RefStaticMethod;
 
 /**
- *
+ * @author Lody
  */
 
 public class IApplicationThreadOreo {

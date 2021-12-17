@@ -9,6 +9,10 @@ import mirror.RefClass;
 import mirror.RefMethod;
 import mirror.RefObject;
 
+/**
+ * @author Swift Gans
+ */
+
 public class ActivityThreadQ {
     public static Class<?> Class = RefClass.load(ActivityThreadQ.class, "android.app.ActivityThread");
     @MethodParams({IBinder.class, List.class})

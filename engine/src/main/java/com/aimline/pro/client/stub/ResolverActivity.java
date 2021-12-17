@@ -38,6 +38,8 @@ import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.Constants;
 import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.client.ipc.VPackageManager;
+import com.aimline.pro.helper.compat.PermissionCompat;
+import com.aimline.pro.helper.compat.ProxyFCPUriCompat;
 import com.aimline.pro.helper.utils.Reflect;
 import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.os.VUserHandle;
@@ -390,8 +392,22 @@ public class ResolverActivity extends Activity implements AdapterView.OnItemClic
 
         if (intent != null) {
             ActivityInfo info = PCore.get().resolveActivityInfo(intent, mLaunchedFromUid);
-            if (info == null) {
-                startActivity(intent);
+            if (info == null) { // 4.1.2
+                final Intent newIntent = ProxyFCPUriCompat.get().fakeFileUri(intent);
+                if (("android.media.action.VIDEO_CAPTURE".equals(newIntent.getAction()))
+                        && Build.VERSION.SDK_INT >= 23 && !PCore.get().checkSelfPermission("android.permission.CAMERA", false)) {
+                    PermissionCompat.startRequestPermissions(PCore.get().getContext(), false, new String[]{"android.permission.CAMERA"}, new PermissionCompat.CallBack() {
+                        @Override
+                        public boolean onResult(int requestCode, String[] permissions, int[] grantResults) {
+                            if (grantResults.length > 0 && grantResults[0] == 0) {
+                                startActivity(newIntent);
+                            }
+                            return true;
+                        }
+                    });
+                } else {
+                    startActivity(newIntent);
+                }
             } else {
                 intent.addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT);
                 int res = VActivityManager.get().startActivity(intent, info, mResultTo, mOptions, mResultWho, mRequestCode, mLaunchedFromUid,null);

@@ -1,7 +1,7 @@
 package com.aimline.pro.helper;
 
 /**
- *
+ * @author Lody
  */
 public class AvoidRecursive {
 

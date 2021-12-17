@@ -3,11 +3,13 @@ package com.aimline.pro.client.hook.proxies.location;
 import android.location.LocationManager;
 import android.location.LocationRequest;
 import android.os.Build;
+import android.os.WorkSource;
 
 import com.aimline.pro.client.hook.base.MethodProxy;
 import com.aimline.pro.client.hook.base.ReplaceLastPkgMethodProxy;
 import com.aimline.pro.client.hook.annotations.SkipInject;
 import com.aimline.pro.client.ipc.VLocationManager;
+import com.aimline.pro.helper.compat.BuildCompat;
 import com.aimline.pro.helper.utils.Reflect;
 import com.aimline.pro.remote.vloc.VLocation;
 
@@ -28,7 +30,14 @@ class MethodProxies {
                 LocationRequestL.mHideFromAppOps.set(request, false);
             }
             if (LocationRequestL.mWorkSource != null) {
-                LocationRequestL.mWorkSource.set(request, null);
+                if (BuildCompat.isS()) { // 4.1.2
+                    WorkSource workSource = (WorkSource) LocationRequestL.mWorkSource(request);
+                    if (workSource != null) {
+                        workSource.clear();
+                    }
+                } else {
+                    LocationRequestL.mWorkSource.set(request, null);
+                }
             }
         }
     }

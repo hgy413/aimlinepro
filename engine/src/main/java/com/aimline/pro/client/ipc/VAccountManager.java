@@ -373,4 +373,13 @@ public class VAccountManager extends BaseVManager<IAccountManager> {
             return VirtualRuntime.crash(e);
         }
     }
+
+    public boolean isAppAccountType(String type) { // 4.1.2
+
+        try {
+            return getService().isAppAccountType(VUserHandle.myUserId(), type);
+        } catch (RemoteException e) {
+            return VirtualRuntime.crash(e);
+        }
+    }
 }

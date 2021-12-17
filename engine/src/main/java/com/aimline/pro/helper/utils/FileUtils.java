@@ -61,6 +61,13 @@ public class FileUtils {
         return baos.toString();
     }
 
+    public static long fileSize(String path) {
+        File file = new File(path);
+        if (!file.exists())
+            return 0;
+        return file.length();
+    }
+
     /**
      * @param path
      * @param mode {@link FileMode}
@@ -82,11 +89,29 @@ public class FileUtils {
             cmd += " -R ";
         }
         String cmode = String.format("%o", mode);
-        Runtime.getRuntime().exec(cmd + cmode + " " + path).waitFor();
+        try {
+            Runtime.getRuntime().exec(cmd + cmode + " " + path).waitFor();
+        } catch (InterruptedException | IOException e) {
+            e.printStackTrace();
+        }
     }
 
     public static void createSymlink(String oldPath, String newPath) throws Exception {
         Runtime.getRuntime().exec("ln -s " + oldPath + " " + newPath).waitFor();
+    }
+
+    public static boolean ensureDirCreate(File dir) {
+        return dir.exists() || dir.mkdirs();
+    }
+
+    public static boolean ensureDirCreate(File... dirs) {
+        boolean created = true;
+        for (File dir : dirs) {
+            if (!ensureDirCreate(dir)) {
+                created = false;
+            }
+        }
+        return created;
     }
 
     public static boolean isSymlink(File file) throws IOException {
@@ -178,6 +203,7 @@ public class FileUtils {
     }
 
     public static void copyFile(File source, File target) throws IOException {
+        if (source.getCanonicalPath().equals(target.getCanonicalPath())) return;
 
         FileInputStream inputStream = null;
         FileOutputStream outputStream = null;

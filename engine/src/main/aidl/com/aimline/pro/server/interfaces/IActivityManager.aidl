@@ -8,7 +8,7 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.ProviderInfo;
 import android.os.Bundle;
 import android.os.IBinder;
-import android.os.RemoteException;
+
 import com.aimline.pro.remote.ClientConfig;
 
 import com.aimline.pro.remote.AppTaskInfo;
@@ -49,8 +49,6 @@ interface IActivityManager{
     void killAllApps();
 
     void killAppByPkg(String pkg, int userId);
-
-    void restartApp(String pkg, int userId);
 
     void killApplicationProcess(String processName, int vuid);
 
@@ -106,7 +104,7 @@ interface IActivityManager{
 
     boolean isVAServiceToken(in IBinder token);
 
-    ComponentName startService(in Intent service, String resolvedType, int userId);
+    ComponentName startService(in Intent service, String resolvedType, int userId, int foregroundServiceType);
 
     int stopService(in IBinder caller,in  Intent service, String resolvedType, int userId);
 
@@ -139,4 +137,6 @@ interface IActivityManager{
     String getSettingsString(int userId, int segmentType, String arg5);  // 4.0.2
 
     ComponentName getTopActivity(int userId);  // 4.0.2
+
+    boolean isAppTask(int userId, int taskId, String packageName);//4.1.2
 }

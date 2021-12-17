@@ -15,7 +15,7 @@ import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.stub.StubManifest;
 import com.aimline.pro.os.VUserHandle;
 import com.aimline.pro.remote.ClientConfig;
-import com.aimline.pro.server.bit32.V32BitPluginHelper;
+import com.aimline.pro.server.bit32.VExtPackageAccessor;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -32,10 +32,9 @@ final class ProcessRecord extends Binder {
     public int pid;
     public int vuid;
     public int vpid;
-    public boolean is32bit;
+    public boolean isExt;
     public int callingVUid;
     public int userId;
-    public boolean isRestart;
     public ConditionVariable initLock = new ConditionVariable();
     public final ServiceConnection conn = new ServiceConnection() {
         @Override
@@ -50,14 +49,14 @@ final class ProcessRecord extends Binder {
     };
 
 
-    public ProcessRecord(ApplicationInfo info, String processName, int vuid, int vpid, int callingVUid, boolean is32bit) {
+    public ProcessRecord(ApplicationInfo info, String processName, int vuid, int vpid, int callingVUid, boolean isExt) {
         this.info = info;
         this.vuid = vuid;
         this.vpid = vpid;
         this.userId = VUserHandle.getUserId(vuid);
         this.callingVUid = callingVUid;
         this.processName = processName;
-        this.is32bit = is32bit;
+        this.isExt = isExt;
     }
 
     public int getCallingVUid() {
@@ -75,12 +74,12 @@ final class ProcessRecord extends Binder {
     }
 
     public String getProviderAuthority() {
-        return StubManifest.getStubAuthority(vpid, is32bit);
+        return StubManifest.getStubAuthority(vpid, isExt);
     }
 
     public ClientConfig getClientConfig() {
         ClientConfig config = new ClientConfig();
-        config.is32Bit = is32bit;
+        config.isExt = isExt;
         config.vuid = vuid;
         config.vpid = vpid;
         if (adProxy != null) {
@@ -99,8 +98,8 @@ final class ProcessRecord extends Binder {
             e.printStackTrace();
         }
         VActivityManagerService.get().beforeProcessKilled(this);
-        if (is32bit) {
-            V32BitPluginHelper.forceStop32(pid);
+        if (isExt) {
+            VExtPackageAccessor.forceStop32(pid);
         } else {
             try {
                 Process.killProcess(pid);

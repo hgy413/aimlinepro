@@ -24,7 +24,7 @@ import com.aimline.pro.helper.utils.FileUtils;
 import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.remote.InstallOptions;
 import com.aimline.pro.remote.InstallResult;
-import com.aimline.pro.server.pm.DataLoaderParams;
+import android.content.pm.DataLoaderParams;
 import com.aimline.pro.server.pm.VAppManagerService;
 
 import java.io.File;
@@ -192,6 +192,7 @@ public class PackageInstallerSession extends IPackageInstallerSession.Stub {
             info.appPackageName = params.appPackageName;
             info.appIcon = params.appIcon;
             info.appLabel = params.appLabel;
+            info.parentSessionId = this.parentSeesionId; // 4.1.2
         }
         return info;
     }
@@ -477,15 +478,11 @@ public class PackageInstallerSession extends IPackageInstallerSession.Stub {
         }
     }
 
-    @TargetApi(Build.VERSION_CODES.O)
-    public void commit(IntentSender statusReceiver, boolean forTransfer) throws RemoteException {
-        commit(statusReceiver);
-    }
-
-    @Override
-    public void commit(IntentSender statusReceiver) throws RemoteException {
+    public boolean markAsCommitted(IntentSender statusReceiver, boolean forTransfer) throws RemoteException { // 4.1.2
         final boolean wasSealed;
         synchronized (mLock) {
+            tryThrowAfterDestruction("commit");
+            mRemoteObserver = new VPackageInstallerService.PackageInstallObserverAdapter(mContext, statusReceiver, sessionId, userId).getBinder();
             wasSealed = mSealed;
             if (!mSealed) {
                 // Verify that all writers are hands-off
@@ -500,6 +497,8 @@ public class PackageInstallerSession extends IPackageInstallerSession.Stub {
             // Client staging is fully done at this point
             mClientProgress = 1f;
             computeProgressLocked(true);
+            mActiveCount.incrementAndGet();
+            mIsEnable = true;
         }
 
         if (!wasSealed) {
@@ -508,15 +507,42 @@ public class PackageInstallerSession extends IPackageInstallerSession.Stub {
             // the session lock, since otherwise it's a lock inversion.
             mCallback.onSessionSealedBlocking(this);
         }
+        return true;
+    }
 
-        // This ongoing commit should keep session active, even though client
-        // will probably close their end.
-        mActiveCount.incrementAndGet();
-
-        final VPackageInstallerService.PackageInstallObserverAdapter adapter
-                = new VPackageInstallerService.PackageInstallObserverAdapter(mContext,
-                statusReceiver, sessionId, userId);
-        mHandler.obtainMessage(MSG_COMMIT, adapter.getBinder()).sendToTarget();
+    @Override
+    public void commit(IntentSender statusReceiver) throws RemoteException { // 4.1.2
+        if (statusReceiver != null) {
+            if (!isParentSeesionIdValid()) {
+                if (!markAsCommitted(statusReceiver, false)) {
+                    return;
+                }
+                if (isMultiPackage()) {
+                    childSessionArray.clone();
+                    int N = childSessionArray.size() - 1;
+                    int v4 = 0;
+                    while (N >= 0) {
+                        int key = childSessionArray.keyAt(N);
+                        try {
+                            boolean isMark = this.mProvider.getSession(key).markAsCommitted(statusReceiver, false);
+                            if (!isMark) {
+                                v4 = 1;
+                            }
+                            --N;
+                        } catch (RemoteException e) {
+                            --N;
+                            continue;
+                        }
+                    }
+                    if (v4 == 0) {
+                        mHandler.obtainMessage(MSG_COMMIT).sendToTarget();
+                        return;
+                    }
+                } else {
+                    mHandler.obtainMessage(MSG_COMMIT).sendToTarget();
+                }
+            }
+        }
     }
 
     @Override

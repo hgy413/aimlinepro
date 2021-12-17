@@ -9,7 +9,7 @@ import mirror.RefStaticMethod;
 import mirror.android.bluetooth.IBluetoothManager;
 
 /**
- *
+ * @author Lody
  */
 public class IStorageStatsManager {
     public static Class<?> TYPE = RefClass.load(IBluetoothManager.class, "android.app.usage.IStorageStatsManager");

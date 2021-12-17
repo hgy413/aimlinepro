@@ -8,7 +8,7 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 
 /**
- *
+ * @author Lody
  */
 public class BitmapUtils {
 

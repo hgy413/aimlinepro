@@ -3,7 +3,7 @@ package com.aimline.pro.helper.compat;
 import android.accounts.AccountManager;
 
 /**
- *
+ * @author Lody
  */
 
 public class AccountManagerCompat {

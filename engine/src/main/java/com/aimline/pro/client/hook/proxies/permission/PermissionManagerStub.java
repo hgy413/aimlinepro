@@ -1,6 +1,8 @@
 package com.aimline.pro.client.hook.proxies.permission;
 
+import android.content.pm.PackageManager;
 import android.content.pm.PermissionGroupInfo;
+import android.os.IInterface;
 
 import com.aimline.pro.GmsSupport;
 import com.aimline.pro.client.PClient;
@@ -13,15 +15,21 @@ import com.aimline.pro.client.hook.base.ReplaceLastPkgMethodProxy;
 import com.aimline.pro.client.hook.base.ReplaceLastUidMethodProxy;
 import com.aimline.pro.client.hook.base.ResultStaticMethodProxy;
 import com.aimline.pro.client.ipc.VPackageManager;
+import com.aimline.pro.helper.compat.BuildCompat;
 import com.aimline.pro.helper.compat.PermissionCompat;
 import com.aimline.pro.helper.utils.ArrayUtils;
+import com.aimline.pro.helper.utils.VLog;
 import com.aimline.pro.os.VUserHandle;
 
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 
 import mirror.android.app.ActivityThread;
+import mirror.android.app.ApplicationPackageManager;
+import mirror.android.app.ApplicationPackageManagerSnow;
 import mirror.android.permission.IPermissionManager;
+import mirror.android.permission.PermissionManager;
 
 public class PermissionManagerStub extends BinderInvocationProxy {
 
@@ -36,8 +44,24 @@ public class PermissionManagerStub extends BinderInvocationProxy {
 
     @Override
     public void inject() throws Throwable {
+        IInterface in = getInvocationStub().getProxyInterface();
         if (ActivityThread.sPermissionManager != null) {
-            ActivityThread.sPermissionManager.set(getInvocationStub().getProxyInterface());
+            ActivityThread.sPermissionManager.set(in);
+        }
+        if (BuildCompat.isS()) { // 4.1.2
+            Object mPermissionM1 = ApplicationPackageManagerSnow.mPermissionManager(PCore.get().getContext().getPackageManager());
+            if (mPermissionM1 != null) {
+                PermissionManager.mPermissionManager(mPermissionM1, in);
+                Object v0_1 = PermissionManager.mPermissionManager(mPermissionM1);
+                VLog.e("PermissionManager", "mPermissionM1 isProxy " + Proxy.isProxyClass(v0_1.getClass()));
+            }
+        } else {
+            PackageManager pm = PCore.get().getContext().getPackageManager();
+            Object mPermissionManager = ApplicationPackageManager.mPermissionManager(pm);
+            if (((IInterface) mPermissionManager) != in) {
+                VLog.e("PermissionManager", "replace mPermissionManager " + mPermissionManager + ", with iInterface " + in);
+                ApplicationPackageManager.mPermissionManager(pm, in);
+            }
         }
 
         BinderInvocationStub hookBinder =
@@ -252,8 +276,9 @@ public class PermissionManagerStub extends BinderInvocationProxy {
         addMethodProxy(new ReplaceCallingPkgMethodProxy("checkDeviceIdentifierAccess"));
         addMethodProxy(new ResultStaticMethodProxy("addOnPermissionsChangeListener", null));
         addMethodProxy(new ResultStaticMethodProxy("removeOnPermissionsChangeListener", null));
-        addMethodProxy(new ResultStaticMethodProxy("addPermission", false));
-        addMethodProxy(new ResultStaticMethodProxy("removePermission", false));
+        addMethodProxy(new ResultStaticMethodProxy("addPermission", true)); // 4.1.2
+        addMethodProxy(new ResultStaticMethodProxy("addPermissionAsync", true)); // dk
+        addMethodProxy(new ResultStaticMethodProxy("removePermission", null));
         addMethodProxy(new ResultStaticMethodProxy("updatePermissionFlags", null));
         addMethodProxy(new GetPermissionGroupInfo());
         addMethodProxy(new GetPermissionFlags());

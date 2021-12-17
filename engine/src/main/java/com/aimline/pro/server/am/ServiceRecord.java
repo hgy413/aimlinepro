@@ -59,7 +59,7 @@ public class ServiceRecord extends Binder {
         return null;
     }
 
-    void addToBoundIntentLocked(Intent intent, IServiceConnection connection) {
+    ServiceRecord.IntentBindRecord addToBoundIntentLocked(Intent intent, IServiceConnection connection) { // 4.1.2
         IntentBindRecord record = peekBindingLocked(intent);
         if (record == null) {
             record = new IntentBindRecord();
@@ -67,6 +67,7 @@ public class ServiceRecord extends Binder {
             bindings.add(record);
         }
         record.addConnectionLocked(connection);
+        return  record;
     }
 
     static class IntentBindRecord {
@@ -74,6 +75,7 @@ public class ServiceRecord extends Binder {
         IBinder binder;
         Intent intent;
         boolean doRebind = false;
+        boolean doBind = false; // 4.1.2
 
         public boolean containConnectionLocked(IServiceConnection connection) {
             for (IServiceConnection con : connections) {

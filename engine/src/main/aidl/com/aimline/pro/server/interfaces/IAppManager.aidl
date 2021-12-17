@@ -1,7 +1,7 @@
 package com.aimline.pro.server.interfaces;
 
 import android.os.ParcelFileDescriptor;
-import android.os.RemoteException;
+
 
 import com.aimline.pro.remote.InstallResult;
 import com.aimline.pro.remote.InstalledAppInfo;
@@ -32,7 +32,7 @@ interface IAppManager{
 
     InstalledAppInfo getInstalledAppInfo(String pkg, int flags);
 
-    oneway void installPackage(String path, in int options, in ResultReceiver receiver);
+    oneway void installPackage(int userId, String path, in int options, String packageName, in ResultReceiver receiver);
 
     void requestCopyPackage32(String packageName);
 
@@ -81,4 +81,11 @@ interface IAppManager{
     boolean setGoogleToolsState(int state); // 4.0.2
 
     int getGoogleToolsState(); // 4.0.2
+
+
+    boolean setInstallGoogleToolsMode(int state); // 4.1.2
+
+    int getInstallGoogleToolsMod(); // 4.1.2
+
+    boolean hasObbFile(String packageName, int userId); // 4.1.2
 }

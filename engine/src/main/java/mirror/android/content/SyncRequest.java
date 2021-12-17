@@ -20,4 +20,8 @@ public class SyncRequest {
     public static RefBoolean mIsPeriodic;
     public static RefLong mSyncRunTimeSecs;
     public static RefLong mSyncFlexTimeSecs;
+
+    public static Account mAccountToSync(android.content.SyncRequest arg1) {
+        return mAccountToSync == null ? null : mAccountToSync.get(arg1);
+    }
 }

@@ -17,8 +17,8 @@ import java.io.File;
  */
 public final class InstalledAppInfo implements Parcelable {
 
-    public static final int MODE_APP_COPY_APK = 0;
-    public static final int MODE_APP_USE_OUTSIDE_APK = 1;
+    public static final int MODE_APP_COPY_APK = 0; // 如果是未被安装的apk安装包，则useSourceLocationApk=false, 这时需要做apk拷贝
+    public static final int MODE_APP_USE_OUTSIDE_APK = 1; // 如果是系统安装过的apk，则useSourceLocationApk=true, 这时使用外部的apk
 
     public String packageName;
     public int appMode;

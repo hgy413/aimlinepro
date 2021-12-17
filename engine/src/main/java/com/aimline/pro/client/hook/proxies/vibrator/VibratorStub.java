@@ -7,6 +7,7 @@ import com.aimline.pro.client.hook.base.ReplaceCallingPkgMethodProxy;
 
 import java.lang.reflect.Method;
 
+import mirror.com.android.internal.os.IVibratorManagerService;
 import mirror.com.android.internal.os.IVibratorService;
 
 /**
@@ -17,6 +18,10 @@ public class VibratorStub extends BinderInvocationProxy {
 
     public VibratorStub() {
         super(IVibratorService.Stub.asInterface, Context.VIBRATOR_SERVICE);
+    }
+
+    public VibratorStub(boolean isS) { // 4.1.2
+        super(IVibratorManagerService.Stub.asInterface, "vibrator_manager"); // VIBRATOR_MANAGER_SERVICE
     }
 
     @Override

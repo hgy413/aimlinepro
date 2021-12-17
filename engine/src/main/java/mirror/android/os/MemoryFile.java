@@ -6,7 +6,7 @@ import mirror.RefClass;
 import mirror.RefMethod;
 
 /**
- *
+ * @author Lody
  */
 public class MemoryFile {
 

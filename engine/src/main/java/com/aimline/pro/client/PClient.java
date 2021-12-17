@@ -28,6 +28,7 @@ import android.os.Message;
 import android.os.Process;
 import android.os.StrictMode;
 
+import com.aimline.pro.GmsSupport;
 import com.aimline.pro.SandXposed;
 import com.aimline.pro.client.core.CrashHandler;
 import com.aimline.pro.client.core.InvocationStubManager;
@@ -42,6 +43,7 @@ import com.aimline.pro.client.hook.secondary.ProxyServiceFactory;
 import com.aimline.pro.client.ipc.VActivityManager;
 import com.aimline.pro.client.ipc.VDeviceManager;
 import com.aimline.pro.client.ipc.VPackageManager;
+import com.aimline.pro.client.r.Facebook;
 import com.aimline.pro.client.r.Huawei;
 import com.aimline.pro.client.sta.StaticReceiverSystem;
 import com.aimline.pro.client.stub.StubManifest;
@@ -57,6 +59,7 @@ import com.aimline.pro.os.VUserHandle;
 import com.aimline.pro.remote.ClientConfig;
 import com.aimline.pro.remote.InstalledAppInfo;
 import com.aimline.pro.remote.VDeviceConfig;
+import com.aimline.pro.server.secondary.BinderDelegateService;
 
 import java.io.File;
 import java.security.Security;
@@ -70,6 +73,7 @@ import mirror.android.app.ActivityManagerNative;
 import mirror.android.app.ActivityThread;
 import mirror.android.app.ActivityThreadNMR1;
 import mirror.android.app.ActivityThreadQ;
+import mirror.android.app.ActivityThreadSnow;
 import mirror.android.app.ContextImpl;
 import mirror.android.app.ContextImplKitkat;
 import mirror.android.app.IActivityManager;
@@ -139,7 +143,7 @@ public final class PClient extends IVClient.Stub {
         return gClient;
     }
 
-    public boolean isAppUseOutsideAPK() {
+    public boolean isDynamicApp() {
         InstalledAppInfo appInfo = getAppInfo();
         return appInfo != null && appInfo.appMode == MODE_APP_USE_OUTSIDE_APK;
     }
@@ -282,10 +286,18 @@ public final class PClient extends IVClient.Stub {
                     Collections.singletonList(intent),
                     true);
         } else {
-            ActivityThreadQ.handleNewIntent.call(
-                    PCore.mainThread(),
-                    data.token,
-                    Collections.singletonList(intent));
+            if (BuildCompat.isS()) { // 4.1.2
+                Object r = (ActivityThread.mActivities.get(PCore.mainThread())).get(data.token);
+                if (r != null) {
+                    VLog.e(TAG, "[snow]handleNewIntent " + data.token + ", record " + r);
+                    ActivityThreadSnow.handleNewIntent(r, Collections.singletonList(intent));
+                }
+            } else {
+                ActivityThreadQ.handleNewIntent.call(
+                        PCore.mainThread(),
+                        data.token,
+                        Collections.singletonList(intent));
+            }
         }
     }
 
@@ -321,7 +333,6 @@ public final class PClient extends IVClient.Stub {
             bindApplicationNoCheck(packageName, processName);
         }
     }
-
 
     private void bindApplicationNoCheck(String packageName, String processName) {
         if (isAppRunning()) {
@@ -471,7 +482,7 @@ public final class PClient extends IVClient.Stub {
         }
 
         // lds
-        if ((BuildCompat.isQ()) && !PCore.get().is32BitEngine()) {
+        if ((BuildCompat.isQ()) && !BuildCompat.isS() && !PCore.get().is32BitEngine()) { // 4.1.2
             SandXposed.initForXposed(context, processName);
         }
 
@@ -502,6 +513,16 @@ public final class PClient extends IVClient.Stub {
 
         fixHwApiCache();
         Huawei.disableApiCache(); // 4.0.2
+        Facebook.FixMessages(packageName); // 4.1.2
+        if ((GmsSupport.isGoogleAppOrService(packageName)) && !is32Bit && Build.VERSION.SDK_INT >= 29) { // 4.1.2
+            VDeviceConfig config = VDeviceManager.get().getDeviceConfig(-1);
+            if (config == null || (config.buildProp.isEmpty())) {
+                config = this.getDeviceConfig();
+            }
+
+            VLog.d(TAG, "fake " + packageName + ", device config " + config + ", 64bit " + VirtualRuntime.is64bit());
+            //DeviceFakeInfos.init(packageName, config); // todo 后续完成
+        }
         PCore.get().getAppCallback().beforeStartApplication(packageName, processName, context); // my
         try {
             LoadedApk.getClassLoader.call(data.info);
@@ -924,6 +945,13 @@ public final class PClient extends IVClient.Stub {
                 data.intent.setExtrasClassLoader(s.getClassLoader());
                 if (!data.rebind) {
                     IBinder binder = s.onBind(data.intent);
+                    String action = data.intent.getAction();
+                    ComponentName component = data.intent.getComponent();
+                    ComponentName cmp = new ComponentName("com.android.vending", "com.google.android.finsky.services.LicensingService");
+                    if (action != null && (action.equals("com.android.vending.licensing.ILicensingService")) && (cmp.equals(component))) { // 4.1.2
+                        binder = new BinderDelegateService(component, binder).asBinder();
+                    }
+
                     VActivityManager.get().publishService(data.token, data.intent, binder);
                 } else {
                     s.onRebind(data.intent);

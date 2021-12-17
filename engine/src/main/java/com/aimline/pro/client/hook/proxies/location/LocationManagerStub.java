@@ -117,9 +117,16 @@ public class LocationManagerStub extends MethodInvocationProxy<BinderInvocationS
             addMethodProxy(new MethodProxies.RegisterGnssStatusCallback());
             addMethodProxy(new MethodProxies.UnregisterGnssStatusCallback());
         }
-        if (BuildCompat.isQ()) { // lds
+        if (BuildCompat.isQ()) { // 4.1.2
             addMethodProxy(new EmptyStaticMethodProxy("setLocationControllerExtraPackageEnabled"));
             addMethodProxy(new EmptyStaticMethodProxy("setExtraLocationControllerPackageEnabled"));
+            addMethodProxy(new EmptyStaticMethodProxy("setExtraLocationControllerPackage"));
+        }
+        if (BuildCompat.isR()) { // 4.1.2
+            addMethodProxy(new EmptyStaticMethodProxy("setLocationEnabledForUser"));
+        }
+        if (BuildCompat.isS()) { // 4.1.2
+            // todo,暂时用不着
         }
     }
 

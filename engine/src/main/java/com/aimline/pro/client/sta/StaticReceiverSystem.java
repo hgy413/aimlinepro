@@ -90,7 +90,7 @@ public class StaticReceiverSystem { // 4.0.2'
             return false;
         }
 
-        ComponentName name = ComponentUtils.isSameComponent(info);
+        ComponentName name = ComponentUtils.toComponentName(info);
         Data data = new Data(info, result);
         IBinder binder = mirror.android.content.BroadcastReceiver.PendingResult.mToken.get(result);
         synchronized (mMap) {

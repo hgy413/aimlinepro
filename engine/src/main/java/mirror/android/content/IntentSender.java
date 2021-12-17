@@ -6,7 +6,7 @@ import mirror.RefClass;
 import mirror.RefObject;
 
 /**
- *
+ * @author Lody
  */
 public class IntentSender {
     public static Class TYPE = RefClass.load(IntentSender.class, android.content.IntentSender.class);

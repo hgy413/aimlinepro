@@ -48,5 +48,10 @@ public class AppWidgetManagerStub extends BinderInvocationProxy {
 		addMethodProxy(new ResultStaticMethodProxy("unbindRemoteViewsService", 0));
 		addMethodProxy(new ResultStaticMethodProxy("getAppWidgetIds", new int[0]));
 		addMethodProxy(new ResultStaticMethodProxy("isBoundWidgetPackage", false));
+
+		// 4.1.2
+		addMethodProxy(new ResultStaticMethodProxy("updateAppWidgetProviderInfo", ((int)0)));
+		addMethodProxy(new ResultStaticMethodProxy("requestPinAppWidget", Boolean.valueOf(false)));
+		addMethodProxy(new ResultStaticMethodProxy("noteAppWidgetTapped", ((int)0)));
 	}
 }

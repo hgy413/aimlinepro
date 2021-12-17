@@ -1,38 +1,40 @@
 package com.aimline.pro.client.hook.proxies.network;
 
-import android.os.IBinder;
+import android.net.IIntResultListener;
 
 import com.aimline.pro.client.hook.base.BinderInvocationProxy;
 import com.aimline.pro.client.hook.base.ResultStaticMethodProxy;
 import com.aimline.pro.client.hook.base.StaticMethodProxy;
-import com.aimline.pro.helper.utils.Reflect;
+import com.aimline.pro.helper.utils.ArrayUtils;
 
 import java.lang.reflect.Method;
 
 import mirror.android.net.ITetheringConnector;
 
-public class TetheringServiceStub extends BinderInvocationProxy {
+public class TetheringServiceStub extends BinderInvocationProxy {// 4.1.2
 
     public static class IsTetheringSupported extends StaticMethodProxy {
-        public IsTetheringSupported(String str) {
-            super(str);
+
+        public IsTetheringSupported() {
+            super("isTetheringSupported");
         }
 
         public Object call(Object obj, Method method, Object... objArr) throws Throwable {
-            try {
-                if (objArr.length < 2 || !(objArr[2] instanceof IBinder)) {
+            int v0 = ArrayUtils.indexOfLast(objArr, IIntResultListener.class, 0);
+            if (v0 >= 0) {
+                IIntResultListener v0_1 = (IIntResultListener) objArr[v0];
+                if (v0_1 != null) {
+                    v0_1.onResult(3);
                     return null;
                 }
-                new Reflect(objArr[2]).callBest("onResult", 3);
-                return null;
-            } catch (Throwable unused) {
-                return null;
             }
+
+            return super.call(obj, method, objArr);
         }
     }
 
     public TetheringServiceStub() {
-        super(ITetheringConnector.asInterface, "tethering");
+        super(ITetheringConnector.Stub.asInterface, "tethering");
     }
 
     public void onBindMethods() {
@@ -45,7 +47,7 @@ public class TetheringServiceStub extends BinderInvocationProxy {
         addMethodProxy(new ResultStaticMethodProxy("requestLatestTetheringEntitlementResult", null));
         addMethodProxy(new ResultStaticMethodProxy("registerTetheringEventCallback", null));
         addMethodProxy(new ResultStaticMethodProxy("unregisterTetheringEventCallback", null));
-        addMethodProxy(new IsTetheringSupported("isTetheringSupported"));
+        addMethodProxy(new IsTetheringSupported());
         addMethodProxy(new ResultStaticMethodProxy("stopAllTethering", null));
     }
 }

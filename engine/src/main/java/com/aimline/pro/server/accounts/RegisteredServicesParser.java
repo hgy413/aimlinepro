@@ -32,7 +32,7 @@ public class RegisteredServicesParser {
         PackageSetting ps = PackageCacheManager.getSetting(appInfo.packageName);
         if (ps != null) {
             AssetManager assets = mirror.android.content.res.AssetManager.ctor.newInstance();
-            mirror.android.content.res.AssetManager.addAssetPath.call(assets, ps.getApkPath(false));
+            mirror.android.content.res.AssetManager.addAssetPath.call(assets, ps.getPackagePath(false));
             Resources hostRes = context.getResources();
             return new Resources(assets, hostRes.getDisplayMetrics(), hostRes.getConfiguration());
         }

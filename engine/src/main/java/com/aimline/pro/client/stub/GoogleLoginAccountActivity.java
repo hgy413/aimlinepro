@@ -37,6 +37,7 @@ public class GoogleLoginAccountActivity extends Activity implements AccountManag
             Bundle addAccountOptions = intent.getBundleExtra("addAccountOptions");
             String[] requiredFeatures = intent.getStringArrayExtra("addAccountRequiredFeatures");
             String authTokenType = intent.getStringExtra("authTokenType");
+            userId = intent.getIntExtra("user.id", 0);
             VAccountManager.get().addAccount(userId, accountType, authTokenType, requiredFeatures, addAccountOptions, null, this, null);
         }
     }

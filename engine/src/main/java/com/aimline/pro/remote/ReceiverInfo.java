@@ -8,27 +8,17 @@ import android.os.Parcelable;
 import java.util.List;
 
 /**
- *
+ * @author Lody
  */
-// 4.0.2
+
 public class ReceiverInfo implements Parcelable {
     public ActivityInfo info;
     public List<IntentFilter> filters;
 
-    public ReceiverInfo(ActivityInfo info, List<IntentFilter> filters) {
-        this.info = info;
+
+    public ReceiverInfo(ActivityInfo receiverInfo, List<IntentFilter> filters) {
+        this.info = receiverInfo;
         this.filters = filters;
-    }
-
-    protected ReceiverInfo(Parcel in) {
-        info = in.readParcelable(ActivityInfo.class.getClassLoader());
-        filters = in.createTypedArrayList(IntentFilter.CREATOR);
-    }
-
-    @Override
-    public void writeToParcel(Parcel dest, int flags) {
-        dest.writeParcelable(info, flags);
-        dest.writeTypedList(filters);
     }
 
     @Override
@@ -36,10 +26,21 @@ public class ReceiverInfo implements Parcelable {
         return 0;
     }
 
+    @Override
+    public void writeToParcel(Parcel dest, int flags) {
+        dest.writeParcelable(this.info, flags);
+        dest.writeTypedList(this.filters);
+    }
+
+    protected ReceiverInfo(Parcel in) {
+        this.info = in.readParcelable(ActivityInfo.class.getClassLoader());
+        this.filters = in.createTypedArrayList(IntentFilter.CREATOR);
+    }
+
     public static final Creator<ReceiverInfo> CREATOR = new Creator<ReceiverInfo>() {
         @Override
-        public ReceiverInfo createFromParcel(Parcel in) {
-            return new ReceiverInfo(in);
+        public ReceiverInfo createFromParcel(Parcel source) {
+            return new ReceiverInfo(source);
         }
 
         @Override

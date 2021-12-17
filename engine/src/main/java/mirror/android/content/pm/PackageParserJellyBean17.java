@@ -35,4 +35,13 @@ public class PackageParserJellyBean17 {
     public static RefStaticMethod<ServiceInfo> generateServiceInfo;
     @MethodParams({File.class, String.class, DisplayMetrics.class, int.class})
     public static RefMethod<PackageParser.Package> parsePackage;
+    @MethodParams({File.class, int.class})
+    public static RefStaticMethod<Object> parsePackageLite;//4.1.2
+
+    public static Object parsePackageLite(String str, int i2) throws Throwable {
+        if (parsePackageLite == null) {
+            return null;
+        }
+        return parsePackageLite.callWithException(str, Integer.valueOf(i2));
+    }
 }

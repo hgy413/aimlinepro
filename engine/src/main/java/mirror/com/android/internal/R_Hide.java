@@ -5,7 +5,7 @@ import mirror.RefStaticInt;
 import mirror.RefStaticObject;
 
 /**
- *
+ * @author Lody
  */
 
 public final class R_Hide {
@@ -83,5 +83,6 @@ public final class R_Hide {
         public static RefStaticInt Window_windowIsFloating;
         public static RefStaticInt Window_windowIsTranslucent;
         public static RefStaticInt Window_windowShowWallpaper;
+        public static RefStaticInt  Window_windowSwipeToDismiss;
     }
 }

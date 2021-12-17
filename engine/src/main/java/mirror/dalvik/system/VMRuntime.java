@@ -6,7 +6,7 @@ import mirror.MethodParams;
 import mirror.RefStaticMethod;
 
 /**
- *
+ * @author Lody
  */
 
 public class VMRuntime {
@@ -19,5 +19,5 @@ public class VMRuntime {
         public static RefStaticMethod<Boolean> is64BitAbi;
         public static RefStaticMethod<String> getCurrentInstructionSet;
 
-        public static RefMethod<Boolean> isJavaDebuggable; // lds 
+        public static RefMethod<Boolean> isJavaDebuggable;
 }

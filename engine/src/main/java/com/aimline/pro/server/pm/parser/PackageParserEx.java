@@ -1,5 +1,6 @@
 package com.aimline.pro.server.pm.parser;
 
+import android.annotation.TargetApi;
 import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.ConfigurationInfo;
@@ -13,6 +14,7 @@ import android.content.pm.PermissionGroupInfo;
 import android.content.pm.PermissionInfo;
 import android.content.pm.ProviderInfo;
 import android.content.pm.ServiceInfo;
+import android.content.pm.SharedLibraryInfo;
 import android.content.pm.Signature;
 import android.os.Build;
 import android.os.Parcel;
@@ -25,6 +27,7 @@ import com.aimline.pro.client.core.SettingConfig.AppLibConfig;
 import com.aimline.pro.client.core.PCore;
 import com.aimline.pro.client.env.SpecialComponentList;
 import com.aimline.pro.client.fixer.ComponentFixer;
+import com.aimline.pro.client.ipc.VPackageManager;
 import com.aimline.pro.helper.collection.ArrayMap;
 import com.aimline.pro.helper.compat.BuildCompat;
 import com.aimline.pro.helper.compat.NativeLibraryHelperCompat;
@@ -45,6 +48,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -52,6 +56,7 @@ import mirror.android.content.pm.ApplicationInfoL;
 import mirror.android.content.pm.ApplicationInfoN;
 import mirror.android.content.pm.ApplicationInfoO;
 import mirror.android.content.pm.ApplicationInfoP;
+import mirror.android.content.pm.ApplicationInfoSnow;
 import mirror.android.content.pm.PackageInfoPie;
 import mirror.android.content.pm.SigningInfo;
 
@@ -136,11 +141,13 @@ public class PackageParserEx {
                     is.close();
                     p.unmarshall(bytes, 0, bytes.length);
                     p.setDataPosition(0);
-                    if (p.readInt() != 4) {
+                    int version = p.readInt(); // 4.1.2
+                    if (version <= 0) {
                         // throw new IllegalStateException("Invalid version.");
                     } else {
-                        VPackage pkg = new VPackage(p);
+                        VPackage pkg = new VPackage(p,version);
                         addOwner(pkg);
+                        callback.success(ps);
                         return pkg;
                     }
                 }
@@ -183,29 +190,39 @@ public class PackageParserEx {
         if (cacheFile.exists()) {
             cacheFile.delete();
         }
-        File signatureFile = VEnvironment.getSignatureFile(packageName);
-        if (signatureFile.exists()) {
-            signatureFile.delete();
-        }
         Parcel p = Parcel.obtain();
-
         try {
-            p.writeInt(4);
+            p.writeInt(5); // 4.1.2版本升级到5
             pkg.writeToParcel(p, 0);
             FileOutputStream fos = new FileOutputStream(cacheFile);
             fos.write(p.marshall());
             fos.close();
         } catch (Exception e) {
             e.printStackTrace();
-        } finally {
+        }
+        try {
             p.recycle();
+        } catch (Throwable e) {
+            //
+        }
+        try {
+            saveSignature(pkg);
+        } catch (Throwable e) {
+            //
+        }
+    }
+
+    private static void saveSignature(VPackage pkg) {
+        File signatureFile = VEnvironment.getSignatureFile(pkg.packageName);
+        if (signatureFile.exists()) {
+            signatureFile.delete();
         }
         Signature[] signatures = pkg.mSignatures;
         if (signatures != null) {
-            if (signatureFile.exists() && !signatureFile.delete()) {
-                VLog.w(TAG, "Unable to delete the signatures of " + packageName);
+            if (signatureFile.exists()) {
+                signatureFile.delete();
             }
-            p = Parcel.obtain();
+            Parcel p = Parcel.obtain();
             try {
                 p.writeTypedArray(signatures, 0);
                 FileUtils.writeParcelToFile(p, signatureFile);
@@ -215,6 +232,95 @@ public class PackageParserEx {
                 p.recycle();
             }
         }
+    }
+
+    private static ArrayList getUsesStaticLibraries(PackageParser.Package p) { // 4.1.2
+        try {
+            return p.usesStaticLibraries;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    private static long[] getUsesStaticLibrariesVersions(PackageParser.Package p) { // 4.1.2
+        try {
+            return p.usesStaticLibrariesVersions;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    private static ArrayList initSharedLibraryFiles(VPackage cache, PackageParser.Package p, ApplicationInfo ai) { // 4.1.2
+        if (p != null && Build.VERSION.SDK_INT >= 29) {
+            ArrayList usesStaticLibraries = getUsesStaticLibraries(p);
+            long[] usesStaticLibrariesVersions = getUsesStaticLibrariesVersions(p);
+            if (usesStaticLibraries != null && usesStaticLibrariesVersions != null && usesStaticLibraries.size() == usesStaticLibrariesVersions.length) {
+                cache.usesStaticLibraries = usesStaticLibraries;
+                cache.usesStaticLibrariesVersions = usesStaticLibrariesVersions;
+            }
+
+            return getStaticSharedLibs(ai, usesStaticLibraries, usesStaticLibrariesVersions);
+        }
+        return null;
+    }
+
+    private static ArrayList getStaticSharedLibs(ApplicationInfo ai, ArrayList<String> usesStaticLibraries, long[] usesStaticLibrariesVersions) { // 4.1.2
+        ArrayList<String> retList = new ArrayList<>();
+        if (usesStaticLibraries != null && usesStaticLibrariesVersions != null) {
+            int size = usesStaticLibraries.size();
+            if (size != usesStaticLibrariesVersions.length) {
+                return null;
+            }
+
+            List<SharedLibraryInfo> sharedLibList = PCore.get().getPackageManager().getSharedLibraries(0x20000);
+            if (sharedLibList == null) {
+                return null;
+            }
+            ArrayList<SharedLibraryInfo> infos = new ArrayList();
+            List allCodePaths;
+            boolean isMatch;
+            for (int index = 0; index < size; index++) {
+                String strName = usesStaticLibraries.get(index);
+                int innerIndex = 0;
+                while (true) {
+                    if (innerIndex >= sharedLibList.size()) {
+                        isMatch = false;
+                        break;
+                    }
+                    SharedLibraryInfo sif = sharedLibList.get(innerIndex);
+                    if (sif != null && sif.getType() == SharedLibraryInfo.TYPE_STATIC
+                            && sif.getLongVersion() == usesStaticLibrariesVersions[index] && TextUtils.equals(sif.getName(), strName)
+                            && (allCodePaths = mirror.android.content.pm.SharedLibraryInfo.getAllCodePaths(sif)) != null) {
+                        retList.addAll(allCodePaths);
+                        infos.add(sif);
+                        isMatch = true;
+                        break;
+                    }
+                    innerIndex++;
+                }
+
+                if (!isMatch) {
+                    PackageInfo pif = VPackageManager.get().getPackageInfo(strName, 0, 0);
+                    if (pif != null) {
+                        ApplicationInfo newAI = pif.applicationInfo;
+                        if (newAI != null) {
+                            retList.add(newAI.sourceDir);
+                        }
+                    }
+                }
+            }
+
+            if (!infos.isEmpty() && ApplicationInfoSnow.sharedLibraryInfos(ai) == null) {
+                ApplicationInfoSnow.sharedLibraryInfos(ai, infos);
+            }
+
+            String strInfo = usesStaticLibraries == null ? "null" : Arrays.toString(usesStaticLibraries.toArray());
+            VLog.e(TAG, "getStaticSharedLibs " + Arrays.toString(retList.toArray()) + ", infos " + Arrays.toString(infos.toArray()) + ", usesStaticLibraries " + strInfo);
+        }
+
+        return retList;
     }
 
     private static VPackage buildPackageCache(PackageParser.Package p) {
@@ -231,7 +337,7 @@ public class PackageParserEx {
             cache.activities.add(new VPackage.ActivityComponent(activity));
         }
         for (PackageParser.Service service : p.services) {
-            if (!service.getComponentName().getClassName().equals("com.google.android.gms.phenotype.service.sync.PackageUpdateTaskService")) {
+            if (!service.getComponentName().getClassName().equals("com.google.android.gms.phenotype.service.sync.PackageUpdateTaskService")) { // my
                 cache.services.add(new VPackage.ServiceComponent(service));
             }
         }
@@ -274,6 +380,11 @@ public class PackageParserEx {
         cache.mVersionCode = p.mVersionCode;
         cache.configPreferences = p.configPreferences;
         cache.reqFeatures = p.reqFeatures;
+        cache.sharedLibraryFiles = initSharedLibraryFiles(cache, p, cache.applicationInfo); // 4.1.2
+        if (Build.VERSION.SDK_INT >= 26) {
+            cache.staticSharedLibName = p.staticSharedLibName;
+            cache.staticSharedLibVersion = PackageParserEx.getStaticSharedLibVersion(p);
+        }
         addOwner(cache);
 
         // 4.0.2
@@ -287,13 +398,37 @@ public class PackageParserEx {
             tempList.addAll(usesOptionalLibraries);
         }
 
-        if (tempList.size() != 0) {
-            if (tempList.contains("org.apache.http.legacy")) {
-                cache.applicationInfo.sharedLibraryFiles = new String[]{PackageParserEx.APACHE_LEGACY_JAR};
+        HashSet<String> jarSet = new HashSet();
+        for (String strLib : tempList) { // 4.1.2
+            if (TextUtils.isEmpty(strLib)) {
+                continue;
             }
+            File jarFile = PackageParserEx.getFrameworkFile(strLib);
+            if (jarFile != null && (jarFile.exists())) {
+                jarSet.add(jarFile.getPath());
+                continue;
+            }
+            if (!TextUtils.equals(strLib, "org.apache.http.legacy")) {
+                continue;
+            }
+            jarSet.add(APACHE_LEGACY_JAR);
         }
 
+        if (jarSet.size() > 0) {// 4.1.2
+            cache.applicationInfo.sharedLibraryFiles = jarSet.toArray(new String[jarSet.size()]);
+        }
+
+        PackageParserEx.sSharedLibCache.remove(p.packageName);// 4.1.2
         return cache;
+    }
+
+    private static File getFrameworkFile(String strName) {
+        if (TextUtils.isEmpty(strName)) {
+            return null;
+        }
+
+        File file = new File("/system/framework", strName + ".jar");
+        return file.exists() ? file : null;
     }
 
     private static Signature[] getSignature(PackageParser.Package p) {
@@ -301,6 +436,123 @@ public class PackageParserEx {
             return p.mSigningDetails.signatures;
         } else {
             return p.mSignatures;
+        }
+    }
+
+    @TargetApi(21)
+    private static void setPrimaryCpuAbi(PackageSetting ps, ApplicationInfo ai) { // 4.1.2
+        if (ps.is32Bit) {
+            ApplicationInfoL.primaryCpuAbi.set(ai, "armeabi-v7a");
+            String supportedAbis = ps.supportedAbis;
+            if (supportedAbis == null) {
+                String[] SUPPORTED_32_BIT_ABIS = Build.SUPPORTED_32_BIT_ABIS;
+                ArrayList<String> Support32ABIs = SUPPORTED_32_BIT_ABIS == null ? null : new ArrayList(Arrays.asList(SUPPORTED_32_BIT_ABIS));
+                if (Support32ABIs != null && !Support32ABIs.isEmpty()) {
+                    ApplicationInfoL.primaryCpuAbi.set(ai, Support32ABIs.get(0));
+                    VLog.e(TAG, "selectPerfAbis system " + Arrays.toString(SUPPORTED_32_BIT_ABIS) + " with " + ((String) Support32ABIs.get(0)));
+                    return;
+                }
+            } else {
+                String[] ABIs = supportedAbis.split(",");
+                if (ABIs != null && ABIs.length != 0) {
+                    ApplicationInfoL.primaryCpuAbi.set(ai, ABIs[0]);
+                    VLog.e(TAG, "selectPerfAbis app " + ps.supportedAbis + " with " + ABIs[0]);
+                    return;
+                }
+            }
+        } else {
+            String hostPrimaryCpuAbi = ApplicationInfoL.primaryCpuAbi.get(PCore.get().getContext().getApplicationInfo());
+            ApplicationInfoL.primaryCpuAbi.set(ai, hostPrimaryCpuAbi);
+        }
+    }
+
+    private static String[] getSharedLibraryFiles(int appMode, String packageName, int targetSdkVersion, VPackage p) {
+        String[] sharedLibraryFiles = (String[]) PackageParserEx.sSharedLibCache.get(packageName);
+        if (sharedLibraryFiles == null) {
+            List<String> list = (appMode == 1 ? PackageParserEx.getSharedLibraryFilesOutSide(packageName, targetSdkVersion) : PackageParserEx.getSharedLibraryFilesInner(p));
+            sharedLibraryFiles = list.toArray(new String[0]);
+            PackageParserEx.sSharedLibCache.put(packageName, sharedLibraryFiles);
+        }
+
+        return sharedLibraryFiles;
+    }
+
+    private static List<String> getSharedLibraryFilesOutSide(String packageName, int targetSdkVersion) { // 4.1.2
+        List<String> sharedLibraryFileList = new LinkedList<>();
+        PackageManager hostPM = PCore.get().getUnHookPackageManager();
+        try {
+            ApplicationInfo hostInfo = hostPM.getApplicationInfo(packageName, PackageManager.GET_SHARED_LIBRARY_FILES);
+            if (hostInfo.sharedLibraryFiles != null) {
+                Collections.addAll(sharedLibraryFileList, hostInfo.sharedLibraryFiles);
+            }
+        } catch (PackageManager.NameNotFoundException e) {
+            // ignore
+        }
+        if (Build.VERSION.SDK_INT >= 28 && targetSdkVersion < 28 && !sharedLibraryFileList.contains(PackageParserEx.APACHE_LEGACY_JAR)) {
+            sharedLibraryFileList.add(PackageParserEx.APACHE_LEGACY_JAR);
+        }
+        return sharedLibraryFileList;
+    }
+
+    private static List<String> getSharedLibraryFilesInner(VPackage p) { // 4.1.2
+        ApplicationInfo ai = p.applicationInfo;
+        List<String> sharedLibraryFileList = new LinkedList<>();
+        String[] libraryFiles = ai.sharedLibraryFiles;
+        if (libraryFiles != null && libraryFiles.length != 0) {
+            sharedLibraryFileList.addAll(Arrays.asList(libraryFiles));
+        }
+
+        if (p.sharedLibraryFiles == null || (p.sharedLibraryFiles.isEmpty())) {
+            p.sharedLibraryFiles = PackageParserEx.getStaticSharedLibs(ai, p.usesStaticLibraries, p.usesStaticLibrariesVersions);
+        }
+
+        if(p.sharedLibraryFiles != null && !p.sharedLibraryFiles.isEmpty()) {
+            sharedLibraryFileList.addAll(p.sharedLibraryFiles);
+        }
+
+        if (Build.VERSION.SDK_INT >= 28 && ai.targetSdkVersion < 28 && !sharedLibraryFileList.contains(PackageParserEx.APACHE_LEGACY_JAR)) {
+            sharedLibraryFileList.add(PackageParserEx.APACHE_LEGACY_JAR);
+        }
+        return sharedLibraryFileList;
+    }
+
+    private static long getStaticSharedLibVersion(PackageParser.Package p) {
+        return Build.VERSION.SDK_INT < 28 ? ((long) mirror.android.content.pm.PackageParser.Package.staticSharedLibVersion(p)) : p.staticSharedLibVersion;
+    }
+
+    private static void addsharedLibraryInfos(ApplicationInfo ai, String[] sharedLibraryFiles) { // 4.1.2
+        if (ai != null && sharedLibraryFiles != null && sharedLibraryFiles.length != 0) {
+            PackageManager pm = PCore.get().getPackageManager();
+            if (pm == null) {
+                return;
+            }
+            List<SharedLibraryInfo> shardLibs = pm.getSharedLibraries(0x20000);
+            if (shardLibs == null && !shardLibs.isEmpty()) {
+                return;
+            }
+            ArrayList<SharedLibraryInfo> sharedList = new ArrayList();
+            int index = 0;
+            while (index < sharedLibraryFiles.length) {
+                String file = sharedLibraryFiles[index];
+                for (SharedLibraryInfo sif : shardLibs) {
+                    List v8 = mirror.android.content.pm.SharedLibraryInfo.getAllCodePaths(sif);
+                    if (v8 == null || !v8.contains(file)) {
+                        continue;
+                    }
+
+                    sharedList.add(sif);
+                }
+                ++index;
+            }
+            VLog.e(TAG, "addsharedLibraryInfos " + Arrays.toString(sharedList.toArray()));
+            if (!sharedList.isEmpty()) {
+                List v10 = ApplicationInfoSnow.sharedLibraryInfos(ai);
+                if (v10 != null && !v10.isEmpty()) {
+                    sharedList.addAll(v10);
+                }
+
+                ApplicationInfoSnow.sharedLibraryInfos(ai, sharedList);
+            }
         }
     }
 
@@ -315,45 +567,22 @@ public class PackageParserEx {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             ApplicationInfoL.scanSourceDir.set(ai, ai.dataDir);
             ApplicationInfoL.scanPublicSourceDir.set(ai, ai.dataDir);
-            String hostPrimaryCpuAbi = ApplicationInfoL.primaryCpuAbi.get(PCore.get().getContext().getApplicationInfo());
-            ApplicationInfoL.primaryCpuAbi.set(ai, hostPrimaryCpuAbi);
+            setPrimaryCpuAbi(ps, ai); // 4.1.2
         }
-        String[] sharedLibraryFiles = sSharedLibCache.get(ps.packageName);
-        if (sharedLibraryFiles == null) {
-            List<String> sharedLibraryFileList = new LinkedList<>();
-            if (ps.appMode == InstalledAppInfo.MODE_APP_USE_OUTSIDE_APK) {
-                PackageManager hostPM = PCore.get().getUnHookPackageManager();
-                try {
-                    ApplicationInfo hostInfo = hostPM.getApplicationInfo(ps.packageName, PackageManager.GET_SHARED_LIBRARY_FILES);
-                    if (hostInfo.sharedLibraryFiles != null) {
-                        Collections.addAll(sharedLibraryFileList, hostInfo.sharedLibraryFiles);
-                    }
-                } catch (PackageManager.NameNotFoundException e) {
-                    // ignore
-                }
-            } else { // 4.0.2
-                String[] libraryFiles = ai.sharedLibraryFiles;
-                if (libraryFiles != null && libraryFiles.length != 0) {
-                    sharedLibraryFileList.addAll(Arrays.asList(libraryFiles));
-                }
-            }
-            // 4.0.2
-            if (Build.VERSION.SDK_INT >= 28 && ai.targetSdkVersion < 28 && !sharedLibraryFileList.contains(PackageParserEx.APACHE_LEGACY_JAR)) {
-                sharedLibraryFileList.add(PackageParserEx.APACHE_LEGACY_JAR);
-            }
-            sharedLibraryFiles = sharedLibraryFileList.toArray(new String[0]);
-            sSharedLibCache.put(ps.packageName, sharedLibraryFiles);
-        }
+        String[] sharedLibraryFiles = PackageParserEx.getSharedLibraryFiles(ps.appMode, ps.packageName, ai.targetSdkVersion, p);
         ai.sharedLibraryFiles = sharedLibraryFiles;
+        if (BuildCompat.isS()) { // 4.1.2
+            PackageParserEx.addsharedLibraryInfos(ai, sharedLibraryFiles);
+        }
     }
 
-    private static void initApplicationAsUser(ApplicationInfo ai, int userId) { // 4.0.2
+    private static void initApplicationAsUser(ApplicationInfo ai, int userId, VPackage vpkg) { // 4.0.2
         PackageSetting ps = PackageCacheManager.getSetting(ai.packageName);
         if (ps == null) {
             throw new IllegalStateException();
         }
         boolean is32bit = ps.isRunOn32BitProcess();
-        String apkPath = ps.getApkPath(is32bit);
+        String apkPath = ps.getPackagePath(is32bit);
         ai.publicSourceDir = apkPath;
         ai.sourceDir = apkPath;
         if (Build.VERSION.SDK_INT >= 21) { // 4.0.2
@@ -369,12 +598,13 @@ public class PackageParserEx {
         } else {
             ai.nativeLibraryDir = VEnvironment.getAppLibDirectory(ai.packageName).getPath();
         }
-        ApplicationInfo outside = PCore.get().getOutsideApplicationInfo(ai.packageName, 0); // lds
+        ApplicationInfo outside = null; // lds
+        outside = PCore.get().getOutsideApplicationInfo(ai.packageName, 0);
         if (ps.appMode == InstalledAppInfo.MODE_APP_USE_OUTSIDE_APK) {
             if (libConfig == AppLibConfig.UseRealLib && outside == null) {
                 libConfig = AppLibConfig.UseOwnLib;
             }
-            if (GmsSupport.isGoogleAppOrService(ai.packageName)) {
+            if (GmsSupport.isGoogleAppOrService(ai.packageName)) { // my
                 libConfig = AppLibConfig.UseOwnLib;
             }
             if (outside != null) { // my
@@ -411,6 +641,9 @@ public class PackageParserEx {
                 }
             }
         }
+        if (ps.appMode == MODE_APP_COPY_APK) { // 4.1.2
+            ai.sharedLibraryFiles = PackageParserEx.getSharedLibraryFiles(ps.appMode, ps.packageName, ai.targetSdkVersion, vpkg);
+        }
         if (is32bit) {
             ai.dataDir = VEnvironment.getDataUserPackageDirectory32(userId, ai.packageName).getPath();
         } else {
@@ -432,18 +665,13 @@ public class PackageParserEx {
             if (Build.VERSION.SDK_INT >= 26 && outside != null && ps.appMode != MODE_APP_COPY_APK) {
                 ai.splitNames = outside.splitNames;
                 SparseArray splitDependencies = ApplicationInfoO.splitDependencies(outside);
-                if (splitDependencies != null) {
+                if (splitDependencies != null && ApplicationInfoO.splitDependencies(ai) == null) { // 4.1.2
                     ApplicationInfoO.splitDependencies(ai, splitDependencies);
                 }
-                if (ApplicationInfoP.splitClassLoaderNames != null) {
+                if (ApplicationInfoP.splitClassLoaderNames != null) { // my
                     Object objSplitClassLoaderNames = ApplicationInfoP.splitClassLoaderNames.get(outside);
                     ApplicationInfoP.splitClassLoaderNames.set(ai, objSplitClassLoaderNames);
                 }
-            }
-
-            if(Build.VERSION.SDK_INT >= 26) {
-                int privateFlags = ApplicationInfoO.privateFlags(ai);
-                VLog.e(TAG, ai.packageName + " inSplitDependencies " + ApplicationInfoO.splitDependencies(ai) + " outSplitDependencies " + ApplicationInfoO.splitDependencies(outside) + " splitNames " + ai.splitNames + " splitPublicSourceDirs " + Arrays.toString(ai.splitPublicSourceDirs) + " splitSourceDirs " + Arrays.toString(ai.splitSourceDirs) + " privateFlags " + privateFlags);
             }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -591,7 +819,7 @@ public class PackageParserEx {
                 final ActivityInfo[] res = new ActivityInfo[N];
                 for (int i = 0; i < N; i++) {
                     final VPackage.ActivityComponent a = p.activities.get(i);
-                    res[num++] = generateActivityInfo(a, flags, state, userId);
+                    res[num++] = generateActivityInfo(a, flags, state, userId, pi.applicationInfo); // 4.1.2
                 }
                 pi.activities = res;
             }
@@ -603,7 +831,7 @@ public class PackageParserEx {
                 final ActivityInfo[] res = new ActivityInfo[N];
                 for (int i = 0; i < N; i++) {
                     final VPackage.ActivityComponent a = p.receivers.get(i);
-                    res[num++] = generateActivityInfo(a, flags, state, userId);
+                    res[num++] = generateActivityInfo(a, flags, state, userId, pi.applicationInfo); // 4.1.2
                 }
                 pi.receivers = res;
             }
@@ -615,7 +843,7 @@ public class PackageParserEx {
                 final ServiceInfo[] res = new ServiceInfo[N];
                 for (int i = 0; i < N; i++) {
                     final VPackage.ServiceComponent s = p.services.get(i);
-                    res[num++] = generateServiceInfo(s, flags, state, userId);
+                    res[num++] = generateServiceInfo(s, flags, state, userId, pi.applicationInfo);
                 }
                 pi.services = res;
             }
@@ -627,7 +855,7 @@ public class PackageParserEx {
                 final ProviderInfo[] res = new ProviderInfo[N];
                 for (int i = 0; i < N; i++) {
                     final VPackage.ProviderComponent pr = p.providers.get(i);
-                    res[num++] = generateProviderInfo(pr, flags, state, userId);
+                    res[num++] = generateProviderInfo(pr, flags, state, userId, pi.applicationInfo);
                 }
                 pi.providers = res;
             }
@@ -663,9 +891,7 @@ public class PackageParserEx {
             int N = (p.mSignatures != null) ? p.mSignatures.length : 0;
             if (N > 0) {
                 pi.signatures = new Signature[N];
-                if (p.mSignatures != null && pi.signatures != null) { // lds
-                    System.arraycopy(p.mSignatures, 0, pi.signatures, 0, N);
-                }
+                System.arraycopy(p.mSignatures, 0, pi.signatures, 0, N);
             } else { // lds
                 PackageInfo outInfo = PCore.get().getOutsidePackageInfo(p.packageName, PackageManager.GET_SIGNATURES);
                 if (outInfo != null) {
@@ -704,10 +930,6 @@ public class PackageParserEx {
     }
 
     public static android.content.pm.SigningInfo getSigningInfo(String packageName, File fileSourceDir) { // 4.0.2
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
-            return null;
-        }
-
         if (PackageParserEx.sSignCache.get(packageName) != null) {
             return PackageParserEx.sSignCache.get(packageName);
         }
@@ -747,13 +969,17 @@ public class PackageParserEx {
         if ((flags & PackageManager.GET_META_DATA) != 0) {
             ai.metaData = p.mAppMetaData;
         }
-        initApplicationAsUser(ai, userId);
+        initApplicationAsUser(ai, userId, p);
         return ai;
     }
 
-
     public static ActivityInfo generateActivityInfo(VPackage.ActivityComponent a, int flags,
                                                     PackageUserState state, int userId) {
+        return PackageParserEx.generateActivityInfo(a, flags, state, userId, null);
+    }
+
+    public static ActivityInfo generateActivityInfo(VPackage.ActivityComponent a, int flags,
+                                                    PackageUserState state, int userId, ApplicationInfo info) { // 4.1.2
         if (a == null) return null;
         if (!checkUseInstalledOrHidden(state, flags)) {
             return null;
@@ -764,12 +990,21 @@ public class PackageParserEx {
                 && (a.metaData != null)) {
             ai.metaData = a.metaData;
         }
+        if ((BuildCompat.isS()) && info != null) { // 4.1.2
+            ai.applicationInfo = info;
+            return ai;
+        }
         ai.applicationInfo = generateApplicationInfo(a.owner, flags, state, userId);
         return ai;
     }
 
     public static ServiceInfo generateServiceInfo(VPackage.ServiceComponent s, int flags,
                                                   PackageUserState state, int userId) {
+        return generateServiceInfo(s, flags, state, userId, null);
+    }
+
+    public static ServiceInfo generateServiceInfo(VPackage.ServiceComponent s, int flags,
+                                                  PackageUserState state, int userId, ApplicationInfo info) { // 4.1.2
         if (s == null) return null;
         if (!checkUseInstalledOrHidden(state, flags)) {
             return null;
@@ -779,12 +1014,22 @@ public class PackageParserEx {
         if ((flags & PackageManager.GET_META_DATA) != 0 && s.metaData != null) {
             si.metaData = s.metaData;
         }
+        if ((BuildCompat.isS()) && info != null) { // 4.1.2
+            si.applicationInfo = info;
+            return si;
+        }
+
         si.applicationInfo = generateApplicationInfo(s.owner, flags, state, userId);
         return si;
     }
 
     public static ProviderInfo generateProviderInfo(VPackage.ProviderComponent p, int flags,
                                                     PackageUserState state, int userId) {
+        return generateProviderInfo(p, flags, state, userId, null);
+    }
+
+    public static ProviderInfo generateProviderInfo(VPackage.ProviderComponent p, int flags,
+                                                    PackageUserState state, int userId, ApplicationInfo info) { // 4.1.2
         if (p == null) return null;
         if (!checkUseInstalledOrHidden(state, flags)) {
             return null;
@@ -799,6 +1044,11 @@ public class PackageParserEx {
         if ((flags & PackageManager.GET_URI_PERMISSION_PATTERNS) == 0) {
             pi.uriPermissionPatterns = null;
         }
+        if ((BuildCompat.isS()) && info != null) { // 4.1.2
+            pi.applicationInfo = info;
+            return pi;
+        }
+
         pi.applicationInfo = generateApplicationInfo(p.owner, flags, state, userId);
         return pi;
     }

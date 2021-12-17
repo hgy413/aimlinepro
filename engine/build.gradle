@@ -1,12 +1,11 @@
 apply plugin: 'com.android.library'
 
 android {
-    compileSdkVersion 29
-    buildToolsVersion "29.0.3"
-
+    compileSdkVersion 30
+    buildToolsVersion "30.0.2"
     defaultConfig {
-        minSdkVersion 21
-        targetSdkVersion 29
+        minSdkVersion 19
+        targetSdkVersion 30
         versionCode 118
         versionName "1.1.8"
         externalNativeBuild {
@@ -41,9 +40,9 @@ android {
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     // sandhook
-    implementation 'com.swift.sandhook:hooklib:4.2.0'
-    api 'com.swift.sandhook:xposedcompat:4.2.0'
+    implementation 'com.swift.sandhook:hooklib:4.2.1'
+    api 'com.swift.sandhook:xposedcompat:4.2.1'
     // need for android 11
-    implementation 'com.swift.sandhook:nativehook:4.2.0'
+    implementation 'com.swift.sandhook:nativehook:4.2.1'
     implementation 'com.github.ChickenHook:RestrictionBypass:2.2'
 }

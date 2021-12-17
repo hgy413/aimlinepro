@@ -118,6 +118,11 @@ public class PackageParser {
         public int[] splitRevisionCodes;
         public ArrayList<String> usesOptionalLibraries;
 
+        // 4.1.2
+        public String staticSharedLibName;
+        public long staticSharedLibVersion;
+        public ArrayList<String> usesStaticLibraries;
+        public long[] usesStaticLibrariesVersions;
 
         // Applications hardware preferences
         public ArrayList<ConfigurationInfo> configPreferences = null;

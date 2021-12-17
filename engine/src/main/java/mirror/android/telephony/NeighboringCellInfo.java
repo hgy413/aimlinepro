@@ -4,7 +4,7 @@ import mirror.RefClass;
 import mirror.RefInt;
 
 /**
- *
+ * @author Lody
  */
 
 public class NeighboringCellInfo {

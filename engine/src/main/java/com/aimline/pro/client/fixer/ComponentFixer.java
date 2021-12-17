@@ -5,6 +5,7 @@ import android.content.pm.ComponentInfo;
 import android.text.TextUtils;
 
 import com.aimline.pro.client.env.Constants;
+import com.aimline.pro.server.pm.PackageSetting;
 
 /**
  *
@@ -22,13 +23,14 @@ public class ComponentFixer {
         return null;
     }
 
-    public static void fixComponentInfo(ComponentInfo info) {
-        if (info != null) {
-            if (TextUtils.isEmpty(info.processName)) {
+    public static void fixComponentInfo(PackageSetting ps, ComponentInfo info, int userId) { // 4.2.1
+        if(info != null) {
+            if(TextUtils.isEmpty(info.processName)) {
                 info.processName = info.packageName;
             }
-            info.name = fixComponentClassName(info.packageName, info.name);
-            if (info.processName == null) {
+
+            info.name = ComponentFixer.fixComponentClassName(info.packageName, info.name);
+            if(info.processName == null) {
                 info.processName = info.applicationInfo.processName;
             }
         }

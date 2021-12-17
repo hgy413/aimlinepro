@@ -8,7 +8,7 @@ import com.aimline.pro.client.hook.proxies.window.session.WindowSessionPatch;
 import java.lang.reflect.Method;
 
 /**
- *
+ * @author Lody
  */
 
 class MethodProxies {

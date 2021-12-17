@@ -11,7 +11,7 @@ import mirror.MethodReflectParams;
 import mirror.android.content.res.CompatibilityInfo;
 
 /**
- *
+ * @author Lody
  */
 
 public class IApplicationThreadICSMR1 {

@@ -11,13 +11,13 @@ import android.content.pm.ProviderInfo;
 import android.content.pm.ResolveInfo;
 import android.content.pm.ServiceInfo;
 import android.os.IBinder;
-import android.os.RemoteException;
+
 
 import com.aimline.pro.remote.VParceledListSlice;
 import com.aimline.pro.remote.ReceiverInfo;
 
 import java.util.List;
-
+import android.content.pm.SharedLibraryInfo;
 /**
  *
  */
@@ -92,4 +92,6 @@ interface IPackageManager{
     String getApkPath(String packageName, int reserve, int userId); // 4.0.2
 
     List<ReceiverInfo> getReceiverInfos(String packageName, String processName, int userId); // 4.0.2
+
+    List<SharedLibraryInfo> getSharedLibraryInfos(String packageName, int argInt1, int argInt2); // 4.1.2
 }

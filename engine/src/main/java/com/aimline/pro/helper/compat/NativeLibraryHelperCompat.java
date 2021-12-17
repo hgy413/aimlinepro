@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -238,7 +239,7 @@ public class NativeLibraryHelperCompat {
     }
 
 
-    public static Set<String> getSupportAbiList(String apk) {
+    public static Set<String> getPackageAbiList(String apk) {
         try {
             ZipFile apkFile = new ZipFile(apk);
             Enumeration<? extends ZipEntry> entries = apkFile.entries();
@@ -299,7 +300,7 @@ public class NativeLibraryHelperCompat {
                 for (v2 = 0; v2 < fileList.length; ++v2) {
                     File file = fileList[v2];
                     if ((file.isFile()) && (NativeLibraryHelperCompat.isApk(file))) {
-                        v5.addAll(getSupportAbiList(file.getAbsolutePath()));
+                        v5.addAll(getPackageAbiList(file.getAbsolutePath()));
                     }
                 }
 
@@ -307,6 +308,25 @@ public class NativeLibraryHelperCompat {
             }
         }
 
-        return NativeLibraryHelperCompat.getSupportAbiList(apk);
+        return NativeLibraryHelperCompat.getPackageAbiList(apk);
+    }
+
+    public static boolean remove64ABIs(Set<String> abiList) {
+        if (abiList != null && !abiList.isEmpty()) {
+            Iterator v2 = abiList.iterator();
+            while (v2.hasNext()) {
+                Object v0 = v2.next();
+                String v0_1 = (String) v0;
+                if (!"arm64-v8a".endsWith(v0_1) && !"x86_64".equals(v0_1) && !"mips64".equals(v0_1)) {
+                    continue;
+                }
+
+                v2.remove();
+            }
+
+            return true;
+        }
+
+        return false;
     }
 }

@@ -71,12 +71,15 @@ public class DevicePolicyManagerStub extends BinderInvocationProxy {
             addMethodProxy(new ResultStaticMethodProxy("getFactoryResetProtectionPolicy", null));
         }
 
+
         // 4.0.2
         addMethodProxy(new GetDeviceOwnerComponent());
         addMethodProxy(new NotifyPendingSystemUpdate());
         addMethodProxy(new NotifyPendingSystemUpdate());
         addMethodProxy(new GetProfileOwnerName());
         addMethodProxy(new GetDeviceOwnerName());
+
+         addMethodProxy(new ResultStaticMethodProxy("setPasswordQuality", null));
     }
 
     public class GetKeyguardDisabledFeatures extends MethodProxy {

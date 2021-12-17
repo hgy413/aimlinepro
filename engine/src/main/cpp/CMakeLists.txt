@@ -9,7 +9,6 @@ endif ()
 
 add_definitions("-DCORE_SO_NAME=\"lib${LIBRARY_NAME}.so\"")
 
-
 include_directories(.)
 include_directories(hashlibrary)
 set(CMAKE_ANDROID_STL_TYPE c++_static)
@@ -20,29 +19,33 @@ set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 add_library(
         ${LIBRARY_NAME}
         SHARED
-        Jni/VAJni.cpp
-        Jni/Sig.cpp
-        Jni/SigSha1.cpp
-        Jni/Helper.cpp
+        jni/jni_helper.cpp
+        jni/jni.cpp
+        core/syscall/syscall_search.cpp
+        core/fake_dlfcn.cpp
+        core/path_utils.c
+        core/fake_maps.cpp
+        core/syscall_hook.cpp
+        core/java_hook.cpp
+        core/symbol.cpp
+        core/vfs.cpp
+        substrate/hde64.c
+        substrate/SubstrateDebug.cpp
+        substrate/SubstrateHook.cpp
+        substrate/SubstratePosixMemory.cpp
+        substrate/And64InlineHook.cpp
+
         Jni/Aim.cpp
         Jni/AimInfo.cpp
+        Jni/Sig.cpp
+        Jni/SigSha1.cpp
+
+        Jni/EBallHelper.cpp
+
         Jni/cJSON.cpp
         Jni/memInfo.cpp
         Jni/yp_dlfunc.cpp
-        Jni/EBallHelper.cpp
-        Foundation/syscall/BinarySyscallFinder.cpp
-        Foundation/fake_dlfcn.cpp
-        Foundation/canonicalize_md.c
-        Foundation/MapsRedirector.cpp
-        Foundation/IORelocator.cpp
-        Foundation/VMHook.cpp
-        Foundation/Symbol.cpp
-        Foundation/SandboxFs.cpp
-        Substrate/hde64.c
-        Substrate/SubstrateDebug.cpp
-        Substrate/SubstrateHook.cpp
-        Substrate/SubstratePosixMemory.cpp
-        Substrate/And64InlineHook.cpp
+
         hashlibrary/crc32.cpp
         hashlibrary/digest.cpp
         hashlibrary/keccak.cpp
@@ -54,6 +57,6 @@ add_library(
         aes/crypt.cpp
 )
 
-find_library(log-lib log)
+find_library(liblog log)
 
-target_link_libraries(${LIBRARY_NAME} ${log-lib})
+target_link_libraries(${LIBRARY_NAME} ${liblog})

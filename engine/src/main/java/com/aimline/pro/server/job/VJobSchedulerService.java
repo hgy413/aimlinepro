@@ -30,7 +30,7 @@ import java.util.Map;
 
 
 /**
- *
+ * @author Lody
  */
 @TargetApi(Build.VERSION_CODES.LOLLIPOP)
 public class VJobSchedulerService extends IJobService.Stub {

@@ -5,7 +5,7 @@ import com.aimline.pro.remote.VDeviceConfig;
 import com.aimline.pro.server.interfaces.IDeviceManager;
 
 /**
- *
+ * @author Lody
  */
 public class VDeviceManagerService extends IDeviceManager.Stub {
 

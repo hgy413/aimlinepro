@@ -8,7 +8,7 @@ import mirror.MethodParams;
 import mirror.RefStaticMethod;
 
 /**
- *
+ * @author Lody
  */
 public class ApplicationThreadNative {
     public static Class<?> TYPE = RefClass.load(ApplicationThreadNative.class, "android.app.ApplicationThreadNative");

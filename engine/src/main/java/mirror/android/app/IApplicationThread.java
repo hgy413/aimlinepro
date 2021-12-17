@@ -11,7 +11,7 @@ import mirror.RefMethod;
 import mirror.MethodParams;
 
 /**
- *
+ * @author Lody
  */
 
 public class IApplicationThread {

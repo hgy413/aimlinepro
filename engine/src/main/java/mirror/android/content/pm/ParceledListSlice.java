@@ -11,7 +11,7 @@ import mirror.RefMethod;
 import mirror.RefStaticObject;
 
 /**
- *
+ * @author Lody
  */
 
 public class ParceledListSlice {
@@ -19,7 +19,7 @@ public class ParceledListSlice {
     public static Class<?> TYPE = RefClass.load(ParceledListSlice.class, "android.content.pm.ParceledListSlice");
     public static RefMethod<Boolean> append;
     public static RefConstructor<Parcelable> ctor;
-    @MethodParams({List.class})
+    @MethodParams(List.class)
     public static RefConstructor<Parcelable> ctorQ;
     public static RefMethod<Boolean> isLastSlice;
     public static RefMethod<Parcelable> populateList;

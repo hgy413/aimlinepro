@@ -80,7 +80,7 @@ public class IntentSenderData implements Parcelable {
         }
     };
 
-    public void replace(IntentSenderData other) {
+    public void update(IntentSenderData other) {
         this.creator = other.creator;
         this.token = other.token;
         this.intent = other.intent;

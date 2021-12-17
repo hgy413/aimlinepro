@@ -1,7 +1,7 @@
 package com.aimline.pro.client.stub;
 
 /**
- *
+ * @author Lody
  *
  */
 public abstract class ShadowDialogActivity extends ShadowActivity {

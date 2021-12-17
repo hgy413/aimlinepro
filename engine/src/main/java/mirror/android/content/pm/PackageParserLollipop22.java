@@ -33,4 +33,13 @@ public class PackageParserLollipop22 {
     public static RefStaticMethod<ServiceInfo> generateServiceInfo;
     @MethodParams({File.class, int.class})
     public static RefMethod<PackageParser.Package> parsePackage;
+    @MethodParams({File.class, int.class})
+    public static RefStaticMethod<Object> parsePackageLite; // 4.1.2
+
+    public static Object parsePackageLite(File file, int i2) throws Throwable {
+        if (parsePackageLite == null) {
+            return null;
+        }
+        return parsePackageLite.callWithException(file, Integer.valueOf(i2));
+    }
 }

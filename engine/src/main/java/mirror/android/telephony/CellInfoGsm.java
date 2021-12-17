@@ -8,7 +8,7 @@ import mirror.RefConstructor;
 import mirror.RefObject;
 
 /**
- *
+ * @author Lody
  */
 
 @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR1)

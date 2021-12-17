@@ -6,7 +6,7 @@ import mirror.RefClass;
 import mirror.RefObject;
 
 /**
- *
+ * @author Lody
  */
 
 public class IntentFilter {

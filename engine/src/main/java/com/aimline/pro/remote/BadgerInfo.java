@@ -6,7 +6,7 @@ import android.os.Parcelable;
 import com.aimline.pro.os.VUserHandle;
 
 /**
- *
+ * @author Lody
  */
 public class BadgerInfo implements Parcelable {
 

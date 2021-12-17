@@ -1,10 +1,11 @@
 package com.aimline.pro.client.hook.proxies.phonesubinfo;
 
 import android.annotation.SuppressLint;
+import android.content.Context;
 
 import com.aimline.pro.client.core.PCore;
-import com.aimline.pro.client.hook.base.BinderInvocationProxy;
 import com.aimline.pro.client.hook.annotations.Inject;
+import com.aimline.pro.client.hook.base.BinderInvocationProxy;
 import com.aimline.pro.client.hook.base.ReplaceCallingPkgMethodProxy;
 import com.aimline.pro.client.hook.base.ReplaceLastPkgMethodProxy;
 import com.aimline.pro.client.hook.base.StaticMethodProxy;
@@ -55,10 +56,10 @@ public class PhoneSubInfoStub extends BinderInvocationProxy {
         addMethodProxy(new ReplaceCallingPkgMethodProxy("getVoiceMailAlphaTag"));
         addMethodProxy(new ReplaceLastPkgMethodProxy("getVoiceMailAlphaTagForSubscriber"));
         addMethodProxy(new ReplaceCallingPkgMethodProxy("getLine1Number"));
-        addMethodProxy(new ReplaceLastPkgMethodProxy("getLine1NumberForSubscriber"));
+        addMethodProxy(new GetLine1NumberForSubscriber()); // dk
     }
 
-    public static class GetSubscriberIdForSubscriber extends ReplaceLastPkgMethodProxy {
+    public static class GetSubscriberIdForSubscriber extends ReplaceLastPkgMethodProxy { // dk
         public GetSubscriberIdForSubscriber(String str) {
             super(str);
         }
@@ -73,6 +74,30 @@ public class PhoneSubInfoStub extends BinderInvocationProxy {
                 return super.call(obj, method, objArr);
             } catch (Throwable unused) {
                 return "";
+            }
+        }
+    }
+
+    static class GetLine1NumberForSubscriber extends ReplaceCallingPkgMethodProxy { // 4.1.2
+        public GetLine1NumberForSubscriber() {
+            super("getLine1NumberForSubscriber");
+        }
+
+        @Override
+        public Object call(Object who, Method method, Object... args) throws Throwable {
+            try {
+                Context context = PCore.get().getContext();
+                if (context != null) {
+                    int v2 = context.checkCallingPermission("android.permission.READ_PHONE_NUMBERS");
+                    int v3 = context.checkCallingPermission("android.permission.READ_SMS");
+                    int v1_1 = context.checkCallingPermission("android.permission.READ_PHONE_STATE");
+                    return v2 != -1 || v3 != -1 || v1_1 != -1 ? super.call(who, method, args) : null;
+                }
+
+                return super.call(who, method, args);
+            } catch (Throwable v6) {
+                v6.printStackTrace();
+                return null;
             }
         }
     }

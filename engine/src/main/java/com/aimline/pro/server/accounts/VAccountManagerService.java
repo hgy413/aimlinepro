@@ -75,6 +75,7 @@ public class VAccountManagerService extends IAccountManager.Stub {
     private final AuthenticatorCache cache = new AuthenticatorCache();
     private Context mContext = PCore.get().getContext();
     private long lastAccountChangeTime = 0;
+    private List<AccountListener> mAccountListenerList = new ArrayList<>();
 
     public static VAccountManagerService get() {
         return sInstance.get();
@@ -883,10 +884,15 @@ public class VAccountManagerService extends IAccountManager.Stub {
         }
     }
 
-    private void sendAccountsChangedBroadcast(int userId) {
-        Intent intent = new Intent(AccountManager.LOGIN_ACCOUNTS_CHANGED_ACTION);
+    private void sendAccountsChangedBroadcast(int userId) { // 4.1.2
+        Intent intent = new Intent(Build.VERSION.SDK_INT >= 26 ? "android.accounts.action.VISIBLE_ACCOUNTS_CHANGED" : "android.accounts.LOGIN_ACCOUNTS_CHANGED");
         VActivityManagerService.get().sendBroadcastAsUser(intent, new VUserHandle(userId));
         broadcastCheckInNowIfNeed(userId);
+        synchronized(mAccountListenerList) {
+            for (AccountListener listener : mAccountListenerList) {
+                listener.onAccountChanged(userId);
+            }
+        }
     }
 
     private void broadcastCheckInNowIfNeed(int userId) {
@@ -1080,6 +1086,11 @@ public class VAccountManagerService extends IAccountManager.Stub {
         boolean insertAccountIntoDatabase = insertAccountIntoDatabase(userId, account, password, extras);
         insertAccountVisibilityIntoDatabase(userId, account, visibility);
         return insertAccountIntoDatabase;
+    }
+
+    @Override
+    public boolean isAppAccountType(int userId, String type) throws RemoteException { // 4.1.2
+        return getAuthenticatorInfo(type) != null;
     }
 
     @Override
@@ -1655,4 +1666,64 @@ public class VAccountManagerService extends IAccountManager.Stub {
         }
     }
 
+    public void registerAccountObserver(AccountListener listener) { // 4.1.2
+        synchronized(mAccountListenerList) {
+            if (!mAccountListenerList.contains(listener)) {
+                mAccountListenerList.add(listener);
+            }
+        }
+    }
+
+    public void notifyCleanPackageData(String pkg, int userId) { // 4.1.2
+        boolean isSave = false;
+        boolean isSaveVisi = false;
+        for (Map.Entry<String, AuthenticatorInfo> entry : this.cache.authenticators.entrySet()) {
+            String key = entry.getKey();
+            AuthenticatorInfo info = entry.getValue();
+            if (key == null || info == null || (info.serviceInfo == null || info.desc == null
+                    || !TextUtils.equals(pkg, info.serviceInfo.packageName) || !TextUtils.equals(pkg, info.desc.packageName))) {
+                continue;
+            }
+            List<VAccount> list = this.accountsByUserId.get(userId);
+            if (list != null) {
+                Iterator<VAccount> it = list.iterator();
+                while (it.hasNext()) {
+                    VAccount next = it.next();
+                    if (userId != next.userId || !TextUtils.equals(key, next.type)) {
+                        continue;
+                    }
+
+                    it.remove();
+                    VLog.d(TAG, "remove account " + next + ", info " + info);
+                    isSave = true;
+                }
+            }
+
+            List<VAccountVisibility> visibilityList = accountsVisibilitiesByUserId.get(userId);
+            if (visibilityList == null) {
+                continue;
+            }
+            Iterator<VAccountVisibility> vit = visibilityList.iterator();
+            while (vit.hasNext()) {
+                VAccountVisibility vnext = vit.next();
+                if (userId == vnext.userId && TextUtils.equals(key, vnext.type)) {
+                    vit.remove();
+                    VLog.d(TAG, "remove account " + vnext + ", info " + info);
+                    isSaveVisi = true;
+                }
+            }
+        }
+
+        if (isSave) {
+            this.saveAllAccounts();
+        }
+
+        if (isSaveVisi) {
+            this.saveAllAccountVisibilities();
+        }
+
+        if (isSave || isSaveVisi) {
+            this.sendAccountsChangedBroadcast(userId);
+        }
+    }
 }

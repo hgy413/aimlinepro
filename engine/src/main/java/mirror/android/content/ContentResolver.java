@@ -6,7 +6,7 @@ import mirror.RefClass;
 import mirror.RefStaticObject;
 
 /**
- *
+ * @author Lody
  */
 
 public class ContentResolver {

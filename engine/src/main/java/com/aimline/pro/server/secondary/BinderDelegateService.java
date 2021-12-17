@@ -32,6 +32,12 @@ public class BinderDelegateService extends IBinderDelegateService.Stub {
                 return new FakeIdentityBinder(binder);
             }
         });
+        mFactories.put("com.android.vending.licensing.ILicensingService", new ProxyBinderFactory() { // 4.1.2
+            @Override
+            public IBinder create(Binder binder) {
+                return new FakeLicensingService(binder);
+            }
+        });
     }
 
     public BinderDelegateService(ComponentName name, IBinder service) {

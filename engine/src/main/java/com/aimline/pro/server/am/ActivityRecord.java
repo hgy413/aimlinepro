@@ -37,6 +37,10 @@ import android.os.IBinder;
         this.resultTo = resultTo;
     }
 
+    public boolean hasForwardResultFlag() { // 4.1.2
+        return this.intent != null && (this.intent.getFlags() & Intent.FLAG_ACTIVITY_FORWARD_RESULT) != 0;
+    }
+
     public void init(TaskRecord task, ProcessRecord process, IBinder token) {
         this.task = task;
         this.process = process;

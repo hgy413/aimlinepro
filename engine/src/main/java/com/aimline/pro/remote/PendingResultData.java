@@ -8,7 +8,7 @@ import android.os.Parcelable;
 
 
 /**
- *
+ * @author Lody
  */
 
 public class PendingResultData implements Parcelable {

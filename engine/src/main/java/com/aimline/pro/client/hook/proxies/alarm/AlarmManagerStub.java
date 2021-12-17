@@ -43,6 +43,7 @@ public class AlarmManagerStub extends BinderInvocationProxy {
         addMethodProxy(new Set());
         addMethodProxy(new SetTime());
         addMethodProxy(new SetTimeZone());
+        addMethodProxy(new remove()); // dk
     }
 
     private static class SetTimeZone extends MethodProxy {
@@ -99,6 +100,24 @@ public class AlarmManagerStub extends BinderInvocationProxy {
                 e.printStackTrace();
             }
             return 0;
+        }
+    }
+
+    private static class remove extends MethodProxy { // dk
+
+        @Override
+        public String getMethodName() {
+            return "remove";
+        }
+
+        @Override
+        public Object call(Object who, Method method, Object... args) throws Throwable {
+            try {
+                 super.call(who, method, args);
+                 return null;
+            } catch (Throwable throwable) {
+                return  null;
+            }
         }
     }
 }

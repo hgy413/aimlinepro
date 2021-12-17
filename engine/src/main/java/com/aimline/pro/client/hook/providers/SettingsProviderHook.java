@@ -11,6 +11,7 @@ import com.aimline.pro.GmsSupport;
 import com.aimline.pro.client.PClient;
 import com.aimline.pro.client.hook.base.MethodBox;
 import com.aimline.pro.client.ipc.VActivityManager;
+import com.aimline.pro.helper.compat.BuildCompat;
 import com.aimline.pro.remote.VDeviceConfig;
 
 import java.lang.ref.SoftReference;
@@ -83,6 +84,10 @@ public class SettingsProviderHook extends ExternalProviderHook {
 
         if (Build.VERSION.SDK_INT >= 30 && (TextUtils.equals(method, "SET_ALL_config"))) {
             return new Bundle();
+        }
+
+        if ((BuildCompat.isS()) && (TextUtils.equals(method, "LIST_config"))) { // 4.1.2
+            return null;
         }
 
         if ((method instanceof String) && (arg instanceof String)) {

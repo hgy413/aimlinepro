@@ -1,7 +1,7 @@
 package com.aimline.pro.helper.compat;
 
 /**
- *
+ * @author Lody
  */
 
 public class ContentResolverCompat {

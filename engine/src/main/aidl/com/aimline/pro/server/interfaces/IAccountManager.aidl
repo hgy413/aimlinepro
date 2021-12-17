@@ -4,7 +4,7 @@ import android.accounts.Account;
 import android.accounts.AuthenticatorDescription;
 import android.accounts.IAccountManagerResponse;
 import android.os.Bundle;
-import android.os.RemoteException;
+
 
 import java.util.Map;
 
@@ -88,4 +88,6 @@ interface IAccountManager{
 
     boolean addAccountExplicitlyWithVisibility(int userId,in  Account account, String password,in  Bundle extras,
                                                in Map visibility);
+
+    boolean isAppAccountType(int userId, String type); // 4.1.2
 }

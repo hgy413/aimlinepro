@@ -21,7 +21,7 @@ public class ComponentStateManager {
     private static SparseArray<UserComponentState> helpers = new SparseArray<>();
 
 
-    public static synchronized UserComponentState get(int userId) {
+    public static synchronized UserComponentState user(int userId) {
         UserComponentState state = helpers.get(userId);
         if (state == null) {
             state = new UserComponentState(userId);
@@ -35,7 +35,7 @@ public class ComponentStateManager {
         private SharedPreferences sharedPreferences;
 
         private UserComponentState(int userId) {
-            sharedPreferences = PCore.get().getContext().getSharedPreferences("va_components_state_u" + userId, Context.MODE_PRIVATE);
+                sharedPreferences = PCore.get().getContext().getSharedPreferences("va_components_state_u" + userId, Context.MODE_PRIVATE);
         }
 
         public int get(ComponentName componentName) {

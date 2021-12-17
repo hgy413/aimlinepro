@@ -29,7 +29,7 @@ import mirror.android.content.SyncAdapterTypeN;
 import mirror.com.android.internal.R_Hide;
 
 /**
- *
+ * @author Lody
  */
 public class SyncAdaptersCache {
 
@@ -48,7 +48,7 @@ public class SyncAdaptersCache {
         SyncAdapterInfo(SyncAdapterType adapterType, ServiceInfo serviceInfo) {
             this.type = adapterType;
             this.serviceInfo = serviceInfo;
-            this.componentName = ComponentUtils.isSameComponent(serviceInfo);
+            this.componentName = ComponentUtils.toComponentName(serviceInfo);
         }
 
     }

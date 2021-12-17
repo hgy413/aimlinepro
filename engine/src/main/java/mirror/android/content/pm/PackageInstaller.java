@@ -4,7 +4,7 @@ package mirror.android.content.pm;
 import android.graphics.Bitmap;
 import android.net.Uri;
 
-import com.aimline.pro.server.pm.DataLoaderParams;
+import android.content.pm.DataLoaderParams;
 
 import mirror.RefBoolean;
 import mirror.RefClass;
@@ -30,6 +30,17 @@ public class PackageInstaller {
         public static RefBoolean sealed;
         public static RefInt sessionId;
         public static RefLong sizeBytes;
+        public static RefInt parentSessionId; // 4.1.2
+
+        public static int parentSessionId(Object arg1) {
+            return SessionInfo.parentSessionId == null ? -1 : SessionInfo.parentSessionId.get(arg1);
+        }
+
+        public static void parentSessionId(Object arg1, int arg2) {
+            if (parentSessionId != null) {
+                parentSessionId.set(arg1, arg2);
+            }
+        }
     }
 
     public static class SessionParamsLOLLIPOP {

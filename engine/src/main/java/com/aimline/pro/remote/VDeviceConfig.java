@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- *
+ * @author Lody
  */
 public class VDeviceConfig implements Parcelable {
 
@@ -222,11 +222,11 @@ public class VDeviceConfig implements Parcelable {
     }
 
 
-    public File getWifiFile(int userId, boolean is32Bit) {
+    public File getWifiFile(int userId, boolean isExt) {
         if (TextUtils.isEmpty(wifiMac)) {
             return null;
         }
-        File wifiMacFie = VEnvironment.getWifiMacFile(userId, is32Bit);
+        File wifiMacFie = VEnvironment.getWifiMacFile(userId, isExt);
         if (!wifiMacFie.exists()) {
             try {
                 RandomAccessFile file = new RandomAccessFile(wifiMacFie, "rws");
