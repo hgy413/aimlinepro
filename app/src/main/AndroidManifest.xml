@@ -129,16 +129,6 @@
             android:foregroundServiceType="mediaProjection" />
 
         <activity
-            android:name="com.lj.test.TestActivity"
-            android:theme="@style/AppTheme.Splash">
-<!--            <intent-filter>-->
-<!--                <action android:name="android.intent.action.MAIN" />-->
-
-<!--                <category android:name="android.intent.category.LAUNCHER" />-->
-<!--            </intent-filter>-->
-        </activity>
-
-        <activity
             android:name=".activity.FastModeActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.Lock" />
