@@ -40,6 +40,9 @@
     <string name="allow_permissions">Allow Permissions</string>
     <string name="screen_capture">Screen Capture</string>
     <string name="appear_on_top">Appear on Top</string>
+    <string name="permission_choose_request">&lt;font color=#ff0000&gt;AI Mode&lt;/font&gt; require &lt;b&gt;Screen Capture&lt;/b&gt; Permission.&lt;br&gt;&lt;br&gt; &lt;font color=#ff0000&gt;Fast Full Mode&lt;/font&gt; does not require &lt;b&gt;Screen Capture&lt;/b&gt; Permission.&lt;br&gt;and you can use third-party screen recording app at the same time.</string>
+    <string name="permission_float_request">Please allow AimLinely &lt;b&gt;Appear on Top&lt;/b&gt; Permissions to enable better control options.</string>
+    <string name="permission_capture_request">Please allow AimLinely &lt;b&gt;Screen Capture&lt;/b&gt; and &lt;b&gt;Appear on Top&lt;/b&gt; Permissions to enable AI Image Recognition and guideline shown.</string>
     <string name="permission_request">Please allow AimLinely &lt;b&gt;Screen Capture&lt;/b&gt; and &lt;b&gt;Appear on Top&lt;/b&gt; Permissions to enable AI Image Recognition and guideline shown.</string>
     <string name="privacy_text">Privacy Statement: the screen we captured is only used for AI Image Recognition, It does not collect any user\'s privacy. You can end the recording from the notification bar at any time.</string>
     <string name="launch_app_error">Cannot launch game for some reason. Please try again.</string>
@@ -51,6 +54,9 @@
     <string name="overlay_guide_subtitle">Please turn on the switch above,Thanks</string>
     <string name="overlay_permit_string_general">Allow AimLinely display over other apps</string>
     <string name="overlay_guide_title">Allow Appear on Top permission</string>
+    <string name="permission_float_failed_tip">Please allow Appear on Top Permissions to enable enable better control options.</string>
+    <string name="permission_disable_float_tip">Currently only fast fullmode can be used.</string>
+    <string name="permission_caputure_failed_tip">>Please allow Screen Capture to enable AI Image Recognition and guideline shown.</string>
     <string name="permission_failed_tip">Please allow Screen Capture and Appear on Top Permissions to enable AI Image Recognition and guideline shown.</string>
     <string name="ball_intro">Do you want to turn on Auto-Lengthen Guideline?</string>
     <string name="setting_vafullmode">fast full mode(only for virtual start)</string>
@@ -85,6 +91,7 @@
     <string name="download">DOWNLOAD</string>
     <string name="update">UPDATE</string>
     <string name="cancel">CANCEL</string>
+    <string name="request_float_failed">set permission failed(only use fastfull mode)</string>
     <string name="exit">Exit Aim</string>
     <string name="title_activity_settings">Setting</string>
     <string name="title_activity_Faq">FAQ</string>

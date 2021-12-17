@@ -6,6 +6,8 @@ import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 
+import com.hjq.permissions.Permission;
+import com.hjq.permissions.XXPermissions;
 import com.lj.aimlinelz.MainApp;
 
 public abstract class BaseFloatingView extends FrameLayout {
@@ -21,20 +23,29 @@ public abstract class BaseFloatingView extends FrameLayout {
     }
 
     public void removeView() {
-        MainApp.getApp().post(() -> MyWindowManager.getInstance(MainApp.getApp()).removeView(this));
+        boolean isFloat = XXPermissions.isGranted(MainApp.getApp(), Permission.SYSTEM_ALERT_WINDOW);
+        if (isFloat) {
+            MainApp.getApp().post(() -> MyWindowManager.getInstance(MainApp.getApp()).removeView(this));
+        }
     }
 
     public void showOrHideView() {
-        if (this.getParent() != null) {
-            MainApp.getApp().post(() -> MyWindowManager.getInstance(MainApp.getApp()).removeView(this));
-        }
+        boolean isFloat = XXPermissions.isGranted(MainApp.getApp(), Permission.SYSTEM_ALERT_WINDOW);
+        if (isFloat) {
+            if (this.getParent() != null) {
+                MainApp.getApp().post(() -> MyWindowManager.getInstance(MainApp.getApp()).removeView(this));
+            }
 
-        if (this.mLayoutParams != null) {
-            MainApp.getApp().post(() -> MyWindowManager.getInstance(MainApp.getApp()).addView(this, this.mLayoutParams));
+            if (this.mLayoutParams != null) {
+                MainApp.getApp().post(() -> MyWindowManager.getInstance(MainApp.getApp()).addView(this, this.mLayoutParams));
+            }
         }
     }
 
     public void updateView() {
-        MainApp.getApp().post(() -> MyWindowManager.getInstance(MainApp.getApp()).updateView(this, this.mLayoutParams));
+        boolean isFloat = XXPermissions.isGranted(MainApp.getApp(), Permission.SYSTEM_ALERT_WINDOW);
+        if (isFloat) {
+            MainApp.getApp().post(() -> MyWindowManager.getInstance(MainApp.getApp()).updateView(this, this.mLayoutParams));
+        }
     }
 }

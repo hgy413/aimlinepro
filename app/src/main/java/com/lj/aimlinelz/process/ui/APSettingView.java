@@ -215,7 +215,7 @@ public class APSettingView extends BaseFloatingView implements View.OnClickListe
     }
 
     private void setTip() {
-        if (mAppState.mIsScreenshotState) {
+        if (mAppState.mIsScreenshotState || mAppState.mIsDisableAI) {
             mTvTip.setText(Html.fromHtml(MainApp.getApp().getString(R.string.setting_tip)));
             mTvTip.setTextColor(Color.parseColor("#FF808080"));
             mBtnRestart.setVisibility(View.GONE);
@@ -370,8 +370,15 @@ public class APSettingView extends BaseFloatingView implements View.OnClickListe
                         MMKVUtils.putBoolean(Contants.vafullmode_lines, true);
                         mAppState.mIsUseAI = false;
                     } else {
-                        MMKVUtils.putBoolean(Contants.vafullmode_lines, false);
-                        mAppState.mIsUseAI = true;
+                        if (mAppState.mIsDisableAI) {
+                            mVAFullModeSwitch.setOnCheckedChangeListener(null);
+                            mVAFullModeSwitch.setChecked(true);
+                            mVAFullModeSwitch.setOnCheckedChangeListener(this);
+                            DlgCtrlUtils.showToast("only Fast Full Mode");
+                        } else {
+                            MMKVUtils.putBoolean(Contants.vafullmode_lines, false);
+                            mAppState.mIsUseAI = true;
+                        }
                     }
                 }
             }

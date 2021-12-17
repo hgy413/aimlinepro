@@ -97,7 +97,7 @@ public class GameCaptureHandler extends Handler {
 
     public void init() {
         initMediaProjection(false);
-        if (mMediaProjection == null) {
+        if (mMediaProjection == null &&  false == MainApp.getApp().getAppState().mIsDisableAI) {
             PermissionRequestInstance.getInstance().requestCapture(new PermissionRequestInstance.PermissionResultCallBack() {
                 @Override
                 public void onFailed() {

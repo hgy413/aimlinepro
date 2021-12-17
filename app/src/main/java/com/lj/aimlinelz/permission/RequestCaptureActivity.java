@@ -43,7 +43,10 @@ public class RequestCaptureActivity extends ALBaseActivity {
         if (REQUEST_MEDIA_PROJECTION == requestCode && resultCode == RESULT_OK && null != data) {
             ReportUtils.getInstance().report(Contants.permission_screen_ok, null);
             CaptureHolder.INSTANCE.captureIntent = data;
-            PermissionRequestInstance.getInstance().checkPermiss();
+            if (PermissionRequestInstance.getInstance().callBack != null) {
+                PermissionRequestInstance.getInstance().callBack.onOk();
+            }
+            // PermissionRequestInstance.getInstance().checkPermiss(); // 不再附带检查悬浮窗权限
         } else {
             if (PermissionRequestInstance.getInstance().callBack != null) {
                 PermissionRequestInstance.getInstance().callBack.onFailed();

@@ -118,6 +118,10 @@ public class FloatingBall extends BaseFloatingView {
             } else {
                 mImgFloatball.setImageResource(R.drawable.floatingball_off);
             }
+
+            if (MainApp.getApp().getAppState().mIsDisableAI) { // 不需要使用AI
+                mImgFloatball.setImageResource(R.drawable.floating_ball_on);
+            }
         });
     }
 }

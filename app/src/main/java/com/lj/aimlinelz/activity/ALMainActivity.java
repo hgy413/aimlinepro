@@ -748,24 +748,25 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
                     DlgCtrlUtils.showToast(getString(R.string.permission_failed_tip));
                 }
             });
-        } else if (startType == 1) {
-            ReportUtils.getInstance().report(Contants.gamestart_type1, null);
-            MainApp.getApp().getAppState().miCurrentStartType = 1;
-            if (!ALManager.getInstance().startGameInVbox(this)) {
-                return;
+        } else if (startType == 1) {// 2. virtualstart模式 如果选择不要悬浮窗，也就是禁用AI
+            boolean isFloat = XXPermissions.isGranted(this, Permission.SYSTEM_ALERT_WINDOW);
+            if (!isFloat) {
+                requestFloatPermissionForType1(new OnPermissionCallback() {
+                    @Override
+                    public void onGranted(List<String> permissions, boolean all) {
+                        realStartGameByType1WithFloatChooseCapture(); // 弹出AI或AI+Fast Full Mode选择
+                    }
+                    @Override
+                    public void onDenied(List<String> denied, boolean never) {
+                        DlgCtrlUtils.showToast(getString(R.string.permission_float_failed_tip));
+                    }
+                });
+            } else {
+                realStartGameByType1WithFloatChooseCapture();
             }
         } else {
             ReportUtils.getInstance().report(Contants.gamestart_type2, null);
             DlgCtrlUtils.showGameExitDlg(this);
-        }
-
-        if (startType == 0) {
-            //
-        } else if (startType == 1) {
-            mHandler.postDelayed(() -> { // 考虑到va启动比较慢，延迟5秒启动service
-                GameService.reStart(ALMainActivity.this);
-                finish();
-            }, 5000L);
         }
     }
 
@@ -805,6 +806,22 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
             GameService.reStart(ALMainActivity.this);
             finish();
         }, 2000L);
+    }
+
+    public void realStartGameByType1() {
+        ReportUtils.getInstance().report(Contants.gamestart_type1, null);
+        MainApp.getApp().getAppState().miCurrentStartType = 1;
+        if (!ALManager.getInstance().startGameInVbox(this)) {
+            return;
+        }
+
+        boolean isFloat = XXPermissions.isGranted(MainApp.getApp(), Permission.SYSTEM_ALERT_WINDOW);
+        if (isFloat) {
+            mHandler.postDelayed(() -> { // 考虑到va启动比较慢，延迟5秒启动service
+                GameService.reStart(ALMainActivity.this);
+                finish();
+            }, 5000L);
+        }
     }
 
     public boolean checkGameEnv() {
@@ -976,5 +993,113 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
                             .request(callback);
                 });
         builder.show();
+    }
+
+    private void requestFloatPermissionForType1(OnPermissionCallback callback) {
+        View inflate = getLayoutInflater().inflate(R.layout.allow_permissions, null);
+        TextView tv = inflate.findViewById(R.id.permission_text);
+        tv.setText(Html.fromHtml(getString(R.string.permission_float_request)));
+        CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
+        builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
+        builder.setCancelable(false);
+        builder.setHeaderView(inflate);
+        builder.addButton(getResources().getString(R.string.ok),
+                getResources().getColor(R.color.p_button_text_color),
+                getResources().getColor(R.color.p_button_bg_color),
+                CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                (dialog, which) -> {
+                    dialog.dismiss();
+                    XXPermissions.with(this)
+                            .permission(Permission.SYSTEM_ALERT_WINDOW)
+                            .request(callback);
+                });
+        if (CustomUtils.isSupportVAFullMode() && !TextUtils.isEmpty(ALDataBase.getInstance().mEBallNoRecordJson)) { // 在允许fast full运行的时候出现
+            builder.addButton(getResources().getString(R.string.request_float_failed),
+                    getResources().getColor(R.color.p_button_text_color),
+                    getResources().getColor(R.color.light_gray),
+                    CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                    CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                    (dialog, which) -> {
+                        dialog.dismiss();
+                        MainApp.getApp().getAppState().mIsDisableAI = true; // 禁用AI
+                        DlgCtrlUtils.showToast(getString(R.string.permission_disable_float_tip));
+                        realStartGameByType1(); // 直接启动了
+                        ReportUtils.getInstance().report(Contants.grant_permissions_continue_button_click, null);
+                    });
+        }
+        builder.show();
+    }
+
+    private void realStartGameByType1WithFloatChooseCapture() {
+        boolean isFloat = XXPermissions.isGranted(this, Permission.SYSTEM_ALERT_WINDOW);
+        if (!isFloat) { // 支持直接启动
+            Log.e(TAG, "realStartGameByType1WithFloatChooseCapture not float permission");
+        } else {
+            if (CustomUtils.isSupportVAFullMode() && !TextUtils.isEmpty(ALDataBase.getInstance().mEBallNoRecordJson)) { // 在允许fast full运行的时候出现
+                // 如果支持fast fullmode就弹出选择框，用户是否仅使用Fast Full Mode
+                View inflate = getLayoutInflater().inflate(R.layout.allow_permissions, null);
+                TextView title = inflate.findViewById(R.id.permission_title);
+                title.setText("Start Choose");
+                TextView tv = inflate.findViewById(R.id.permission_text);
+                tv.setText(Html.fromHtml(getString(R.string.permission_choose_request)));
+                CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
+                builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
+                builder.setCancelable(false);
+                builder.setHeaderView(inflate);
+                builder.addButton("AI Mode + Fast Full Mode",
+                        getResources().getColor(R.color.p_button_text_color),
+                        getResources().getColor(R.color.p_button_bg_color),
+                        CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                        CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                        (dialog, which) -> {
+                            dialog.dismiss();
+                            boolean isCapture = PermissionUtils.isEnableCapture();
+                            if (!isCapture) {
+                                PermissionRequestInstance.getInstance().requestCapture(new PermissionResultCallBack() {
+                                    @Override
+                                    public void onFailed() {
+                                        DlgCtrlUtils.showToast(getString(R.string.permission_failed_tip));
+                                    }
+
+                                    @Override
+                                    public void onOk() {
+                                        realStartGameByType1();
+                                    }
+                                });
+                            } else {
+                                realStartGameByType1();
+                            }
+                        });
+                builder.addButton("Only Fast Full Mode",
+                        getResources().getColor(R.color.p_button_text_color),
+                        getResources().getColor(R.color.vip_text_color),
+                        CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                        CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                        (dialog, which) -> {
+                            dialog.dismiss();
+                            MainApp.getApp().getAppState().mIsDisableAI = true;
+                            realStartGameByType1();
+                        });
+                builder.show();
+            } else { // 不支持fast full mode
+                boolean isCapture = PermissionUtils.isEnableCapture();
+                if (!isCapture) {
+                    PermissionRequestInstance.getInstance().requestCapture(new PermissionResultCallBack() {
+                        @Override
+                        public void onFailed() {
+                            DlgCtrlUtils.showToast(getString(R.string.permission_failed_tip));
+                        }
+
+                        @Override
+                        public void onOk() {
+                            realStartGameByType1();
+                        }
+                    });
+                } else {
+                    realStartGameByType1();
+                }
+            }
+        }
     }
 }
