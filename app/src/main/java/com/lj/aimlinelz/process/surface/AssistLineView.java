@@ -8,6 +8,7 @@ import android.graphics.PixelFormat;
 import android.graphics.PorterDuff;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.os.Build;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.SurfaceHolder;
@@ -119,6 +120,9 @@ public class AssistLineView extends SurfaceView implements SurfaceHolder.Callbac
         mLayoutParams.type = WindowManagerUtils.getType();
         mLayoutParams.format = PixelFormat.RGBA_8888;
         mLayoutParams.gravity = 0x800033;
+        if (Build.VERSION.SDK_INT >= 31) {
+            mLayoutParams.alpha = 0.55f;
+        }
         mLayoutParams.width = mWidthPixels - mBallSize * 2;
         mLayoutParams.height = WindowManager.LayoutParams.MATCH_PARENT;
 
