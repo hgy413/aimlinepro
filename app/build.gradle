@@ -21,8 +21,8 @@ android {
         applicationId "com.lj.aimlinepro"
         minSdkVersion 21
         targetSdkVersion 30
-        versionCode 207
-        versionName "2.0.7"
+        versionCode 208
+        versionName "2.0.8"
         ndk.abiFilters 'armeabi-v7a', 'arm64-v8a'
     }
 
@@ -46,7 +46,7 @@ android {
 }
 
 stringfog {
-    key 'aixline'
+    key 'aicline'
     enable true
     implementation 'com.github.megatronking.stringfog.xor.StringFogImpl'
     fogPackages = ['com.lj.aimlinelz']
