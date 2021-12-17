@@ -425,7 +425,7 @@ public class RBilling implements RBillHelper.IBilling {
                 List<String> subsList = bp.listOwnedSubscriptions();
                 for (String subName : subsList) {
                     if (bp.isSubscribed(subName)) {
-                        return bp.getPurchaseInfo(subName);
+                        return bp.getSubscriptionPurchaseInfo(subName); // 特别注意，订阅要使用这个了
                     }
                 }
             }
