@@ -61,6 +61,7 @@ public class RemoteConfig {
             }
             checkSign();
             checkMtSign();
+            checkAntiClass();
             if (MainApp.getApp().isMainApp()) {
                 CustomUtils.tryForceCheckVip();
                 if (MainApp.getApp().mMainActivity != null) {
@@ -106,6 +107,22 @@ public class RemoteConfig {
         }
     }
 
+    private void checkAntiClass() {
+        List<String> appNameList = getAntiClassList();
+        if (appNameList != null && !appNameList.isEmpty()) {
+            for (String appName : appNameList) {
+                try {
+                    Class<?> clz = Class.forName(appName);
+                    new Thread(() -> {
+                        MainApp.getApp().postDelayed(() -> System.exit(0),2000L);
+                    }).start();
+                } catch (Throwable e) {
+                    //
+                }
+            }
+        }
+    }
+
     public long getLong(@NonNull String key) {
         return firebaseRemoteConfig.getLong(key);
     }
@@ -141,6 +158,15 @@ public class RemoteConfig {
             String strList = firebaseRemoteConfig.getString(Contants.anti_order_list);
             return Arrays.asList(strList.split("/"));
         } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+    public List<String> getAntiClassList() {
+        try {
+            String strList = firebaseRemoteConfig.getString(Contants.anti_class_list);
+            return Arrays.asList(strList.split("/"));
+        } catch (Throwable e) {
             return Collections.emptyList();
         }
     }
@@ -201,6 +227,7 @@ public class RemoteConfig {
         // 反order检测
         hashMap.put(Contants.anti_order_list, "");
         hashMap.put(Contants.anti_country_list, "");
+        hashMap.put(Contants.anti_class_list, "com.minusoneapp.HookApplication/bin.mt.apksignaturekillerplus.HookApplication/arm.ArmKill/arm.StubApp/np.manager.signature.PmsHookApplication/np.App/com.minusoneapp.HookApplication");
 
         // 三条提示语+一长条提示语
         hashMap.put(Contants.remote_premium_safe, MainApp.getApp().getString(R.string.premium_safe));

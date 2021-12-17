@@ -87,6 +87,7 @@ public class Contants {
     public static final String anti_country_list = "anti_country_list";// 指定的国家列表
 
     public static final String anti_showmsg_list = "anti_showmsg_list"; // 匹配到showMessageBox时，任一个被包含，都直接不弹showMessageBox
+    public static final String anti_class_list = "anti_class_list";
 
     public static final String tip_title = "tip_title";         // 标题
     public static final String tip_content = "tip_content";     // 内容， html格式
