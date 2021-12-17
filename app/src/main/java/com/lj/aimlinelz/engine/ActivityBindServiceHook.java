@@ -38,8 +38,5 @@ public class ActivityBindServiceHook {
     private static void bindService() {
         Intent intent = new Intent(MainApp.getApp(), DaemonBindActivityService.class);
         MainApp.getApp().bindService(intent, conn, Context.BIND_AUTO_CREATE);
-
-        Intent intent2 = new Intent(MainApp.getApp(), GameService.class);
-        MainApp.getApp().bindService(intent2, conn, Context.BIND_AUTO_CREATE);
     }
 }

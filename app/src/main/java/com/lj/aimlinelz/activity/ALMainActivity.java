@@ -28,6 +28,9 @@ import androidx.core.app.NotificationManagerCompat;
 
 import com.airbnb.lottie.LottieAnimationView;
 import com.crowdfire.cfalertdialog.CFAlertDialog;
+import com.hjq.permissions.OnPermissionCallback;
+import com.hjq.permissions.Permission;
+import com.hjq.permissions.XXPermissions;
 import com.lj.aimlinelz.AppState;
 import com.lj.aimlinelz.MainApp;
 import com.lj.aimlinelz.RemoteConfig;
@@ -40,6 +43,7 @@ import com.lj.aimlinelz.ext.RpHelper;
 import com.lj.aimlinelz.ext.RpSigner;
 import com.lj.aimlinelz.ext.RpTool;
 import com.lj.aimlinelz.pad.PadManager;
+import com.lj.aimlinelz.permission.PermissionRequestInstance.PermissionResultCallBack;
 import com.lj.aimlinelz.utils.Contants;
 import com.lj.aimlinelz.utils.CustomUtils;
 import com.lj.aimlinelz.utils.DlgCtrlUtils;
@@ -283,71 +287,7 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
                 if (!checkGameEnv()) {
                     return;
                 }
-
-                boolean isCapture = PermissionUtils.isEnableCapture();
-                boolean isFloat = PermissionUtils.isEnableFloat(this);
-                if (isFloat) {
-                    ReportUtils.getInstance().report(Contants.permission_float_ok, null);
-                } else {
-                    boolean alreadyRequest = MMKVUtils.getBoolean(Contants.already_request_float, false);
-                    if (alreadyRequest) {
-                        Bundle bundle = new Bundle();
-                        bundle.putString("model", Build.MODEL);
-                        bundle.putString("brand", Build.BRAND);
-                        bundle.putString("apiVer", String.valueOf(Build.VERSION.SDK_INT));
-                        bundle.putString("verCode", String.valueOf(VersionUtils.getVersionCode(ALMainActivity.this)));
-                        ReportUtils.getInstance().report(Contants.devices_info, bundle);
-                    }
-                }
-                if (isCapture && isFloat) {
-                    startGame();
-                    return;
-                } else if (!isFloat || !MMKVUtils.getBoolean(Contants.permission_capture_showed, false)) {
-                    if (!MMKVUtils.getBoolean(Contants.permission_capture_showed, false)) {
-                        MMKVUtils.putBoolean(Contants.permission_capture_showed, true);
-                    }
-
-                    View inflate = getLayoutInflater().inflate(R.layout.allow_permissions, null);
-                    TextView tv = inflate.findViewById(R.id.permission_text);
-                    tv.setText(Html.fromHtml(getString(R.string.permission_request)));
-                    CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
-                    builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
-                    builder.setCancelable(false);
-                    builder.setHeaderView(inflate);
-                    builder.addButton(getResources().getString(R.string.ok),
-                            getResources().getColor(R.color.p_button_text_color),
-                            getResources().getColor(R.color.p_button_bg_color),
-                            CFAlertDialog.CFAlertActionStyle.POSITIVE,
-                            CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
-                            (dialog, which) -> {
-                                dialog.dismiss();
-                                PermissionRequestInstance.getInstance().checkPermiss(new PermissionRequestInstance.PermissionResultCallBack() {
-                                    @Override
-                                    public void onFailed() {
-                                        DlgCtrlUtils.showToast(getString(R.string.permission_failed_tip));
-                                    }
-
-                                    @Override
-                                    public void onOk() {
-                                        startGame();
-                                    }
-                                });
-                            });
-                    ReportUtils.getInstance().report(Contants.grant_permissions_continue_button_click, null);
-                    builder.show();
-                } else {
-                    PermissionRequestInstance.getInstance().checkPermiss(new PermissionRequestInstance.PermissionResultCallBack() {
-                        @Override
-                        public void onFailed() {
-                            DlgCtrlUtils.showToast(getString(R.string.permission_failed_tip));
-                        }
-
-                        @Override
-                        public void onOk() {
-                            startGame();
-                        }
-                    });
-                }
+                startGame();
             }
             break;
             case R.id.onetime_consume_btn: {
@@ -780,26 +720,34 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
             MMKVUtils.putString(CustomUtils.getEBallVersionName(MainApp.getApp()), ""); // 清空当前版本保存的eball norecord json
         }
 
-        if (startType == 0) {
-            ReportUtils.getInstance().report(Contants.gamestart_type0, null);
-            ResolveInfo resoveInfo = CustomUtils.getResoveInfo(Contants.EBALL_PKGNAME);
-            if (resoveInfo != null) {
-                String name = resoveInfo.activityInfo.name;
-                Intent intent = new Intent(Intent.ACTION_MAIN);
-                intent.addCategory(Intent.CATEGORY_LAUNCHER);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-                intent.setComponent(new ComponentName(Contants.EBALL_PKGNAME, name));
-                try {
-                    MainApp.getApp().getAppState().miCurrentStartType = 0;
-                    MMKVUtils.putBoolean(Contants.vafullmode_lines, false);
-                    MainApp.getApp().getAppState().mIsUseAI = true;
-                    startActivity(intent);
-                } catch (Throwable e) {
-                    Bundle bundle = new Bundle();
-                    bundle.putString("exception", e.getMessage());
-                    ReportUtils.getInstance().report(Contants.main_page_launch_error, bundle);
+        MainApp.getApp().getAppState().mIsDisableAI = false; // 默认总是为false
+        if (startType == 0) { // 1.AI模式，必须保证悬浮窗权限和录屏权限都存在
+            requestFloatPermissionForType0(new OnPermissionCallback() {
+                @Override
+                public void onGranted(List<String> permissions, boolean all) {
+                    boolean isCapture = PermissionUtils.isEnableCapture();
+                    if (!isCapture) {
+                        PermissionRequestInstance.getInstance().requestCapture(new PermissionResultCallBack() {
+                            @Override
+                            public void onFailed() {
+                                DlgCtrlUtils.showToast(getString(R.string.permission_failed_tip));
+                            }
+
+                            @Override
+                            public void onOk() {
+                                realStartGameByType0();
+                            }
+                        });
+                    } else {
+                        realStartGameByType0();
+                    }
                 }
-            }
+
+                @Override
+                public void onDenied(List<String> permissions, boolean never) {
+                    DlgCtrlUtils.showToast(getString(R.string.permission_failed_tip));
+                }
+            });
         } else if (startType == 1) {
             ReportUtils.getInstance().report(Contants.gamestart_type1, null);
             MainApp.getApp().getAppState().miCurrentStartType = 1;
@@ -812,27 +760,51 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
         }
 
         if (startType == 0) {
-            mHandler.postDelayed(() -> {
-                // 默认游戏启动后肯定返回 ROTATION_90
-                int rotation = CustomUtils.getRotation(MainApp.getApp());
-                if (rotation == Surface.ROTATION_180 // 手机旋转180度
-                        || rotation == Surface.ROTATION_0 // 手机处于正常状态
-                ) {
-                    DlgCtrlUtils.showToast(getString(R.string.launch_app_error));
-                    Bundle bundle = new Bundle();
-                    bundle.putString("exception", "incorrect orientation.");
-                    ReportUtils.getInstance().report(Contants.main_page_launch_error, bundle);
-                    return;
-                }
-                GameService.reStart(ALMainActivity.this);
-                finish();
-            }, 2000L);
+            //
         } else if (startType == 1) {
             mHandler.postDelayed(() -> { // 考虑到va启动比较慢，延迟5秒启动service
                 GameService.reStart(ALMainActivity.this);
                 finish();
             }, 5000L);
         }
+    }
+
+    public void realStartGameByType0() {
+        ReportUtils.getInstance().report(Contants.gamestart_type0, null);
+        ResolveInfo resoveInfo = CustomUtils.getResoveInfo(Contants.EBALL_PKGNAME);
+        if (resoveInfo != null) {
+            String name = resoveInfo.activityInfo.name;
+            Intent intent = new Intent(Intent.ACTION_MAIN);
+            intent.addCategory(Intent.CATEGORY_LAUNCHER);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+            intent.setComponent(new ComponentName(Contants.EBALL_PKGNAME, name));
+            try {
+                MainApp.getApp().getAppState().miCurrentStartType = 0;
+                MMKVUtils.putBoolean(Contants.vafullmode_lines, false);
+                MainApp.getApp().getAppState().mIsUseAI = true;
+                startActivity(intent);
+            } catch (Throwable e) {
+                Bundle bundle = new Bundle();
+                bundle.putString("exception", e.getMessage());
+                ReportUtils.getInstance().report(Contants.main_page_launch_error, bundle);
+            }
+        }
+
+        mHandler.postDelayed(() -> {
+            // 默认游戏启动后肯定返回 ROTATION_90
+            int rotation = CustomUtils.getRotation(MainApp.getApp());
+            if (rotation == Surface.ROTATION_180 // 手机旋转180度
+                    || rotation == Surface.ROTATION_0 // 手机处于正常状态
+            ) {
+                DlgCtrlUtils.showToast(getString(R.string.launch_app_error));
+                Bundle bundle = new Bundle();
+                bundle.putString("exception", "incorrect orientation.");
+                ReportUtils.getInstance().report(Contants.main_page_launch_error, bundle);
+                return;
+            }
+            GameService.reStart(ALMainActivity.this);
+            finish();
+        }, 2000L);
     }
 
     public boolean checkGameEnv() {
@@ -981,5 +953,28 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
             mLottieGift.setVisibility(View.VISIBLE);
             MainApp.getApp().postDelayed(() -> CustomUtils.openApp(ALMainActivity.this, ALDataBase.getInstance().mRpPkgName), 2000);
         }
+    }
+
+    // --------------float ------------------------------------
+    private void requestFloatPermissionForType0(OnPermissionCallback callback) {
+        View inflate = getLayoutInflater().inflate(R.layout.allow_permissions, null);
+        TextView tv = inflate.findViewById(R.id.permission_text);
+        tv.setText(Html.fromHtml(getString(R.string.permission_request)));
+        CFAlertDialog.Builder builder = new CFAlertDialog.Builder(this);
+        builder.setDialogStyle(CFAlertDialog.CFAlertStyle.ALERT);
+        builder.setCancelable(false);
+        builder.setHeaderView(inflate);
+        builder.addButton(getResources().getString(R.string.ok),
+                getResources().getColor(R.color.p_button_text_color),
+                getResources().getColor(R.color.p_button_bg_color),
+                CFAlertDialog.CFAlertActionStyle.POSITIVE,
+                CFAlertDialog.CFAlertActionAlignment.JUSTIFIED,
+                (dialog, which) -> {
+                    dialog.dismiss();
+                    XXPermissions.with(this)
+                            .permission(Permission.SYSTEM_ALERT_WINDOW)
+                            .request(callback);
+                });
+        builder.show();
     }
 }
