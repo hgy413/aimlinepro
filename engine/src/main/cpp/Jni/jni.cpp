@@ -28,9 +28,6 @@ static void jni_nativeLaunchEngine(JNIEnv *env, jclass clazz, jobjectArray javaM
             AimHook(apiLevel); // 仅在8球时做hook
             AimCheck(env, context);
         }
-        if (std::string::npos != g_appPkgName.find("carrom")) {
-            AimCheck(env, context);
-        }
     }
     if (isGmsInstalled) { // 改为只有gms才做hook
         LOGE("hookAndroidVM");
