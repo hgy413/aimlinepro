@@ -437,10 +437,10 @@ public class RBilling implements RBillHelper.IBilling {
 
     private PurchaseInfo getVipInfo() {
         try {
-            if (BuildConfig.DEBUG) {
-                String responseData = "{\"autoRenewing\":true,\"developerPayload\":\"\",\"orderId\":\"GPA.3383-0562-0664-29789\",\"packageName\":\"com.lj.aimlinepro\",\"productId\":\"aimlinely_month_up1\",\"purchaseState\":\"Canceled\",\"purchaseTime\":\"Feb 2, 2022 14:14:07\",\"purchaseToken\":\"glnmbfgkijbelmdakknjjnbc.AO-J1OyjKkscI3x_hBNcjRinttYreDHcs42G2SPdF5BN7XJF7w6Bb33rcG0BbwyoyZsnafGZHPQB4SQspeeXD2Lb-o10K1orcw\"}";
-                return new PurchaseInfo(responseData, "");
-            }
+//            if (BuildConfig.DEBUG) {
+//                String responseData = "{\"autoRenewing\":true,\"developerPayload\":\"\",\"orderId\":\"GPA.3383-0562-0664-29789\",\"packageName\":\"com.lj.aimlinepro\",\"productId\":\"aimlinely_month_up1\",\"purchaseState\":\"Canceled\",\"purchaseTime\":\"Feb 2, 2022 14:14:07\",\"purchaseToken\":\"glnmbfgkijbelmdakknjjnbc.AO-J1OyjKkscI3x_hBNcjRinttYreDHcs42G2SPdF5BN7XJF7w6Bb33rcG0BbwyoyZsnafGZHPQB4SQspeeXD2Lb-o10K1orcw\"}";
+//                return new PurchaseInfo(responseData, "");
+//            }
             if (bp != null) {
                 bp.loadOwnedPurchasesFromGoogleAsync(null); // 本来是同步的，被改成异步，不过不影响，相当于取上次的缓存
                 List<String> onetimeList = bp.listOwnedProducts();
