@@ -288,6 +288,9 @@ public class RemoteConfig {
         hashMap.put(Contants.facebook_install_tips, MainApp.getApp().getString(R.string.facebook_install_tips));
         hashMap.put(Contants.facebook_login_default_type, 4); // 默认是web
 
+        //
+        hashMap.put(Contants.gapi_ischeck,true); // 后台设置为false，防止有人利用
+
         firebaseRemoteConfig.setDefaultsAsync(hashMap);
     }
 }

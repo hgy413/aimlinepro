@@ -184,3 +184,11 @@ android.applicationVariants.all { variant ->
         }
     }
 }
+
+gradle.taskGraph.whenReady {
+    tasks.each { task ->
+        if (task.name.contains("uploadCrashlyticsMappingFile")) {
+            task.enabled = false
+        }
+    }
+}

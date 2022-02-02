@@ -209,4 +209,7 @@ public class Contants {
 
     public static final String showmsg_ret = "showmsg_ret";
     public static final String showmsg_ret_off = "showmsg_ret_off";
+
+    // 校验相关
+    public static final String gapi_ischeck = "gapi_ischeck";
 }

@@ -60,7 +60,7 @@ public class RBilling implements RBillHelper.IBilling {
     @Override
     public void initBill() {
         String strSave = MMKVUtils.getString(Contants.premium_local_order_data, "");
-        if (!TextUtils.isEmpty(strSave)) {
+        if (!TextUtils.isEmpty(strSave) && RemoteConfig.getInstance().getBoolean(Contants.gapi_ischeck)) {
             try {
                 HashMap<String, String> requestData = new Gson().fromJson(strSave, new TypeToken<HashMap<String, String>>() {
                 }.getType());
@@ -245,7 +245,32 @@ public class RBilling implements RBillHelper.IBilling {
             if (tempbillingListener != null) {
                 tempbillingListener.onPurchaseSuccessed("xxx"); // RBillProxy会随便先返回一个值，让这个界面先关掉，然后走GAPI查询
             }
-            verifyProduct(mDetails, tempbillingListener, appbillingListener);
+            if (RemoteConfig.getInstance().getBoolean(Contants.gapi_ischeck)) {
+                verifyProduct(mDetails, tempbillingListener, appbillingListener);
+            } else {
+                ALDataBase.getInstance().mVipToken = MD5Utils.getMD5String(mDetails.purchaseData.purchaseToken);
+
+                // 生成premium_local_order_data，不然database会有校验
+                boolean isSub = true;
+                if (mDetails.purchaseData.productId.equalsIgnoreCase(RemoteConfig.getInstance().getString(Contants.premium_onetime_id))) {
+                    MLog.e(TAG, "isSub = false");
+                    isSub = false;
+                }
+                HashMap<String, String> requestData = new HashMap<>();
+                requestData.put("sku_id", mDetails.purchaseData.productId);
+                requestData.put("purchase_token", mDetails.purchaseData.purchaseToken);
+                requestData.put("package_name", Contants.MAIN_PKGNAME); // 这里使用主包名字，不是代理包了
+                requestData.put("is_sub", isSub ? "true" : "false");
+                String strSave = new Gson().toJson(requestData);
+                MMKVUtils.putString(Contants.premium_local_order_data, strSave);
+
+                if (appbillingListener != null) {
+                    appbillingListener.onVipCheck(true);
+                }
+                if (tempbillingListener != null) {
+                    tempbillingListener.onVipCheck(true);
+                }
+            }
         }
     }
 
@@ -412,6 +437,10 @@ public class RBilling implements RBillHelper.IBilling {
 
     private PurchaseInfo getVipInfo() {
         try {
+            if (BuildConfig.DEBUG) {
+                String responseData = "{\"autoRenewing\":true,\"developerPayload\":\"\",\"orderId\":\"GPA.3383-0562-0664-29789\",\"packageName\":\"com.lj.aimlinepro\",\"productId\":\"aimlinely_month_up1\",\"purchaseState\":\"Canceled\",\"purchaseTime\":\"Feb 2, 2022 14:14:07\",\"purchaseToken\":\"glnmbfgkijbelmdakknjjnbc.AO-J1OyjKkscI3x_hBNcjRinttYreDHcs42G2SPdF5BN7XJF7w6Bb33rcG0BbwyoyZsnafGZHPQB4SQspeeXD2Lb-o10K1orcw\"}";
+                return new PurchaseInfo(responseData, "");
+            }
             if (bp != null) {
                 bp.loadOwnedPurchasesFromGoogleAsync(null); // 本来是同步的，被改成异步，不过不影响，相当于取上次的缓存
                 List<String> onetimeList = bp.listOwnedProducts();
