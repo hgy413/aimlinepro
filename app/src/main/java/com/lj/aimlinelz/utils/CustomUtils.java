@@ -567,7 +567,7 @@ public class CustomUtils {
             intent.putExtra(Intent.EXTRA_SUBJECT,
                     context.getResources().getString(R.string.app_name));
             intent.putExtra(Intent.EXTRA_TEXT, "\nLet me recommend you this application\n\n" +
-                    "https://play.google.com/store/apps/details?id=" + "com.lj.aimlinepro" + "\n\n");
+                    "the best aim for 8 ball, 100% anti ban, download: https://aimassist-pro.web.app\n\n");
             context.startActivity(Intent.createChooser(intent, context.getString(R.string.share)));
         } catch (Exception e) {
             e.printStackTrace();
@@ -679,7 +679,7 @@ public class CustomUtils {
     }
 
     private static final String FACEBOOK_PACKAGE_NAME = "com.facebook.katana";
-    private static final String AIMASSIST_FB_PAGE = "https://www.facebook.com/aimline.id/";
+    private static final String AIMASSIST_FB_PAGE = "https://www.facebook.com/aimassist.id/";
 
     public static void showFbFollow(Activity activity) {
         PackageManager pm = activity.getPackageManager();

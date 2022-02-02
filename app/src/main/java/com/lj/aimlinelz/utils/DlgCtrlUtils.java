@@ -527,14 +527,11 @@ public class DlgCtrlUtils {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, metrics);
     }
 
-    private static void onRateUs(Context context) {
-        String pkgName = "com.lj.aimlinepro";
+    public static void onRateUs(Context context) {
         try {
             context.startActivity(
-                    new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkgName)));
+                    new Intent(Intent.ACTION_VIEW, Uri.parse(Contants.TELEGRAM_URL)));
         } catch (Exception e) {
-            context.startActivity(new Intent(Intent.ACTION_VIEW,
-                    Uri.parse("https://play.google.com/store/apps/details?id=" + pkgName)));
         }
     }
 

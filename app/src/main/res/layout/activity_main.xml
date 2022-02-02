@@ -464,7 +464,7 @@
         android:src="@drawable/follow_us_facebook"
         android:textColor="@android:color/white"
         android:textSize="16sp"
-        android:visibility="gone"
+        android:visibility="visible"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         tools:visibility="visible" />

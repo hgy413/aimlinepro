@@ -6,6 +6,7 @@ public class Contants {
     public static final String PROXY_SUBNAME = "custom";  // 代理sub名
     public static final String EBALL_PKGNAME = "com.miniclip.eightballpool";
     public static final String FACEBOOK_PKGNAME = "com.facebook.katana";
+    public static final String TELEGRAM_URL = "https://t.me/aimassistpros";
     public static final String MAIN_PKGNAME = "com.lj.aimlinepro";
     public static final String MAIN_LABEL = "AimLinelyPro";
     public static final String MATE_TITLE = "Aiming LinelyPro";

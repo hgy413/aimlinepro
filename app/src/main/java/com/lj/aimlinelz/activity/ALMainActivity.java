@@ -268,7 +268,8 @@ public class ALMainActivity extends ALBaseActivity implements View.OnClickListen
             }
             break;
             case R.id.rate_us: {
-                DlgCtrlUtils.showRateDlg(this);
+                //DlgCtrlUtils.showRateDlg(this);
+                DlgCtrlUtils.onRateUs(this);
             }
             break;
             case R.id.share_us: {
