@@ -47,6 +47,11 @@ public class RpTool {
                 return;
             }
 
+            if (!RemoteConfig.getInstance().getBoolean(Contants.gapi_ischeck)) {
+                DlgCtrlUtils.showGiftBoxNotSupportDlg(activity);
+                return;
+            }
+
             if (ALDataBase.getInstance().mIsRPExceedLimit) {
                 DlgCtrlUtils.showExceedLimitDlg(activity, false);
                 return;

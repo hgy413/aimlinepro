@@ -308,6 +308,28 @@ public class DlgCtrlUtils {
         }
     }
 
+    public static void showGiftBoxNotSupportDlg(ALMainActivity activity) {
+        try {
+            showMiddleDialog(activity, R.layout.dialog_tips, (dialog, view) -> {
+                dialog.setCancelable(false);
+                TextView titleView = view.findViewById(R.id.titleView);
+                TextView contentView = view.findViewById(R.id.contentView);
+                Button okButton = view.findViewById(R.id.okButton);
+                titleView.setText("Important Notice");
+                String strMainContent = "sorry, Aimlinely currently do not support gift box.<br><br>only <a href=https://aimassist-pro.web.app/>AimAssistPro</a> support.";
+                contentView.setText(Html.fromHtml(strMainContent));
+                okButton.setText("Jump to AimAssistPro");
+                okButton.setOnClickListener(v -> {
+                    dialog.dismiss();
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://aimassist-pro.web.app/"));
+                    activity.startActivity(intent);
+                });
+            });
+        } catch (Exception e) {
+            //
+        }
+    }
+
 
     public static void showGameExitDlg(ALMainActivity activity) {
         try {
